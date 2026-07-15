@@ -22,7 +22,10 @@ SimplicialTwoVertexComplex
 - `representations.py` and `ch.py`: discrete and continuous SU(1,1) sections,
   Plancherel quadrature, K5 CH node tensors, and coefficient archives.
 - `recoupling.py` and `eprl.py`: SU(2) invariants, 15j, principal-series boosts,
-  `B4`, and the gauge-fixed finite EPRL vertex.
+  normalized/phased `B4`, and scalar or complete gauge-fixed EPRL vertices.
+- `sl2cfoam.py`: pinned production-build attestation, doubled-spin adapter,
+  five exact recoupling-tree maps, live ctypes backend, immutable reference
+  archive, and absolute/shape comparison reports.
 - `intertwiners.py`, `vertex.py`, and `gluing.py`: shared timelike-tetrahedron
   state space and basis-independent two-vertex contraction.
 - `matter_graph.py`: gauge-covariant graph Dirac operator, determinant, cycle
@@ -45,6 +48,8 @@ not change gluing, matter insertion, or orientation logic.
   dense diagnostics and factorized paths for scans.
 - The cycle-space 15j sums six magnetic variables instead of ten.
 - The principal-series boost is diagonalized in tridiagonal fixed-`m` blocks.
+- Radial and principal-series cutoffs must grow together; production references
+  separate common normalization drift from component-wise tensor-shape error.
 - Full bulk `l` sums remain exponential. Use `free_edges` and report all cutoffs.
 - A generic K5 tensor contraction has high treewidth; bond dimensions must remain
   explicit in publications and benchmarks.

@@ -8,6 +8,7 @@
 | SU(2) recoupling is correct | EPRL boundary kinematics | A | admissibility and fast/brute 15j equality |
 | Principal-series generator section is valid internally | Lorentzian EPRL | B | Lorentz algebra and two Casimirs away from cutoff |
 | EPRL vertex uses four boosters | gauge-fixed fixed-complex amplitude | B | one fixed node, four boosted nodes, six free bulk faces |
+| Low-spin EPRL boosters and vertices match `sl2cfoam-next` | Lorentzian EPRL fixed-complex numerics | B | pinned `RHO_GJ` build, unitary tree map, full 32/243-component archives, live CI |
 | Continuous CH sector is represented | SU(1,1) finite section | B | algebra/Casimir interior and Plancherel quadrature metadata |
 | Supplied CH tensors define a vertex coefficient | finite tensor network | B | K5 contraction and independent einsum equality |
 | Graph determinant is gauge invariant | finite Grassmann model | A | block-similarity covariance |

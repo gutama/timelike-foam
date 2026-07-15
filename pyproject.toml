@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "timelike-foam"
-version = "0.3.0"
+version = "0.4.0"
 description = "Finite-complex Lorentzian spin-foam research stack with timelike gluing, EPRL/CH, matter, and Regge curvature"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,7 +24,7 @@ Issues = "https://github.com/gutama/timelike-foam/issues"
 
 
 [tool.setuptools.package-data]
-timelike_foam = ["py.typed"]
+timelike_foam = ["py.typed", "data/*.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

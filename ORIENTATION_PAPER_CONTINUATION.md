@@ -60,12 +60,13 @@ finite sections, Plancherel quadrature, and complete finite K5 tensor contractio
 but it does not derive the physical mixed-sector node tensors from the regulated
 CH group integral.
 
-## New supporting stack in version 0.3
+## New supporting stack through version 0.4
 
 - `lorentz.py` and `reconstruction.py` can reconstruct and invariant-check the
   shared Lorentzian geometry.
-- `eprl.py` supplies an independently tested gauge-fixed four-booster reference
-  amplitude for the spacelike EPRL sector.
+- `eprl.py` and `sl2cfoam.py` supply complete gauge-fixed four-booster tensors
+  for the spacelike EPRL sector, cross-validated against a pinned production
+  `sl2cfoam-next` build after exact recoupling-tree translation.
 - `ch.py` accepts full K5 CH channel tensors or versioned external coefficients.
 - `matter_graph.py`, `curvature.py`, and `backreaction.py` provide the determinant
   and hinge controls needed to test whether an orientation observable survives

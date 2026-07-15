@@ -1,9 +1,11 @@
 """Finite-cutoff Lorentzian EPRL booster and four-simplex vertex.
 
 The implementation uses principal-series labels ``(rho,k)=(gamma*j,j)`` and
-the canonical SU(2) basis. One redundant ``SL(2,C)`` integration is gauge-fixed:
-node 0 carries no booster, its four incident bulk spins are pinned to the
-boundary spins, and the amplitude contains four ``B4`` boosters.
+the canonical SU(2) basis. Booster coefficients include the ``1/(4*pi)`` Haar
+normalization and the Speziale phase used by ``sl2cfoam-next`` built with
+``RHO_GJ``. One redundant ``SL(2,C)`` integration is gauge-fixed: node 0 carries
+no booster, its four incident bulk spins are pinned to the boundary spins, and
+the amplitude contains four ``B4`` boosters.
 """
 
 from __future__ import annotations
@@ -18,7 +20,6 @@ from scipy.linalg import eigh_tridiagonal
 
 from .conventions import EvidenceTier
 from .recoupling import (
-    K5_CHORDS,
     K5_EDGES,
     K5_NODE_EDGES,
     K5_NODES,
@@ -106,9 +107,9 @@ def principal_series_generators(
             )
         lower_spin = (spin - 1.0, magnetic)
         if lower_spin in index and abs(magnetic) <= spin - 1.0 + 1e-10:
-            k3[index[lower_spin], column] += -np.sqrt(
-                spin**2 - magnetic**2
-            ) * ladder(spin)
+            k3[index[lower_spin], column] += -np.sqrt(spin**2 - magnetic**2) * ladder(
+                spin
+            )
         upper_spin = (spin + 1.0, magnetic)
         if upper_spin in index:
             k3[index[upper_spin], column] += np.sqrt(
@@ -196,15 +197,15 @@ class PrincipalSeriesBoost:
             value = ((spin**2 - k**2) * (spin**2 + rho**2)) / (4.0 * spin**2 - 1.0)
             return float(np.sqrt(max(0.0, value)) / spin)
 
-        self.blocks: dict[float, tuple[tuple[float, ...], np.ndarray, np.ndarray, np.ndarray]] = {}
+        self.blocks: dict[
+            float, tuple[tuple[float, ...], np.ndarray, np.ndarray, np.ndarray]
+        ] = {}
         magnetic_set = sorted({m for spin in spins for m in magnetic_values(spin)})
         for magnetic in magnetic_set:
             block_spins = tuple(spin for spin in spins if spin >= abs(magnetic) - 1e-10)
             diagonal = np.array(
                 [
-                    0.0
-                    if spin == 0
-                    else -magnetic * k * rho / (spin * (spin + 1.0))
+                    0.0 if spin == 0 else -magnetic * k * rho / (spin * (spin + 1.0))
                     for spin in block_spins
                 ]
             )
@@ -300,8 +301,7 @@ def _booster_cached(
 ) -> complex:
     rapidities, weights = radial_quadrature(radial_cutoff, points, integrator)
     operators = {
-        spin: _boost_operator(spin, gamma * spin, j_max)
-        for spin in set(boundary_spins)
+        spin: _boost_operator(spin, gamma * spin, j_max) for spin in set(boundary_spins)
     }
     ranges = [
         magnetic_values(min(boundary_spins[index], bulk_spins[index]))
@@ -326,8 +326,10 @@ def _booster_cached(
                 magnetic[face],
             )
         integrand += boundary_value * bulk_value * product
-    integrand *= np.sinh(rapidities) ** 2
-    return complex(np.dot(weights, integrand))
+    integrand *= np.sinh(rapidities) ** 2 / (4.0 * np.pi)
+    excitation = round(sum(bulk_spins) - sum(boundary_spins))
+    speziale_phase = (-1j) ** excitation
+    return complex(speziale_phase * np.dot(weights, integrand))
 
 
 def booster_b4(
@@ -350,6 +352,12 @@ def booster_b4(
         raise ValueError("B4 requires four boundary and four bulk spins")
     for spin in (*boundary_tuple, *bulk_tuple):
         validate_spin(spin)
+    for boundary_spin, bulk_spin in zip(boundary_tuple, bulk_tuple, strict=True):
+        excitation = bulk_spin - boundary_spin
+        if excitation < -1e-10 or abs(excitation - round(excitation)) > 1e-10:
+            raise ValueError(
+                "each bulk spin must equal its boundary spin plus a nonnegative integer"
+            )
     if boundary_intertwiner not in admissible_intertwiners(boundary_tuple):
         raise ValueError("boundary intertwiner is inadmissible")
     if bulk_intertwiner not in admissible_intertwiners(bulk_tuple):
@@ -469,6 +477,176 @@ class EPRLVertexResult:
     evidence: EvidenceTier = EvidenceTier.TRUNCATED
 
 
+@dataclass(frozen=True)
+class EPRLVertexTensorResult:
+    """Complete vertex tensor in the package's canonical K5 intertwiner bases."""
+
+    amplitudes: np.ndarray
+    boundary_channels: tuple[tuple[float, ...], ...]
+    l_configurations: int
+    recoupling_terms: int
+    gauge_fixed_node: int
+    boosted_nodes: tuple[int, int, int, int]
+    free_bulk_edges: tuple[tuple[int, int], ...]
+    convergence: EPRLConvergence
+    evidence: EvidenceTier = EvidenceTier.TRUNCATED
+
+    def __post_init__(self) -> None:
+        amplitudes = np.asarray(self.amplitudes, dtype=complex)
+        expected = tuple(len(channels) for channels in self.boundary_channels)
+        if amplitudes.shape != expected:
+            raise ValueError(
+                f"vertex tensor shape must be {expected}, got {amplitudes.shape}"
+            )
+        object.__setattr__(self, "amplitudes", amplitudes)
+
+
+def compute_eprl_vertex_tensor(
+    boundary_spins: Mapping[tuple[int, int], float],
+    *,
+    gamma: float = 0.274,
+    l_cut: int = 0,
+    free_edges: Sequence[tuple[int, int]] | None = None,
+    gauge_fixed_node: int = 0,
+    j_max: float | None = None,
+    radial_cutoff: float = 3.0,
+    quadrature_points: int = 80,
+    integrator: str = "gauss",
+) -> EPRLVertexTensorResult:
+    """Evaluate every admissible boundary-intertwiner component at once.
+
+    The returned axes follow ``K5_NODES`` and use the package's canonical
+    ``K5_NODE_EDGES`` leg order. A production code with another recoupling
+    tree must be related by an explicit unitary basis map before comparison.
+    """
+
+    if set(boundary_spins) != set(K5_EDGES):
+        raise ValueError("K5 boundary spins must label all ten canonical edges")
+    for spin in boundary_spins.values():
+        validate_spin(spin)
+    if gamma <= 0:
+        raise ValueError("gamma must be positive")
+    if gauge_fixed_node not in K5_NODES:
+        raise ValueError("gauge_fixed_node must be a K5 node")
+    if l_cut < 0:
+        raise ValueError("l_cut must be nonnegative")
+
+    boundary_channels = tuple(
+        admissible_intertwiners(
+            tuple(boundary_spins[edge] for edge in K5_NODE_EDGES[node])
+        )
+        for node in K5_NODES
+    )
+    if any(not channels for channels in boundary_channels):
+        raise ValueError("each boundary tetrahedron must admit an intertwiner")
+
+    boosted_nodes = tuple(node for node in K5_NODES if node != gauge_fixed_node)
+    gauge_edges = set(K5_NODE_EDGES[gauge_fixed_node])
+    allowable = tuple(edge for edge in K5_EDGES if edge not in gauge_edges)
+    free = set(allowable if free_edges is None else free_edges)
+    if not free.issubset(allowable):
+        raise ValueError(
+            "bulk spins incident to the gauge-fixed node must remain pinned"
+        )
+    if j_max is None:
+        j_max = max(boundary_spins.values()) + l_cut + max(4.0, 4.0 * radial_cutoff)
+
+    l_values = {
+        edge: tuple(boundary_spins[edge] + offset for offset in range(l_cut + 1))
+        if edge in free
+        else (boundary_spins[edge],)
+        for edge in K5_EDGES
+    }
+    amplitudes = np.zeros(
+        tuple(len(channels) for channels in boundary_channels), dtype=complex
+    )
+    l_configurations = 0
+    recoupling_terms = 0
+
+    for values in itertools.product(*(l_values[edge] for edge in K5_EDGES)):
+        bulk_spins = dict(zip(K5_EDGES, values, strict=True))
+        bulk_channels = tuple(
+            admissible_intertwiners(
+                tuple(bulk_spins[edge] for edge in K5_NODE_EDGES[node])
+            )
+            for node in K5_NODES
+        )
+        if any(not channels for channels in bulk_channels):
+            continue
+        l_configurations += 1
+
+        booster_matrices: dict[int, np.ndarray] = {}
+        for node in boosted_nodes:
+            boundary_legs = tuple(boundary_spins[edge] for edge in K5_NODE_EDGES[node])
+            bulk_legs = tuple(bulk_spins[edge] for edge in K5_NODE_EDGES[node])
+            booster_matrices[node] = np.array(
+                [
+                    [
+                        booster_b4(
+                            gamma,
+                            boundary_legs,
+                            bulk_legs,
+                            boundary_channel,
+                            bulk_channel,
+                            j_max=j_max,
+                            radial_cutoff=radial_cutoff,
+                            points=quadrature_points,
+                            integrator=integrator,
+                        )
+                        for bulk_channel in bulk_channels[node]
+                    ]
+                    for boundary_channel in boundary_channels[node]
+                ],
+                dtype=complex,
+            )
+
+        for channel_values in itertools.product(*bulk_channels):
+            bulk_intertwiners = dict(zip(K5_NODES, channel_values, strict=True))
+            recoupling = fifteen_j(bulk_spins, bulk_intertwiners)
+            if recoupling == 0.0:
+                continue
+
+            factors: list[np.ndarray] = []
+            for node in K5_NODES:
+                if node == gauge_fixed_node:
+                    factor = np.zeros(len(boundary_channels[node]), dtype=complex)
+                    try:
+                        factor[boundary_channels[node].index(channel_values[node])] = (
+                            1.0
+                        )
+                    except ValueError:
+                        break
+                    factors.append(factor)
+                else:
+                    column = bulk_channels[node].index(channel_values[node])
+                    factors.append(booster_matrices[node][:, column])
+            else:
+                contribution = factors[0]
+                for factor in factors[1:]:
+                    contribution = np.multiply.outer(contribution, factor)
+                amplitudes += recoupling * contribution
+                recoupling_terms += 1
+
+    return EPRLVertexTensorResult(
+        amplitudes=amplitudes,
+        boundary_channels=boundary_channels,
+        l_configurations=l_configurations,
+        recoupling_terms=recoupling_terms,
+        gauge_fixed_node=gauge_fixed_node,
+        boosted_nodes=boosted_nodes,  # type: ignore[arg-type]
+        free_bulk_edges=tuple(sorted(free)),
+        convergence=EPRLConvergence(
+            radial_cutoff_change=None,
+            spin_cutoff_change=None,
+            shell_change=None,
+            radial_cutoff=float(radial_cutoff),
+            j_max=float(j_max),
+            l_cut=l_cut,
+            quadrature_points=quadrature_points,
+        ),
+    )
+
+
 def compute_eprl_vertex(
     boundary_spins: Mapping[tuple[int, int], float],
     boundary_intertwiners: Mapping[int, float],
@@ -500,7 +678,9 @@ def compute_eprl_vertex(
     allowable = tuple(edge for edge in K5_EDGES if edge not in gauge_edges)
     free = set(allowable if free_edges is None else free_edges)
     if not free.issubset(allowable):
-        raise ValueError("bulk spins incident to the gauge-fixed node must remain pinned")
+        raise ValueError(
+            "bulk spins incident to the gauge-fixed node must remain pinned"
+        )
     if j_max is None:
         j_max = max(boundary_spins.values()) + l_cut + max(4.0, 4.0 * radial_cutoff)
     l_values = {
@@ -591,4 +771,6 @@ def eprl_boundary_coefficients(
         results.append(
             compute_eprl_vertex(boundary_spins, data, **vertex_options)  # type: ignore[arg-type]
         )
-    return np.array([result.amplitude for result in results], dtype=complex), tuple(results)
+    return np.array([result.amplitude for result in results], dtype=complex), tuple(
+        results
+    )

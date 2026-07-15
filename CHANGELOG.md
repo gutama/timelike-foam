@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 - 2026-07-15
+
+- Matched EPRL booster Haar normalization and Speziale phases to a pinned
+  `sl2cfoam-next` build using the package's `rho=gamma*j` convention.
+- Added complete native vertex tensors and exact five-node recoupling-tree maps.
+- Added a ctypes production adapter, digest-protected full low-spin references,
+  native convergence comparisons, and live external-code CI.
+
 ## 0.3.0 - 2026-07-15
 
 - Added NumPy `Cl(1,3)` and independently validated `SL(2,C)` Lorentz transport.

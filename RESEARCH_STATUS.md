@@ -29,6 +29,10 @@
   integral, quadrature, and bulk `l` sums.
 - One Lorentz integration is gauge-fixed, giving four `B4` boosters. Bulk labels
   incident to that node are pinned as required by this decomposition.
+- Booster normalization, Speziale phases, complete low-spin tensors, and all
+  five recoupling trees are cross-validated against pinned `sl2cfoam-next`
+  commit `052e4346` built with `-DRHO_GJ`. The digest-protected archive contains
+  full `j=1/2` and `j=1` vertices; live production validation runs in CI.
 - CH K5 tensors and coefficient archives retain backend and regulator metadata.
 - The reduced coherent CH source retains coherent-state tail diagnostics and
   cutoff scans.
@@ -47,8 +51,6 @@
 
 - Independently benchmark full Conrady-Hnybida coefficients for mixed causal
   four-simplex boundary data.
-- Cross-validate EPRL boosters and complete low-spin vertices against an external
-  production code such as `sl2cfoam-next`, with exactly matched conventions.
 - Derive CH node tensors from the regulated `SL(2,C)` group integral rather than
   treating them as supplied finite tensors.
 - Perform simultaneous internal representation/intertwiner sums across the

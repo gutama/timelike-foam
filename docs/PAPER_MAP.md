@@ -12,8 +12,9 @@
 - `reconstruction.py`: simplicity invariant ray, closure/admissibility bridge,
   and shared shape checks.
 - `recoupling.py`: four-valent intertwiners and 15j.
-- `eprl.py`: certified principal-series generators, `B4`, and gauge-fixed
-  four-booster EPRL vertex.
+- `eprl.py` and `sl2cfoam.py`: certified principal-series generators, normalized
+  and phased `B4`, complete four-booster tensors, exact tree changes, and pinned
+  production-code validation.
 - `ch.py`: discrete/continuous CH sectors and full K5 tensor contraction.
 
 ## Matter backreaction on hinges (2606.0077)
@@ -29,3 +30,5 @@
   antipode, all four simplex branches, and the Haar-coordinate inversion null.
 - `benchmark.py` and `ch.py`: independent coefficient paths and external full-CH
   archives needed before interpreting a nonzero orientation signal.
+- `sl2cfoam.py`: closes the analogous spacelike-EPRL low-spin validation gate;
+  it does not substitute for mixed-causal full-CH coefficients.

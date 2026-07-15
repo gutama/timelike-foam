@@ -1,0 +1,10 @@
+include CHANGELOG.md
+include CITATION.cff
+include CONTRIBUTING.md
+include ORIENTATION_PAPER_CONTINUATION.md
+include RESEARCH_STATUS.md
+include SECURITY.md
+recursive-include .github/workflows *.yml
+recursive-include docs *.md
+recursive-include examples *.json *.py
+recursive-include scripts *.py

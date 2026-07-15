@@ -17,7 +17,7 @@ construction, or an open research target.
 | --- | --- | --- |
 | Geometry | `Cl(1,3)`, `SL(2,C) -> SO+(1,3)`, tetrads, simple area blades, Lorentz holonomy logarithms, simplex reconstruction, shape matching | exact finite algebra |
 | CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external coefficient archives | cutoff explicit |
-| EPRL | SU(2) recoupling, cycle-space 15j, principal-series generators, radial `B4`, gauge-fixed four-booster vertex | cutoff explicit |
+| EPRL | SU(2) recoupling, cycle-space 15j, normalized radial `B4`, complete four-booster tensors, pinned `sl2cfoam-next` validation | cutoff explicit / production cross-validated |
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
 | Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
 | Orientation | typed boundary roles, antipode, branch matrix, Haar-inversion null control | exact finite / controlled source |
@@ -88,6 +88,22 @@ vertex = compute_eprl_vertex(
 )
 print(vertex.amplitude, vertex.boosted_nodes)
 ```
+
+Complete low-spin tensors can be translated to the exact production
+recoupling convention before comparison:
+
+```python
+from timelike_foam import compute_eprl_vertex_tensor, to_sl2cfoam_vertex_tensor
+
+native = compute_eprl_vertex_tensor(spins, gamma=1.2, l_cut=1)
+production_axes, channels = to_sl2cfoam_vertex_tensor(
+    native.amplitudes, spins
+)
+```
+
+The pinned source revision, `RHO_GJ` build requirement, booster measure, phase,
+node orders, complete reference tensors, and error ledger are documented in
+[the `sl2cfoam-next` cross-validation report](docs/SL2CFOAM_CROSS_VALIDATION.md).
 
 CH continuous sectors are explicit finite sections with a separately reported
 Plancherel quadrature:

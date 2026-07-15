@@ -1,0 +1,73 @@
+name: sl2cfoam-next cross-validation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/sl2cfoam-validation.yml"
+      - "src/timelike_foam/data/sl2cfoam_next_rho_gj_low_spin.json"
+      - "scripts/generate_sl2cfoam_reference.py"
+      - "src/timelike_foam/eprl.py"
+      - "src/timelike_foam/recoupling.py"
+      - "src/timelike_foam/sl2cfoam.py"
+      - "tests/test_sl2cfoam_validation.py"
+  pull_request:
+    paths:
+      - ".github/workflows/sl2cfoam-validation.yml"
+      - "src/timelike_foam/data/sl2cfoam_next_rho_gj_low_spin.json"
+      - "scripts/generate_sl2cfoam_reference.py"
+      - "src/timelike_foam/eprl.py"
+      - "src/timelike_foam/recoupling.py"
+      - "src/timelike_foam/sl2cfoam.py"
+      - "tests/test_sl2cfoam_validation.py"
+
+env:
+  SL2CFOAM_COMMIT: 052e4346028870bd76f69a3034e6cae8defb8f7f
+  WIGXJPF_SHA256: 90ab9bfd495978ad1fdcbb436e274d6f4586184ae290b99920e5c978d64b3e6a
+  FASTWIGXJ_SHA256: 0a4171c18dfd0ad5689c9456c873a9edd7a2a2af8e15805e880b800e8f766550
+
+jobs:
+  production-cross-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install production build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgmp-dev libmpfr-dev libmpc-dev libopenblas-dev
+      - name: Check out pinned sl2cfoam-next
+        run: |
+          git clone https://github.com/qg-cpt-marseille/sl2cfoam-next.git /tmp/sl2cfoam-next
+          git -C /tmp/sl2cfoam-next checkout "$SL2CFOAM_COMMIT"
+          test "$(git -C /tmp/sl2cfoam-next rev-parse HEAD)" = "$SL2CFOAM_COMMIT"
+      - name: Build pinned recoupling dependencies
+        run: |
+          curl --fail --location --retry 3 -o /tmp/wigxjpf.tar.gz https://fy.chalmers.se/subatom/wigxjpf/wigxjpf-1.13.tar.gz
+          curl --fail --location --retry 3 -o /tmp/fastwigxj.tar.gz https://fy.chalmers.se/subatom/fastwigxj/fastwigxj-1.4.1.tar.gz
+          echo "$WIGXJPF_SHA256  /tmp/wigxjpf.tar.gz" | sha256sum --check
+          echo "$FASTWIGXJ_SHA256  /tmp/fastwigxj.tar.gz" | sha256sum --check
+          mkdir -p /tmp/sl2cfoam-next/ext/wigxjpf /tmp/sl2cfoam-next/ext/fastwigxj
+          tar --no-same-owner --strip-components=1 -xzf /tmp/wigxjpf.tar.gz -C /tmp/sl2cfoam-next/ext/wigxjpf
+          tar --no-same-owner --strip-components=1 -xzf /tmp/fastwigxj.tar.gz -C /tmp/sl2cfoam-next/ext/fastwigxj
+          make -C /tmp/sl2cfoam-next/ext/wigxjpf
+          make -C /tmp/sl2cfoam-next/ext/fastwigxj
+      - name: Build convention-matched production library
+        run: |
+          make -C /tmp/sl2cfoam-next OMP=0 IO=0 BLAS=system ADD_CFLAGS=-DRHO_GJ
+          cd /tmp/sl2cfoam-next
+          ./bin/lib_test
+        env:
+          LD_LIBRARY_PATH: /tmp/sl2cfoam-next/lib
+      - name: Install timelike-foam
+        run: python -m pip install .
+      - name: Run live production cross-validation
+        run: python -m unittest discover -s tests -p 'test_sl2cfoam_validation.py' -v
+        env:
+          LD_LIBRARY_PATH: /tmp/sl2cfoam-next/lib
+          SL2CFOAM_LIBRARY: /tmp/sl2cfoam-next/lib/libsl2cfoam.so
+          SL2CFOAM_DATA_ROOT: /tmp/sl2cfoam-next/test/test_data
