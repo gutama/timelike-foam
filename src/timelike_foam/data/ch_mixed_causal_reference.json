@@ -1,0 +1,90 @@
+{
+  "schema": "timelike-foam-ch-mixed-causal-reference-v1",
+  "generated_utc": "2026-07-15",
+  "reference_kind": "internal dual-integrator benchmark, not an external production-code reference",
+  "evidence": "controlled-truncation",
+  "boundary": {
+    "name": "geometric-one-timelike-four-spacelike-four-simplex",
+    "gamma": 1.2,
+    "tetrahedra": {"timelike": 1, "spacelike": 4},
+    "triangles": {"timelike": 0, "spacelike": 10},
+    "interfaces": {"achronal": 6, "heterochronal": 4, "orthochronal": 0, "parachronal": 0},
+    "spin_values": [1.0, 2.0, 3.0],
+    "four_volume": 0.9888264649460883,
+    "max_geometric_invariant_residual": 1.5e-15,
+    "channel_0_coordinates": [
+      [0.0, 0.0, 0.0, 3.3166247903554],
+      [-0.4472135954999579, 1.0, -1.0, 0.0],
+      [-0.4472135954999579, -1.0, 1.0, 0.0],
+      [0.4472135954999579, 1.0, 1.0, 0.0],
+      [0.4472135954999579, -1.0, -1.0, 0.0]
+    ],
+    "channel_rule": "channels 0..5 relabel base vertices to realize the lexicographic two-future-sheet combinations"
+  },
+  "conventions": {
+    "spacetime_signature": "+---",
+    "principal_series_labels": "(n,rho)=(2j,2 gamma j)",
+    "group_action": "D(g)F(z)=F(g^T z)",
+    "cp1_measure": "normalized Fubini-Study omega/pi",
+    "sl2c_measure": "normalized SU(2) x left-U(1)-quotient KAK with sinh(r)^2 dr",
+    "gauge_fixed_node": 0,
+    "rapidity_cutoff": 1.0,
+    "pole_epsilon": 1e-12
+  },
+  "sampling": {
+    "qmc": {"group_points": 512, "cp1_points_per_face": 128, "replicas": 8, "seed": 731},
+    "product": {"group_points": 512, "polar_points": 12, "azimuth_points": 24, "replicas": 8, "seed": 1949}
+  },
+  "formula_reference": "https://arxiv.org/abs/2106.15635v4",
+  "finiteness_reference": "https://arxiv.org/abs/2110.01091",
+  "external_action_reference": {
+    "repository": "https://github.com/dqu2017/Real-and-Complex-Critical-Points",
+    "commit": "23c164390abface10394cca5a8eb9b6f3a1f3056",
+    "scope": "critical points and actions only; no full nonperturbative coefficient engine"
+  },
+  "summary": {
+    "all_channel_differences_within_four_sigma": true,
+    "max_z_score": 1.1863881183606468,
+    "relative_vector_difference": 1.4399841547850847,
+    "resolved_nonzero_channels": 0,
+    "interpretation": "The two numerical paths are uncertainty-compatible, but cancellation and group-tail variance do not resolve a nonzero coefficient vector at this sampling depth."
+  },
+  "channels": [
+    {
+      "channel": 0,
+      "qmc": {"real": 3.3814246570450316e-13, "imag": -1.4313470939752506e-10, "standard_error": 1.1887812268093864e-10},
+      "product": {"real": 1.0270242651617503e-10, "imag": -1.199624943476433e-10, "standard_error": 1.2842611403886837e-10},
+      "z_score": 0.5997359786887794
+    },
+    {
+      "channel": 1,
+      "qmc": {"real": 3.3643493351804884e-11, "imag": -2.117067984601765e-10, "standard_error": 1.3874758886929573e-10},
+      "product": {"real": -1.5855081744655212e-10, "imag": 2.9902139819528257e-11, "standard_error": 2.201513515060299e-10},
+      "z_score": 1.1863881183606468
+    },
+    {
+      "channel": 2,
+      "qmc": {"real": 6.567961634471609e-11, "imag": 9.871818585594635e-11, "standard_error": 1.4563155378096753e-10},
+      "product": {"real": -8.564952420287702e-11, "imag": 3.899851360007622e-11, "standard_error": 2.40782090605961e-10},
+      "z_score": 0.5781381997150852
+    },
+    {
+      "channel": 3,
+      "qmc": {"real": -1.8343433617922724e-10, "imag": 7.457119027754698e-12, "standard_error": 1.5796264608777317e-10},
+      "product": {"real": 9.551652215587559e-12, "imag": 8.446179345036658e-12, "standard_error": 2.300975715160031e-10},
+      "z_score": 0.6914660553381716
+    },
+    {
+      "channel": 4,
+      "qmc": {"real": 1.1670027084088853e-10, "imag": -1.7931253531074202e-11, "standard_error": 1.562659445147576e-10},
+      "product": {"real": 5.704478987648273e-11, "imag": -1.918054243976683e-10, "standard_error": 2.9594177821973375e-10},
+      "z_score": 0.549275726521849
+    },
+    {
+      "channel": 5,
+      "qmc": {"real": -5.340257879686556e-12, "imag": -5.6922226778984134e-11, "standard_error": 7.701173018345949e-11},
+      "product": {"real": -2.5013388515402897e-10, "imag": -1.5037341405463e-10, "standard_error": 4.0098565040255746e-10},
+      "z_score": 0.6417240448073972
+    }
+  ]
+}

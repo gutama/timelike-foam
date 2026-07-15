@@ -8,6 +8,13 @@
   tetrahedron, with twelve triangle-metric and six independent-edge diagnostics.
 - Added Poincare frame alignment with invariant, side-of-facet, and orientation
   diagnostics, and integrated the reconstructed pair into the research stack.
+- Added a nondegenerate mixed-causal CH reference simplex with one timelike and
+  four spacelike tetrahedra, ten spacelike triangles, and quantized `1:2:3`
+  area labels.
+- Added complete gauge-fixed coherent CH integration over four `SL(2,C)` and
+  ten `CP1` variables, independent nested-QMC and product-rule estimators, a
+  joint variance stress control, regulator scans, exact boundary invariants,
+  a CLI, and a digest-protected six-channel Tier B reference run.
 
 ## 0.4.0 - 2026-07-15
 

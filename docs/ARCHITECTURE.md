@@ -23,6 +23,10 @@ SimplicialTwoVertexComplex
   alignment, embedded areas/normals/dihedrals, spinor fluxes, and closure.
 - `representations.py` and `ch.py`: discrete and continuous SU(1,1) sections,
   Plancherel quadrature, K5 CH node tensors, and coefficient archives.
+- `ch_benchmark.py`: geometric one-timelike/four-spacelike boundary generation,
+  homogeneous CH coherent functions, four gauge-unfixed KAK group integrals,
+  ten projective face integrals, independent QMC/product estimators, regulator
+  scans, invariant diagnostics, and the digest-protected six-channel reference.
 - `recoupling.py` and `eprl.py`: SU(2) invariants, 15j, principal-series boosts,
   normalized/phased `B4`, and scalar or complete gauge-fixed EPRL vertices.
 - `sl2cfoam.py`: pinned production-build attestation, doubled-spin adapter,
@@ -44,6 +48,11 @@ implementations include the reduced coherent source, complete finite K5 CH tenso
 networks, and versioned external CH coefficient archives. Replacing a backend does
 not change gluing, matter insertion, or orientation logic.
 
+The mixed-causal benchmark presently returns fixed-boundary coherent scalar
+coefficients. It is intentionally not wired into `ArchivedCHVertexSource` as an
+intertwiner-channel tensor: that transfer requires a normalized coherent-state
+transform and a regulator-converged coefficient vector.
+
 ## Scaling boundaries
 
 - A timelike intertwiner ambient state scales as `cutoff^4`; use small cutoffs for
@@ -55,3 +64,7 @@ not change gluing, matter insertion, or orientation logic.
 - Full bulk `l` sums remain exponential. Use `free_edges` and report all cutoffs.
 - A generic K5 tensor contraction has high treewidth; bond dimensions must remain
   explicit in publications and benchmarks.
+- Direct joint CH integration is cancellation dominated. The primary comparison
+  factorizes the ten conditional CP1 integrals in two numerically independent
+  ways and reports replica plus quadrature errors. Rapidity-tail convergence is
+  a separate gate.

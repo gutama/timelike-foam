@@ -14,6 +14,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11"]
 timelike-foam-two-vertex = "timelike_foam.experiment:main"
 timelike-foam-orientation = "timelike_foam.orientation_experiment:main"
 timelike-foam-stack = "timelike_foam.cli_stack:main"
+timelike-foam-ch-benchmark = "timelike_foam.ch_benchmark:main"
 
 [project.optional-dependencies]
 dev = ["build>=1.2", "pytest>=8", "ruff>=0.6"]

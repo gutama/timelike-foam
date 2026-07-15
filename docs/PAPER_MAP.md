@@ -32,7 +32,12 @@
 
 - `orientation.py`, `branches.py`, and `null_controls.py`: physical boundary
   antipode, all four simplex branches, and the Haar-coordinate inversion null.
-- `benchmark.py` and `ch.py`: independent coefficient paths and external full-CH
-  archives needed before interpreting a nonzero orientation signal.
+- `ch_benchmark.py`: a geometric mixed-causal four-simplex, all four free
+  `SL(2,C)` and ten `CP1` integrals, independent QMC/product paths, and the
+  uncertainty-bearing six-sheet-channel reference. It currently resolves
+  implementation consistency, not a nonzero coefficient or rapidity tail.
+- `benchmark.py` and `ch.py`: reduced-source controls, K5 tensor contraction,
+  and external full-CH archives still needed before interpreting a nonzero
+  orientation signal in the shared-tetrahedron basis.
 - `sl2cfoam.py`: closes the analogous spacelike-EPRL low-spin validation gate;
   it does not substitute for mixed-causal full-CH coefficients.

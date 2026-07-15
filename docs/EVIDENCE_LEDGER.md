@@ -12,6 +12,9 @@
 | Generic two-simplex signed-length reconstruction and full shared shape matching | classical Lorentzian Regge geometry | A | Gram inertia `(1,3,0)`, volume identity, ten edge residuals per simplex, four triangle metrics, six unique edges, Lorentz/bivector transport residuals, opposite-side test |
 | Continuous CH sector is represented | SU(1,1) finite section | B | algebra/Casimir interior and Plancherel quadrature metadata |
 | Supplied CH tensors define a vertex coefficient | finite tensor network | B | K5 contraction and independent einsum equality |
+| Regulated mixed-causal CH coherent coefficients are internally reproducible | gauge-fixed fixed-boundary CH vertex | B | nondegenerate quantized geometry, weighted closure, source normalization, six-channel QMC/product agreement with errors, digest-protected run |
+| Mixed-causal CH coefficient tail and external implementation agree | noncompact CH dynamics | open | stable rapidity removal, gauge-fixing independence, and convention-exact third-party full coefficients |
+| Parachronal CH coefficients are numerically controlled | continuous SU(1,1) boundary sector | open | distributional state normalization, branch prescription, and converged full vertex |
 | Graph determinant is gauge invariant | finite Grassmann model | A | block-similarity covariance |
 | Matter induces a field equation | matter-first proposal | C | determinant derivative/current equality and numerical residual |
 | Curvature opens a hinge-link spectral gap | finite hinge model | C | holonomy obstruction and singular-value scan |

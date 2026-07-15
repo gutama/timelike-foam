@@ -16,7 +16,7 @@ construction, or an open research target.
 | Layer | Native implementation | Status |
 | --- | --- | --- |
 | Geometry | `Cl(1,3)`, `SL(2,C) -> SO+(1,3)`, tetrads, simple area blades, Lorentz holonomy logarithms, generic signed-length simplex-pair reconstruction, complete shared-tetrahedron shape matching | exact finite algebra |
-| CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external coefficient archives | cutoff explicit |
+| CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external archives, dual-integrator mixed-causal coherent coefficients | cutoff explicit / internally benchmarked |
 | EPRL | SU(2) recoupling, cycle-space 15j, normalized radial `B4`, complete four-booster tensors, pinned `sl2cfoam-next` validation | cutoff explicit / production cross-validated |
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
 | Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
@@ -45,6 +45,7 @@ Run the cutoff scan and orientation controls:
 ```bash
 timelike-foam-two-vertex --cutoffs 3 4 5 6 8 10
 timelike-foam-orientation --cutoff 16
+timelike-foam-ch-benchmark --channels 0 1 2 3 4 5
 ```
 
 Run all invariant and regression tests:
@@ -148,16 +149,42 @@ quadrature = CHContinuousQuadrature.gauss_legendre(
 print(section.invariant_residuals())
 ```
 
+A geometric mixed-causal four-simplex coefficient can be evaluated through two
+independently sampled full-integral paths:
+
+```python
+from timelike_foam import (
+    CHIntegrationRegulator,
+    benchmark_ch_coefficient,
+    mixed_causal_reference_boundary,
+)
+
+report = benchmark_ch_coefficient(
+    mixed_causal_reference_boundary(channel=0),
+    CHIntegrationRegulator(rapidity_cutoff=1.0, gauge_fixed_node=0),
+)
+print(report.qmc.value, report.qmc.standard_error)
+print(report.product.value, report.product.standard_error)
+print(report.z_score, report.consistent)
+```
+
+The six-channel values, geometric invariants, exact measure conventions,
+regulator scan, and external-code audit boundary are documented in the
+[mixed-causal CH benchmark](docs/CH_MIXED_CAUSAL_BENCHMARK.md).
+
 ## Scientific boundary
 
 The package now integrates the complete *research stack*, but it does not claim
 to solve the full theory:
 
 - A finite EPRL vertex is not a continuum or refinement limit.
-- The bundled reduced CH coherent source is not a derived physical CH
-  four-simplex coefficient. Full K5 CH tensors and archived coefficients have
-  native interfaces, but their provenance and regulators remain part of the
-  result.
+- The dual-integrator CH benchmark is a full coherent integral for a fixed
+  achronal-plus-heterochronal boundary at an explicit rapidity cutoff. Its
+  current uncertainties do not resolve a nonzero coefficient or the noncompact
+  tail. It is not a parachronal calculation and not yet a production-code
+  cross-validation.
+- The bundled reduced CH source remains distinct from that benchmark. Full K5
+  tensors and archived coefficients retain provenance and regulators.
 - The matter-first graph field equation is an induced finite model, not a
   derivation of Einstein's equations.
 - The hinge calculations demonstrate holonomy sensitivity and determinant

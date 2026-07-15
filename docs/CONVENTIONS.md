@@ -22,6 +22,22 @@
 - CH continuous area normalization: `A=gamma sqrt(s^2+1/4)` unless supplied.
 - Continuous Plancherel density: `s tanh(pi s)` for parity 0 and
   `s coth(pi s)` for parity 1/2, up to the stated overall convention.
+- The mixed-causal CH coherent benchmark follows the homogeneous-function
+  doubled labels `(n,rho)=(2j,2*gamma*j)`, equivalent to package labels
+  `(rho,k)=(gamma*j,j)`, and action `D(g)F(z)=F(g^T z)`. It uses normalized
+  `CP1` measure `omega/pi` and source-normalized factors
+  `sqrt(2j+1)` for SU(2) and `sqrt(2j-1)` for discrete SU(1,1).
+- CH benchmark faces use canonical K5 order `(a,b)` with `a<b` and kernel
+  `conjugate(Psi_a) Psi_b`. A comparison using the reverse convention must
+  conjugate its coefficient before applying the numerical ledger.
+- Its `SL(2,C)` convention is minimal KAK sampling with normalized SU(2),
+  normalized left `U(1)` quotient, `g=u diag(exp(r/2),exp(-r/2))v`, and radial
+  measure `sinh(r)^2 dr` through an explicit cutoff. The geometric reference
+  fixes timelike node `0` and has four heterochronal spins `j=1` plus achronal
+  spins `j=2,3`.
+- `pole_epsilon` is a disclosed floating-point floor, not a new physical CH
+  prescription. It is applied only if a same-sheet discrete-state denominator
+  falls below the floor.
 - Four-dimensional Regge curvature lives on triangle hinges.
 - Regge action: `S=sum_h A_h epsilon_h/(8 pi G)`.
 - Graph Dirac hopping: `D_ab=U_ab/2`, `D_ba=-U_ab^-1/2`, `D_aa=iM`.
@@ -43,3 +59,5 @@ and all cutoffs match.
 
 See [the production cross-validation ledger](SL2CFOAM_CROSS_VALIDATION.md) for
 the exact K5 spin order and the five node-dependent recoupling maps.
+See [the mixed-causal CH ledger](CH_MIXED_CAUSAL_BENCHMARK.md) before comparing
+CH coherent coefficients or interpreting a zero/nonzero result.

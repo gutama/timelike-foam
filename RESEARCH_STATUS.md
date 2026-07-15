@@ -42,6 +42,10 @@
 - CH K5 tensors and coefficient archives retain backend and regulator metadata.
 - The reduced coherent CH source retains coherent-state tail diagnostics and
   cutoff scans.
+- A nondegenerate geometric four-simplex with one timelike and four spacelike
+  tetrahedra supplies quantized `j={1,2,3}` boundary data for full coherent CH
+  integration. Two independent numerical paths agree within reported errors in
+  all six sheet channels; the immutable run retains exact conventions and seeds.
 
 ## Tier C: model-dependent constructions
 
@@ -55,8 +59,13 @@
 
 ## Open research gates
 
-- Independently benchmark full Conrady-Hnybida coefficients for mixed causal
-  four-simplex boundary data.
+- Resolve the noncompact rapidity tail and gauge-fixed-node stability of the
+  mixed-causal CH coefficient beyond the present `R=1` reference.
+- Cross-validate mixed-causal full CH coefficients against a convention-exact
+  independent production implementation; the pinned public critical-point code
+  does not calculate nonperturbative coefficients.
+- Extend the full-integral benchmark from achronal/heterochronal interfaces to
+  orthochronal and distributional continuous-series parachronal faces.
 - Derive CH node tensors from the regulated `SL(2,C)` group integral rather than
   treating them as supplied finite tensors.
 - Perform simultaneous internal representation/intertwiner sums across the
