@@ -15,7 +15,7 @@ construction, or an open research target.
 
 | Layer | Native implementation | Status |
 | --- | --- | --- |
-| Geometry | `Cl(1,3)`, `SL(2,C) -> SO+(1,3)`, tetrads, simple area blades, Lorentz holonomy logarithms, simplex reconstruction, shape matching | exact finite algebra |
+| Geometry | `Cl(1,3)`, `SL(2,C) -> SO+(1,3)`, tetrads, simple area blades, Lorentz holonomy logarithms, generic signed-length simplex-pair reconstruction, complete shared-tetrahedron shape matching | exact finite algebra |
 | CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external coefficient archives | cutoff explicit |
 | EPRL | SU(2) recoupling, cycle-space 15j, normalized radial `B4`, complete four-booster tensors, pinned `sl2cfoam-next` validation | cutoff explicit / production cross-validated |
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
@@ -64,8 +64,36 @@ result = calculate_research_stack(
 
 print(result.gluing.total_amplitude)
 print(result.coupled_action.total_euclidean)
+print(result.geometry.shape_matching.matches)
 print(result.same_complex)
 ```
+
+Generic Lorentzian four-simplices can be reconstructed independently from their
+ten signed squared edge lengths and admitted to the two-vertex carrier only
+after all shared metrics match:
+
+```python
+from timelike_foam import (
+    SimplicialTwoVertexComplex,
+    calculate_research_stack,
+    edge_squared_data,
+)
+
+carrier = SimplicialTwoVertexComplex()
+left_edges = edge_squared_data(carrier.left_simplex, left_coordinates)
+right_edges = edge_squared_data(carrier.right_simplex, right_coordinates)
+geometry = carrier.reconstruct_geometry(left_edges, right_edges)
+result = calculate_research_stack(geometry=geometry)
+
+print(geometry.left.simplex.four_volume)
+print(geometry.right.simplex.four_volume)
+print(geometry.shape_matching.triangle_metric_constraints)  # 12
+print(geometry.shape_matching.independent_edge_constraints)  # 6
+print(geometry.alignment.opposite_sides)
+```
+
+The precise Gram-signature, generic-boundary, alignment, and claim boundaries
+are documented in [Lorentzian reconstruction](docs/LORENTZIAN_RECONSTRUCTION.md).
 
 The EPRL engine gauge-fixes one redundant Lorentz integration and therefore
 uses four, not five, booster factors:

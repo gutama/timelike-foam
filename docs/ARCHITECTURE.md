@@ -13,12 +13,14 @@ SimplicialTwoVertexComplex
 
 ## Modules
 
-- `complex.py`: canonical pair of four-simplices sharing `(1,2,3,4)` and its
-  vertices, edges, triangles, tetrahedra, boundary, and cycle rank.
+- `complex.py`: canonical pair of four-simplices sharing `(1,2,3,4)`, its
+  vertices, edges, triangles, tetrahedra, boundary and cycle rank, plus the
+  carrier-bound geometry-reconstruction entry point.
 - `lorentz.py`: NumPy `Cl(1,3)`, `SL(2,C)` transport, versors, area blades,
   holonomies, and the `R=exp(-Omega/2)` curvature convention.
-- `reconstruction.py`: embedded Lorentzian simplices, areas, facet normals,
-  dihedral classification, spinor fluxes, closure, and shape matching.
+- `reconstruction.py`: signed-length Lorentzian Gram reconstruction, generic
+  boundary validation, all-four-triangle shape matching, shared-facet Poincare
+  alignment, embedded areas/normals/dihedrals, spinor fluxes, and closure.
 - `representations.py` and `ch.py`: discrete and continuous SU(1,1) sections,
   Plancherel quadrature, K5 CH node tensors, and coefficient archives.
 - `recoupling.py` and `eprl.py`: SU(2) invariants, 15j, principal-series boosts,

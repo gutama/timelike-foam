@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import combinations
+from typing import TYPE_CHECKING, Mapping
 
 from .conventions import BoundaryRole, OrientationData
 from .geometry import SharedTimelikeTetrahedron
+
+if TYPE_CHECKING:
+    from .reconstruction import GluedLorentzianSimplexPair
 
 
 @dataclass(frozen=True)
@@ -100,3 +104,31 @@ class SimplicialTwoVertexComplex:
         """Cycle rank of the connected matter 1-skeleton."""
 
         return len(self.edges) - len(self.vertices) + 1
+
+    def reconstruct_geometry(
+        self,
+        left_edge_squares: Mapping[tuple[int, int], float],
+        right_edge_squares: Mapping[tuple[int, int], float],
+        *,
+        left_orientation: int = 1,
+        right_orientation: int = -1,
+        tolerance: float = 1e-9,
+        relative_tolerance: float = 1e-9,
+        require_generic_boundary: bool = True,
+    ) -> "GluedLorentzianSimplexPair":
+        """Reconstruct this carrier and impose its full internal-face metric."""
+
+        from .reconstruction import reconstruct_glued_lorentzian_simplices
+
+        return reconstruct_glued_lorentzian_simplices(
+            self.left_simplex,
+            self.right_simplex,
+            self.shared_tetrahedron,
+            left_edge_squares,
+            right_edge_squares,
+            left_orientation=left_orientation,
+            right_orientation=right_orientation,
+            tolerance=tolerance,
+            relative_tolerance=relative_tolerance,
+            require_generic_boundary=require_generic_boundary,
+        )

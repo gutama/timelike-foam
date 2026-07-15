@@ -25,6 +25,17 @@
 - Four-dimensional Regge curvature lives on triangle hinges.
 - Regge action: `S=sum_h A_h epsilon_h/(8 pi G)`.
 - Graph Dirac hopping: `D_ab=U_ab/2`, `D_ba=-U_ab^-1/2`, `D_aa=iM`.
+- Lorentzian length reconstruction uses signed edge squares
+  `s_ab=(x_b-x_a)^2` and accepts a four-simplex only when its edge Gram matrix
+  has inertia `(1,3,0)` in signature `(+---)`.
+- The default simplicial orientations are `+1` for `(0,1,2,3,4)` and `-1` for
+  `(1,2,3,4,5)`. Frame alignment places the two apexes on opposite sides of
+  the shared timelike tetrahedron and reports, rather than hides, whether the
+  alignment is proper and orthochronous.
+- Shared-tetrahedron shape matching means equality of the induced metric on
+  each of its four labelled triangles: twelve displayed edge-square conditions
+  with six independent shared-edge conditions. Failure is a hard error in the
+  reconstructed two-vertex geometry.
 
 Do not compare numerical amplitudes until face/edge weights, boundary
 orientations, gauge-fixed node, representation normalization, radial measure,

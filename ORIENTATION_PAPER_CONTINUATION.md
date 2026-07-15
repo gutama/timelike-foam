@@ -63,7 +63,9 @@ CH group integral.
 ## New supporting stack through version 0.4
 
 - `lorentz.py` and `reconstruction.py` can reconstruct and invariant-check the
-  shared Lorentzian geometry.
+  shared Lorentzian geometry. The signed-length path now reconstructs generic,
+  non-null four-simplices on both sides, imposes all four shared-triangle
+  metrics, and Poincare-aligns the accepted pair with opposite apex sides.
 - `eprl.py` and `sl2cfoam.py` supply complete gauge-fixed four-booster tensors
   for the spacelike EPRL sector, cross-validated against a pinned production
   `sl2cfoam-next` build after exact recoupling-tree translation.
@@ -71,3 +73,7 @@ CH group integral.
 - `matter_graph.py`, `curvature.py`, and `backreaction.py` provide the determinant
   and hinge controls needed to test whether an orientation observable survives
   matter and curvature insertions.
+
+This closes the classical Regge length-geometry gate. It does not yet derive
+those edge lengths from mixed-sector CH stationary boundary data, so it does not
+close the full dynamical branch-selection gate stated above.

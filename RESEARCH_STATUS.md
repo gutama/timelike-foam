@@ -8,6 +8,12 @@
   sandwich give the same proper orthochronous Lorentz matrix.
 - Tetrad area blades are simple; Lorentz transformations preserve their scalar
   invariants.
+- Ten signed squared edge lengths reconstruct a generic Lorentzian four-simplex
+  exactly up to Poincare gauge and the selected parity branch when the edge Gram
+  inertia is `(1,3,0)`. Null boundary subsimplices are rejected by default.
+- A reconstructed two-simplex pair imposes all four shared-triangle metrics,
+  checks the six independent shared edges, and aligns the common timelike
+  tetrahedron with opposite apex sides.
 - General simple and loxodromic bivector exponentials/logarithms reconstruct one
   another on the validated principal branch.
 - SU(2) recoupling obeys half-integer admissibility. The cycle-space 15j equals
@@ -55,8 +61,8 @@
   treating them as supplied finite tensors.
 - Perform simultaneous internal representation/intertwiner sums across the
   two-vertex complex with convergence diagnostics.
-- Reconstruct generic, nondegenerate Lorentzian four-simplices on both sides and
-  impose all shared-triangle shape-matching constraints.
+- Derive the matched signed-length geometry from stationary CH/EPRL boundary
+  bivectors and intertwiners rather than supplying Regge edge data directly.
 - Derive a simplicial Dirac operator, measure, and torsion coupling from the same
   discrete tetrad/connection data, not only the shared combinatorial carrier.
 - Establish refinement/coarse-graining behavior. No continuum, anomaly,

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added spectral reconstruction of generic nondegenerate Lorentzian
+  four-simplices from ten signed squared edge lengths.
+- Added hard shape matching for all four triangles of the shared timelike
+  tetrahedron, with twelve triangle-metric and six independent-edge diagnostics.
+- Added Poincare frame alignment with invariant, side-of-facet, and orientation
+  diagnostics, and integrated the reconstructed pair into the research stack.
+
 ## 0.4.0 - 2026-07-15
 
 - Matched EPRL booster Haar normalization and Speziale phases to a pinned

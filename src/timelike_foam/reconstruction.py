@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations
 from typing import Mapping, Sequence
 
@@ -10,6 +10,104 @@ import numpy as np
 
 from .conventions import EvidenceTier, FaceCausalType
 from .lorentz import MINKOWSKI_METRIC, bivector_from_vectors, simplicity_invariant_ray
+
+
+Edge = tuple[int, int]
+
+
+def _canonical_edge(left: int, right: int) -> Edge:
+    if left == right:
+        raise ValueError("an edge requires two distinct vertex labels")
+    return (left, right) if left < right else (right, left)
+
+
+def edge_squared_data(
+    labels: Sequence[int], coordinates: Sequence[Sequence[float]]
+) -> dict[Edge, float]:
+    """Return all labelled squared edge lengths of an embedded simplex.
+
+    Signed squared lengths are retained: positive values are timelike, negative
+    values are spacelike, and no Euclidean absolute-value convention is used.
+    """
+
+    labels = tuple(labels)
+    coordinates = np.asarray(coordinates, dtype=float)
+    if coordinates.shape != (len(labels), 4):
+        raise ValueError("coordinates must have shape (number of labels,4)")
+    if len(set(labels)) != len(labels):
+        raise ValueError("vertex labels must be distinct")
+    points = dict(zip(labels, coordinates, strict=True))
+    return {
+        _canonical_edge(left, right): minkowski_dot(
+            points[right] - points[left], points[right] - points[left]
+        )
+        for left, right in combinations(labels, 2)
+    }
+
+
+def _normalized_edge_data(
+    labels: Sequence[int], edge_squares: Mapping[Edge, float]
+) -> dict[Edge, float]:
+    labels = tuple(labels)
+    expected = {_canonical_edge(*edge) for edge in combinations(labels, 2)}
+    normalized: dict[Edge, float] = {}
+    for raw_edge, raw_value in edge_squares.items():
+        if len(raw_edge) != 2:
+            raise ValueError("edge keys must contain exactly two vertex labels")
+        edge = _canonical_edge(*raw_edge)
+        if edge in normalized:
+            raise ValueError(f"duplicate squared length supplied for edge {edge}")
+        value = float(raw_value)
+        if not np.isfinite(value):
+            raise ValueError(f"edge {edge} has a non-finite squared length")
+        normalized[edge] = value
+    missing = expected - set(normalized)
+    extra = set(normalized) - expected
+    if missing or extra:
+        raise ValueError(
+            f"edge data must contain exactly the simplex edges; missing={sorted(missing)}, "
+            f"extra={sorted(extra)}"
+        )
+    return normalized
+
+
+def _edge_gram(labels: Sequence[int], edge_squares: Mapping[Edge, float]) -> np.ndarray:
+    labels = tuple(labels)
+    base = labels[0]
+    others = labels[1:]
+
+    def squared(left: int, right: int) -> float:
+        return 0.0 if left == right else edge_squares[_canonical_edge(left, right)]
+
+    return np.array(
+        [
+            [
+                0.5
+                * (
+                    squared(base, left)
+                    + squared(base, right)
+                    - squared(left, right)
+                )
+                for right in others
+            ]
+            for left in others
+        ],
+        dtype=float,
+    )
+
+
+def _matrix_inertia(
+    matrix: np.ndarray, tolerance: float
+) -> tuple[int, int, int, tuple[float, ...]]:
+    eigenvalues = np.linalg.eigvalsh(np.asarray(matrix, dtype=float))
+    scale = float(np.max(np.abs(eigenvalues)))
+    if scale == 0.0:
+        scale = 1.0
+    threshold = tolerance * scale
+    positive = int(np.count_nonzero(eigenvalues > threshold))
+    negative = int(np.count_nonzero(eigenvalues < -threshold))
+    zero = len(eigenvalues) - positive - negative
+    return positive, negative, zero, tuple(float(value) for value in eigenvalues)
 
 
 def minkowski_dot(left: Sequence[float], right: Sequence[float]) -> float:
@@ -61,10 +159,11 @@ class LorentzianSimplex:
         coordinates = np.asarray(self.coordinates, dtype=float)
         if coordinates.shape != (5, 4):
             raise ValueError("a four-simplex requires coordinates with shape (5,4)")
-        if len(set(self.labels)) != 5:
-            raise ValueError("simplex labels must be distinct")
+        if len(self.labels) != 5 or len(set(self.labels)) != 5:
+            raise ValueError("a four-simplex requires five distinct labels")
         edge_matrix = coordinates[1:] - coordinates[0]
-        if abs(np.linalg.det(edge_matrix)) < 1e-12:
+        singular_values = np.linalg.svd(edge_matrix, compute_uv=False)
+        if singular_values[-1] <= 1e-12 * singular_values[0]:
             raise ValueError("the four-simplex coordinates are degenerate")
         object.__setattr__(self, "coordinates", coordinates)
 
@@ -94,6 +193,37 @@ class LorentzianSimplex:
     def edge_squared(self, left: int, right: int) -> float:
         edge = self.point(right) - self.point(left)
         return minkowski_dot(edge, edge)
+
+    @property
+    def edge_squares(self) -> dict[Edge, float]:
+        return {
+            _canonical_edge(*edge): self.edge_squared(*edge)
+            for edge in combinations(self.labels, 2)
+        }
+
+    def facet_gram(self, facet: Sequence[int]) -> np.ndarray:
+        facet = tuple(facet)
+        if len(facet) != 4 or len(set(facet)) != 4:
+            raise ValueError("a tetrahedral facet needs four distinct labels")
+        if not set(facet).issubset(self.labels):
+            raise ValueError("facet labels must belong to the simplex")
+        points = np.vstack([self.point(label) for label in facet])
+        edges = points[1:] - points[0]
+        return edges @ MINKOWSKI_METRIC @ edges.T
+
+    def facet_causal_character(
+        self, facet: Sequence[int], tolerance: float = 1e-12
+    ) -> str:
+        positive, negative, zero, _ = _matrix_inertia(
+            self.facet_gram(facet), tolerance
+        )
+        if zero:
+            return "null"
+        if (positive, negative) == (1, 2):
+            return "timelike"
+        if (positive, negative) == (0, 3):
+            return "spacelike"
+        raise ValueError("facet Gram matrix has an invalid Lorentzian inertia")
 
     def triangle(self, labels: Sequence[int]) -> TriangleGeometry:
         triangle = tuple(labels)
@@ -178,11 +308,137 @@ class LorentzianSimplex:
 
 
 @dataclass(frozen=True)
+class SimplexReconstructionResult:
+    """A Lorentzian realization and invariant reconstruction diagnostics."""
+
+    simplex: LorentzianSimplex
+    edge_gram_eigenvalues: tuple[float, float, float, float]
+    edge_gram_determinant: float
+    volume_gram_residual: float
+    max_edge_square_residual: float
+    minimum_abs_triangle_gram_determinant: float
+    minimum_abs_facet_gram_determinant: float
+    generic_boundary: bool
+    evidence: EvidenceTier = EvidenceTier.EXACT
+
+    @property
+    def inertia(self) -> tuple[int, int, int]:
+        values = np.asarray(self.edge_gram_eigenvalues)
+        return (
+            int(np.count_nonzero(values > 0.0)),
+            int(np.count_nonzero(values < 0.0)),
+            int(np.count_nonzero(values == 0.0)),
+        )
+
+
+def reconstruct_lorentzian_simplex(
+    labels: Sequence[int],
+    edge_squares: Mapping[Edge, float],
+    *,
+    orientation: int = 1,
+    tolerance: float = 1e-10,
+    require_generic_boundary: bool = True,
+) -> SimplexReconstructionResult:
+    """Reconstruct a labelled four-simplex from ten signed edge squares.
+
+    The edge Gram matrix must have inertia ``(+---)``. Its spectral
+    factorization fixes a Poincare gauge; ``orientation`` selects the remaining
+    parity branch. A generic boundary additionally excludes null triangles and
+    null tetrahedral facets, which are lower-dimensional degeneracies.
+    """
+
+    labels = tuple(labels)
+    if len(labels) != 5 or len(set(labels)) != 5:
+        raise ValueError("reconstruction requires five distinct simplex labels")
+    if orientation not in (-1, 1):
+        raise ValueError("simplex orientation must be +/-1")
+    if tolerance <= 0:
+        raise ValueError("reconstruction tolerance must be positive")
+
+    normalized = _normalized_edge_data(labels, edge_squares)
+    gram = _edge_gram(labels, normalized)
+    positive, negative, zero, eigenvalue_tuple = _matrix_inertia(gram, tolerance)
+    if (positive, negative, zero) != (1, 3, 0):
+        raise ValueError(
+            "edge data do not define a nondegenerate Lorentzian four-simplex: "
+            f"Gram inertia is ({positive},{negative},{zero}), expected (1,3,0)"
+        )
+
+    eigenvalues, eigenvectors = np.linalg.eigh(gram)
+    positive_index = int(np.flatnonzero(eigenvalues > 0.0)[0])
+    negative_indices = [int(index) for index in np.flatnonzero(eigenvalues < 0.0)]
+    order = [positive_index, *negative_indices]
+    edge_matrix = eigenvectors[:, order] @ np.diag(
+        np.sqrt(np.abs(eigenvalues[order]))
+    )
+    if np.sign(np.linalg.det(edge_matrix)) != orientation:
+        edge_matrix[:, -1] *= -1.0
+
+    coordinates = np.vstack([np.zeros(4), edge_matrix])
+    simplex = LorentzianSimplex(labels, coordinates)
+    residuals = [
+        abs(simplex.edge_squared(*edge) - value)
+        for edge, value in normalized.items()
+    ]
+    edge_scale = max(abs(value) for value in normalized.values())
+    if edge_scale == 0.0:
+        edge_scale = 1.0
+    max_edge_residual = float(max(residuals, default=0.0))
+    if max_edge_residual > 20.0 * tolerance * edge_scale:
+        raise RuntimeError(
+            "spectral Lorentzian reconstruction failed its edge invariant"
+        )
+
+    triangle_determinants = tuple(
+        simplex.triangle(triangle).gram_determinant
+        for triangle in combinations(labels, 3)
+    )
+    facet_determinants = tuple(
+        float(np.linalg.det(simplex.facet_gram(facet)))
+        for facet in combinations(labels, 4)
+    )
+    triangle_threshold = tolerance * edge_scale**2
+    facet_threshold = tolerance * edge_scale**3
+    generic_boundary = bool(
+        all(abs(value) > triangle_threshold for value in triangle_determinants)
+        and all(abs(value) > facet_threshold for value in facet_determinants)
+    )
+    if require_generic_boundary and not generic_boundary:
+        raise ValueError(
+            "the four-simplex is four-dimensionally nondegenerate but has a null "
+            "triangle or tetrahedral boundary facet"
+        )
+
+    gram_determinant = float(np.linalg.det(gram))
+    return SimplexReconstructionResult(
+        simplex=simplex,
+        edge_gram_eigenvalues=eigenvalue_tuple,  # type: ignore[arg-type]
+        edge_gram_determinant=gram_determinant,
+        volume_gram_residual=abs(
+            gram_determinant + (24.0 * simplex.four_volume) ** 2
+        ),
+        max_edge_square_residual=max_edge_residual,
+        minimum_abs_triangle_gram_determinant=float(
+            min(abs(value) for value in triangle_determinants)
+        ),
+        minimum_abs_facet_gram_determinant=float(
+            min(abs(value) for value in facet_determinants)
+        ),
+        generic_boundary=generic_boundary,
+    )
+
+
+@dataclass(frozen=True)
 class ShapeMatchingResult:
     triangle: tuple[int, int, int]
     left_edge_squares: tuple[float, float, float]
     right_edge_squares: tuple[float, float, float]
+    left_intrinsic_gram: tuple[float, float, float]
+    right_intrinsic_gram: tuple[float, float, float]
+    constraint_residuals: tuple[float, float, float]
     max_residual: float
+    max_normalized_residual: float
+    area_residual: float
     matches: bool
     evidence: EvidenceTier = EvidenceTier.EXACT
 
@@ -192,18 +448,370 @@ def compare_shared_triangle_shape(
     right: LorentzianSimplex,
     triangle: Sequence[int],
     tolerance: float = 1e-9,
+    relative_tolerance: float = 1e-9,
 ) -> ShapeMatchingResult:
     triangle = tuple(triangle)
+    if len(triangle) != 3 or len(set(triangle)) != 3:
+        raise ValueError("a shared triangle requires three distinct labels")
+    if tolerance < 0 or relative_tolerance < 0:
+        raise ValueError("shape-matching tolerances must be nonnegative")
     edge_labels = tuple(combinations(triangle, 2))
     left_squares = tuple(left.edge_squared(*edge) for edge in edge_labels)
     right_squares = tuple(right.edge_squared(*edge) for edge in edge_labels)
-    residual = max(abs(a - b) for a, b in zip(left_squares, right_squares, strict=True))
+    residuals = tuple(
+        abs(a - b) for a, b in zip(left_squares, right_squares, strict=True)
+    )
+    thresholds = tuple(
+        tolerance + relative_tolerance * max(abs(a), abs(b))
+        for a, b in zip(left_squares, right_squares, strict=True)
+    )
+    normalized = tuple(
+        residual / threshold if threshold > 0.0 else float(residual > 0.0)
+        for residual, threshold in zip(residuals, thresholds, strict=True)
+    )
+
+    def intrinsic_gram(
+        squares: tuple[float, float, float]
+    ) -> tuple[float, float, float]:
+        first, second, opposite = squares
+        return (first, 0.5 * (first + second - opposite), second)
+
+    left_triangle = left.triangle(triangle)
+    right_triangle = right.triangle(triangle)
     return ShapeMatchingResult(
         triangle=triangle,
         left_edge_squares=left_squares,
         right_edge_squares=right_squares,
-        max_residual=float(residual),
-        matches=bool(residual <= tolerance),
+        left_intrinsic_gram=intrinsic_gram(left_squares),
+        right_intrinsic_gram=intrinsic_gram(right_squares),
+        constraint_residuals=residuals,
+        max_residual=float(max(residuals)),
+        max_normalized_residual=float(max(normalized)),
+        area_residual=abs(left_triangle.area - right_triangle.area),
+        matches=bool(all(value <= 1.0 for value in normalized)),
+    )
+
+
+@dataclass(frozen=True)
+class EdgeShapeConstraint:
+    edge: Edge
+    left_squared_length: float
+    right_squared_length: float
+    residual: float
+    threshold: float
+    matches: bool
+
+
+@dataclass(frozen=True)
+class SharedTetrahedronShapeMatchingResult:
+    """All four triangle metrics on a labelled shared tetrahedron."""
+
+    tetrahedron: tuple[int, int, int, int]
+    triangles: tuple[
+        ShapeMatchingResult,
+        ShapeMatchingResult,
+        ShapeMatchingResult,
+        ShapeMatchingResult,
+    ]
+    independent_edges: tuple[
+        EdgeShapeConstraint,
+        EdgeShapeConstraint,
+        EdgeShapeConstraint,
+        EdgeShapeConstraint,
+        EdgeShapeConstraint,
+        EdgeShapeConstraint,
+    ]
+    max_residual: float
+    max_normalized_residual: float
+    matches: bool
+    triangle_metric_constraints: int = 12
+    independent_edge_constraints: int = 6
+    evidence: EvidenceTier = EvidenceTier.EXACT
+
+    def require_match(self) -> None:
+        if not self.matches:
+            raise ShapeMatchingError(self)
+
+
+class ShapeMatchingError(ValueError):
+    """Raised when a two-vertex geometry fails a shared metric constraint."""
+
+    def __init__(self, result: SharedTetrahedronShapeMatchingResult) -> None:
+        failed = [
+            constraint.edge
+            for constraint in result.independent_edges
+            if not constraint.matches
+        ]
+        super().__init__(
+            "shared-tetrahedron shape matching failed on edges "
+            f"{failed}; maximum normalized residual={result.max_normalized_residual:.6g}"
+        )
+        self.result = result
+
+
+def compare_shared_tetrahedron_shape(
+    left: LorentzianSimplex,
+    right: LorentzianSimplex,
+    tetrahedron: Sequence[int],
+    tolerance: float = 1e-9,
+    relative_tolerance: float = 1e-9,
+) -> SharedTetrahedronShapeMatchingResult:
+    """Check all four induced triangle metrics, including six unique edges."""
+
+    tetrahedron = tuple(tetrahedron)
+    if len(tetrahedron) != 4 or len(set(tetrahedron)) != 4:
+        raise ValueError("a shared tetrahedron requires four distinct labels")
+    if not set(tetrahedron).issubset(left.labels) or not set(tetrahedron).issubset(
+        right.labels
+    ):
+        raise ValueError("shared tetrahedron labels must occur in both simplices")
+
+    triangles = tuple(
+        compare_shared_triangle_shape(
+            left,
+            right,
+            triangle,
+            tolerance=tolerance,
+            relative_tolerance=relative_tolerance,
+        )
+        for triangle in combinations(tetrahedron, 3)
+    )
+    edge_constraints = []
+    for edge in combinations(tetrahedron, 2):
+        canonical = _canonical_edge(*edge)
+        left_value = left.edge_squared(*edge)
+        right_value = right.edge_squared(*edge)
+        residual = abs(left_value - right_value)
+        threshold = tolerance + relative_tolerance * max(
+            abs(left_value), abs(right_value)
+        )
+        edge_constraints.append(
+            EdgeShapeConstraint(
+                edge=canonical,
+                left_squared_length=left_value,
+                right_squared_length=right_value,
+                residual=float(residual),
+                threshold=float(threshold),
+                matches=bool(residual <= threshold),
+            )
+        )
+    normalized = tuple(
+        constraint.residual / constraint.threshold
+        if constraint.threshold > 0.0
+        else float(constraint.residual > 0.0)
+        for constraint in edge_constraints
+    )
+    return SharedTetrahedronShapeMatchingResult(
+        tetrahedron=tetrahedron,
+        triangles=triangles,  # type: ignore[arg-type]
+        independent_edges=tuple(edge_constraints),  # type: ignore[arg-type]
+        max_residual=float(
+            max(constraint.residual for constraint in edge_constraints)
+        ),
+        max_normalized_residual=float(max(normalized)),
+        matches=bool(
+            all(triangle.matches for triangle in triangles)
+            and all(constraint.matches for constraint in edge_constraints)
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class SharedTetrahedronAlignment:
+    lorentz_matrix: np.ndarray
+    translation: np.ndarray
+    normal_sign: int
+    determinant: float
+    metric_residual: float
+    shared_vertex_residual: float
+    shared_triangle_bivector_residual: float
+    left_apex_side: float
+    right_apex_side: float
+    opposite_sides: bool
+    orthochronous: bool
+    evidence: EvidenceTier = EvidenceTier.EXACT
+
+
+@dataclass(frozen=True)
+class GluedLorentzianSimplexPair:
+    left: SimplexReconstructionResult
+    right: SimplexReconstructionResult
+    shared_tetrahedron: tuple[int, int, int, int]
+    shape_matching: SharedTetrahedronShapeMatchingResult
+    alignment: SharedTetrahedronAlignment
+    evidence: EvidenceTier = EvidenceTier.EXACT
+
+
+def _align_right_simplex(
+    left: LorentzianSimplex,
+    right: LorentzianSimplex,
+    shared: tuple[int, int, int, int],
+    *,
+    opposite_sides: bool,
+) -> tuple[LorentzianSimplex, SharedTetrahedronAlignment]:
+    anchor = shared[0]
+    left_anchor = left.point(anchor)
+    right_anchor = right.point(anchor)
+    left_tangents = [left.point(label) - left_anchor for label in shared[1:]]
+    right_tangents = [right.point(label) - right_anchor for label in shared[1:]]
+    left_normal = left.facet_normal(shared, outward=False)
+    right_normal = right.facet_normal(shared, outward=False)
+    source_frame = np.column_stack([*right_tangents, right_normal])
+    left_apex = next(label for label in left.labels if label not in shared)
+    right_apex = next(label for label in right.labels if label not in shared)
+    normal_square = minkowski_dot(left_normal, left_normal)
+    left_side = (
+        minkowski_dot(left_normal, left.point(left_apex) - left_anchor)
+        / normal_square
+    )
+
+    candidates = []
+    for normal_sign in (1, -1):
+        target_frame = np.column_stack(
+            [*left_tangents, normal_sign * left_normal]
+        )
+        lorentz_matrix = target_frame @ np.linalg.inv(source_frame)
+        translation = left_anchor - lorentz_matrix @ right_anchor
+        coordinates = (lorentz_matrix @ right.coordinates.T).T + translation
+        aligned = LorentzianSimplex(right.labels, coordinates)
+        right_side = (
+            minkowski_dot(left_normal, aligned.point(right_apex) - left_anchor)
+            / normal_square
+        )
+        is_opposite = bool(left_side * right_side < 0.0)
+        candidates.append(
+            (
+                normal_sign,
+                lorentz_matrix,
+                translation,
+                aligned,
+                right_side,
+                is_opposite,
+            )
+        )
+    selected = next(
+        candidate for candidate in candidates if candidate[-1] == opposite_sides
+    )
+    (
+        normal_sign,
+        lorentz_matrix,
+        translation,
+        aligned,
+        right_side,
+        is_opposite,
+    ) = selected
+    shared_residual = max(
+        float(np.linalg.norm(left.point(label) - aligned.point(label)))
+        for label in shared
+    )
+    metric_residual = float(
+        np.linalg.norm(
+            lorentz_matrix.T @ MINKOWSKI_METRIC @ lorentz_matrix
+            - MINKOWSKI_METRIC
+        )
+    )
+    bivector_residual = max(
+        float(
+            np.linalg.norm(
+                left.triangle(triangle).bivector
+                - aligned.triangle(triangle).bivector
+            )
+        )
+        for triangle in combinations(shared, 3)
+    )
+    return aligned, SharedTetrahedronAlignment(
+        lorentz_matrix=lorentz_matrix,
+        translation=translation,
+        normal_sign=normal_sign,
+        determinant=float(np.linalg.det(lorentz_matrix)),
+        metric_residual=metric_residual,
+        shared_vertex_residual=shared_residual,
+        shared_triangle_bivector_residual=bivector_residual,
+        left_apex_side=float(left_side),
+        right_apex_side=float(right_side),
+        opposite_sides=is_opposite,
+        orthochronous=bool(lorentz_matrix[0, 0] > 0.0),
+    )
+
+
+def reconstruct_glued_lorentzian_simplices(
+    left_labels: Sequence[int],
+    right_labels: Sequence[int],
+    shared_tetrahedron: Sequence[int],
+    left_edge_squares: Mapping[Edge, float],
+    right_edge_squares: Mapping[Edge, float],
+    *,
+    left_orientation: int = 1,
+    right_orientation: int = -1,
+    tolerance: float = 1e-9,
+    relative_tolerance: float = 1e-9,
+    require_generic_boundary: bool = True,
+    require_shared_timelike: bool = True,
+) -> GluedLorentzianSimplexPair:
+    """Reconstruct, constrain, and glue both Lorentzian four-simplices.
+
+    Shape matching is imposed before any frame alignment. Failure of even one
+    of the four triangle metrics raises ``ShapeMatchingError``. The accepted
+    right simplex is then Poincare-aligned so the shared vertices coincide and
+    the two apexes lie on opposite sides of the timelike tetrahedron.
+    """
+
+    left_labels = tuple(left_labels)
+    right_labels = tuple(right_labels)
+    shared = tuple(shared_tetrahedron)
+    if len(shared) != 4 or len(set(shared)) != 4:
+        raise ValueError("a gluing interface requires four distinct shared labels")
+    if set(left_labels) & set(right_labels) != set(shared):
+        raise ValueError(
+            "the two four-simplices must intersect exactly in the declared "
+            "shared tetrahedron"
+        )
+    left_result = reconstruct_lorentzian_simplex(
+        left_labels,
+        left_edge_squares,
+        orientation=left_orientation,
+        tolerance=tolerance,
+        require_generic_boundary=require_generic_boundary,
+    )
+    right_result = reconstruct_lorentzian_simplex(
+        right_labels,
+        right_edge_squares,
+        orientation=right_orientation,
+        tolerance=tolerance,
+        require_generic_boundary=require_generic_boundary,
+    )
+    shape_matching = compare_shared_tetrahedron_shape(
+        left_result.simplex,
+        right_result.simplex,
+        shared,
+        tolerance=tolerance,
+        relative_tolerance=relative_tolerance,
+    )
+    shape_matching.require_match()
+
+    if require_shared_timelike:
+        causal_types = (
+            left_result.simplex.facet_causal_character(shared, tolerance),
+            right_result.simplex.facet_causal_character(shared, tolerance),
+        )
+        if causal_types != ("timelike", "timelike"):
+            raise ValueError(
+                "the common tetrahedron must be timelike on both reconstructed "
+                f"simplices, got {causal_types}"
+            )
+
+    aligned_right, alignment = _align_right_simplex(
+        left_result.simplex,
+        right_result.simplex,
+        shared,  # type: ignore[arg-type]
+        opposite_sides=True,
+    )
+    return GluedLorentzianSimplexPair(
+        left=left_result,
+        right=replace(right_result, simplex=aligned_right),
+        shared_tetrahedron=shared,  # type: ignore[arg-type]
+        shape_matching=shape_matching,
+        alignment=alignment,
     )
 
 
@@ -302,4 +910,3 @@ def shared_coordinate_map(
             raise ValueError(f"shape mismatch at shared vertex {label}")
         merged[label] = point
     return merged
-

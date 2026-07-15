@@ -3,6 +3,10 @@
 ## Matter-first dynamics (2606.0064)
 
 - `lorentz.py`: `SL(2,C)`/spacetime-algebra transport and bivector logarithms.
+- `reconstruction.py`: signed-length Lorentzian Gram reconstruction on both
+  four-simplices, complete shared-tetrahedron metric matching, and frame
+  alignment. See `LORENTZIAN_RECONSTRUCTION.md` for the classical/dynamical
+  transfer boundary.
 - `matter_graph.py`: graph Dirac determinant, cycle holonomies, propagator current,
   and induced stationarity equation.
 - Evidence boundary: induced finite model; no Einstein continuum claim.

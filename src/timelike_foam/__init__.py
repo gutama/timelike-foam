@@ -83,12 +83,27 @@ from .backreaction import (
     coupled_effective_action,
 )
 from .reconstruction import (
+    EdgeShapeConstraint,
+    GluedLorentzianSimplexPair,
     LorentzianSimplex,
     ShapeMatchingResult,
+    ShapeMatchingError,
+    SharedTetrahedronAlignment,
+    SharedTetrahedronShapeMatchingResult,
+    SimplexReconstructionResult,
+    compare_shared_tetrahedron_shape,
     compare_shared_triangle_shape,
+    edge_squared_data,
     eprl_bivector_from_spinor,
+    reconstruct_glued_lorentzian_simplices,
+    reconstruct_lorentzian_simplex,
 )
-from .stack import ResearchStackConfig, ResearchStackResult, calculate_research_stack
+from .stack import (
+    ResearchStackConfig,
+    ResearchStackResult,
+    calculate_research_stack,
+    reference_two_vertex_geometry,
+)
 from .vertex import (
     BranchResolvedCHVertexSource,
     CoherentCHVertexSource,
@@ -167,11 +182,22 @@ __all__ = [
     "TwoHingeBackreaction",
     "compare_two_hinge_backreaction",
     "coupled_effective_action",
+    "EdgeShapeConstraint",
+    "GluedLorentzianSimplexPair",
     "LorentzianSimplex",
     "ShapeMatchingResult",
+    "ShapeMatchingError",
+    "SharedTetrahedronAlignment",
+    "SharedTetrahedronShapeMatchingResult",
+    "SimplexReconstructionResult",
+    "compare_shared_tetrahedron_shape",
     "compare_shared_triangle_shape",
+    "edge_squared_data",
     "eprl_bivector_from_spinor",
+    "reconstruct_glued_lorentzian_simplices",
+    "reconstruct_lorentzian_simplex",
     "ResearchStackConfig",
     "ResearchStackResult",
     "calculate_research_stack",
+    "reference_two_vertex_geometry",
 ]

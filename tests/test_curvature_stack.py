@@ -10,7 +10,11 @@ from timelike_foam.curvature import (
     spin_holonomy,
     spin_holonomy_obstruction,
 )
-from timelike_foam.stack import ResearchStackConfig, calculate_research_stack
+from timelike_foam.stack import (
+    ResearchStackConfig,
+    calculate_research_stack,
+    reference_two_vertex_geometry,
+)
 
 
 class CurvatureStackTests(unittest.TestCase):
@@ -39,10 +43,20 @@ class CurvatureStackTests(unittest.TestCase):
         self.assertGreater(abs(result.shared_interaction), 1e-5)
 
     def test_end_to_end_stack_uses_one_complex(self):
-        result = calculate_research_stack(ResearchStackConfig(cutoff=3))
+        geometry = reference_two_vertex_geometry()
+        result = calculate_research_stack(
+            ResearchStackConfig(cutoff=3), geometry=geometry
+        )
+        self.assertIs(result.geometry, geometry)
         self.assertTrue(result.same_complex)
         self.assertEqual(result.matter_graph_betti_1, result.fundamental_holonomies)
         self.assertLess(result.lorentz_metric_residual, 1e-12)
+        self.assertTrue(result.geometry.shape_matching.matches)
+        self.assertEqual(
+            result.geometry.shape_matching.triangle_metric_constraints, 12
+        )
+        self.assertTrue(result.geometry.alignment.opposite_sides)
+        self.assertLess(result.geometry.alignment.metric_residual, 1e-12)
         self.assertTrue(np.isfinite(result.gluing.total_amplitude))
 
 
