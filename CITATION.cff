@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it and the backend-specific paper supplying your amplitudes."
+title: "timelike-foam: a finite-complex Lorentzian spin-foam research stack"
+type: software
+authors:
+  - family-names: Utama
+    given-names: Ginanjar
+version: 0.3.0
+date-released: 2026-07-15
+license: MIT
+keywords:
+  - loop quantum gravity
+  - spin foams
+  - EPRL
+  - Conrady-Hnybida
+  - Regge calculus
+  - fermion determinant

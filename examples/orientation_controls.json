@@ -1,0 +1,124 @@
+{
+  "model": {
+    "cutoff": 16,
+    "k": 1.5,
+    "gamma": 1.2,
+    "shared_tetrahedron": "timelike",
+    "face_sectors": [
+      "D+",
+      "D-",
+      "D+",
+      "D-"
+    ],
+    "branch_order": [
+      1,
+      -1
+    ],
+    "vertex_backend": "branch-resolved-reduced-ch-source"
+  },
+  "boundary_antipode": {
+    "map_category": "antiunitary-boundary-antipode",
+    "permutation": [
+      1,
+      0,
+      3,
+      2
+    ],
+    "sheet_exchange": "D+ <-> D-",
+    "antiunitary_branch_action": "S_alpha -> -S_alpha",
+    "maximum_branch_amplitude_change": 1.2056849809031762,
+    "amplitudes": [
+      [
+        {
+          "real": -0.08989765456069482,
+          "imag": -0.6948724001762375,
+          "absolute": 0.7006634290600582
+        },
+        {
+          "real": 0.8097545826339914,
+          "imag": -0.04088895882327076,
+          "absolute": 0.8107862795153854
+        }
+      ],
+      [
+        {
+          "real": 0.8129946109659416,
+          "imag": 0.03663851678861302,
+          "absolute": 0.8138197702023048
+        },
+        {
+          "real": -0.10930888790204213,
+          "imag": 0.7982825627436683,
+          "absolute": 0.8057316445039129
+        }
+      ]
+    ]
+  },
+  "branch_gluing": {
+    "compatibility_convention": "same global simplex branch",
+    "amplitudes": [
+      [
+        {
+          "real": 0.8279758195907492,
+          "imag": -0.04664297744219004,
+          "absolute": 0.8292885656824441
+        },
+        {
+          "real": -0.11020092480669963,
+          "imag": -0.7588685200170339,
+          "absolute": 0.7668283213999697
+        }
+      ],
+      [
+        {
+          "real": -0.09693304638377331,
+          "imag": 0.7586265440075417,
+          "absolute": 0.7647942525634364
+        },
+        {
+          "real": 0.8218448512143532,
+          "imag": 0.032365473689605906,
+          "absolute": 0.8224819045758363
+        }
+      ]
+    ],
+    "normalized_overlaps": [
+      [
+        0.9999728046528978,
+        0.928411353994754
+      ],
+      [
+        0.9260143879915701,
+        0.9999061919800052
+      ]
+    ],
+    "compatible_incompatible_magnitude_contrast": 0.06007394814743727
+  },
+  "coordinate_inversion_null": {
+    "map_category": "integrated-coordinate-reparametrization",
+    "algebraic_max_residual": 8.040546420808009e-15,
+    "integral_difference": 5.205353770481905e-18,
+    "forward_integral": {
+      "real": 0.014489561592544926,
+      "imag": -1.1098663399114425e-19,
+      "absolute": 0.014489561592544926
+    },
+    "inverted_integral": {
+      "real": 0.014489561592544931,
+      "imag": 0.0,
+      "absolute": 0.014489561592544931
+    },
+    "inversion_closed_base_samples": 256
+  },
+  "coefficient_benchmark": {
+    "dense_vs_factorized_max_residual": 1.3877787807814457e-17,
+    "external_reference_used": null,
+    "external_max_residual": null
+  },
+  "scope": {
+    "full_CH_vertex": false,
+    "continuous_series": false,
+    "internal_face_sums": false,
+    "claim": "orientation controls for a reduced CH shared-boundary source"
+  }
+}

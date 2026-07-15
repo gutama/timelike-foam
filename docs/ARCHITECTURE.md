@@ -1,0 +1,50 @@
+# Architecture
+
+The package is organized around one transfer chain:
+
+```text
+SimplicialTwoVertexComplex
+  |-- LorentzianSimplex / tetrads / area blades
+  |-- CH and EPRL boundary representations
+  |-- two-vertex inverse-Gram gluing
+  |-- primal 1-skeleton graph Dirac determinant
+  `-- triangle hinges / deficits / Regge action
+```
+
+## Modules
+
+- `complex.py`: canonical pair of four-simplices sharing `(1,2,3,4)` and its
+  vertices, edges, triangles, tetrahedra, boundary, and cycle rank.
+- `lorentz.py`: NumPy `Cl(1,3)`, `SL(2,C)` transport, versors, area blades,
+  holonomies, and the `R=exp(-Omega/2)` curvature convention.
+- `reconstruction.py`: embedded Lorentzian simplices, areas, facet normals,
+  dihedral classification, spinor fluxes, closure, and shape matching.
+- `representations.py` and `ch.py`: discrete and continuous SU(1,1) sections,
+  Plancherel quadrature, K5 CH node tensors, and coefficient archives.
+- `recoupling.py` and `eprl.py`: SU(2) invariants, 15j, principal-series boosts,
+  `B4`, and the gauge-fixed finite EPRL vertex.
+- `intertwiners.py`, `vertex.py`, and `gluing.py`: shared timelike-tetrahedron
+  state space and basis-independent two-vertex contraction.
+- `matter_graph.py`: gauge-covariant graph Dirac operator, determinant, cycle
+  gauge fixing, currents, and the induced field equation.
+- `curvature.py` and `backreaction.py`: Regge deficits, spin lifts, hinge links,
+  determinant correlations, and coupled effective actions.
+- `stack.py`: a small end-to-end workflow proving that these layers can consume
+  the same combinatorial carrier.
+
+## Backend seams
+
+`VertexSourceBackend` returns shared-boundary coefficient vectors. Current
+implementations include the reduced coherent source, complete finite K5 CH tensor
+networks, and versioned external CH coefficient archives. Replacing a backend does
+not change gluing, matter insertion, or orientation logic.
+
+## Scaling boundaries
+
+- A timelike intertwiner ambient state scales as `cutoff^4`; use small cutoffs for
+  dense diagnostics and factorized paths for scans.
+- The cycle-space 15j sums six magnetic variables instead of ten.
+- The principal-series boost is diagonalized in tridiagonal fixed-`m` blocks.
+- Full bulk `l` sums remain exponential. Use `free_edges` and report all cutoffs.
+- A generic K5 tensor contraction has high treewidth; bond dimensions must remain
+  explicit in publications and benchmarks.

@@ -1,0 +1,142 @@
+# timelike-foam
+
+`timelike-foam` is a finite-complex research framework for two spin-foam
+vertices glued through a shared timelike tetrahedron. Geometry, Lorentzian
+EPRL/Conrady-Hnybida representation data, graph fermions, Regge hinges, and
+orientation controls live in one Python package and share one combinatorial
+two-complex.
+
+The repository is designed for reproducible research, not for hiding open
+physics behind a single function called “the full amplitude.” Every result is
+tagged as an exact finite identity, a controlled truncation, a model-dependent
+construction, or an open research target.
+
+## What is integrated
+
+| Layer | Native implementation | Status |
+| --- | --- | --- |
+| Geometry | `Cl(1,3)`, `SL(2,C) -> SO+(1,3)`, tetrads, simple area blades, Lorentz holonomy logarithms, simplex reconstruction, shape matching | exact finite algebra |
+| CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external coefficient archives | cutoff explicit |
+| EPRL | SU(2) recoupling, cycle-space 15j, principal-series generators, radial `B4`, gauge-fixed four-booster vertex | cutoff explicit |
+| Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
+| Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
+| Orientation | typed boundary roles, antipode, branch matrix, Haar-inversion null control | exact finite / controlled source |
+
+## Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+```
+
+Python 3.11 or later is required. Runtime dependencies are NumPy and SciPy.
+
+## Quick start
+
+Run the integrated two-vertex workflow:
+
+```bash
+timelike-foam-stack --cutoff 4 --deficit 0.2 --mass 0.7
+```
+
+Run the cutoff scan and orientation controls:
+
+```bash
+timelike-foam-two-vertex --cutoffs 3 4 5 6 8 10
+timelike-foam-orientation --cutoff 16
+```
+
+Run all invariant and regression tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Python API
+
+```python
+from timelike_foam import ResearchStackConfig, calculate_research_stack
+
+result = calculate_research_stack(
+    ResearchStackConfig(cutoff=4, deficit=0.2, fermion_mass=0.7)
+)
+
+print(result.gluing.total_amplitude)
+print(result.coupled_action.total_euclidean)
+print(result.same_complex)
+```
+
+The EPRL engine gauge-fixes one redundant Lorentz integration and therefore
+uses four, not five, booster factors:
+
+```python
+from timelike_foam.eprl import compute_eprl_vertex
+from timelike_foam.recoupling import K5_EDGES, K5_NODES
+
+spins = {edge: 0.5 for edge in K5_EDGES}
+intertwiners = {node: 0.0 for node in K5_NODES}
+
+vertex = compute_eprl_vertex(
+    spins,
+    intertwiners,
+    gamma=0.4,
+    l_cut=0,
+    j_max=3.5,
+    radial_cutoff=0.8,
+    quadrature_points=24,
+)
+print(vertex.amplitude, vertex.boosted_nodes)
+```
+
+CH continuous sectors are explicit finite sections with a separately reported
+Plancherel quadrature:
+
+```python
+from timelike_foam.ch import CHContinuousQuadrature, finite_ch_section
+from timelike_foam.geometry import CHFaceLabel
+
+face = CHFaceLabel.continuous(s=0.7, gamma=1.2, parity=0.5)
+section = finite_ch_section(face, cutoff=8)
+quadrature = CHContinuousQuadrature.gauss_legendre(
+    s_max=4.0, points=32, parity=0.5
+)
+print(section.invariant_residuals())
+```
+
+## Scientific boundary
+
+The package now integrates the complete *research stack*, but it does not claim
+to solve the full theory:
+
+- A finite EPRL vertex is not a continuum or refinement limit.
+- The bundled reduced CH coherent source is not a derived physical CH
+  four-simplex coefficient. Full K5 CH tensors and archived coefficients have
+  native interfaces, but their provenance and regulators remain part of the
+  result.
+- The matter-first graph field equation is an induced finite model, not a
+  derivation of Einstein's equations.
+- The hinge calculations demonstrate holonomy sensitivity and determinant
+  correlations on finite complexes; they do not derive the spin-foam measure.
+- A tetrad area blade, Holst momentum, representation generator, and curvature
+  bivector are distinct typed objects.
+
+See [Research status](RESEARCH_STATUS.md),
+[Architecture](docs/ARCHITECTURE.md), [Conventions](docs/CONVENTIONS.md), and
+the [Evidence ledger](docs/EVIDENCE_LEDGER.md) before using numerical results in
+a paper.
+
+## Repository setup
+
+The project includes GitHub Actions CI, citation metadata, contribution guidance,
+and an MIT license. After creating an empty GitHub repository, connect and publish:
+
+```bash
+git remote add origin git@github.com:YOUR_ACCOUNT/timelike-foam.git
+git push -u origin main
+```
+
+## Citation
+
+Use `CITATION.cff` and cite the specific paper or numerical backend that supplies
+the coefficients used in a calculation.

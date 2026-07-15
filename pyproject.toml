@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "timelike-foam"
+version = "0.3.0"
+description = "Finite-complex Lorentzian spin-foam research stack with timelike gluing, EPRL/CH, matter, and Regge curvature"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.scripts]
+timelike-foam-two-vertex = "timelike_foam.experiment:main"
+timelike-foam-orientation = "timelike_foam.orientation_experiment:main"
+timelike-foam-stack = "timelike_foam.cli_stack:main"
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "pytest>=8", "ruff>=0.6"]
+
+
+[tool.setuptools.package-data]
+timelike_foam = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

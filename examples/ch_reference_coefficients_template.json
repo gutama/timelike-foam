@@ -1,0 +1,12 @@
+{
+  "schema": "timelike-foam-reference-v1",
+  "backend": "replace-with-independent-ch-implementation-name",
+  "records": [
+    {
+      "cutoff": 8,
+      "real": [0.0, 0.0],
+      "imag": [0.0, 0.0],
+      "note": "Template only: replace zeros with independently computed covariant coefficients."
+    }
+  ]
+}

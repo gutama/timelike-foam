@@ -1,0 +1,18 @@
+# Evidence ledger
+
+| Claim | Formulation | Tier | Decisive validation |
+| --- | --- | --- | --- |
+| `SL(2,C)` transport is Lorentzian | exact group representation | A | metric, determinant, time orientation, matrix-versor agreement |
+| Tetrad areas are simple blades | classical discrete geometry | A | grade-four part of `B^2` vanishes |
+| Timelike gluing is basis independent | finite boundary Hilbert-space algebra | A | arbitrary invertible channel change |
+| SU(2) recoupling is correct | EPRL boundary kinematics | A | admissibility and fast/brute 15j equality |
+| Principal-series generator section is valid internally | Lorentzian EPRL | B | Lorentz algebra and two Casimirs away from cutoff |
+| EPRL vertex uses four boosters | gauge-fixed fixed-complex amplitude | B | one fixed node, four boosted nodes, six free bulk faces |
+| Continuous CH sector is represented | SU(1,1) finite section | B | algebra/Casimir interior and Plancherel quadrature metadata |
+| Supplied CH tensors define a vertex coefficient | finite tensor network | B | K5 contraction and independent einsum equality |
+| Graph determinant is gauge invariant | finite Grassmann model | A | block-similarity covariance |
+| Matter induces a field equation | matter-first proposal | C | determinant derivative/current equality and numerical residual |
+| Curvature opens a hinge-link spectral gap | finite hinge model | C | holonomy obstruction and singular-value scan |
+| Shared hinges interact through matter | finite graph model | C | connected determinant nonzero; disconnected control zero |
+| Orientation preference is physical | covariant spin foam | open | survives antipode, branch sum, Haar null, and external CH coefficients |
+| Continuum GR emerges | refinement limit | open | controlled refinement/coarse graining and observables |

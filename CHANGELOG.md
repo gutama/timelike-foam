@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.3.0 - 2026-07-15
+
+- Added NumPy `Cl(1,3)` and independently validated `SL(2,C)` Lorentz transport.
+- Added Lorentzian simplex reconstruction, twistor fluxes, closure, and shape checks.
+- Added continuous CH sections, Plancherel quadrature, K5 tensors, and archives.
+- Added SU(2) recoupling, principal-series boosters, and a four-booster EPRL vertex.
+- Added graph fermion determinants, cycle currents, and the induced field equation.
+- Added Regge hinges, hinge-link spectra, two-hinge backreaction, and coupled actions.
+- Added the end-to-end shared-complex CLI, 43-test suite, CI, and repository metadata.
+
+## 0.2.0
+
+- Added orientation branches, antipode controls, Haar-inversion null experiment,
+  coefficient benchmarks, and cutoff extrapolation.
+
+## 0.1.0
+
+- Initial two-vertex timelike-tetrahedron gluing kernel.

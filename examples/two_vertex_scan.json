@@ -1,0 +1,116 @@
+{
+  "model": {
+    "shared_tetrahedron": "timelike",
+    "face_sectors": [
+      "D+",
+      "D-",
+      "D+",
+      "D-"
+    ],
+    "k": 1.5,
+    "gamma": 1.2,
+    "mismatch": 0.025,
+    "vertex_backend": "reduced-ch-coherent-source"
+  },
+  "records": [
+    {
+      "cutoff": 8,
+      "real": 0.01216789127365474,
+      "imag": -0.00010308753795924678,
+      "absolute": 0.012168327949556818,
+      "renormalized_real": 0.7787450415139033,
+      "renormalized_imag": -0.006597602429391794,
+      "renormalized_absolute": 0.7787729887716364,
+      "normalized_overlap": 0.9999924882390857,
+      "max_left_tail_probability": 7.55776552452403e-11,
+      "max_right_tail_probability": 5.454469098609138e-10,
+      "gram_condition_number": 1.2857142857142858
+    },
+    {
+      "cutoff": 10,
+      "real": 0.007955481515771448,
+      "imag": -6.732385472096576e-05,
+      "absolute": 0.007955766377238315,
+      "renormalized_real": 0.7955481515771449,
+      "renormalized_imag": -0.006732385472096576,
+      "renormalized_absolute": 0.7955766377238316,
+      "normalized_overlap": 0.9999928430982362,
+      "max_left_tail_probability": 1.2789769243681803e-13,
+      "max_right_tail_probability": 1.5196732761069143e-12,
+      "gram_condition_number": 1.222222222222222
+    },
+    {
+      "cutoff": 12,
+      "real": 0.005605615505828832,
+      "imag": -4.7403911572783085e-05,
+      "absolute": 0.0056058159379363355,
+      "renormalized_real": 0.8072086328393518,
+      "renormalized_imag": -0.006826163266480764,
+      "renormalized_absolute": 0.8072374950628323,
+      "normalized_overlap": 0.9999930697604902,
+      "max_left_tail_probability": 2.220446049250313e-16,
+      "max_right_tail_probability": 3.9968028886505635e-15,
+      "gram_condition_number": 1.181818181818182
+    },
+    {
+      "cutoff": 16,
+      "real": 0.0032122194173344514,
+      "imag": -2.71407118673034e-05,
+      "absolute": 0.0032123340740559886,
+      "renormalized_real": 0.8223281708376196,
+      "renormalized_imag": -0.0069480222380296705,
+      "renormalized_absolute": 0.8223575229583331,
+      "normalized_overlap": 0.9999933426243249,
+      "max_left_tail_probability": 1.1102230246251565e-16,
+      "max_right_tail_probability": 1.1102230246251565e-16,
+      "gram_condition_number": 1.1333333333333335
+    },
+    {
+      "cutoff": 20,
+      "real": 0.00207925742323898,
+      "imag": -1.7559285285510356e-05,
+      "absolute": 0.0020793315658148752,
+      "renormalized_real": 0.8317029692955921,
+      "renormalized_imag": -0.007023714114204143,
+      "renormalized_absolute": 0.8317326263259501,
+      "normalized_overlap": 0.9999935010328387,
+      "max_left_tail_probability": 1.1102230246251565e-16,
+      "max_right_tail_probability": 1.1102230246251565e-16,
+      "gram_condition_number": 1.1052631578947372
+    },
+    {
+      "cutoff": 24,
+      "real": 0.0014550067574035756,
+      "imag": -1.2283484691170064e-05,
+      "absolute": 0.0014550586064094552,
+      "renormalized_real": 0.8380838922644596,
+      "renormalized_imag": -0.007075287182113957,
+      "renormalized_absolute": 0.8381137572918462,
+      "normalized_overlap": 0.9999936045149247,
+      "max_left_tail_probability": 1.1102230246251565e-16,
+      "max_right_tail_probability": 1.1102230246251565e-16,
+      "gram_condition_number": 1.08695652173913
+    },
+    {
+      "cutoff": 32,
+      "real": 0.0008263786437443272,
+      "imag": -6.973670364665704e-06,
+      "absolute": 0.0008264080680360452,
+      "renormalized_real": 0.846211731194191,
+      "renormalized_imag": -0.007141038453417681,
+      "renormalized_absolute": 0.8462418616689102,
+      "normalized_overlap": 0.9999937315497196,
+      "max_left_tail_probability": 1.1102230246251565e-16,
+      "max_right_tail_probability": 1.1102230246251565e-16,
+      "gram_condition_number": 1.064516129032258
+    }
+  ],
+  "extrapolation": {
+    "real": 0.8715489851040356,
+    "imag": -0.0073463968703136465,
+    "absolute": 0.871579946409307,
+    "systematic_difference": 0.002240374451411919,
+    "points_used": 5,
+    "model": "quadratic in inverse cutoff"
+  }
+}

@@ -1,0 +1,61 @@
+# Research status
+
+## Tier A: exact finite identities
+
+- The shared tetrahedron has explicit incoming/outgoing boundary roles and an
+  inverse-Gram resolution of identity.
+- `SL(2,C)` Hermitian-matrix transport and the independent `Cl(1,3)` versor
+  sandwich give the same proper orthochronous Lorentz matrix.
+- Tetrad area blades are simple; Lorentz transformations preserve their scalar
+  invariants.
+- General simple and loxodromic bivector exponentials/logarithms reconstruct one
+  another on the validated principal branch.
+- SU(2) recoupling obeys half-integer admissibility. The cycle-space 15j equals
+  the independent ten-index contraction at tested spins.
+- Finite graph Grassmann integration gives `Z=det(D)`; the graph Dirac operator
+  is gauge covariant and its determinant is gauge invariant.
+- Disconnected matter graphs factorize exactly.
+- The K5 tensor contraction agrees with an independent einsum path.
+- The elliptic spin-holonomy obstruction is
+  `det(I-U_spin)=16 sin(deficit/4)^4` in the stated Dirac convention.
+
+## Tier B: controlled truncations
+
+- `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
+  away from their cutoff boundaries.
+- `C_s^epsilon` is a symmetric finite section with explicit boundary defects,
+  parity, Plancherel density, `s_max`, and quadrature order.
+- The Lorentzian EPRL engine truncates the principal-series spin tower, radial
+  integral, quadrature, and bulk `l` sums.
+- One Lorentz integration is gauge-fixed, giving four `B4` boosters. Bulk labels
+  incident to that node are pinned as required by this decomposition.
+- CH K5 tensors and coefficient archives retain backend and regulator metadata.
+- The reduced coherent CH source retains coherent-state tail diagnostics and
+  cutoff scans.
+
+## Tier C: model-dependent constructions
+
+- The graph determinant field equation is induced from `-log|det(D)|` on a fixed
+  combinatorial carrier.
+- Regge action plus graph determinant is a finite-complex effective model.
+- Hinge-link spectral gaps and shared-hinge determinant interactions demonstrate
+  a mechanism, not a derived continuum matter action.
+- The classical invariant ray associated with `K=gamma L` is a bridge to the
+  bivector plane; it is not the weak quantum simplicity condition itself.
+
+## Open research gates
+
+- Independently benchmark full Conrady-Hnybida coefficients for mixed causal
+  four-simplex boundary data.
+- Cross-validate EPRL boosters and complete low-spin vertices against an external
+  production code such as `sl2cfoam-next`, with exactly matched conventions.
+- Derive CH node tensors from the regulated `SL(2,C)` group integral rather than
+  treating them as supplied finite tensors.
+- Perform simultaneous internal representation/intertwiner sums across the
+  two-vertex complex with convergence diagnostics.
+- Reconstruct generic, nondegenerate Lorentzian four-simplices on both sides and
+  impose all shared-triangle shape-matching constraints.
+- Derive a simplicial Dirac operator, measure, and torsion coupling from the same
+  discrete tetrad/connection data, not only the shared combinatorial carrier.
+- Establish refinement/coarse-graining behavior. No continuum, anomaly,
+  renormalization, or phenomenological claim is made by this package.
