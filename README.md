@@ -132,7 +132,7 @@ The project includes GitHub Actions CI, citation metadata, contribution guidance
 and an MIT license. After creating an empty GitHub repository, connect and publish:
 
 ```bash
-git remote add origin git@github.com:YOUR_ACCOUNT/timelike-foam.git
+git remote add origin https://github.com/gutama/timelike-foam.git
 git push -u origin main
 ```
 

@@ -8,6 +8,7 @@ authors:
 version: 0.3.0
 date-released: 2026-07-15
 license: MIT
+repository-code: "https://github.com/gutama/timelike-foam"
 keywords:
   - loop quantum gravity
   - spin foams

@@ -18,6 +18,10 @@ timelike-foam-stack = "timelike_foam.cli_stack:main"
 [project.optional-dependencies]
 dev = ["build>=1.2", "pytest>=8", "ruff>=0.6"]
 
+[project.urls]
+Repository = "https://github.com/gutama/timelike-foam"
+Issues = "https://github.com/gutama/timelike-foam/issues"
+
 
 [tool.setuptools.package-data]
 timelike_foam = ["py.typed"]
