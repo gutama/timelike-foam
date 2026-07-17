@@ -13,6 +13,8 @@
 | Continuous CH sector is represented | SU(1,1) finite section | B | algebra/Casimir interior and Plancherel quadrature metadata |
 | Supplied CH tensors define a vertex coefficient | finite tensor network | B | K5 contraction and independent einsum equality |
 | Regulated mixed-causal CH coherent coefficients are internally reproducible | gauge-fixed fixed-boundary CH vertex | B | nondegenerate quantized geometry, weighted closure, source normalization, six-channel QMC/product agreement with errors, digest-protected run |
+| Internal representations and shared intertwiners are summed together | fixed two-vertex EPRL / paired-CH complex | B | four-grid shell completeness, arbitrary invertible basis change, direct inverse-Gram CH equality, complete EPRL shared channels, L1 and regulator ledgers |
+| Physical mixed-causal two-vertex sum is regulator independent | generic CH two-complex | open | four independent face labels, normalized full-vertex channel tensors, stable representation and noncompact regulator removal |
 | Mixed-causal CH coefficient tail and external implementation agree | noncompact CH dynamics | open | stable rapidity removal, gauge-fixing independence, and convention-exact third-party full coefficients |
 | Parachronal CH coefficients are numerically controlled | continuous SU(1,1) boundary sector | open | distributional state normalization, branch prescription, and converged full vertex |
 | Graph determinant is gauge invariant | finite Grassmann model | A | block-similarity covariance |

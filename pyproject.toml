@@ -15,6 +15,7 @@ timelike-foam-two-vertex = "timelike_foam.experiment:main"
 timelike-foam-orientation = "timelike_foam.orientation_experiment:main"
 timelike-foam-stack = "timelike_foam.cli_stack:main"
 timelike-foam-ch-benchmark = "timelike_foam.ch_benchmark:main"
+timelike-foam-internal-sum = "timelike_foam.internal_sum:main"
 
 [project.optional-dependencies]
 dev = ["build>=1.2", "pytest>=8", "ruff>=0.6"]

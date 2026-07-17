@@ -54,13 +54,13 @@ coordinate inversion and exposes all four simplex-branch combinations.
 
 The numerical matrix is produced by a reduced coherent CH boundary source. It is
 not the full Conrady--Hnybida four-simplex amplitude. A physical branch-selection
-claim requires independently computed CH coefficients and the internal
-face/intertwiner sums of the two-vertex foam. Version 0.3 supplies continuous CH
+claim requires independently computed CH coefficient vectors and a jointly
+converged internal face/intertwiner sum. The package supplies continuous CH
 finite sections, Plancherel quadrature, and complete finite K5 tensor contraction,
 but it does not derive the physical mixed-sector node tensors from the regulated
 CH group integral.
 
-## New supporting stack through version 0.4
+## Supporting stack through version 0.4 and the current unreleased work
 
 - `lorentz.py` and `reconstruction.py` can reconstruct and invariant-check the
   shared Lorentzian geometry. The signed-length path now reconstructs generic,
@@ -73,7 +73,32 @@ CH group integral.
 - `matter_graph.py`, `curvature.py`, and `backreaction.py` provide the determinant
   and hinge controls needed to test whether an orientation observable survives
   matter and curvature insertions.
+- `internal_sum.py` now performs the finite two-vertex sum over representation
+  sectors and the complete inverse-Gram shared-intertwiner resolution in one
+  calculation. The EPRL control has four independently varied spins; the
+  timelike CH adapter currently covers the equal-`k` paired-discrete slice.
+
+## Internal-sum diagnostic result
+
+The finite summation mechanics and basis invariance are now implemented, so
+that item is no longer an architectural blocker. The numerical convergence
+gate remains open:
+
+- with the standard reference face power `p=1`, the paired-CH shells through
+  `k=3` still contribute about `0.568` of both the complex partial amplitude
+  and cumulative L1 norm at section cutoff `N=8`;
+- setting `p=0` makes the one-dimensional equal-`k` shell diagnostic pass at
+  `k=12`, but the complete amplitude changes by `0.346` from section cutoff
+  `N=8` to `N=10`;
+- the low-spin EPRL quadrature and principal-spin section stabilize at fixed
+  radial cutoff, while the radial scan and the next four-spin shell do not.
+
+Thus no reference result passes both the representation-shell and backend
+regulator tests. Moreover, the diagonal equal-`k` CH slice does not replace the
+generic four-label mixed-causal sum required by the paper.
 
 This closes the classical Regge length-geometry gate. It does not yet derive
 those edge lengths from mixed-sector CH stationary boundary data, so it does not
-close the full dynamical branch-selection gate stated above.
+close the full dynamical branch-selection gate stated above. See
+[`docs/INTERNAL_SUMS.md`](docs/INTERNAL_SUMS.md) for the exact amplitude,
+conventions, scans, and remaining transfer boundary.

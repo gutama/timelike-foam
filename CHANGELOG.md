@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added simultaneous four-face representation and complete shared-intertwiner
+  sums for two vertices, with four-spin EPRL and paired timelike-CH adapters.
+- Added inverse-Gram channel-term ledgers, nested-shell L1/cancellation/tail
+  diagnostics, Aitken estimates, independent regulator scans, a JSON CLI, and
+  invariant/direct-sum regression tests.
 - Added spectral reconstruction of generic nondegenerate Lorentzian
   four-simplices from ten signed squared edge lengths.
 - Added hard shape matching for all four triangles of the shared timelike

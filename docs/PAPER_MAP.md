@@ -20,6 +20,8 @@
   and phased `B4`, complete four-booster tensors, exact tree changes, and pinned
   production-code validation.
 - `ch.py`: discrete/continuous CH sectors and full K5 tensor contraction.
+- `internal_sum.py`: simultaneous internal-face and shared-intertwiner sums,
+  with separate representation-shell and backend-regulator convergence tests.
 
 ## Matter backreaction on hinges (2606.0077)
 
@@ -39,5 +41,9 @@
 - `benchmark.py` and `ch.py`: reduced-source controls, K5 tensor contraction,
   and external full-CH archives still needed before interpreting a nonzero
   orientation signal in the shared-tetrahedron basis.
+- `internal_sum.py`: closes the finite summation-mechanics gate. Its timelike
+  adapter is still the equal-`k` reduced-source slice, and its reference scans
+  do not pass all regulator tests, so it does not close the dynamical
+  orientation-selection gate.
 - `sl2cfoam.py`: closes the analogous spacelike-EPRL low-spin validation gate;
   it does not substitute for mixed-causal full-CH coefficients.
