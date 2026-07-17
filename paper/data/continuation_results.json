@@ -28,8 +28,8 @@
     "diagnostic_p0_N8": {
       "result": {
         "amplitude": {
-          "imag": -0.001206069381518178,
-          "real": 0.061116807104907384
+          "imag": -0.0012060693815181783,
+          "real": 0.06111680710490739
         },
         "backend": "two-vertex-paired-ch-internal-sum",
         "backend_metadata": {
@@ -90,8 +90,8 @@
           "method": "complex Aitken delta-squared",
           "shells_used": 3,
           "value": {
-            "imag": -0.0012484327845149524,
-            "real": 0.061607082553322964
+            "imag": -0.0012484327845149526,
+            "real": 0.06160708255332297
           }
         },
         "face_amplitude_convention": "product_f (2*k_f-1)^0; shared-edge weight 1; equal-k paired sector",
@@ -106,7 +106,7 @@
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -0.00010308753795924677,
+              "imag": -0.00010308753795924682,
               "real": 0.01216789127365474
             },
             "diagnostics": {
@@ -124,7 +124,7 @@
               1.5,
               1.5
             ],
-            "left_norm": 0.11255047112440163,
+            "left_norm": 0.11255047112440164,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
@@ -230,12 +230,12 @@
             "shell": 3
           },
           {
-            "absolute_term_sum": 0.006427276579862631,
+            "absolute_term_sum": 0.006427276579862633,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -0.00010063360132673131,
-              "real": 0.005044540144382155
+              "imag": -0.00010063360132673107,
+              "real": 0.0050445401443821565
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -258,16 +258,16 @@
               "imag": 0.0,
               "real": 1.0
             },
-            "right_norm": 0.06778292666742547,
+            "right_norm": 0.0677829266674255,
             "shell": 4
           },
           {
-            "absolute_term_sum": 0.005155554129145662,
+            "absolute_term_sum": 0.005155554129145664,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -9.250313250172302e-05,
-              "real": 0.00404820937391631
+              "imag": -9.250313250172325e-05,
+              "real": 0.0040482093739163125
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -284,13 +284,13 @@
               4.0,
               4.0
             ],
-            "left_norm": 0.06713362680262433,
+            "left_norm": 0.06713362680262437,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
               "real": 1.0
             },
-            "right_norm": 0.06031967826805227,
+            "right_norm": 0.060319678268052276,
             "shell": 5
           },
           {
@@ -326,12 +326,12 @@
             "shell": 6
           },
           {
-            "absolute_term_sum": 0.003317533989523635,
+            "absolute_term_sum": 0.003317533989523636,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -7.480753528477414e-05,
-              "real": 0.0026073103820802484
+              "imag": -7.48075352847741e-05,
+              "real": 0.0026073103820802492
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -348,7 +348,7 @@
               5.0,
               5.0
             ],
-            "left_norm": 0.054605237588190185,
+            "left_norm": 0.0546052375881902,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
@@ -358,12 +358,12 @@
             "shell": 7
           },
           {
-            "absolute_term_sum": 0.002661380893040831,
+            "absolute_term_sum": 0.0026613808930408315,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -6.619034239095482e-05,
-              "real": 0.0020925744583089063
+              "imag": -6.619034239095497e-05,
+              "real": 0.0020925744583089067
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -380,7 +380,7 @@
               5.5,
               5.5
             ],
-            "left_norm": 0.049248558493768836,
+            "left_norm": 0.04924855849376885,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
@@ -390,12 +390,12 @@
             "shell": 8
           },
           {
-            "absolute_term_sum": 0.002135074938425897,
+            "absolute_term_sum": 0.002135074938425898,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -5.8083188801295466e-05,
-              "real": 0.001679517477807377
+              "imag": -5.808318880129551e-05,
+              "real": 0.0016795174778073774
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -412,7 +412,7 @@
               6.0,
               6.0
             ],
-            "left_norm": 0.04441818409685982,
+            "left_norm": 0.04441818409685983,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
@@ -454,12 +454,12 @@
             "shell": 10
           },
           {
-            "absolute_term_sum": 0.0013742594228583376,
+            "absolute_term_sum": 0.001374259422858338,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -4.384905685053269e-05,
-              "real": 0.001082026164030737
+              "imag": -4.3849056850532765e-05,
+              "real": 0.0010820261640307374
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -482,7 +482,7 @@
               "imag": 0.0,
               "real": 1.0
             },
-            "right_norm": 0.029973873840485197,
+            "right_norm": 0.02997387384048521,
             "shell": 11
           },
           {
@@ -522,7 +522,7 @@
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -3.2429798193423064e-05,
+              "imag": -3.242979819342302e-05,
               "real": 0.000697191622676187
             },
             "diagnostics": {
@@ -546,16 +546,16 @@
               "imag": 0.0,
               "real": 1.0
             },
-            "right_norm": 0.02374650594708665,
+            "right_norm": 0.023746505947086646,
             "shell": 13
           },
           {
-            "absolute_term_sum": 0.0007098419724679686,
+            "absolute_term_sum": 0.0007098419724679682,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -2.7718842171997268e-05,
-              "real": 0.000559670369213636
+              "imag": -2.771884217199721e-05,
+              "real": 0.0005596703692136356
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -572,13 +572,13 @@
               8.5,
               8.5
             ],
-            "left_norm": 0.026516576169579295,
+            "left_norm": 0.026516576169579285,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
               "real": 1.0
             },
-            "right_norm": 0.0211371366935646,
+            "right_norm": 0.021137136693564595,
             "shell": 14
           },
           {
@@ -650,8 +650,8 @@
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -1.6976397226820818e-05,
-              "real": 0.0002895778260055501
+              "imag": -1.6976397226820808e-05,
+              "real": 0.00028957782600555015
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -678,12 +678,12 @@
             "shell": 17
           },
           {
-            "absolute_term_sum": 0.0002943259273062558,
+            "absolute_term_sum": 0.0002943259273062557,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -1.4338682696883323e-05,
-              "real": 0.00023249169329210833
+              "imag": -1.4338682696883304e-05,
+              "real": 0.0002324916932921083
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -710,12 +710,12 @@
             "shell": 18
           },
           {
-            "absolute_term_sum": 0.00023620205700291495,
+            "absolute_term_sum": 0.00023620205700291506,
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -1.2082716707944192e-05,
-              "real": 0.0001866660320360492
+              "imag": -1.2082716707944283e-05,
+              "real": 0.0001866660320360493
             },
             "diagnostics": {
               "basis_gram_condition_number": 1.2857142857142858,
@@ -732,13 +732,13 @@
               11.0,
               11.0
             ],
-            "left_norm": 0.015837038012912513,
+            "left_norm": 0.015837038012912516,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
               "real": 1.0
             },
-            "right_norm": 0.01181575193228913,
+            "right_norm": 0.011815751932289132,
             "shell": 19
           },
           {
@@ -816,7 +816,7 @@
             "l1_increment_fraction": 1.0,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.00010308753795924677,
+              "imag": -0.00010308753795924682,
               "real": 0.01216789127365474
             },
             "phase_change": 0.0,
@@ -824,7 +824,7 @@
             "shell": 0,
             "shell_absolute_sum": 0.0155302475771981,
             "shell_amplitude": {
-              "imag": -0.00010308753795924677,
+              "imag": -0.00010308753795924682,
               "real": 0.01216789127365474
             },
             "skipped_configurations": 0
@@ -838,10 +838,10 @@
             "l1_increment_fraction": 0.44507014542630086,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0002136265692835447,
+              "imag": -0.00021362656928354475,
               "real": 0.02193110422099776
             },
-            "phase_change": 0.001268602200595083,
+            "phase_change": 0.0012686022005950807,
             "relative_increment": 0.4451839456233602,
             "shell": 1,
             "shell_absolute_sum": 0.012455717584342073,
@@ -860,7 +860,7 @@
             "l1_increment_fraction": 0.2630647715497269,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0003247509558602364,
+              "imag": -0.00032475095586023645,
               "real": 0.029765154681150617
             },
             "phase_change": 0.0011695127421177576,
@@ -882,10 +882,10 @@
             "l1_increment_fraction": 0.17423605549270296,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0004319984425048333,
+              "imag": -0.00043199844250483335,
               "real": 0.036051467816983214
             },
-            "phase_change": 0.0010722440308910323,
+            "phase_change": 0.0010722440308910306,
             "relative_increment": 0.17438337353549466,
             "shell": 3,
             "shell_absolute_sum": 0.008012962041820912,
@@ -896,24 +896,24 @@
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7840955471090931,
+            "cancellation_ratio": 0.784095547109093,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.05241639185891287,
+            "cumulative_absolute_sum": 0.05241639185891288,
             "cumulative_configurations": 5,
-            "l1_increment_fraction": 0.12261959192389048,
+            "l1_increment_fraction": 0.12261959192389049,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0005326320438315646,
+              "imag": -0.0005326320438315644,
               "real": 0.041096007961365366
             },
-            "phase_change": 0.0009776984892085185,
-            "relative_increment": 0.12276423783556453,
+            "phase_change": 0.0009776984892085107,
+            "relative_increment": 0.12276423783556457,
             "shell": 4,
-            "shell_absolute_sum": 0.006427276579862631,
+            "shell_absolute_sum": 0.006427276579862633,
             "shell_amplitude": {
-              "imag": -0.00010063360132673131,
-              "real": 0.005044540144382155
+              "imag": -0.00010063360132673107,
+              "real": 0.0050445401443821565
             },
             "skipped_configurations": 0
           },
@@ -923,19 +923,19 @@
             "configurations": 1,
             "cumulative_absolute_sum": 0.05757194598805854,
             "cumulative_configurations": 6,
-            "l1_increment_fraction": 0.08954976318179374,
+            "l1_increment_fraction": 0.08954976318179378,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0006251351763332876,
+              "imag": -0.0006251351763332877,
               "real": 0.04514421733528168
             },
-            "phase_change": 0.0008866785226867324,
-            "relative_increment": 0.08968763146269819,
+            "phase_change": 0.0008866785226867396,
+            "relative_increment": 0.08968763146269824,
             "shell": 5,
-            "shell_absolute_sum": 0.005155554129145662,
+            "shell_absolute_sum": 0.005155554129145664,
             "shell_amplitude": {
-              "imag": -9.250313250172302e-05,
-              "real": 0.00404820937391631
+              "imag": -9.250313250172325e-05,
+              "real": 0.0040482093739163125
             },
             "skipped_configurations": 0
           },
@@ -943,15 +943,15 @@
             "cancellation_ratio": 0.7843155738178281,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.06170754242382508,
+            "cumulative_absolute_sum": 0.06170754242382509,
             "cumulative_configurations": 7,
-            "l1_increment_fraction": 0.0670193022331385,
+            "l1_increment_fraction": 0.06701930223313848,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0007088384681274555,
-              "real": 0.04839299545258238
+              "imag": -0.0007088384681274556,
+              "real": 0.04839299545258239
             },
-            "phase_change": 0.0007998664244867277,
+            "phase_change": 0.0007998664244867253,
             "relative_increment": 0.06714830573307444,
             "shell": 6,
             "shell_absolute_sum": 0.004135596435766549,
@@ -967,19 +967,19 @@
             "configurations": 1,
             "cumulative_absolute_sum": 0.06502507641334872,
             "cumulative_configurations": 8,
-            "l1_increment_fraction": 0.05101930166809605,
+            "l1_increment_fraction": 0.05101930166809606,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
               "imag": -0.0007836460034122296,
               "real": 0.05100030583466263
             },
-            "phase_change": 0.0007178113700988631,
-            "relative_increment": 0.05113842796256856,
+            "phase_change": 0.000717811370098863,
+            "relative_increment": 0.05113842796256858,
             "shell": 7,
-            "shell_absolute_sum": 0.003317533989523635,
+            "shell_absolute_sum": 0.003317533989523636,
             "shell_amplitude": {
-              "imag": -7.480753528477414e-05,
-              "real": 0.0026073103820802484
+              "imag": -7.48075352847741e-05,
+              "real": 0.0026073103820802492
             },
             "skipped_configurations": 0
           },
@@ -987,43 +987,43 @@
             "cancellation_ratio": 0.7844949117520268,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.06768645730638954,
+            "cumulative_absolute_sum": 0.06768645730638956,
             "cumulative_configurations": 9,
             "l1_increment_fraction": 0.03931925231355843,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0008498363458031845,
-              "real": 0.05309288029297154
+              "imag": -0.0008498363458031846,
+              "real": 0.053092880292971545
             },
-            "phase_change": 0.0006409236496105078,
+            "phase_change": 0.0006409236496105076,
             "relative_increment": 0.03942812797675265,
             "shell": 8,
-            "shell_absolute_sum": 0.002661380893040831,
+            "shell_absolute_sum": 0.0026613808930408315,
             "shell_amplitude": {
-              "imag": -6.619034239095482e-05,
-              "real": 0.0020925744583089063
+              "imag": -6.619034239095497e-05,
+              "real": 0.0020925744583089067
             },
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7845706106915089,
+            "cancellation_ratio": 0.784570610691509,
             "channel_pairs": 4,
             "configurations": 1,
             "cumulative_absolute_sum": 0.06982153224481545,
             "cumulative_configurations": 10,
-            "l1_increment_fraction": 0.030579032997151614,
+            "l1_increment_fraction": 0.030579032997151628,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0009079195346044799,
-              "real": 0.05477239777077891
+              "imag": -0.0009079195346044801,
+              "real": 0.05477239777077892
             },
-            "phase_change": 0.0005694757034915149,
-            "relative_increment": 0.030677691084851258,
+            "phase_change": 0.0005694757034915168,
+            "relative_increment": 0.03067769108485126,
             "shell": 9,
-            "shell_absolute_sum": 0.002135074938425897,
+            "shell_absolute_sum": 0.002135074938425898,
             "shell_amplitude": {
-              "imag": -5.8083188801295466e-05,
-              "real": 0.001679517477807377
+              "imag": -5.808318880129551e-05,
+              "real": 0.0016795174778073774
             },
             "skipped_configurations": 0
           },
@@ -1031,16 +1031,16 @@
             "cancellation_ratio": 0.7846378081486884,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.07153443879891466,
+            "cumulative_absolute_sum": 0.07153443879891468,
             "cumulative_configurations": 11,
-            "l1_increment_fraction": 0.023945201540117603,
+            "l1_increment_fraction": 0.0239452015401176,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0009585357506654065,
-              "real": 0.056120439979587176
+              "imag": -0.0009585357506654067,
+              "real": 0.05612043997958718
             },
-            "phase_change": 0.0005036090641371698,
-            "relative_increment": 0.024033942309894595,
+            "phase_change": 0.0005036090641371717,
+            "relative_increment": 0.024033942309894592,
             "shell": 10,
             "shell_absolute_sum": 0.0017129065540992198,
             "shell_amplitude": {
@@ -1055,36 +1055,36 @@
             "configurations": 1,
             "cumulative_absolute_sum": 0.07290869822177301,
             "cumulative_configurations": 12,
-            "l1_increment_fraction": 0.018849046223238384,
+            "l1_increment_fraction": 0.01884904622323839,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0010023848075159391,
+              "imag": -0.0010023848075159394,
               "real": 0.05720246614361792
             },
-            "phase_change": 0.0004433459939970876,
-            "relative_increment": 0.018928345842750775,
+            "phase_change": 0.00044334599399709133,
+            "relative_increment": 0.01892834584275078,
             "shell": 11,
-            "shell_absolute_sum": 0.0013742594228583376,
+            "shell_absolute_sum": 0.001374259422858338,
             "shell_amplitude": {
-              "imag": -4.384905685053269e-05,
-              "real": 0.001082026164030737
+              "imag": -4.3849056850532765e-05,
+              "real": 0.0010820261640307374
             },
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.784749315306827,
+            "cancellation_ratio": 0.7847493153068269,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.07401129912821433,
+            "cumulative_absolute_sum": 0.07401129912821434,
             "cumulative_configurations": 13,
-            "l1_increment_fraction": 0.014897737499935315,
+            "l1_increment_fraction": 0.014897737499935311,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.001040178275314275,
-              "real": 0.05807100113226057
+              "imag": -0.0010401782753142752,
+              "real": 0.058071001132260575
             },
-            "phase_change": 0.0003886044609561139,
-            "relative_increment": 0.014968184200549994,
+            "phase_change": 0.00038860446095611016,
+            "relative_increment": 0.014968184200549992,
             "shell": 12,
             "shell_absolute_sum": 0.0011026009064413285,
             "shell_amplitude": {
@@ -1094,23 +1094,23 @@
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7847949477543531,
+            "cancellation_ratio": 0.784794947754353,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.07489597182665698,
+            "cumulative_absolute_sum": 0.074895971826657,
             "cumulative_configurations": 14,
-            "l1_increment_fraction": 0.011812019750410423,
+            "l1_increment_fraction": 0.011812019750410421,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.001072608073507698,
-              "real": 0.05876819275493675
+              "imag": -0.0010726080735076983,
+              "real": 0.058768192754936756
             },
-            "phase_change": 0.00033921508891463593,
-            "relative_increment": 0.011874267302514646,
+            "phase_change": 0.0003392150889146359,
+            "relative_increment": 0.011874267302514644,
             "shell": 13,
             "shell_absolute_sum": 0.0008846726984426549,
             "shell_amplitude": {
-              "imag": -3.2429798193423064e-05,
+              "imag": -3.242979819342302e-05,
               "real": 0.000697191622676187
             },
             "skipped_configurations": 0
@@ -1119,38 +1119,38 @@
             "cancellation_ratio": 0.7848346958626433,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.07560581379912495,
+            "cumulative_absolute_sum": 0.07560581379912497,
             "cumulative_configurations": 15,
-            "l1_increment_fraction": 0.009388722067775484,
+            "l1_increment_fraction": 0.009388722067775477,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0011003269156796953,
-              "real": 0.059327863124150386
+              "imag": -0.0011003269156796955,
+              "real": 0.05932786312415039
             },
-            "phase_change": 0.0002949388366841904,
-            "relative_increment": 0.009443455178922379,
+            "phase_change": 0.00029493883668419037,
+            "relative_increment": 0.009443455178922373,
             "shell": 14,
-            "shell_absolute_sum": 0.0007098419724679686,
+            "shell_absolute_sum": 0.0007098419724679682,
             "shell_amplitude": {
-              "imag": -2.7718842171997268e-05,
-              "real": 0.000559670369213636
+              "imag": -2.771884217199721e-05,
+              "real": 0.0005596703692136356
             },
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7848691762838663,
+            "cancellation_ratio": 0.7848691762838662,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.07617539498047737,
+            "cumulative_absolute_sum": 0.07617539498047739,
             "cumulative_configurations": 16,
-            "l1_increment_fraction": 0.007477233055350696,
+            "l1_increment_fraction": 0.007477233055350695,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0011239371674936713,
-              "real": 0.05977715424491541
+              "imag": -0.0011239371674936715,
+              "real": 0.05977715424491542
             },
-            "phase_change": 0.0002554843539958666,
-            "relative_increment": 0.007525141554268889,
+            "phase_change": 0.0002554843539958665,
+            "relative_increment": 0.0075251415542688885,
             "shell": 15,
             "shell_absolute_sum": 0.0005695811813524209,
             "shell_amplitude": {
@@ -1160,7 +1160,7 @@
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7848989715190338,
+            "cancellation_ratio": 0.7848989715190339,
             "channel_pairs": 4,
             "configurations": 1,
             "cumulative_absolute_sum": 0.07663244596547018,
@@ -1168,11 +1168,11 @@
             "l1_increment_fraction": 0.005964196747664103,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.001143985571673169,
-              "real": 0.06013784814765965
+              "imag": -0.0011439855716731692,
+              "real": 0.060137848147659656
             },
-            "phase_change": 0.00022052420162507367,
-            "relative_increment": 0.00600595654991107,
+            "phase_change": 0.00022052420162507728,
+            "relative_increment": 0.006005956549911069,
             "shell": 16,
             "shell_absolute_sum": 0.0004570509849928024,
             "shell_amplitude": {
@@ -1182,7 +1182,7 @@
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7849246246911873,
+            "cancellation_ratio": 0.7849246246911874,
             "channel_pairs": 4,
             "configurations": 1,
             "cumulative_absolute_sum": 0.0769992118158478,
@@ -1190,60 +1190,60 @@
             "l1_increment_fraction": 0.00476324161933995,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0011609619688999898,
-              "real": 0.060427425973665204
+              "imag": -0.00116096196889999,
+              "real": 0.06042742597366521
             },
-            "phase_change": 0.0001897093701109122,
+            "phase_change": 0.00018970937011091575,
             "relative_increment": 0.004799501065624907,
             "shell": 17,
             "shell_absolute_sum": 0.00036676585037761865,
             "shell_amplitude": {
-              "imag": -1.6976397226820818e-05,
-              "real": 0.0002895778260055501
+              "imag": -1.6976397226820808e-05,
+              "real": 0.00028957782600555015
             },
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7849466363944697,
+            "cancellation_ratio": 0.7849466363944696,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.07729353774315405,
+            "cumulative_absolute_sum": 0.07729353774315406,
             "cumulative_configurations": 19,
-            "l1_increment_fraction": 0.003807898252558953,
+            "l1_increment_fraction": 0.0038078982525589517,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
               "imag": -0.0011753006515968732,
-              "real": 0.06065991766695731
+              "real": 0.060659917666957316
             },
-            "phase_change": 0.00016268176284879024,
-            "relative_increment": 0.0038392687450296064,
+            "phase_change": 0.00016268176284878305,
+            "relative_increment": 0.0038392687450296056,
             "shell": 18,
-            "shell_absolute_sum": 0.0002943259273062558,
+            "shell_absolute_sum": 0.0002943259273062557,
             "shell_amplitude": {
-              "imag": -1.4338682696883323e-05,
-              "real": 0.00023249169329210833
+              "imag": -1.4338682696883304e-05,
+              "real": 0.0002324916932921083
             },
             "skipped_configurations": 0
           },
           {
-            "cancellation_ratio": 0.7849654632963641,
+            "cancellation_ratio": 0.7849654632963642,
             "channel_pairs": 4,
             "configurations": 1,
             "cumulative_absolute_sum": 0.07752973980015697,
             "cumulative_configurations": 20,
-            "l1_increment_fraction": 0.003046599377371272,
+            "l1_increment_fraction": 0.003046599377371273,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0011873833683048174,
-              "real": 0.06084658369899336
+              "imag": -0.0011873833683048176,
+              "real": 0.060846583698993366
             },
-            "phase_change": 0.00013908450782919115,
-            "relative_increment": 0.0030736494458968636,
+            "phase_change": 0.00013908450782919467,
+            "relative_increment": 0.003073649445896865,
             "shell": 19,
-            "shell_absolute_sum": 0.00023620205700291495,
+            "shell_absolute_sum": 0.00023620205700291506,
             "shell_amplitude": {
-              "imag": -1.2082716707944192e-05,
-              "real": 0.0001866660320360492
+              "imag": -1.2082716707944283e-05,
+              "real": 0.0001866660320360493
             },
             "skipped_configurations": 0
           },
@@ -1256,10 +1256,10 @@
             "l1_increment_fraction": 0.0024390771761757927,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0011975432801914004,
-              "real": 0.06099646205132958
+              "imag": -0.0011975432801914006,
+              "real": 0.06099646205132959
             },
-            "phase_change": 0.0001185701195680631,
+            "phase_change": 0.00011857011956806664,
             "relative_increment": 0.0024623292509198,
             "shell": 20,
             "shell_absolute_sum": 0.00018956337853142562,
@@ -1273,16 +1273,16 @@
             "cancellation_ratio": 0.7849951709928805,
             "channel_pairs": 4,
             "configurations": 1,
-            "cumulative_absolute_sum": 0.0778714422666288,
+            "cumulative_absolute_sum": 0.07787144226662882,
             "cumulative_configurations": 22,
-            "l1_increment_fraction": 0.001953721203974788,
+            "l1_increment_fraction": 0.0019537212039747874,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.001206069381518178,
-              "real": 0.061116807104907384
+              "imag": -0.0012060693815181783,
+              "real": 0.06111680710490739
             },
-            "phase_change": 0.00010080664708236211,
-            "relative_increment": 0.001973650483584889,
+            "phase_change": 0.00010080664708235854,
+            "relative_increment": 0.0019736504835848887,
             "shell": 21,
             "shell_absolute_sum": 0.0001521390879404112,
             "shell_amplitude": {
@@ -1296,7 +1296,7 @@
         "stable_shells": 2,
         "tail_absolute_estimate": 0.0006184833890985658,
         "tail_ratio_bound": 0.8025763684898122,
-        "tail_relative_estimate": 0.007942364634533192,
+        "tail_relative_estimate": 0.00794236463453319,
         "tail_tolerance": 0.01
       },
       "shells": [
@@ -1333,24 +1333,24 @@
           "shell_absolute_sum": 0.008012962041820912
         },
         {
-          "cancellation_ratio": 0.7840955471090931,
-          "l1_increment_fraction": 0.12261959192389048,
+          "cancellation_ratio": 0.784095547109093,
+          "l1_increment_fraction": 0.12261959192389049,
           "label": 3.5,
-          "relative_increment": 0.12276423783556453,
+          "relative_increment": 0.12276423783556457,
           "shell": 4,
-          "shell_absolute_sum": 0.006427276579862631
+          "shell_absolute_sum": 0.006427276579862633
         },
         {
           "cancellation_ratio": 0.784210862373698,
-          "l1_increment_fraction": 0.08954976318179374,
+          "l1_increment_fraction": 0.08954976318179378,
           "label": 4.0,
-          "relative_increment": 0.08968763146269819,
+          "relative_increment": 0.08968763146269824,
           "shell": 5,
-          "shell_absolute_sum": 0.005155554129145662
+          "shell_absolute_sum": 0.005155554129145664
         },
         {
           "cancellation_ratio": 0.7843155738178281,
-          "l1_increment_fraction": 0.0670193022331385,
+          "l1_increment_fraction": 0.06701930223313848,
           "label": 4.5,
           "relative_increment": 0.06714830573307444,
           "shell": 6,
@@ -1358,11 +1358,11 @@
         },
         {
           "cancellation_ratio": 0.7844100900030914,
-          "l1_increment_fraction": 0.05101930166809605,
+          "l1_increment_fraction": 0.05101930166809606,
           "label": 5.0,
-          "relative_increment": 0.05113842796256856,
+          "relative_increment": 0.05113842796256858,
           "shell": 7,
-          "shell_absolute_sum": 0.003317533989523635
+          "shell_absolute_sum": 0.003317533989523636
         },
         {
           "cancellation_ratio": 0.7844949117520268,
@@ -1370,74 +1370,74 @@
           "label": 5.5,
           "relative_increment": 0.03942812797675265,
           "shell": 8,
-          "shell_absolute_sum": 0.002661380893040831
+          "shell_absolute_sum": 0.0026613808930408315
         },
         {
-          "cancellation_ratio": 0.7845706106915089,
-          "l1_increment_fraction": 0.030579032997151614,
+          "cancellation_ratio": 0.784570610691509,
+          "l1_increment_fraction": 0.030579032997151628,
           "label": 6.0,
-          "relative_increment": 0.030677691084851258,
+          "relative_increment": 0.03067769108485126,
           "shell": 9,
-          "shell_absolute_sum": 0.002135074938425897
+          "shell_absolute_sum": 0.002135074938425898
         },
         {
           "cancellation_ratio": 0.7846378081486884,
-          "l1_increment_fraction": 0.023945201540117603,
+          "l1_increment_fraction": 0.0239452015401176,
           "label": 6.5,
-          "relative_increment": 0.024033942309894595,
+          "relative_increment": 0.024033942309894592,
           "shell": 10,
           "shell_absolute_sum": 0.0017129065540992198
         },
         {
           "cancellation_ratio": 0.7846971553066372,
-          "l1_increment_fraction": 0.018849046223238384,
+          "l1_increment_fraction": 0.01884904622323839,
           "label": 7.0,
-          "relative_increment": 0.018928345842750775,
+          "relative_increment": 0.01892834584275078,
           "shell": 11,
-          "shell_absolute_sum": 0.0013742594228583376
+          "shell_absolute_sum": 0.001374259422858338
         },
         {
-          "cancellation_ratio": 0.784749315306827,
-          "l1_increment_fraction": 0.014897737499935315,
+          "cancellation_ratio": 0.7847493153068269,
+          "l1_increment_fraction": 0.014897737499935311,
           "label": 7.5,
-          "relative_increment": 0.014968184200549994,
+          "relative_increment": 0.014968184200549992,
           "shell": 12,
           "shell_absolute_sum": 0.0011026009064413285
         },
         {
-          "cancellation_ratio": 0.7847949477543531,
-          "l1_increment_fraction": 0.011812019750410423,
+          "cancellation_ratio": 0.784794947754353,
+          "l1_increment_fraction": 0.011812019750410421,
           "label": 8.0,
-          "relative_increment": 0.011874267302514646,
+          "relative_increment": 0.011874267302514644,
           "shell": 13,
           "shell_absolute_sum": 0.0008846726984426549
         },
         {
           "cancellation_ratio": 0.7848346958626433,
-          "l1_increment_fraction": 0.009388722067775484,
+          "l1_increment_fraction": 0.009388722067775477,
           "label": 8.5,
-          "relative_increment": 0.009443455178922379,
+          "relative_increment": 0.009443455178922373,
           "shell": 14,
-          "shell_absolute_sum": 0.0007098419724679686
+          "shell_absolute_sum": 0.0007098419724679682
         },
         {
-          "cancellation_ratio": 0.7848691762838663,
-          "l1_increment_fraction": 0.007477233055350696,
+          "cancellation_ratio": 0.7848691762838662,
+          "l1_increment_fraction": 0.007477233055350695,
           "label": 9.0,
-          "relative_increment": 0.007525141554268889,
+          "relative_increment": 0.0075251415542688885,
           "shell": 15,
           "shell_absolute_sum": 0.0005695811813524209
         },
         {
-          "cancellation_ratio": 0.7848989715190338,
+          "cancellation_ratio": 0.7848989715190339,
           "l1_increment_fraction": 0.005964196747664103,
           "label": 9.5,
-          "relative_increment": 0.00600595654991107,
+          "relative_increment": 0.006005956549911069,
           "shell": 16,
           "shell_absolute_sum": 0.0004570509849928024
         },
         {
-          "cancellation_ratio": 0.7849246246911873,
+          "cancellation_ratio": 0.7849246246911874,
           "l1_increment_fraction": 0.00476324161933995,
           "label": 10.0,
           "relative_increment": 0.004799501065624907,
@@ -1445,20 +1445,20 @@
           "shell_absolute_sum": 0.00036676585037761865
         },
         {
-          "cancellation_ratio": 0.7849466363944697,
-          "l1_increment_fraction": 0.003807898252558953,
+          "cancellation_ratio": 0.7849466363944696,
+          "l1_increment_fraction": 0.0038078982525589517,
           "label": 10.5,
-          "relative_increment": 0.0038392687450296064,
+          "relative_increment": 0.0038392687450296056,
           "shell": 18,
-          "shell_absolute_sum": 0.0002943259273062558
+          "shell_absolute_sum": 0.0002943259273062557
         },
         {
-          "cancellation_ratio": 0.7849654632963641,
-          "l1_increment_fraction": 0.003046599377371272,
+          "cancellation_ratio": 0.7849654632963642,
+          "l1_increment_fraction": 0.003046599377371273,
           "label": 11.0,
-          "relative_increment": 0.0030736494458968636,
+          "relative_increment": 0.003073649445896865,
           "shell": 19,
-          "shell_absolute_sum": 0.00023620205700291495
+          "shell_absolute_sum": 0.00023620205700291506
         },
         {
           "cancellation_ratio": 0.7849815181631983,
@@ -1470,22 +1470,839 @@
         },
         {
           "cancellation_ratio": 0.7849951709928805,
-          "l1_increment_fraction": 0.001953721203974788,
+          "l1_increment_fraction": 0.0019537212039747874,
           "label": 12.0,
-          "relative_increment": 0.001973650483584889,
+          "relative_increment": 0.0019736504835848887,
           "shell": 21,
           "shell_absolute_sum": 0.0001521390879404112
         }
       ]
+    },
+    "eprl_p1_shells01": {
+      "result": {
+        "amplitude": {
+          "imag": 9.420421696864105e-55,
+          "real": 4.2198051503389646e-22
+        },
+        "backend": "two-vertex-eprl-internal-sum",
+        "backend_metadata": {
+          "dual_pairing": "conjugate left coefficient vector",
+          "gamma": 1.2,
+          "integrator": "gauss",
+          "l_cut": 0,
+          "left_external_intertwiners": {
+            "1": 1.0,
+            "2": 1.0,
+            "3": 1.0,
+            "4": 1.0
+          },
+          "left_external_spins": {
+            "1-2": 1.5,
+            "1-3": 1.5,
+            "1-4": 1.5,
+            "2-3": 1.5,
+            "2-4": 1.5,
+            "3-4": 1.5
+          },
+          "left_shared_node": 0,
+          "principal_j_max_padding": 3.0,
+          "quadrature_points": 4,
+          "radial_cutoff": 0.5,
+          "right_external_intertwiners": {
+            "1": 1.0,
+            "2": 1.0,
+            "3": 1.0,
+            "4": 1.0
+          },
+          "right_external_spins": {
+            "1-2": 1.5,
+            "1-3": 1.5,
+            "1-4": 1.5,
+            "2-3": 1.5,
+            "2-4": 1.5,
+            "3-4": 1.5
+          },
+          "right_shared_node": 0,
+          "shared_intertwiner_basis": "canonical orthonormal SU(2) recoupling",
+          "simplicity_map": "(rho,k)=(gamma*j,j)",
+          "spacetime_signature": "+---"
+        },
+        "contraction_convention": "sum_lambda w(lambda) c_L^dagger G^-1 c_R",
+        "converged": false,
+        "evidence": "controlled-truncation",
+        "extrapolation": null,
+        "face_amplitude_convention": "product_f (2*j_f+1)^1; shared-edge weight 1",
+        "formulation": "Lorentzian EPRL spacelike-tetrahedron control on a fixed two-vertex complex",
+        "l1_tolerance": 0.01,
+        "relative_tolerance": 0.001,
+        "representation_label_kind": "SU(2) j",
+        "schema": "timelike-foam-two-vertex-internal-sum-v1",
+        "sectors": [
+          {
+            "absolute_term_sum": 4.666248802595762e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": 5.380322629002719e-55,
+              "real": 4.666248802595762e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 30,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 30,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "left_norm": 1.7077486646524866e-12,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 16.0
+            },
+            "right_norm": 1.7077486646524866e-12,
+            "shell": 0
+          },
+          {
+            "absolute_term_sum": 6.3970470370747285e-24,
+            "channel_pairs": 1,
+            "channels": 1,
+            "contribution": {
+              "imag": -6.531764800517268e-56,
+              "real": 6.3970470370747285e-24
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 1,
+              "left_recoupling_terms": 28,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 1,
+              "right_recoupling_terms": 28,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              0.5,
+              0.5,
+              1.5
+            ],
+            "left_norm": 4.4711041131759084e-13,
+            "nonzero_channel_terms": 1,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 32.0
+            },
+            "right_norm": 4.4711041131759084e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 6.3970470370747285e-24,
+            "channel_pairs": 1,
+            "channels": 1,
+            "contribution": {
+              "imag": 2.5581031650759277e-56,
+              "real": 6.3970470370747285e-24
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 1,
+              "left_recoupling_terms": 29,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 1,
+              "right_recoupling_terms": 29,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              0.5,
+              1.5,
+              0.5
+            ],
+            "left_norm": 4.4711041131759084e-13,
+            "nonzero_channel_terms": 1,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 32.0
+            },
+            "right_norm": 4.4711041131759084e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 1.2472660368210615e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -5.636523540886266e-56,
+              "real": 1.2472660368210615e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 105,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 105,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              0.5,
+              1.5,
+              1.5
+            ],
+            "left_norm": 4.414581727109499e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 64.0
+            },
+            "right_norm": 4.414581727109499e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 2.9852514651802353e-57,
+            "channel_pairs": 1,
+            "channels": 1,
+            "contribution": {
+              "imag": -8.983656907032803e-75,
+              "real": 2.9852514651802353e-57
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 1,
+              "left_recoupling_terms": 30,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 1,
+              "right_recoupling_terms": 30,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              1.5,
+              0.5,
+              0.5
+            ],
+            "left_norm": 9.658628695983832e-30,
+            "nonzero_channel_terms": 1,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 32.0
+            },
+            "right_norm": 9.658628695983832e-30,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.3052512086302016e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": 3.5912541066689644e-55,
+              "real": 3.3052512086302016e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 115,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 115,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              1.5,
+              0.5,
+              1.5
+            ],
+            "left_norm": 7.186414275203378e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 64.0
+            },
+            "right_norm": 7.186414275203378e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.3052512086301987e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -2.9511603119202303e-55,
+              "real": 3.3052512086301987e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 110,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 110,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              1.5,
+              1.5,
+              0.5
+            ],
+            "left_norm": 7.186414275203375e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 64.0
+            },
+            "right_norm": 7.186414275203375e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 7.295561026486594e-24,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -1.260976234126403e-56,
+              "real": 7.295561026486594e-24
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 231,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 231,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              0.5,
+              1.5,
+              1.5,
+              1.5
+            ],
+            "left_norm": 2.387395453615226e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 128.0
+            },
+            "right_norm": 2.387395453615226e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.318090490042328e-56,
+            "channel_pairs": 1,
+            "channels": 1,
+            "contribution": {
+              "imag": -6.109497768307164e-74,
+              "real": 3.318090490042328e-56
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 1,
+              "left_recoupling_terms": 29,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 1,
+              "right_recoupling_terms": 29,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "left_norm": 3.2200982564794937e-29,
+            "nonzero_channel_terms": 1,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 32.0
+            },
+            "right_norm": 3.2200982564794937e-29,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.304380469796775e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -1.3213141493622442e-56,
+              "real": 3.304380469796775e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 110,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 110,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              0.5,
+              0.5,
+              1.5
+            ],
+            "left_norm": 7.185467614607598e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 64.0
+            },
+            "right_norm": 7.185467614607598e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.304380469796777e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": 2.8516725429534434e-55,
+              "real": 3.304380469796777e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 112,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 112,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              0.5,
+              1.5,
+              0.5
+            ],
+            "left_norm": 7.1854676146076e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 64.0
+            },
+            "right_norm": 7.1854676146076e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 7.310139605595982e-24,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": 2.26091951475043e-56,
+              "real": 7.310139605595982e-24
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 207,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 207,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              0.5,
+              1.5,
+              1.5
+            ],
+            "left_norm": 2.3897796063385973e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 128.0
+            },
+            "right_norm": 2.3897796063385973e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 7.79540483649445e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": 2.408721016693573e-55,
+              "real": 7.79540483649445e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 109,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 109,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              1.5,
+              0.5,
+              0.5
+            ],
+            "left_norm": 1.1036448730013916e-12,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 64.0
+            },
+            "right_norm": 1.1036448730013916e-12,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.090491962490031e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -7.923749564183276e-57,
+              "real": 3.090491962490031e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 217,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 217,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              1.5,
+              0.5,
+              1.5
+            ],
+            "left_norm": 4.913702113168173e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 128.0
+            },
+            "right_norm": 4.913702113168173e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 3.0904919624900324e-23,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": 3.8758151471210173e-56,
+              "real": 3.0904919624900324e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 2,
+              "left_recoupling_terms": 213,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 2,
+              "right_recoupling_terms": 213,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              1.5,
+              1.5,
+              0.5
+            ],
+            "left_norm": 4.913702113168174e-13,
+            "nonzero_channel_terms": 2,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 128.0
+            },
+            "right_norm": 4.913702113168174e-13,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 6.348905075021149e-23,
+            "channel_pairs": 16,
+            "channels": 4,
+            "contribution": {
+              "imag": -1.1755767010980523e-55,
+              "real": 6.348905075021149e-23
+            },
+            "diagnostics": {
+              "gamma": 1.2,
+              "l_cut": 0,
+              "left_l_configurations": 4,
+              "left_recoupling_terms": 891,
+              "principal_j_max": 4.5,
+              "quadrature_points": 4,
+              "radial_cutoff": 0.5,
+              "right_l_configurations": 4,
+              "right_recoupling_terms": 891,
+              "right_vertex_reused": 1
+            },
+            "gram_condition_number": 1.0,
+            "labels": [
+              1.5,
+              1.5,
+              1.5,
+              1.5
+            ],
+            "left_norm": 4.980001049126532e-13,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 256.0
+            },
+            "right_norm": 4.980001049126532e-13,
+            "shell": 1
+          }
+        ],
+        "shells": [
+          {
+            "cancellation_ratio": 1.0,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 4.666248802595762e-23,
+            "cumulative_configurations": 1,
+            "l1_increment_fraction": 1.0,
+            "nonzero_channel_terms": 2,
+            "partial_amplitude": {
+              "imag": 5.380322629002719e-55,
+              "real": 4.666248802595762e-23
+            },
+            "phase_change": 0.0,
+            "relative_increment": 1.0,
+            "shell": 0,
+            "shell_absolute_sum": 4.666248802595762e-23,
+            "shell_amplitude": {
+              "imag": 5.380322629002719e-55,
+              "real": 4.666248802595762e-23
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 1.0,
+            "channel_pairs": 60,
+            "configurations": 15,
+            "cumulative_absolute_sum": 4.2198051503389646e-22,
+            "cumulative_configurations": 16,
+            "l1_increment_fraction": 0.8894202780376971,
+            "nonzero_channel_terms": 28,
+            "partial_amplitude": {
+              "imag": 9.420421696864105e-55,
+              "real": 4.2198051503389646e-22
+            },
+            "phase_change": 9.297864731478393e-33,
+            "relative_increment": 0.8894202780376971,
+            "shell": 1,
+            "shell_absolute_sum": 3.753180270079388e-22,
+            "shell_amplitude": {
+              "imag": 4.040099067861385e-55,
+              "real": 3.753180270079388e-22
+            },
+            "skipped_configurations": 0
+          }
+        ],
+        "skipped_sectors": [],
+        "stable_shells": 2,
+        "tail_absolute_estimate": null,
+        "tail_ratio_bound": null,
+        "tail_relative_estimate": null,
+        "tail_tolerance": 0.01
+      },
+      "shells": [
+        {
+          "cancellation_ratio": 1.0,
+          "l1_increment_fraction": 1.0,
+          "label": 0.5,
+          "relative_increment": 1.0,
+          "shell": 0,
+          "shell_absolute_sum": 4.666248802595762e-23
+        },
+        {
+          "cancellation_ratio": 1.0,
+          "l1_increment_fraction": 0.8894202780376971,
+          "label": 0.5,
+          "relative_increment": 0.8894202780376971,
+          "shell": 1,
+          "shell_absolute_sum": 3.753180270079388e-22
+        }
+      ]
+    },
+    "eprl_principal_padding_scan": {
+      "path_converged": false,
+      "records": [
+        {
+          "amplitude": {
+            "absolute": 4.68093990226196e-23,
+            "imag": 1.4696766215938294e-55,
+            "real": 4.68093990226196e-23
+          },
+          "label": "padding=2",
+          "relative_change": null,
+          "shell_converged": false
+        },
+        {
+          "amplitude": {
+            "absolute": 4.666254174681768e-23,
+            "imag": -1.73201938341562e-56,
+            "real": 4.666254174681768e-23
+          },
+          "label": "padding=3",
+          "relative_change": 0.0031373458935236315,
+          "shell_converged": false
+        },
+        {
+          "amplitude": {
+            "absolute": 4.666650375210101e-23,
+            "imag": -3.3352036880547086e-56,
+            "real": 4.666650375210101e-23
+          },
+          "label": "padding=4",
+          "relative_change": 8.4900409603862e-05,
+          "shell_converged": false
+        }
+      ],
+      "stabilized": true
+    },
+    "eprl_quadrature_scan": {
+      "path_converged": false,
+      "records": [
+        {
+          "amplitude": {
+            "absolute": 4.666248802595762e-23,
+            "imag": 5.380322629002719e-55,
+            "real": 4.666248802595762e-23
+          },
+          "label": "q=4",
+          "relative_change": null,
+          "shell_converged": false
+        },
+        {
+          "amplitude": {
+            "absolute": 4.666254174681768e-23,
+            "imag": -1.73201938341562e-56,
+            "real": 4.666254174681768e-23
+          },
+          "label": "q=6",
+          "relative_change": 1.1512630484374073e-06,
+          "shell_converged": false
+        },
+        {
+          "amplitude": {
+            "absolute": 4.666254175839333e-23,
+            "imag": -2.212902549891633e-56,
+            "real": 4.666254175839333e-23
+          },
+          "label": "q=8",
+          "relative_change": 2.480715965345278e-10,
+          "shell_converged": false
+        }
+      ],
+      "stabilized": true
+    },
+    "eprl_radial_scan": {
+      "path_converged": false,
+      "records": [
+        {
+          "amplitude": {
+            "absolute": 4.715829325553144e-25,
+            "imag": -1.2443612391964496e-58,
+            "real": 4.715829325553144e-25
+          },
+          "label": "R=0.4",
+          "relative_change": null,
+          "shell_converged": false
+        },
+        {
+          "amplitude": {
+            "absolute": 4.666248802595762e-23,
+            "imag": 5.380322629002719e-55,
+            "real": 4.666248802595762e-23
+          },
+          "label": "R=0.5",
+          "relative_change": 0.9898937465080521,
+          "shell_converged": false
+        },
+        {
+          "amplitude": {
+            "absolute": 1.5031790005919118e-21,
+            "imag": -8.904949950329387e-54,
+            "real": 1.5031790005919118e-21
+          },
+          "label": "R=0.6",
+          "relative_change": 0.968957464142605,
+          "shell_converged": false
+        }
+      ],
+      "stabilized": false
     },
     "finite_section_scan_p0": {
       "path_converged": false,
       "records": [
         {
           "amplitude": {
-            "absolute": 0.22178025405828516,
-            "imag": -0.0042071290512117375,
-            "real": 0.22174034625052783
+            "absolute": 0.22178025405828514,
+            "imag": -0.004207129051211734,
+            "real": 0.2217403462505278
           },
           "label": "N=4",
           "relative_change": null,
@@ -1503,22 +2320,22 @@
         },
         {
           "amplitude": {
-            "absolute": 0.0611287061375545,
-            "imag": -0.001206069381518178,
-            "real": 0.061116807104907384
+            "absolute": 0.06112870613755451,
+            "imag": -0.0012060693815181783,
+            "real": 0.06111680710490739
           },
           "label": "N=8",
-          "relative_change": 0.4181760989254711,
+          "relative_change": 0.41817609892547103,
           "shell_converged": true
         },
         {
           "amplitude": {
-            "absolute": 0.03995423014472981,
-            "imag": -0.0007872225684630416,
-            "real": 0.039946474025697676
+            "absolute": 0.03995423014472982,
+            "imag": -0.0007872225684630435,
+            "real": 0.03994647402569768
           },
           "label": "N=10",
-          "relative_change": 0.3463916934033656,
+          "relative_change": 0.34639169340336556,
           "shell_converged": true
         }
       ],
@@ -1527,7 +2344,7 @@
     "standard_p1_N8": {
       "result": {
         "amplitude": {
-          "imag": -0.10608058426112221,
+          "imag": -0.10608058426112223,
           "real": 6.919969136807763
         },
         "backend": "two-vertex-paired-ch-internal-sum",
@@ -1589,7 +2406,7 @@
           "method": "complex Aitken delta-squared",
           "shells_used": 3,
           "value": {
-            "imag": 0.006776963410322537,
+            "imag": 0.006776963410322523,
             "real": -1.1055297682031762
           }
         },
@@ -1605,7 +2422,7 @@
             "channel_pairs": 4,
             "channels": 2,
             "contribution": {
-              "imag": -0.0016494006073479483,
+              "imag": -0.0016494006073479491,
               "real": 0.19468626037847583
             },
             "diagnostics": {
@@ -1623,7 +2440,7 @@
               1.5,
               1.5
             ],
-            "left_norm": 0.11255047112440163,
+            "left_norm": 0.11255047112440164,
             "nonzero_channel_terms": 4,
             "representation_weight": {
               "imag": 0.0,
@@ -1739,7 +2556,7 @@
             "l1_increment_fraction": 1.0,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.0016494006073479483,
+              "imag": -0.0016494006073479491,
               "real": 0.19468626037847583
             },
             "phase_change": 0.0,
@@ -1747,7 +2564,7 @@
             "shell": 0,
             "shell_absolute_sum": 0.2484839612351696,
             "shell_amplitude": {
-              "imag": -0.0016494006073479483,
+              "imag": -0.0016494006073479491,
               "real": 0.19468626037847583
             },
             "skipped_configurations": 0
@@ -1764,7 +2581,7 @@
               "imag": -0.01060306214461608,
               "real": 0.9855065091132607
             },
-            "phase_change": 0.002286689570581424,
+            "phase_change": 0.0022866895705814187,
             "relative_increment": 0.8024555458331961,
             "shell": 1,
             "shell_absolute_sum": 1.0089131243317078,
@@ -1805,10 +2622,10 @@
             "l1_increment_fraction": 0.567619736353819,
             "nonzero_channel_terms": 4,
             "partial_amplitude": {
-              "imag": -0.10608058426112221,
+              "imag": -0.10608058426112223,
               "real": 6.919969136807763
             },
-            "phase_change": 0.002273139179280346,
+            "phase_change": 0.0022731391792803484,
             "relative_increment": 0.5677851645579521,
             "shell": 3,
             "shell_absolute_sum": 5.00810127613807,
@@ -1867,32 +2684,32 @@
       "amplitudes": [
         [
           {
-            "absolute": 0.7006634290600585,
-            "imag": -0.6948724001762379,
-            "real": -0.08989765456069487
+            "absolute": 0.7006634290600583,
+            "imag": -0.6948724001762376,
+            "real": -0.08989765456069482
           },
           {
-            "absolute": 0.8107862795153856,
+            "absolute": 0.8107862795153854,
             "imag": -0.04088895882327076,
-            "real": 0.8097545826339916
+            "real": 0.8097545826339914
           }
         ],
         [
           {
-            "absolute": 0.813819770202305,
+            "absolute": 0.8138197702023048,
             "imag": 0.03663851678861302,
-            "real": 0.8129946109659418
+            "real": 0.8129946109659416
           },
           {
-            "absolute": 0.8057316445039131,
-            "imag": 0.7982825627436685,
-            "real": -0.10930888790204224
+            "absolute": 0.8057316445039129,
+            "imag": 0.7982825627436683,
+            "real": -0.10930888790204213
           }
         ]
       ],
       "antiunitary_branch_action": "S_alpha -> -S_alpha",
       "map_category": "antiunitary-boundary-antipode",
-      "maximum_branch_amplitude_change": 1.2056849809031769,
+      "maximum_branch_amplitude_change": 1.2056849809031762,
       "permutation": [
         1,
         0,
@@ -1905,60 +2722,60 @@
       "amplitudes": [
         [
           {
-            "absolute": 0.8292885656824444,
-            "imag": -0.04664297744219004,
-            "real": 0.8279758195907494
+            "absolute": 0.8292885656824439,
+            "imag": -0.04664297744218998,
+            "real": 0.827975819590749
           },
           {
-            "absolute": 0.7668283213999699,
-            "imag": -0.7588685200170341,
-            "real": -0.11020092480669968
+            "absolute": 0.7668283213999696,
+            "imag": -0.7588685200170338,
+            "real": -0.11020092480669952
           }
         ],
         [
           {
-            "absolute": 0.7647942525634366,
-            "imag": 0.7586265440075419,
-            "real": -0.09693304638377331
+            "absolute": 0.7647942525634361,
+            "imag": 0.7586265440075415,
+            "real": -0.09693304638377326
           },
           {
-            "absolute": 0.8224819045758365,
-            "imag": 0.032365473689605906,
-            "real": 0.8218448512143535
+            "absolute": 0.822481904575836,
+            "imag": 0.03236547368960596,
+            "real": 0.821844851214353
           }
         ]
       ],
       "compatibility_convention": "same global simplex branch",
-      "compatible_incompatible_magnitude_contrast": 0.06007394814743727,
+      "compatible_incompatible_magnitude_contrast": 0.06007394814743716,
       "normalized_overlaps": [
         [
-          0.999972804652898,
+          0.9999728046528978,
           0.928411353994754
         ],
         [
-          0.9260143879915703,
-          0.9999061919800052
+          0.9260143879915701,
+          0.9999061919800051
         ]
       ]
     },
     "coefficient_benchmark": {
-      "dense_vs_factorized_max_residual": 1.3877787807814457e-17,
+      "dense_vs_factorized_max_residual": 1.3904866443919908e-17,
       "external_max_residual": null,
       "external_reference_used": null
     },
     "coordinate_inversion_null": {
       "algebraic_max_residual": 6.464129954868286e-15,
       "forward_integral": {
-        "absolute": 0.014489561592544928,
-        "imag": -5.1793762529200645e-20,
-        "real": 0.014489561592544928
+        "absolute": 0.014489561592544942,
+        "imag": -5.17937625292007e-20,
+        "real": 0.014489561592544942
       },
       "integral_difference": 3.4704902273942924e-18,
       "inversion_closed_base_samples": 256,
       "inverted_integral": {
-        "absolute": 0.014489561592544924,
-        "imag": -1.3688351525574456e-19,
-        "real": 0.014489561592544924
+        "absolute": 0.014489561592544938,
+        "imag": -1.368835152557447e-19,
+        "real": 0.014489561592544938
       },
       "map_category": "integrated-coordinate-reparametrization"
     },

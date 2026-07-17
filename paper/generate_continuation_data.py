@@ -17,8 +17,10 @@ import numpy as np
 
 from timelike_foam import (
     InternalRegulatorCase,
+    eprl_internal_configurations,
     internal_sum_payload,
     paired_ch_internal_configurations,
+    reference_eprl_internal_backend,
     reference_paired_ch_internal_backend,
     reference_two_vertex_geometry,
     scan_internal_regulators,
@@ -45,7 +47,11 @@ def _shell_payload(result: object) -> list[dict[str, float | int]]:
     return [
         {
             "shell": record.shell,
-            "label": float(result.sectors[record.shell].labels[0]),
+            "label": min(
+                float(sector.labels[0])
+                for sector in result.sectors
+                if sector.shell == record.shell
+            ),
             "relative_increment": record.relative_increment,
             "l1_increment_fraction": record.l1_increment_fraction,
             "shell_absolute_sum": record.shell_absolute_sum,
@@ -53,6 +59,22 @@ def _shell_payload(result: object) -> list[dict[str, float | int]]:
         }
         for record in result.shells
     ]
+
+
+def _regulator_scan_payload(scan: object) -> dict[str, object]:
+    return {
+        "stabilized": scan.stabilized,
+        "path_converged": scan.path_converged,
+        "records": [
+            {
+                "label": record.label,
+                "amplitude": _complex_payload(record.amplitude),
+                "relative_change": record.relative_change,
+                "shell_converged": record.shell_converged,
+            }
+            for record in scan.records
+        ],
+    }
 
 
 def calculate_results() -> dict[str, object]:
@@ -102,6 +124,50 @@ def calculate_results() -> dict[str, object]:
         regulator_relative_tolerance=1e-2,
     )
 
+    # EPRL spacelike-sector control: the four-spin shell sum of Table 3 and
+    # the three regulator paths quoted in the internal-sum discussion.
+    eprl_sum = sum_internal_sectors(
+        eprl_internal_configurations(shell_cutoff=1),
+        reference_eprl_internal_backend(quadrature_points=4),
+    )
+    eprl_fixed = eprl_internal_configurations(shell_cutoff=0)
+    eprl_quadrature_scan = scan_internal_regulators(
+        tuple(
+            InternalRegulatorCase(
+                label=f"q={points}",
+                configurations=eprl_fixed,
+                backend=reference_eprl_internal_backend(quadrature_points=points),
+            )
+            for points in (4, 6, 8)
+        )
+    )
+    eprl_padding_scan = scan_internal_regulators(
+        tuple(
+            InternalRegulatorCase(
+                label=f"padding={padding:g}",
+                configurations=eprl_fixed,
+                backend=reference_eprl_internal_backend(
+                    quadrature_points=6,
+                    principal_j_max_padding=padding,
+                ),
+            )
+            for padding in (2.0, 3.0, 4.0)
+        )
+    )
+    eprl_radial_scan = scan_internal_regulators(
+        tuple(
+            InternalRegulatorCase(
+                label=f"R={cutoff:g}",
+                configurations=eprl_fixed,
+                backend=reference_eprl_internal_backend(
+                    quadrature_points=4,
+                    radial_cutoff=cutoff,
+                ),
+            )
+            for cutoff in (0.4, 0.5, 0.6)
+        )
+    )
+
     return {
         "schema": "timelike-foam-orientation-continuation-v1",
         "source": {
@@ -149,19 +215,16 @@ def calculate_results() -> dict[str, object]:
                 "result": internal_sum_payload(diagnostic_sum),
                 "shells": _shell_payload(diagnostic_sum),
             },
-            "finite_section_scan_p0": {
-                "stabilized": regulator_scan.stabilized,
-                "path_converged": regulator_scan.path_converged,
-                "records": [
-                    {
-                        "label": record.label,
-                        "amplitude": _complex_payload(record.amplitude),
-                        "relative_change": record.relative_change,
-                        "shell_converged": record.shell_converged,
-                    }
-                    for record in regulator_scan.records
-                ],
+            "finite_section_scan_p0": _regulator_scan_payload(regulator_scan),
+            "eprl_p1_shells01": {
+                "result": internal_sum_payload(eprl_sum),
+                "shells": _shell_payload(eprl_sum),
             },
+            "eprl_quadrature_scan": _regulator_scan_payload(eprl_quadrature_scan),
+            "eprl_principal_padding_scan": _regulator_scan_payload(
+                eprl_padding_scan
+            ),
+            "eprl_radial_scan": _regulator_scan_payload(eprl_radial_scan),
         },
     }
 

@@ -59,7 +59,7 @@ invertible change of finite intertwiner basis. We then separate three maps that
 are often conflated: inversion of integrated $\SLtwoC$ coordinates, an
 antiunitary boundary antipode exchanging $D_k^+$ and $D_k^-$ sectors, and the
 choice of four-simplex stationary branch. An inversion-closed Haar quadrature
-is null to $5.2\times10^{-18}$, whereas a reduced coherent
+is null to $3.5\times10^{-18}$, whereas a reduced coherent
 Conrady--Hnybida source at cutoff $N=16$ changes its branch matrix by as much as
 $1.206$ under the boundary antipode. The latter is a finite model diagnostic,
 not a physical orientation preference. A separate mixed-causal full-vertex
@@ -376,8 +376,8 @@ The antipoded right boundary gives
 \end{pmatrix},
 \end{equation}
 with $\max|\cA-\cA^{\mathsf J}|=1.205685$. In contrast, the coordinate-inversion
-null differs by $5.205\times10^{-18}$ and the dense/factorized source residual
-is $1.388\times10^{-17}$. Figure~\ref{fig:controls} displays these controls
+null differs by $3.470\times10^{-18}$ and the dense/factorized source residual
+is $1.390\times10^{-17}$. Figure~\ref{fig:controls} displays these controls
 beside the internal-sum diagnostics.
 
 \begin{figure}[t]
@@ -404,7 +404,7 @@ and pseudorandom group sampling with product quadrature on each
 $\mathbb{CP}^1$.
 
 All six estimator differences lie between $0.55$ and $1.19$ combined standard
-errors. However, every coefficient has signal-to-noise ratio below $1.5$, and
+errors. However, every coefficient has signal-to-noise ratio below $1.6$, and
 the uncertainty grows along the rapidity-cutoff scan. The benchmark therefore
 supports formula and implementation consistency at $R=1$; it does not resolve
 a nonzero coefficient vector or the $R\to\infty$ limit. Moreover, its scalar
@@ -595,7 +595,10 @@ Figure~\ref{fig:controls} with
 PYTHONPATH=src python paper/generate_continuation_data.py
 \end{verbatim}
 The resulting JSON schema is
-\texttt{timelike-foam-orientation-continuation-v1}. Run the invariant and
+\texttt{timelike-foam-orientation-continuation-v1}; it includes the reduced
+orientation controls, the geometry ledger, both paired-CH sums, the EPRL
+control of Table~\ref{tab:shells}, and all four regulator scans quoted in
+Section~\ref{sec:results}. Run the invariant and
 regression suite with
 \begin{verbatim}
 PYTHONPATH=src python -m unittest discover -s tests -v
