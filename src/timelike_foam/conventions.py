@@ -86,9 +86,10 @@ class OrientationData:
             if self.boundary_role is BoundaryRole.OUTGOING
             else BoundaryRole.OUTGOING
         )
+        first, second, third, fourth = self.face_coorientations
         return OrientationData(
             boundary_role=role,
-            face_coorientations=tuple(-x for x in self.face_coorientations),
+            face_coorientations=(-first, -second, -third, -fourth),
             tetrahedron_handedness=-self.tetrahedron_handedness,
             normal_time_orientation=self.normal_time_orientation,
             simplex_branch=self.simplex_branch,
@@ -110,9 +111,15 @@ class OrientationData:
         if sorted(permutation) != [0, 1, 2, 3]:
             raise ValueError("face permutation must contain 0,1,2,3 exactly once")
         flipped = tuple(-x for x in self.face_coorientations)
+        first, second, third, fourth = permutation
         return OrientationData(
             boundary_role=self.boundary_role,
-            face_coorientations=tuple(flipped[i] for i in permutation),
+            face_coorientations=(
+                flipped[first],
+                flipped[second],
+                flipped[third],
+                flipped[fourth],
+            ),
             tetrahedron_handedness=-self.tetrahedron_handedness,
             normal_time_orientation=self.normal_time_orientation,
             simplex_branch=self.simplex_branch,

@@ -138,13 +138,13 @@ class SharedTimelikeTetrahedron:
             CHSeries.DISCRETE_PLUS,
             CHSeries.DISCRETE_MINUS,
         )
-        faces = tuple(
+        face_a, face_b, face_c, face_d = (
             CHFaceLabel(FaceCausalType.SPACELIKE, sheet, k, physical_area)
             for sheet in sheets
         )
         return cls(
-            normal=normal, faces=faces, gamma=gamma, name=name
-        )  # type: ignore[arg-type]
+            normal=normal, faces=(face_a, face_b, face_c, face_d), gamma=gamma, name=name
+        )
 
     def area_formula_residuals(self) -> tuple[float, float, float, float]:
         """Residuals from A=gamma*sqrt(k(k-1)) for discrete faces."""

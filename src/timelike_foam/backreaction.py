@@ -31,6 +31,8 @@ def _two_hinge_matrix(
         deficit_2, normal_1, normal_2, SpacetimeSignature.EUCLIDEAN
     )
     identity = np.eye(4, dtype=complex)
+    edges: tuple[tuple[int, int], ...]
+    links: tuple[np.ndarray, ...]
     if shared:
         vertices = tuple(range(6))
         edges = ((0, 1), (1, 2), (2, 3), (3, 0), (1, 4), (4, 5), (5, 0))

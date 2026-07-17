@@ -18,7 +18,7 @@ timelike-foam-ch-benchmark = "timelike_foam.ch_benchmark:main"
 timelike-foam-internal-sum = "timelike_foam.internal_sum:main"
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "pytest>=8", "ruff>=0.6"]
+dev = ["build>=1.2", "pytest>=8", "ruff>=0.6", "mypy>=1.10", "scipy-stubs>=1.11"]
 
 [project.urls]
 Repository = "https://github.com/gutama/timelike-foam"
@@ -30,3 +30,24 @@ timelike_foam = ["py.typed", "data/*.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.11"
+
+# Type-checking ratchet: every module is checked except the numpy-dense
+# modules below, which predate the mypy gate. Fix a module's errors, remove
+# it from this list, and CI keeps it clean from then on. Do not add modules.
+[[tool.mypy.overrides]]
+module = [
+    "timelike_foam.ch_benchmark",
+    "timelike_foam.curvature",
+    "timelike_foam.eprl",
+    "timelike_foam.lorentz",
+    "timelike_foam.reconstruction",
+    "timelike_foam.sl2cfoam",
+]
+ignore_errors = true

@@ -221,9 +221,14 @@ class InternalSectorAmplitude:
 class InternalSectorBackend(Protocol):
     """Backend seam for one complete shared-representation sector."""
 
-    formulation: str
-    face_amplitude_convention: str
-    name: str
+    @property
+    def formulation(self) -> str: ...
+
+    @property
+    def face_amplitude_convention(self) -> str: ...
+
+    @property
+    def name(self) -> str: ...
 
     def evaluate(
         self, configuration: InternalRepresentationConfiguration
