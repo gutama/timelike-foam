@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Derived the shared timelike-node intertwiner channels from the regulated SU(1,1) stabilizer integral along two independent paths (joint-kernel SVD and Cesaro-regulated group average), with a measured non-convergent Cartan shell-average control and a gluing-compatible derived basis.
+
 - Added simultaneous four-face representation and complete shared-intertwiner
   sums for two vertices, with four-spin EPRL and paired timelike-CH adapters.
 - Added inverse-Gram channel-term ledgers, nested-shell L1/cancellation/tail

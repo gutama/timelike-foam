@@ -40,6 +40,14 @@
   commit `052e4346` built with `-DRHO_GJ`. The digest-protected archive contains
   full `j=1/2` and `j=1` vertices; live production validation runs in CI.
 - CH K5 tensors and coefficient archives retain backend and regulator metadata.
+- The shared timelike-node intertwiner channels are derived rather than
+  supplied: the joint kernel of the retained total `SU(1,1)` generators and
+  the eigenvalue-one eigenspace of the Cesaro-regulated stabilizer average
+  agree with each other and with the paired construction at machine precision,
+  and a covariant source glued in the derived basis reproduces the supplied
+  amplitude exactly. The Cartan `sinh` shell average is retained as a measured
+  non-convergent control: Howe-Moore matrix-coefficient decay is strictly
+  infinite dimensional and absent from every finite unitary section.
 - The reduced coherent CH source retains coherent-state tail diagnostics and
   cutoff scans.
 - A nondegenerate geometric four-simplex with one timelike and four spacelike
@@ -72,8 +80,10 @@
   does not calculate nonperturbative coefficients.
 - Extend the full-integral benchmark from achronal/heterochronal interfaces to
   orthochronal and distributional continuous-series parachronal faces.
-- Derive CH node tensors from the regulated `SL(2,C)` group integral rather than
-  treating them as supplied finite tensors.
+- Derive the per-vertex K5 CH node tensors, including the transverse `SL(2,C)`
+  boost directions and generic four-label recoupling, from the regulated group
+  integral. The shared-node paired intertwiner projector is now derived, but
+  the K5 network tensors remain supplied finite tensors.
 - Extend the timelike CH internal sum from the equal-`k` paired-discrete slice
   to four independent discrete/mixed face labels and normalized full-vertex
   SU(1,1) recoupling tensors.
