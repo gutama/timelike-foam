@@ -34,9 +34,11 @@ where = ["src"]
 [tool.ruff]
 target-version = "py311"
 
+# python_version is 3.12 because numpy >= 2.5 ships PEP 695 stubs that do not
+# parse under a 3.11 target; 3.11 runtime support is covered by the test matrix.
 [tool.mypy]
 files = ["src"]
-python_version = "3.11"
+python_version = "3.12"
 
 # Type-checking ratchet: every module is checked except the numpy-dense
 # modules below, which predate the mypy gate. Fix a module's errors, remove
