@@ -36,6 +36,8 @@ class VertexBoundaryAmplitude:
 
 
 class VertexSourceBackend(Protocol):
+    comparison_key: object
+
     def evaluate(
         self,
         tetrahedron: SharedTimelikeTetrahedron,
@@ -66,6 +68,17 @@ class CoherentCHVertexSource:
     rapidities: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
     channel_source: tuple[complex, complex] = (1.0 + 0.0j, 1.0 + 0.0j)
     name: str = "reduced-ch-coherent-source"
+
+    @property
+    def comparison_key(self) -> tuple[object, ...]:
+        """Value identity used when numerical regulator cutoffs are varied."""
+
+        return (
+            self.name,
+            self.zetas,
+            self.rapidities,
+            self.channel_source,
+        )
 
     def boundary_antipode(
         self,
@@ -146,6 +159,16 @@ class BranchResolvedCHVertexSource:
     channel_actions: tuple[float, float]
     name: str = "branch-resolved-reduced-ch-source"
 
+    @property
+    def comparison_key(self) -> tuple[object, ...]:
+        """Value identity used when numerical regulator cutoffs are varied."""
+
+        return (
+            self.name,
+            self.base.comparison_key,
+            self.channel_actions,
+        )
+
     def boundary_antipode(
         self,
         permutation: tuple[int, int, int, int] = (1, 0, 3, 2),
@@ -198,6 +221,7 @@ class CallableVertexSource:
     evaluator: object
     name: str = "external-vertex-source"
     evidence: EvidenceTier = EvidenceTier.OPEN
+    comparison_key: object | None = None
 
     def evaluate(
         self,

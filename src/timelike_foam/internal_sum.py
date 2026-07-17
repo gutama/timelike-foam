@@ -31,6 +31,7 @@ import argparse
 import itertools
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Protocol, Sequence, TypeAlias
@@ -71,6 +72,34 @@ def _stable_complex_sum(values: Sequence[complex] | np.ndarray) -> complex:
         math.fsum(value.real for value in flattened),
         math.fsum(value.imag for value in flattened),
     )
+
+
+_IDENTITY_REPR = re.compile(r"\bat 0x[0-9a-fA-F]+>")
+
+
+def _vertex_source_comparison_key(source: VertexSourceBackend) -> tuple[object, ...]:
+    """Return a cutoff-independent, value-based identity for a vertex source.
+
+    External source adapters should expose ``comparison_key``.  A stable value
+    representation remains a compatibility fallback, but Python's default
+    identity representation is rejected because its memory address would make
+    physically identical regulator cases compare unequal.
+    """
+
+    explicit_key = getattr(source, "comparison_key", None)
+    if callable(explicit_key):
+        explicit_key = explicit_key()
+    source_type = (type(source).__module__, type(source).__qualname__)
+    if explicit_key is not None:
+        return ("explicit", source_type, explicit_key)
+
+    source_repr = repr(source)
+    if _IDENTITY_REPR.search(source_repr):
+        raise ValueError(
+            "vertex sources used in regulator scans must define a stable "
+            "comparison_key; the fallback repr contains an object identity"
+        )
+    return ("value-repr", source_type, source_repr)
 
 
 @dataclass(frozen=True)
@@ -445,7 +474,10 @@ def sum_internal_sectors(
     increment, its cancellation-insensitive L1 fraction, and a geometric L1
     tail bound to satisfy their thresholds over the final ``stable_shells``
     records. The tail estimate uses the largest recent shell ratio and is
-    omitted when that window does not decrease.
+    omitted when that window does not decrease. Numerically zero trailing
+    shells are not treated as proof of exact termination: without an analytic
+    finite-support declaration they may be selection-rule gaps before later
+    nonzero shells, so they remain flagged for manual inspection.
     """
 
     if (
@@ -1099,8 +1131,8 @@ class PairedCHTwoVertexInternalBackend:
 
         return (
             self.gamma,
-            repr(self.left_source),
-            repr(self.right_source),
+            _vertex_source_comparison_key(self.left_source),
+            _vertex_source_comparison_key(self.right_source),
             self.left_orientation,
             self.right_orientation,
             self.face_amplitude_power,

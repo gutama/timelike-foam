@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
@@ -65,6 +66,25 @@ class HarmonicBackend(GeometricBackend):
             right_coefficients=np.array(
                 [1.0 / (configuration.shell + 1.0) + 0.0j]
             ),
+            gram_inverse=np.eye(1, dtype=complex),
+            channel_names=("i=0",),
+            representation_weight=1.0 + 0.0j,
+            backend_name=self.name,
+        )
+
+
+class TerminatingBackend(GeometricBackend):
+    name = "terminating-test-backend"
+    formulation = "exactly terminating fixture"
+
+    def evaluate(
+        self, configuration: InternalRepresentationConfiguration
+    ) -> InternalSectorAmplitude:
+        scale = 1.0 if configuration.shell == 0 else 0.0
+        return InternalSectorAmplitude(
+            configuration=configuration,
+            left_coefficients=np.array([1.0 + 0.0j]),
+            right_coefficients=np.array([scale + 0.0j]),
             gram_inverse=np.eye(1, dtype=complex),
             channel_names=("i=0",),
             representation_weight=1.0 + 0.0j,
@@ -156,6 +176,20 @@ class InternalSumTests(unittest.TestCase):
         self.assertLess(result.last_shell_relative_change, 0.1)
         self.assertLess(result.last_shell_l1_fraction, 0.1)
         self.assertGreater(result.tail_relative_estimate or 0.0, 1e-2)
+        self.assertFalse(result.converged)
+
+    def test_zero_trailing_shells_remain_conservatively_unproven(self) -> None:
+        result = sum_internal_sectors(
+            geometric_configurations(4),
+            TerminatingBackend(),
+            stable_shells=2,
+        )
+        self.assertEqual(result.amplitude, 1.0 + 0.0j)
+        self.assertEqual(
+            tuple(record.shell_absolute_sum for record in result.shells),
+            (1.0, 0.0, 0.0, 0.0),
+        )
+        self.assertIsNone(result.tail_absolute_estimate)
         self.assertFalse(result.converged)
 
     def test_skipped_representation_labels_are_auditable(self) -> None:
@@ -257,6 +291,29 @@ class InternalSumTests(unittest.TestCase):
                     ),
                 )
             )
+
+    def test_ch_regulator_source_keys_reject_identity_repr(self) -> None:
+        class IdentityReprSource:
+            name = "identity-repr-source"
+
+        class ExplicitKeySource(IdentityReprSource):
+            comparison_key = ("fixed-boundary-source", 1)
+
+        reference = reference_paired_ch_internal_backend(section_cutoff=4)
+        unstable = replace(reference, left_source=IdentityReprSource())
+        with self.assertRaisesRegex(ValueError, "stable comparison_key"):
+            _ = unstable.regulator_comparison_key
+
+        first = replace(reference, left_source=ExplicitKeySource())
+        second = replace(
+            reference,
+            left_source=ExplicitKeySource(),
+            section_cutoff=6,
+        )
+        self.assertEqual(
+            first.regulator_comparison_key,
+            second.regulator_comparison_key,
+        )
 
     def test_paired_ch_sum_matches_explicit_inverse_gram_gluing(self) -> None:
         configurations = paired_ch_internal_configurations((1.5, 2.0))
