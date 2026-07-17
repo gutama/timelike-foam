@@ -44,14 +44,16 @@ def _complex_payload(value: complex) -> dict[str, float]:
 
 
 def _shell_payload(result: object) -> list[dict[str, float | int]]:
+    # Evaluated and skipped sectors together cover every shell, so a shell
+    # whose configurations were all skipped still gets a label.
+    labels: dict[int, float] = {}
+    for sector in (*result.sectors, *result.skipped_sectors):
+        value = float(sector.labels[0])
+        labels[sector.shell] = min(value, labels.get(sector.shell, value))
     return [
         {
             "shell": record.shell,
-            "label": min(
-                float(sector.labels[0])
-                for sector in result.sectors
-                if sector.shell == record.shell
-            ),
+            "label": labels[record.shell],
             "relative_increment": record.relative_increment,
             "l1_increment_fraction": record.l1_increment_fraction,
             "shell_absolute_sum": record.shell_absolute_sum,
