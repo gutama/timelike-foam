@@ -36,7 +36,8 @@ class VertexBoundaryAmplitude:
 
 
 class VertexSourceBackend(Protocol):
-    comparison_key: object
+    @property
+    def comparison_key(self) -> object: ...
 
     def evaluate(
         self,
@@ -230,7 +231,8 @@ class CallableVertexSource:
         orientation: OrientationData,
     ) -> VertexBoundaryAmplitude:
         coefficients = np.asarray(
-            self.evaluator(tetrahedron, basis, orientation), dtype=complex  # type: ignore[operator]
+            self.evaluator(tetrahedron, basis, orientation),  # type: ignore[operator]
+            dtype=np.complex128,
         )
         if coefficients.shape != (basis.dimension,):
             raise ValueError(

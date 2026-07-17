@@ -147,7 +147,8 @@ def calculate_research_stack(
     right = right_source.evaluate(tetrahedron, basis, foam.right_orientation)
     gluing = glue_two_vertices(left, right, basis, matter_weight)
 
-    hinge_label = tuple(carrier.shared_tetrahedron[:3])
+    label_a, label_b, label_c = carrier.shared_tetrahedron[:3]
+    hinge_label = (label_a, label_b, label_c)
     hinge_area = (
         geometry.left.simplex.triangle(hinge_label).area
         if config.hinge_area is None

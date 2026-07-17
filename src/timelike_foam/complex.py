@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import combinations
-from typing import TYPE_CHECKING, Mapping
+from typing import TYPE_CHECKING, Mapping, cast
 
 from .conventions import BoundaryRole, OrientationData
 from .geometry import SharedTimelikeTetrahedron
@@ -74,7 +74,7 @@ class SimplicialTwoVertexComplex:
             for simplex in (self.left_simplex, self.right_simplex)
             for edge in combinations(simplex, 2)
         }
-        return tuple(sorted(values))
+        return cast(tuple[tuple[int, int], ...], tuple(sorted(values)))
 
     @property
     def triangles(self) -> tuple[tuple[int, int, int], ...]:
@@ -83,7 +83,7 @@ class SimplicialTwoVertexComplex:
             for simplex in (self.left_simplex, self.right_simplex)
             for face in combinations(simplex, 3)
         }
-        return tuple(sorted(values))
+        return cast(tuple[tuple[int, int, int], ...], tuple(sorted(values)))
 
     @property
     def tetrahedra(self) -> tuple[tuple[int, int, int, int], ...]:
@@ -92,7 +92,7 @@ class SimplicialTwoVertexComplex:
             for simplex in (self.left_simplex, self.right_simplex)
             for cell in combinations(simplex, 4)
         }
-        return tuple(sorted(values))
+        return cast(tuple[tuple[int, int, int, int], ...], tuple(sorted(values)))
 
     @property
     def boundary_tetrahedra(self) -> tuple[tuple[int, int, int, int], ...]:

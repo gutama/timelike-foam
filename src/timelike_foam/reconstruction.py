@@ -22,7 +22,7 @@ def _canonical_edge(left: int, right: int) -> Edge:
 
 
 def edge_squared_data(
-    labels: Sequence[int], coordinates: Sequence[Sequence[float]]
+    labels: Sequence[int], coordinates: Sequence[Sequence[float]] | np.ndarray
 ) -> dict[Edge, float]:
     """Return all labelled squared edge lengths of an embedded simplex.
 
