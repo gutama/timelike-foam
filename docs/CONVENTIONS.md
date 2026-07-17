@@ -30,6 +30,15 @@
 - CH benchmark faces use canonical K5 order `(a,b)` with `a<b` and kernel
   `conjugate(Psi_a) Psi_b`. A comparison using the reverse convention must
   conjugate its coefficient before applying the numerical ledger.
+- Two-vertex internal gluing uses
+  `sum_lambda w(lambda) c_L^dagger G_lambda^-1 c_R`. The bundled EPRL face
+  weight is `product_f(2j_f+1)^p`; the paired-CH weight is
+  `product_f(2k_f-1)^p`; the shared-edge weight is `1`. The exponent `p` is
+  always reported and is part of the amplitude definition.
+- EPRL internal shells vary all four shared spins independently by integer
+  increments, preserving each half-integer parity class. The timelike CH shell
+  currently varies only `(k,k,k,k)` in sheet order `D+,D-,D+,D-`; it is not a
+  generic four-label CH sum.
 - Its `SL(2,C)` convention is minimal KAK sampling with normalized SU(2),
   normalized left `U(1)` quotient, `g=u diag(exp(r/2),exp(-r/2))v`, and radial
   measure `sinh(r)^2 dr` through an explicit cutoff. The geometric reference
@@ -61,3 +70,5 @@ See [the production cross-validation ledger](SL2CFOAM_CROSS_VALIDATION.md) for
 the exact K5 spin order and the five node-dependent recoupling maps.
 See [the mixed-causal CH ledger](CH_MIXED_CAUSAL_BENCHMARK.md) before comparing
 CH coherent coefficients or interpreting a zero/nonzero result.
+See [the internal-sum ledger](INTERNAL_SUMS.md) before interpreting a partial
+two-vertex sum or a `converged` diagnostic.

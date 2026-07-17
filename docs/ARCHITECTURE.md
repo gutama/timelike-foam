@@ -34,6 +34,9 @@ SimplicialTwoVertexComplex
   archive, and absolute/shape comparison reports.
 - `intertwiners.py`, `vertex.py`, and `gluing.py`: shared timelike-tetrahedron
   state space and basis-independent two-vertex contraction.
+- `internal_sum.py`: nested four-face representation domains, complete
+  inverse-Gram shared-intertwiner contraction, Lorentzian EPRL and paired-CH
+  adapters, shell/L1/tail diagnostics, and independent regulator scans.
 - `matter_graph.py`: gauge-covariant graph Dirac operator, determinant, cycle
   gauge fixing, currents, and the induced field equation.
 - `curvature.py` and `backreaction.py`: Regge deficits, spin lifts, hinge links,
@@ -53,6 +56,12 @@ coefficients. It is intentionally not wired into `ArchivedCHVertexSource` as an
 intertwiner-channel tensor: that transfer requires a normalized coherent-state
 transform and a regulator-converged coefficient vector.
 
+`InternalSectorBackend` is the next seam outward. It returns both vertex
+coefficient vectors and the metric on the complete shared channel space for one
+four-face representation sector. The generic accumulator is independent of the
+EPRL or CH evaluator, but the bundled timelike CH basis currently supports only
+the equal-`k` paired-discrete slice.
+
 ## Scaling boundaries
 
 - A timelike intertwiner ambient state scales as `cutoff^4`; use small cutoffs for
@@ -62,6 +71,8 @@ transform and a regulator-converged coefficient vector.
 - Radial and principal-series cutoffs must grow together; production references
   separate common normalization drift from component-wise tensor-shape error.
 - Full bulk `l` sums remain exponential. Use `free_edges` and report all cutoffs.
+- Four independent internal-face grids add `(s+1)^4-s^4` configurations in
+  shell `s`; each sector then contracts the complete shared-channel metric.
 - A generic K5 tensor contraction has high treewidth; bond dimensions must remain
   explicit in publications and benchmarks.
 - Direct joint CH integration is cancellation dominated. The primary comparison

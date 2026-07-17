@@ -18,6 +18,7 @@ construction, or an open research target.
 | Geometry | `Cl(1,3)`, `SL(2,C) -> SO+(1,3)`, tetrads, simple area blades, Lorentz holonomy logarithms, generic signed-length simplex-pair reconstruction, complete shared-tetrahedron shape matching | exact finite algebra |
 | CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external archives, dual-integrator mixed-causal coherent coefficients | cutoff explicit / internally benchmarked |
 | EPRL | SU(2) recoupling, cycle-space 15j, normalized radial `B4`, complete four-booster tensors, pinned `sl2cfoam-next` validation | cutoff explicit / production cross-validated |
+| Internal sums | four-label EPRL shells, equal-`k` paired CH shells, complete inverse-Gram intertwiner sums, L1/tail/regulator diagnostics | cutoff explicit / no bundled fully converged point |
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
 | Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
 | Orientation | typed boundary roles, antipode, branch matrix, Haar-inversion null control | exact finite / controlled source |
@@ -46,6 +47,7 @@ Run the cutoff scan and orientation controls:
 timelike-foam-two-vertex --cutoffs 3 4 5 6 8 10
 timelike-foam-orientation --cutoff 16
 timelike-foam-ch-benchmark --channels 0 1 2 3 4 5
+timelike-foam-internal-sum --backend ch --shell-cutoff 3 --section-cutoff 8
 ```
 
 Run all invariant and regression tests:
@@ -134,6 +136,34 @@ The pinned source revision, `RHO_GJ` build requirement, booster measure, phase,
 node orders, complete reference tensors, and error ledger are documented in
 [the `sl2cfoam-next` cross-validation report](docs/SL2CFOAM_CROSS_VALIDATION.md).
 
+Internal face representations and complete shared-node intertwiners can be
+summed in the same nested-shell calculation:
+
+```python
+from timelike_foam import (
+    eprl_internal_configurations,
+    reference_eprl_internal_backend,
+    sum_internal_sectors,
+)
+
+result = sum_internal_sectors(
+    eprl_internal_configurations(shell_cutoff=0),
+    reference_eprl_internal_backend(
+        radial_cutoff=0.5,
+        quadrature_points=8,
+    ),
+)
+print(result.amplitude, result.converged)
+print(result.shells[-1].l1_increment_fraction)
+```
+
+The paired CH adapter performs the corresponding inverse-Gram sum for a shared
+timelike tetrahedron. Its present representation domain is the equal-`k`
+diagonal, while the EPRL adapter is a spacelike-sector control with four
+independent spins. Exact measures, diagnostics, reference scans, and the
+remaining generic CH gate are documented in
+[Coupled two-vertex internal sums](docs/INTERNAL_SUMS.md).
+
 CH continuous sectors are explicit finite sections with a separately reported
 Plancherel quadrature:
 
@@ -178,6 +208,9 @@ The package now integrates the complete *research stack*, but it does not claim
 to solve the full theory:
 
 - A finite EPRL vertex is not a continuum or refinement limit.
+- The internal-sum engine closes a finite contraction-mechanics gate. The
+  bundled EPRL radial scan and paired-CH finite-section scan do not yet
+  stabilize, and no infinite or regulator-independent amplitude is claimed.
 - The dual-integrator CH benchmark is a full coherent integral for a fixed
   achronal-plus-heterochronal boundary at an explicit rapidity cutoff. Its
   current uncertainties do not resolve a nonzero coefficient or the noncompact

@@ -46,6 +46,12 @@
   tetrahedra supplies quantized `j={1,2,3}` boundary data for full coherent CH
   integration. Two independent numerical paths agree within reported errors in
   all six sheet channels; the immutable run retains exact conventions and seeds.
+- The two-vertex accumulator sums representation sectors and complete shared
+  intertwiner resolutions together. The EPRL control varies four spins
+  independently; the timelike paired-CH adapter sums the equal-`k` diagonal
+  with both nonorthogonal channels and the inverse Gram matrix. Shell L1,
+  cancellation, tail, extrapolation, and independent regulator diagnostics are
+  retained. No bundled run passes every shell and regulator test.
 
 ## Tier C: model-dependent constructions
 
@@ -68,8 +74,12 @@
   orthochronal and distributional continuous-series parachronal faces.
 - Derive CH node tensors from the regulated `SL(2,C)` group integral rather than
   treating them as supplied finite tensors.
-- Perform simultaneous internal representation/intertwiner sums across the
-  two-vertex complex with convergence diagnostics.
+- Extend the timelike CH internal sum from the equal-`k` paired-discrete slice
+  to four independent discrete/mixed face labels and normalized full-vertex
+  SU(1,1) recoupling tensors.
+- Establish joint representation, noncompact, principal-series, quadrature,
+  and finite-section convergence for a physical two-vertex amplitude. The
+  current shell and regulator flags are diagnostics, not an infinite-sum proof.
 - Derive the matched signed-length geometry from stationary CH/EPRL boundary
   bivectors and intertwiners rather than supplying Regge edge data directly.
 - Derive a simplicial Dirac operator, measure, and torsion coupling from the same
