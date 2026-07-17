@@ -11,6 +11,8 @@ venv/
 build/
 dist/
 tmp/
+output/pdf/*
+!output/pdf/*.pdf
 *.whl
 *.zip
 .DS_Store

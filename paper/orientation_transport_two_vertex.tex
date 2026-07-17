@@ -1,0 +1,630 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Orientation Transport Across a Timelike Tetrahedron},
+  pdfauthor={Ginanjar Utama}
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\SLtwoC}{\mathrm{SL}(2,\mathbb C)}
+\newcommand{\SUtwo}{\mathrm{SU}(2)}
+\newcommand{\SUoneone}{\mathrm{SU}(1,1)}
+\newcommand{\TierA}{\textbf{A}}
+\newcommand{\TierB}{\textbf{B}}
+\newcommand{\Open}{\textbf{open}}
+
+\title{\textbf{Orientation Transport Across a Timelike Tetrahedron}\\
+\large Antipodes, branch matrices, and coupled internal sums in a Lorentzian two-vertex spin foam}
+\author{Ginanjar Utama\\\texttt{ginanjar.utama@gmail.com}}
+\date{July 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The orientation data of one Lorentzian spin-foam vertex do not automatically
+define an orientation observable on a multi-vertex complex. We study the first
+nontrivial carrier: two nondegenerate Lorentzian four-simplices glued across one
+timelike tetrahedron. The shared boundary is reconstructed from signed edge
+lengths, all four triangle metrics are shape matched, and opposite simplex
+apexes are aligned by a proper orthochronous Lorentz transformation. For each
+set of four internal face labels we retain the complete shared-intertwiner
+space and define the branch matrix by the canonical dual contraction
+$c_L^\dagger G^{-1}c_R$. This contraction is exactly invariant under every
+invertible change of finite intertwiner basis. We then separate three maps that
+are often conflated: inversion of integrated $\SLtwoC$ coordinates, an
+antiunitary boundary antipode exchanging $D_k^+$ and $D_k^-$ sectors, and the
+choice of four-simplex stationary branch. An inversion-closed Haar quadrature
+is null to $5.2\times10^{-18}$, whereas a reduced coherent
+Conrady--Hnybida source at cutoff $N=16$ changes its branch matrix by as much as
+$1.206$ under the boundary antipode. The latter is a finite model diagnostic,
+not a physical orientation preference. A separate mixed-causal full-vertex
+benchmark is uncertainty-compatible across two numerical estimators but does
+not resolve a nonzero coefficient or the noncompact rapidity tail. Finally, a
+coupled accumulator performs representation and complete intertwiner sums
+simultaneously. Its EPRL control and equal-$k$ timelike slice close the finite
+summation-mechanics gate, but no reference point passes both representation and
+backend-regulator tests. The result is therefore a basis-independent framework
+for transporting typed orientation data through a shared timelike tetrahedron,
+while dynamical branch selection and regulator-independent multi-vertex
+orientation remain open.
+\end{abstract}
+
+\section{Introduction}
+
+Several inequivalent structures at a Lorentzian spin-foam vertex are called
+``orientation'': face coorientation, tetrahedral handedness, orientation of a
+tetrahedral normal, four-simplex branch, wedge-causal data, and global time
+orientability. The preceding paper separated these carriers and map
+categories, and showed in particular that inversion of an integrated
+$\SLtwoC$ variable is a Haar reparametrization rather than a physical boundary
+reversal \cite{utama2026orientation}. That analysis was deliberately
+vertex-local. The natural continuation is not another candidate reversal at
+one vertex, but a gluing question: which typed datum can be transported through
+an internal timelike tetrahedron, and which apparent effect survives the full
+internal state sum?
+
+The Conrady--Hnybida extension of Lorentzian EPRL permits timelike three-cells
+and the associated $\SUoneone$ boundary sectors
+\cite{conradyhnybida2010,conrady2010}. This makes the question concrete, but
+also exposes two noncompact problems. A shared timelike tetrahedron can carry
+an infinite intertwiner sum, and a physical two-vertex amplitude must sum its
+four internal face representations as well. The existence of regulated full
+amplitudes does not authorize replacing either sum by one selected channel
+\cite{hankaminskiliu2022}.
+
+This paper contributes four pieces.
+
+\begin{enumerate}[leftmargin=2.1em]
+\item We reconstruct two generic Lorentzian four-simplices from signed length
+  data and impose the complete shared-tetrahedron metric, rather than matching
+  areas alone.
+\item We define a four-branch, complete-intertwiner gluing matrix and prove its
+  finite-cutoff basis independence.
+\item We implement independent controls for coordinate inversion, boundary
+  antipode, and simplex branch, keeping their carriers and categories explicit.
+\item We perform the representation and intertwiner sums in the same sector
+  loop and report both positive and negative convergence diagnostics.
+\end{enumerate}
+
+The strongest result is structural: a typed boundary antipode can be propagated
+through an internal timelike tetrahedron without choosing a preferred
+intertwiner basis. The numerical results do \emph{not} establish that the full
+Conrady--Hnybida dynamics prefers one branch, one sheet assignment, or one
+global causal orientation. No map below is identified with physical time
+reversal, and no refinement or continuum claim is made.
+
+\section{Carrier, geometry, and conventions}
+\label{sec:carrier}
+
+\subsection{The fixed two-vertex complex}
+
+We use signature $(+---)$ and units $c=1$, $\ell_P^2=\hbar G$. The left
+four-simplex is $(0,1,2,3,4)$, the right four-simplex is $(1,2,3,4,5)$, and
+their shared tetrahedron is
+\begin{equation}
+  \tau=(1,2,3,4).
+\end{equation}
+The left and right appearances of $\tau$ carry opposite boundary roles. A
+timelike tetrahedron has induced inertia $(1,2,0)$ in the present signature and
+a spacelike normal.
+
+For a simplex based at vertex $0$, signed squared edge lengths determine the
+edge Gram matrix
+\begin{equation}
+  (G_e)_{ij}=\frac{s_{0i}+s_{0j}-s_{ij}}{2}.
+\end{equation}
+A generic Lorentzian simplex requires inertia $(1,3,0)$, a nonzero determinant,
+and non-null boundary subsimplices. The two reconstructed copies of $\tau$ are
+accepted only when the intrinsic metric of every labelled triangle agrees.
+The twelve displayed triangle-metric components reduce to the six shared edge
+lengths, but both ledgers are retained. This is classical Lorentzian Regge
+geometry \cite{regge1961}; the lengths are not inferred from a spin-foam
+stationary point.
+
+Once shape matching succeeds, a labelled facet isometry aligns the right frame
+with the left. The selected normal sign places the two apexes on opposite sides
+of $\tau$. This alignment is a coordinate gluing map. It is neither the
+boundary antipode nor a choice of simplex branch.
+
+\subsection{Which orientation data enter}
+
+Table~\ref{tab:orientation-data} records the carriers used in the calculation.
+Only face-sheet data, tetrahedral handedness, boundary role, and the two simplex
+branch labels enter the numerical branch matrix. Wedge and global causal data
+are retained as consistency labels; they are not reconstructed as observables.
+
+\begin{table}[t]
+\centering
+\caption{Orientation notions and their role in the two-vertex calculation.}
+\label{tab:orientation-data}
+\begin{tabularx}{\textwidth}{@{}p{0.23\textwidth}X p{0.26\textwidth}@{}}
+\toprule
+Datum & Carrier & Status here \\
+\midrule
+Face coorientation / sheet & Four shared face states; $D_k^+$ or $D_k^-$ for the paired discrete slice & Acted on by the boundary antipode \\
+Tetrahedral handedness & Ordered shared boundary data & Reversed with all four face coorientations \\
+Boundary role & Incoming at one vertex, outgoing at the other & Hard gluing constraint \\
+Four-simplex branch & $\sigma_L,\sigma_R\in\{+1,-1\}$ & Rows and columns of the branch matrix \\
+Wedge orientation & Typed wedge signs & Recorded, not promoted to branch selection \\
+Global time orientability & Whole two-complex consistency & Required as metadata; no continuum inference \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Clifford avatar of sheet exchange discussed in
+Ref.~\cite{utama2026orientation} belongs to its declared intrinsic $2+1$
+face algebra and sign convention. The present computation uses finite
+$\SUoneone$ matrices and does not transfer that theorem to spacetime
+$\mathrm{Cl}(1,3)$, to a conformal extension, or to a transversor. This carrier
+boundary matters: an algebraic implementation of sheet exchange is not by
+itself a physical causal reversal.
+
+\section{Complete two-vertex gluing}
+\label{sec:gluing}
+
+\subsection{Boundary coefficient covectors and the Gram metric}
+
+Let $\lambda=(\lambda_1,\ldots,\lambda_4)$ denote the four representation
+labels of the faces of $\tau$. At a finite regulator $N$, choose a complete
+finite family $\{|i_\alpha^{\lambda,N}\rangle\}$ in the retained shared
+intertwiner space $\cK_{\tau}^{\lambda,N}$ and define
+\begin{equation}
+  G_{\alpha\beta}^{\lambda,N}
+  =\langle i_\alpha^{\lambda,N}|i_\beta^{\lambda,N}\rangle.
+\end{equation}
+The basis need not be orthogonal. Each vertex supplies covariant boundary
+coefficients
+\begin{equation}
+  c_{v,\sigma}^{\alpha}(\lambda;N)
+  =\langle i_\alpha^{\lambda,N}|\Psi_{v,\sigma}^{\lambda,N}\rangle.
+\end{equation}
+For a finite representation domain $\Lambda$ the branch matrix is
+\begin{equation}
+\boxed{
+  \cA_{\sigma_L\sigma_R}^{\Lambda,N}
+  =\sum_{\lambda\in\Lambda}
+  w_f(\lambda)w_e(\lambda)\,
+  c_{L,\sigma_L}(\lambda;N)^\dagger
+  \bigl(G^{\lambda,N}\bigr)^{-1}
+  c_{R,\sigma_R}(\lambda;N) .
+}
+\label{eq:full-gluing}
+\end{equation}
+The bundled conventions are
+$w_f=\prod_f(2j_f+1)^p$ for the EPRL control and
+$w_f=\prod_f(2k_f-1)^p$ for the paired-CH slice, with $w_e=1$. The exponent
+$p$ is part of the amplitude definition, not a numerical tuning parameter.
+
+\begin{proposition}[Finite-cutoff basis independence]
+Equation~\eqref{eq:full-gluing} is invariant under any invertible change of the
+retained intertwiner basis, independently in every representation sector.
+\end{proposition}
+
+\begin{proof}
+Write the new basis as $|i'_a\rangle=|i_\alpha\rangle S_{\alpha a}$ with
+$S$ invertible. Then
+\begin{equation}
+  G'=S^\dagger G S,
+  \qquad c'_v=S^\dagger c_v.
+\end{equation}
+Therefore
+\begin{align}
+  (c'_L)^\dagger(G')^{-1}c'_R
+  &=c_L^\dagger S(S^\dagger G S)^{-1}S^\dagger c_R \\
+  &=c_L^\dagger G^{-1}c_R.
+\end{align}
+The face and edge weights are scalars in the channel space, so the equality
+holds term by term in $\lambda$ and hence after the finite sum.
+\end{proof}
+
+\begin{remark}[Category of the pairing]
+The proof is a statement about a finite, positive Gram matrix and covariant
+coefficient vectors. For the infinite $\SUoneone$ problem, the relevant
+contragredient pairing and its domain must be specified before discussing a
+bounded Hilbert-space operator. The finite proof does not assert that
+$G^{-1}$ has a bounded regulator-free extension.
+\end{remark}
+
+\subsection{The paired timelike slice and the EPRL control}
+
+The timelike implementation retains the sheet order
+$(D_k^+,D_k^-,D_k^+,D_k^-)$ and two pair channels, direct and crossed. With a
+finite section of size $N$, their Gram matrix is
+\begin{equation}
+  G_N=\begin{pmatrix}1&N^{-1}\\N^{-1}&1\end{pmatrix}.
+\end{equation}
+The inverse Gram matrix is essential: treating the channel labels as an
+orthonormal Euclidean index would compute a different amplitude. The two
+vectors are annihilated by the retained total $\mathfrak{su}(1,1)$ generators
+to numerical precision because $D_k^-$ is represented as the finite
+contragredient of $D_k^+$.
+
+The present CH representation domain is the equal-label diagonal
+$\lambda=(k,k,k,k)$. It is a useful controlled slice, but it is not the generic
+four-label $\SUoneone$ recoupling problem. As a spacelike-sector control, the
+same accumulator varies four independent $\SUtwo$ spins and resolves every
+admissible four-valent intertwiner using the Lorentzian EPRL vertex
+\cite{engle2008}. Its low-spin booster and complete vertex tensors were matched
+against a pinned \texttt{sl2cfoam-next} build after an exact recoupling-tree
+translation and the convention $(\rho,k)=(\gamma j,j)$
+\cite{gozzini2021,timelikefoam2026}. This validates the EPRL control, not the
+mixed-causal CH coefficients.
+
+\section{Three maps that must not be conflated}
+\label{sec:maps}
+
+\subsection{Inversion of integrated coordinates}
+
+\begin{theorem}[Haar inversion null]
+Let $F\in L^1(\SLtwoC^E)$ and let every group variable in $E$ be integrated with
+Haar measure. Then simultaneous coordinate inversion is a reparametrization:
+\begin{equation}
+  \int_{\SLtwoC^E}\prod_e dg_e\,F(\{g_e\})
+  =\int_{\SLtwoC^E}\prod_e dg_e\,F(\{g_e^{-1}\}).
+\end{equation}
+The same equality holds for an inversion-invariant regulator and a quadrature
+closed under pairwise inversion.
+\end{theorem}
+
+\begin{proof}
+$\SLtwoC$ is unimodular and inversion preserves Haar measure. Apply the change
+of variables $h_e=g_e^{-1}$ independently. Absolute integrability permits the
+change of variables and product integration. At finite cutoff, equality follows
+when the regulated domain and weights are invariant and each quadrature point
+is paired with its inverse.
+\end{proof}
+
+This theorem concerns an internal coordinate. It does not transform boundary
+state data. A regulator that is not inversion invariant, or a conditionally
+defined integral without a specified inversion-invariant prescription, lies
+outside its hypotheses.
+
+\subsection{Boundary antipode and simplex branch}
+
+The timelike boundary antipode $\mathsf J_\tau$ is an antiunitary map on the
+shared boundary data. In the paired discrete slice it exchanges
+$D_k^+\leftrightarrow D_k^-$, applies the permutation $(1,0,3,2)$, reverses all
+four face coorientations and the tetrahedral handedness, and complex conjugates
+the reduced source coefficients. Applied twice, it returns the typed boundary
+data.
+
+The branch label is different. In the reduced source, branch $\sigma$ multiplies
+channel $\alpha$ by $\exp(i\sigma S_\alpha)$. The numbers $S_\alpha$ are external
+geometric inputs in this adapter; they are not derived CH stationary actions.
+Accordingly, the four entries of the branch matrix expose a mechanism and a
+test surface, not a full dynamical branch-selection law.
+
+\begin{table}[t]
+\centering
+\caption{Map categories and their admissible interpretation.}
+\label{tab:maps}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}p{0.24\textwidth}X@{}}
+\toprule
+Map & Carrier/category & Consequence \\
+\midrule
+$g_e\mapsto g_e^{-1}$ & Integrated $\SLtwoC$ coordinate & Null under the theorem's hypotheses \\
+Lorentz frame alignment & Coordinates of the two reconstructed simplices & Matches the common metric; no boundary reversal \\
+$\mathsf J_\tau$ & Antiunitary shared-boundary map & Changes sheet/coorientation data and may change the amplitude \\
+$\sigma_v=\pm1$ & Four-simplex stationary branch label & Selects a branch component; not physical time reversal \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Numerical implementations and diagnostics}
+\label{sec:numerics}
+
+\subsection{Reduced-source orientation control}
+
+The reduced boundary source contracts four truncated $\SUoneone$ coherent
+packets with the two paired channels. It is evaluated in both a dense ambient
+tensor representation and an independent factorized pair contraction. The
+branch phases are then attached and the two vertices are glued with $G_N^{-1}$.
+This source is useful because it makes every map explicit, but it is not a full
+CH four-simplex vertex.
+
+At $k=3/2$, $\gamma=1.2$, $N=16$, and branch order $(+1,-1)$, the renormalized
+matrix is
+\begin{equation}
+\cA^{\mathrm{red}}=
+\begin{pmatrix}
+0.827976-0.046643i & -0.110201-0.758869i\\
+-0.096933+0.758627i & 0.821845+0.032365i
+\end{pmatrix}.
+\label{eq:branch-matrix}
+\end{equation}
+The normalized overlap magnitudes are
+\begin{equation}
+\begin{pmatrix}
+0.999973&0.928411\\0.926014&0.999906
+\end{pmatrix}.
+\end{equation}
+The difference between the mean compatible and incompatible magnitudes is
+$0.0601$. It is not assigned a physical significance because the source and
+branch actions are reduced inputs.
+
+The antipoded right boundary gives
+\begin{equation}
+\cA^{\mathsf J}=
+\begin{pmatrix}
+-0.089898-0.694872i & 0.809755-0.040889i\\
+0.812995+0.036639i & -0.109309+0.798283i
+\end{pmatrix},
+\end{equation}
+with $\max|\cA-\cA^{\mathsf J}|=1.205685$. In contrast, the coordinate-inversion
+null differs by $5.205\times10^{-18}$ and the dense/factorized source residual
+is $1.388\times10^{-17}$. Figure~\ref{fig:controls} displays these controls
+beside the internal-sum diagnostics.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{paper/figures/orientation_and_convergence.pdf}
+\caption{Finite controls and negative convergence results. Panels (a) and (b)
+show the reduced-source branch magnitudes and their change under a boundary
+antipode. Panel (c) separates complex relative increments from
+cancellation-insensitive L1 increments. The $p=0$ diagnostic crosses the chosen
+$10^{-2}$ shell threshold, but panel (d) shows that the complete amplitude
+still drifts under the independent finite-section path. None of these panels is
+a regulator-independent orientation observable.}
+\label{fig:controls}
+\end{figure}
+
+\subsection{Full mixed-causal single-vertex benchmark}
+
+A distinct benchmark evaluates the gauge-fixed coherent CH vertex for one
+nondegenerate four-simplex with one timelike and four spacelike tetrahedra. It
+integrates four free $\SLtwoC$ variables and ten $\mathbb{CP}^1$ spinors using
+the homogeneous-state convention of Ref.~\cite{simaosteinhaus2021}. Six sheet
+channels are sampled by two independent paths: nested scrambled Sobol sampling
+and pseudorandom group sampling with product quadrature on each
+$\mathbb{CP}^1$.
+
+All six estimator differences lie between $0.55$ and $1.19$ combined standard
+errors. However, every coefficient has signal-to-noise ratio below $1.5$, and
+the uncertainty grows along the rapidity-cutoff scan. The benchmark therefore
+supports formula and implementation consistency at $R=1$; it does not resolve
+a nonzero coefficient vector or the $R\to\infty$ limit. Moreover, its scalar
+sheet-channel coefficients have not yet been transformed into the complete,
+normalized shared-intertwiner covectors required by
+Eq.~\eqref{eq:full-gluing}.
+
+\subsection{Simultaneous internal sums}
+
+Representation shells and complete intertwiner contractions are accumulated in
+one loop. Each shell records the complex increment, an L1 sum over absolute
+channel terms, the cancellation ratio, phase change, Gram conditioning, and
+every skipped sector. A convergence flag requires a stable window satisfying
+three conditions: small relative increment, small L1 fraction, and a geometric
+L1 tail bound. Aitken extrapolation is reported separately and never used as
+proof. Zero trailing numerical shells are conservatively left unproved unless a
+backend supplies an analytic finite-support statement.
+
+Independent regulator scans compare the \emph{complete} amplitude while holding
+physical data, face weights, orientations, and label kind fixed. A passing
+representation shell cannot override a failing radial or finite-section path.
+
+\section{Results and evidence ledger}
+\label{sec:results}
+
+\subsection{Classical carrier checks}
+
+The asymmetric reference geometry is a regression fixture, not a stationary
+CH boundary. Both edge Gram matrices have inertia $(1,3,0)$ and determinants
+$-1.6466$ and $-2.6273$. Table~\ref{tab:geometry} reports the decisive
+invariants.
+
+\begin{table}[t]
+\centering
+\caption{Finite Lorentzian reconstruction and gluing checks.}
+\label{tab:geometry}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Result \\
+\midrule
+Maximum signed edge-square residual & $2.00\times10^{-15}$ \\
+Shared triangle-metric constraints & $12$ \\
+Independent shared-edge constraints & $6$ \\
+Maximum shape-matching residual & $2.44\times10^{-15}$ \\
+$\Lambda^T\eta\Lambda-\eta$ residual & $2.46\times10^{-15}$ \\
+Shared-vertex residual & $2.22\times10^{-16}$ \\
+Shared-bivector transport residual & $1.67\times10^{-16}$ \\
+$\det\Lambda$; time component & $1.000000000000001$; orthochronous \\
+Apex sides & $+0.95$, $-1.20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These results close the classical shape-matching gate for supplied Regge data.
+They do not derive that data from mixed-sector critical equations.
+
+\subsection{Internal-sum ledger}
+
+Table~\ref{tab:shells} summarizes the bundled low-cutoff calculations. The EPRL
+control varies all four shared spins. The paired CH calculation varies only the
+equal-$k$ diagonal.
+
+\begin{table}[t]
+\centering
+\caption{Representation-shell diagnostics. The final column is a diagnostic,
+not a statement about an infinite amplitude.}
+\label{tab:shells}
+\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}p{0.24\textwidth}p{0.20\textwidth}X@{}}
+\toprule
+Run & Final partial amplitude & Last relative / L1 & Shell result \\
+\midrule
+EPRL, $j_f=0.5,1.5$, $p=1$, $R=0.5$, $q=4$ & $4.2198\times10^{-22}$ & $0.8894/0.8894$ & fail \\
+Paired CH, $k=1.5,\ldots,3$, $p=1$, $N=8$ & $6.91997-0.10608i$ & $0.5678/0.5676$ & fail \\
+Paired CH, $k=1.5,\ldots,12$, $p=0$, $N=8$ & $0.061117-0.001206i$ & $0.00197/0.00195$ & local shell and tail pass \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The apparently positive $p=0$ shell result does not survive the independent
+finite-section path: the relative change from $N=8$ to $N=10$ is $0.346$. The
+EPRL quadrature and principal-spin section stabilize at fixed radial cutoff,
+with final changes $2.48\times10^{-10}$ and $8.49\times10^{-5}$, respectively,
+but the radial path $R=0.4,0.5,0.6$ changes by $0.969$. Thus no bundled point
+passes both representation and all relevant backend-regulator tests.
+
+\subsection{Claim ledger}
+
+We use three statuses: Tier A is an exact formal or finite-algebra statement;
+Tier B is controlled but cutoff-dependent evidence; open denotes a missing
+decisive test.
+
+\begin{table}[t]
+\centering
+\caption{Claims established and not established by the present work.}
+\label{tab:claims}
+\begin{tabularx}{\textwidth}{@{}X p{0.12\textwidth}X@{}}
+\toprule
+Claim & Status & Decisive check or missing step \\
+\midrule
+Generic two-simplex Regge data can be fully shape matched across $\tau$ & \TierA & Gram inertia, all four triangle metrics, Lorentz and bivector residuals \\
+Finite complete-intertwiner gluing is basis independent & \TierA & Proposition 1 and arbitrary invertible numerical changes \\
+Integrated coordinate inversion is null under stated hypotheses & \TierA & Haar theorem and inversion-closed quadrature \\
+The boundary antipode is distinguishable from coordinate inversion & \TierB & Reduced source changes while the null control does not \\
+Mixed-causal full-vertex formulas are internally reproducible & \TierB & Two estimators agree within uncertainty at fixed rapidity cutoff \\
+The physical two-vertex CH amplitude selects an orientation & \Open & Full coefficient covectors, generic labels, regulator removal, branch and antipode statistics \\
+The effect survives refinement or defines physical time reversal & \Open & Refined complexes, observables, and continuum control \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Relation to the matter and curvature stack}
+\label{sec:matter}
+
+The preceding matter-first papers construct a finite graph Dirac determinant,
+Lorentzian bivectors, Regge hinge holonomies, and matter-mediated correlations
+\cite{utama2026dynamics,utama2026spinfoams,utama2026backreaction}. Those modules
+can multiply a finite gluing amplitude by a declared matter weight. They do not
+enter the headline orientation result here. In particular, a finite determinant
+or a transverse Pontryagin-like bivector pairing does not prove that the full CH
+measure selects a sheet or branch.
+
+The correct future insertion has the schematic form
+\begin{equation}
+  \cA^{\mathrm{matter}}_{\sigma_L\sigma_R}
+  =\sum_\lambda w_f(\lambda)w_e(\lambda)
+  W_{\mathrm m}(\lambda,\sigma_L,\sigma_R)
+  c_{L,\sigma_L}^\dagger G_\lambda^{-1}c_{R,\sigma_R},
+\end{equation}
+where $W_{\mathrm m}$ must be derived on the same two-complex and with the same
+orientation conventions. The current determinant and curvature components are
+finite model controls for this equation, not a derived CH matter coupling.
+
+\section{What is required for a physical orientation test}
+\label{sec:roadmap}
+
+The finite architecture is now sufficient to state the remaining calculation
+without ambiguity.
+
+\begin{enumerate}[leftmargin=2.1em]
+\item Compute complete mixed-causal CH vertex coefficient covectors on both
+  four-simplices in one normalized shared-intertwiner convention. Scalar sheet
+  channels are insufficient.
+\item Extend the timelike representation domain beyond $(k,k,k,k)$ to four
+  independent discrete and, where required, continuous labels, with the shadow
+  or equivalent intertwiner regulator stated explicitly
+  \cite{hankaminskiliu2022}.
+\item Remove or control the rapidity, quadrature, principal-series, finite
+  section, representation, and intertwiner regulators along independent paths.
+\item Only after these controls, compare the branch-summed amplitude with its
+  boundary-antipoded counterpart using uncertainties smaller than the proposed
+  orientation-odd signal.
+\item Test stability under gauge-fixed-node choice, face and edge measures,
+  complex refinement, and finally observables on refined two-complexes.
+\end{enumerate}
+
+This sequence distinguishes propagation from selection. The present work proves
+that orientation data can be propagated consistently through the finite shared
+state space. Whether the dynamics selects them is the next computation.
+
+\section{Conclusion}
+
+A single-vertex classification becomes a multi-vertex theory only after its
+boundary maps survive gluing, internal sums, and regulator control. On the
+fixed two-vertex carrier we have supplied the first two ingredients. The shared
+Lorentzian geometry is nondegenerate and completely shape matched; the
+intertwiner resolution is complete at each cutoff; and the gluing is exactly
+basis independent. Coordinate inversion remains a null internal
+reparametrization, whereas the antiunitary boundary antipode acts on physical
+boundary data and changes a controlled reduced-source branch matrix.
+
+The negative results are equally decisive. The independently sampled full CH
+coefficient remains noise and rapidity-tail limited, the timelike internal sum
+is only an equal-$k$ slice, and no bundled amplitude is stable in all regulator
+directions. Consequently, the paper establishes a foundational transport
+framework, not a dynamical orientation preference. This is the precise point
+from which a generic, regulator-controlled Conrady--Hnybida two-vertex
+calculation can continue.
+
+\appendix
+\section{Reproducibility}
+
+The source, tests, immutable numerical references, and generated data are in
+the \texttt{timelike-foam} repository \cite{timelikefoam2026}. The baseline for
+this manuscript is remote \texttt{main} commit \texttt{e8d1422}; the generated
+JSON records the full hash. Regenerate the ledger and
+Figure~\ref{fig:controls} with
+\begin{verbatim}
+PYTHONPATH=src python paper/generate_continuation_data.py
+\end{verbatim}
+The resulting JSON schema is
+\texttt{timelike-foam-orientation-continuation-v1}. Run the invariant and
+regression suite with
+\begin{verbatim}
+PYTHONPATH=src python -m unittest discover -s tests -v
+ruff check .
+mypy
+\end{verbatim}
+The live \texttt{sl2cfoam-next} integration remains optional because it requires
+the pinned external library and data tables. Committed production archives
+cover the default regression path.
+
+\section{Declared numerical conventions}
+
+\begin{itemize}[leftmargin=2.1em]
+\item Spacetime signature $(+---)$ and EPRL labels $(\rho,k)=(\gamma j,j)$.
+\item EPRL booster measure $\sinh^2r\,dr/(4\pi)$ with the declared phase bridge.
+\item CH homogeneous doubled labels $(n,\rho)=(2j,2\gamma j)$, action
+  $D(g)F(z)=F(g^Tz)$, normalized $\mathbb{CP}^1$ measure, and KAK radial measure
+  $\sinh^2r\,dr$.
+\item Canonical gluing $c_L^\dagger G^{-1}c_R$, shared edge weight one, and
+  face-weight exponent $p$ reported for every run.
+\item Branch order $(+1,-1)$ and paired sheet order
+  $(D^+,D^-,D^+,D^-)$.
+\end{itemize}
+
+Numerical amplitudes should not be compared until the face and edge weights,
+boundary roles, group action, gauge-fixed node, representation normalization,
+radial measure, branch order, and all cutoffs agree.
+
+\bibliographystyle{unsrtnat}
+\bibliography{paper/references}
+
+\end{document}

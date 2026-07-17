@@ -1,0 +1,1996 @@
+{
+  "geometry": {
+    "alignment_determinant": 1.000000000000001,
+    "alignment_orthochronous": true,
+    "independent_edge_constraints": 6,
+    "left_edge_gram_determinant": -1.64663432015625,
+    "left_edge_gram_inertia": [
+      1,
+      3,
+      0
+    ],
+    "lorentz_metric_residual": 2.4586242330844593e-15,
+    "max_edge_square_residual": 1.9984014443252818e-15,
+    "opposite_apex_sides": true,
+    "right_edge_gram_determinant": -2.627316809999999,
+    "right_edge_gram_inertia": [
+      1,
+      3,
+      0
+    ],
+    "shape_matching": true,
+    "shape_matching_max_residual": 2.4424906541753444e-15,
+    "shared_triangle_bivector_residual": 1.6653345369377348e-16,
+    "shared_vertex_residual": 2.220446049250313e-16,
+    "triangle_metric_constraints": 12
+  },
+  "internal_sums": {
+    "diagnostic_p0_N8": {
+      "result": {
+        "amplitude": {
+          "imag": -0.001206069381518178,
+          "real": 0.061116807104907384
+        },
+        "backend": "two-vertex-paired-ch-internal-sum",
+        "backend_metadata": {
+          "gamma": 1.2,
+          "implemented_representation_domain": "equal-k diagonal only",
+          "left_boundary_role": "outgoing",
+          "left_orientation": {
+            "boundary_role": "outgoing",
+            "face_coorientations": [
+              1,
+              -1,
+              1,
+              -1
+            ],
+            "globally_time_orientable": true,
+            "normal_time_orientation": null,
+            "simplex_branch": 1,
+            "tetrahedron_handedness": 1,
+            "wedge_orientations": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "left_source": "left-reduced-ch-source",
+          "right_boundary_role": "incoming",
+          "right_orientation": {
+            "boundary_role": "incoming",
+            "face_coorientations": [
+              -1,
+              1,
+              -1,
+              1
+            ],
+            "globally_time_orientable": true,
+            "normal_time_orientation": null,
+            "simplex_branch": 1,
+            "tetrahedron_handedness": -1,
+            "wedge_orientations": [
+              -1,
+              -1,
+              -1,
+              -1
+            ]
+          },
+          "right_source": "right-reduced-ch-source",
+          "section_cutoff": 8,
+          "shared_intertwiner_basis": "two nonorthogonal paired SU(1,1) channels",
+          "sheet_pattern": "D+,D-,D+,D-",
+          "spacetime_signature": "+---"
+        },
+        "contraction_convention": "sum_lambda w(lambda) c_L^dagger G^-1 c_R",
+        "converged": true,
+        "evidence": "controlled-truncation",
+        "extrapolation": {
+          "last_partial_difference": 0.0004921022995603312,
+          "method": "complex Aitken delta-squared",
+          "shells_used": 3,
+          "value": {
+            "imag": -0.0012484327845149524,
+            "real": 0.061607082553322964
+          }
+        },
+        "face_amplitude_convention": "product_f (2*k_f-1)^0; shared-edge weight 1; equal-k paired sector",
+        "formulation": "paired-discrete CH on a fixed timelike two-vertex complex",
+        "l1_tolerance": 0.01,
+        "relative_tolerance": 0.01,
+        "representation_label_kind": "SU(1,1) paired-discrete k",
+        "schema": "timelike-foam-two-vertex-internal-sum-v1",
+        "sectors": [
+          {
+            "absolute_term_sum": 0.0155302475771981,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.00010308753795924677,
+              "real": 0.01216789127365474
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 7.55776552452403e-11,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 5.454469098609138e-10,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              1.5,
+              1.5,
+              1.5,
+              1.5
+            ],
+            "left_norm": 0.11255047112440163,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.10811522363477281,
+            "shell": 0
+          },
+          {
+            "absolute_term_sum": 0.012455717584342073,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.00011053903132429791,
+              "real": 0.009763212947343022
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 2.687496891695673e-10,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.922496273287777e-09,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ],
+            "left_norm": 0.10149612466268457,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.09620040857062528,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 0.009990188075689157,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.00011112438657669173,
+              "real": 0.007834050460152857
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 7.819106473405668e-10,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 5.54417778353411e-09,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              2.5,
+              2.5,
+              2.5,
+              2.5
+            ],
+            "left_norm": 0.09152923626478109,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.0856010746091455,
+            "shell": 2
+          },
+          {
+            "absolute_term_sum": 0.008012962041820912,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.00010724748664459688,
+              "real": 0.0062863131358325925
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 1.9716236421274402e-09,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.3857024749874824e-08,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ],
+            "left_norm": 0.08254265322450886,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.0761717091131035,
+            "shell": 3
+          },
+          {
+            "absolute_term_sum": 0.006427276579862631,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.00010063360132673131,
+              "real": 0.005044540144382155
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 4.461692793000793e-09,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 3.108245616445515e-08,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              3.5,
+              3.5,
+              3.5,
+              3.5
+            ],
+            "left_norm": 0.07443979883714098,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.06778292666742547,
+            "shell": 4
+          },
+          {
+            "absolute_term_sum": 0.005155554129145662,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -9.250313250172302e-05,
+              "real": 0.00404820937391631
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 9.27250665139212e-09,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 6.403039920499509e-08,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              4.0,
+              4.0,
+              4.0,
+              4.0
+            ],
+            "left_norm": 0.06713362680262433,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.06031967826805227,
+            "shell": 5
+          },
+          {
+            "absolute_term_sum": 0.004135596435766549,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -8.370329179416787e-05,
+              "real": 0.003248778117300706
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 1.7986091838118057e-08,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.231127529921494e-07,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              4.5,
+              4.5,
+              4.5,
+              4.5
+            ],
+            "left_norm": 0.060545679175554507,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.0536796597498913,
+            "shell": 6
+          },
+          {
+            "absolute_term_sum": 0.003317533989523635,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -7.480753528477414e-05,
+              "real": 0.0026073103820802484
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 3.295022221738719e-08,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 2.2356588347260953e-07,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              5.0,
+              5.0,
+              5.0,
+              5.0
+            ],
+            "left_norm": 0.054605237588190185,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.04777189723802154,
+            "shell": 7
+          },
+          {
+            "absolute_term_sum": 0.002661380893040831,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -6.619034239095482e-05,
+              "real": 0.0020925744583089063
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 5.752431797567681e-08,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 3.868863514000509e-07,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              5.5,
+              5.5,
+              5.5,
+              5.5
+            ],
+            "left_norm": 0.049248558493768836,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.04251548988831007,
+            "shell": 8
+          },
+          {
+            "absolute_term_sum": 0.002135074938425897,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -5.8083188801295466e-05,
+              "real": 0.001679517477807377
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 9.636926234790621e-08,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 6.424791731962642e-07,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              6.0,
+              6.0,
+              6.0,
+              6.0
+            ],
+            "left_norm": 0.04441818409685982,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.03783849238818336,
+            "shell": 9
+          },
+          {
+            "absolute_term_sum": 0.0017129065540992198,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -5.0616216060926574e-05,
+              "real": 0.0013480422088082626
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 1.5578260259552223e-07,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.0295132628623804e-06,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              6.5,
+              6.5,
+              6.5,
+              6.5
+            ],
+            "left_norm": 0.04006232146556709,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.03367692164646666,
+            "shell": 10
+          },
+          {
+            "absolute_term_sum": 0.0013742594228583376,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -4.384905685053269e-05,
+              "real": 0.001082026164030737
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 2.4407996657149766e-07,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.598974382122087e-06,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              7.0,
+              7.0,
+              7.0,
+              7.0
+            ],
+            "left_norm": 0.036134283066145176,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.029973873840485197,
+            "shell": 11
+          },
+          {
+            "absolute_term_sum": 0.0011026009064413285,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -3.77934677983358e-05,
+              "real": 0.0008685349886426518
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 3.720228510806223e-07,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 2.4159019538227966e-06,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              7.5,
+              7.5,
+              7.5,
+              7.5
+            ],
+            "left_norm": 0.03259198263219133,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.0266787395334323,
+            "shell": 12
+          },
+          {
+            "absolute_term_sum": 0.0008846726984426549,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -3.2429798193423064e-05,
+              "real": 0.000697191622676187
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 5.532923246232002e-07,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 3.561792637274408e-06,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              8.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            "left_norm": 0.029397480885405097,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.02374650594708665,
+            "shell": 13
+          },
+          {
+            "absolute_term_sum": 0.0007098419724679686,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -2.7718842171997268e-05,
+              "real": 0.000559670369213636
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 8.050076493182345e-07,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 5.1371506180064586e-06,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              8.5,
+              8.5,
+              8.5,
+              8.5
+            ],
+            "left_norm": 0.026516576169579295,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.0211371366935646,
+            "shell": 14
+          },
+          {
+            "absolute_term_sum": 0.0005695811813524209,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -2.361025181397591e-05,
+              "real": 0.0004492911207650262
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 1.148288127361674e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 7.264161899223076e-06,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              9.0,
+              9.0,
+              9.0,
+              9.0
+            ],
+            "left_norm": 0.02391843554996553,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.018815020352051317,
+            "shell": 15
+          },
+          {
+            "absolute_term_sum": 0.0004570509849928024,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -2.0048404179497822e-05,
+              "real": 0.00036069390274423807
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 1.608856097901068e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.0089468024387926e-05,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              9.5,
+              9.5,
+              9.5,
+              9.5
+            ],
+            "left_norm": 0.021575262371858396,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.016748480237625762,
+            "shell": 16
+          },
+          {
+            "absolute_term_sum": 0.00036676585037761865,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -1.6976397226820818e-05,
+              "real": 0.0002895778260055501
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 2.2176784776339886e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.3787013070087895e-05,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              10.0,
+              10.0,
+              10.0,
+              10.0
+            ],
+            "left_norm": 0.01946199666997341,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.014909338562870602,
+            "shell": 17
+          },
+          {
+            "absolute_term_sum": 0.0002943259273062558,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -1.4338682696883323e-05,
+              "real": 0.00023249169329210833
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 3.0116437412797126e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.8560936586364818e-05,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              10.5,
+              10.5,
+              10.5,
+              10.5
+            ],
+            "left_norm": 0.017556045178336834,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.013272528950984429,
+            "shell": 18
+          },
+          {
+            "absolute_term_sum": 0.00023620205700291495,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -1.2082716707944192e-05,
+              "real": 0.0001866660320360492
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 4.034271001263079e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 2.4648484723166497e-05,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              11.0,
+              11.0,
+              11.0,
+              11.0
+            ],
+            "left_norm": 0.015837038012912513,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.01181575193228913,
+            "shell": 19
+          },
+          {
+            "absolute_term_sum": 0.00018956337853142562,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -1.0159911886582985e-05,
+              "real": 0.0001498783523362244
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 5.336447363335495e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 3.2322911384552455e-05,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              11.5,
+              11.5,
+              11.5,
+              11.5
+            ],
+            "left_norm": 0.014286609389570111,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.010519168653821605,
+            "shell": 20
+          },
+          {
+            "absolute_term_sum": 0.0001521390879404112,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -8.526101326777693e-06,
+              "real": 0.0001203450535777998
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 6.9771895896408864e-06,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 4.189634156692712e-05,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              12.0,
+              12.0,
+              12.0,
+              12.0
+            ],
+            "left_norm": 0.012888200001487235,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 1.0
+            },
+            "right_norm": 0.009365128562591403,
+            "shell": 21
+          }
+        ],
+        "shells": [
+          {
+            "cancellation_ratio": 0.7835244022395794,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.0155302475771981,
+            "cumulative_configurations": 1,
+            "l1_increment_fraction": 1.0,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.00010308753795924677,
+              "real": 0.01216789127365474
+            },
+            "phase_change": 0.0,
+            "relative_increment": 1.0,
+            "shell": 0,
+            "shell_absolute_sum": 0.0155302475771981,
+            "shell_amplitude": {
+              "imag": -0.00010308753795924677,
+              "real": 0.01216789127365474
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7836836970568204,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.02798596516154017,
+            "cumulative_configurations": 2,
+            "l1_increment_fraction": 0.44507014542630086,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0002136265692835447,
+              "real": 0.02193110422099776
+            },
+            "phase_change": 0.001268602200595083,
+            "relative_increment": 0.4451839456233602,
+            "shell": 1,
+            "shell_absolute_sum": 0.012455717584342073,
+            "shell_amplitude": {
+              "imag": -0.00011053903132429791,
+              "real": 0.009763212947343022
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.783832054566236,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.03797615323722933,
+            "cumulative_configurations": 3,
+            "l1_increment_fraction": 0.2630647715497269,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0003247509558602364,
+              "real": 0.029765154681150617
+            },
+            "phase_change": 0.0011695127421177576,
+            "relative_increment": 0.2632061671993307,
+            "shell": 2,
+            "shell_absolute_sum": 0.009990188075689157,
+            "shell_amplitude": {
+              "imag": -0.00011112438657669173,
+              "real": 0.007834050460152857
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7839693324443343,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.04598911527905024,
+            "cumulative_configurations": 4,
+            "l1_increment_fraction": 0.17423605549270296,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0004319984425048333,
+              "real": 0.036051467816983214
+            },
+            "phase_change": 0.0010722440308910323,
+            "relative_increment": 0.17438337353549466,
+            "shell": 3,
+            "shell_absolute_sum": 0.008012962041820912,
+            "shell_amplitude": {
+              "imag": -0.00010724748664459688,
+              "real": 0.0062863131358325925
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7840955471090931,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.05241639185891287,
+            "cumulative_configurations": 5,
+            "l1_increment_fraction": 0.12261959192389048,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0005326320438315646,
+              "real": 0.041096007961365366
+            },
+            "phase_change": 0.0009776984892085185,
+            "relative_increment": 0.12276423783556453,
+            "shell": 4,
+            "shell_absolute_sum": 0.006427276579862631,
+            "shell_amplitude": {
+              "imag": -0.00010063360132673131,
+              "real": 0.005044540144382155
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.784210862373698,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.05757194598805854,
+            "cumulative_configurations": 6,
+            "l1_increment_fraction": 0.08954976318179374,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0006251351763332876,
+              "real": 0.04514421733528168
+            },
+            "phase_change": 0.0008866785226867324,
+            "relative_increment": 0.08968763146269819,
+            "shell": 5,
+            "shell_absolute_sum": 0.005155554129145662,
+            "shell_amplitude": {
+              "imag": -9.250313250172302e-05,
+              "real": 0.00404820937391631
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7843155738178281,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.06170754242382508,
+            "cumulative_configurations": 7,
+            "l1_increment_fraction": 0.0670193022331385,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0007088384681274555,
+              "real": 0.04839299545258238
+            },
+            "phase_change": 0.0007998664244867277,
+            "relative_increment": 0.06714830573307444,
+            "shell": 6,
+            "shell_absolute_sum": 0.004135596435766549,
+            "shell_amplitude": {
+              "imag": -8.370329179416787e-05,
+              "real": 0.003248778117300706
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7844100900030914,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.06502507641334872,
+            "cumulative_configurations": 8,
+            "l1_increment_fraction": 0.05101930166809605,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0007836460034122296,
+              "real": 0.05100030583466263
+            },
+            "phase_change": 0.0007178113700988631,
+            "relative_increment": 0.05113842796256856,
+            "shell": 7,
+            "shell_absolute_sum": 0.003317533989523635,
+            "shell_amplitude": {
+              "imag": -7.480753528477414e-05,
+              "real": 0.0026073103820802484
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7844949117520268,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.06768645730638954,
+            "cumulative_configurations": 9,
+            "l1_increment_fraction": 0.03931925231355843,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0008498363458031845,
+              "real": 0.05309288029297154
+            },
+            "phase_change": 0.0006409236496105078,
+            "relative_increment": 0.03942812797675265,
+            "shell": 8,
+            "shell_absolute_sum": 0.002661380893040831,
+            "shell_amplitude": {
+              "imag": -6.619034239095482e-05,
+              "real": 0.0020925744583089063
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7845706106915089,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.06982153224481545,
+            "cumulative_configurations": 10,
+            "l1_increment_fraction": 0.030579032997151614,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0009079195346044799,
+              "real": 0.05477239777077891
+            },
+            "phase_change": 0.0005694757034915149,
+            "relative_increment": 0.030677691084851258,
+            "shell": 9,
+            "shell_absolute_sum": 0.002135074938425897,
+            "shell_amplitude": {
+              "imag": -5.8083188801295466e-05,
+              "real": 0.001679517477807377
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7846378081486884,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07153443879891466,
+            "cumulative_configurations": 11,
+            "l1_increment_fraction": 0.023945201540117603,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0009585357506654065,
+              "real": 0.056120439979587176
+            },
+            "phase_change": 0.0005036090641371698,
+            "relative_increment": 0.024033942309894595,
+            "shell": 10,
+            "shell_absolute_sum": 0.0017129065540992198,
+            "shell_amplitude": {
+              "imag": -5.0616216060926574e-05,
+              "real": 0.0013480422088082626
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7846971553066372,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07290869822177301,
+            "cumulative_configurations": 12,
+            "l1_increment_fraction": 0.018849046223238384,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0010023848075159391,
+              "real": 0.05720246614361792
+            },
+            "phase_change": 0.0004433459939970876,
+            "relative_increment": 0.018928345842750775,
+            "shell": 11,
+            "shell_absolute_sum": 0.0013742594228583376,
+            "shell_amplitude": {
+              "imag": -4.384905685053269e-05,
+              "real": 0.001082026164030737
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.784749315306827,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07401129912821433,
+            "cumulative_configurations": 13,
+            "l1_increment_fraction": 0.014897737499935315,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.001040178275314275,
+              "real": 0.05807100113226057
+            },
+            "phase_change": 0.0003886044609561139,
+            "relative_increment": 0.014968184200549994,
+            "shell": 12,
+            "shell_absolute_sum": 0.0011026009064413285,
+            "shell_amplitude": {
+              "imag": -3.77934677983358e-05,
+              "real": 0.0008685349886426518
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7847949477543531,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07489597182665698,
+            "cumulative_configurations": 14,
+            "l1_increment_fraction": 0.011812019750410423,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.001072608073507698,
+              "real": 0.05876819275493675
+            },
+            "phase_change": 0.00033921508891463593,
+            "relative_increment": 0.011874267302514646,
+            "shell": 13,
+            "shell_absolute_sum": 0.0008846726984426549,
+            "shell_amplitude": {
+              "imag": -3.2429798193423064e-05,
+              "real": 0.000697191622676187
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7848346958626433,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07560581379912495,
+            "cumulative_configurations": 15,
+            "l1_increment_fraction": 0.009388722067775484,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0011003269156796953,
+              "real": 0.059327863124150386
+            },
+            "phase_change": 0.0002949388366841904,
+            "relative_increment": 0.009443455178922379,
+            "shell": 14,
+            "shell_absolute_sum": 0.0007098419724679686,
+            "shell_amplitude": {
+              "imag": -2.7718842171997268e-05,
+              "real": 0.000559670369213636
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7848691762838663,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07617539498047737,
+            "cumulative_configurations": 16,
+            "l1_increment_fraction": 0.007477233055350696,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0011239371674936713,
+              "real": 0.05977715424491541
+            },
+            "phase_change": 0.0002554843539958666,
+            "relative_increment": 0.007525141554268889,
+            "shell": 15,
+            "shell_absolute_sum": 0.0005695811813524209,
+            "shell_amplitude": {
+              "imag": -2.361025181397591e-05,
+              "real": 0.0004492911207650262
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7848989715190338,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07663244596547018,
+            "cumulative_configurations": 17,
+            "l1_increment_fraction": 0.005964196747664103,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.001143985571673169,
+              "real": 0.06013784814765965
+            },
+            "phase_change": 0.00022052420162507367,
+            "relative_increment": 0.00600595654991107,
+            "shell": 16,
+            "shell_absolute_sum": 0.0004570509849928024,
+            "shell_amplitude": {
+              "imag": -2.0048404179497822e-05,
+              "real": 0.00036069390274423807
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7849246246911873,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.0769992118158478,
+            "cumulative_configurations": 18,
+            "l1_increment_fraction": 0.00476324161933995,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0011609619688999898,
+              "real": 0.060427425973665204
+            },
+            "phase_change": 0.0001897093701109122,
+            "relative_increment": 0.004799501065624907,
+            "shell": 17,
+            "shell_absolute_sum": 0.00036676585037761865,
+            "shell_amplitude": {
+              "imag": -1.6976397226820818e-05,
+              "real": 0.0002895778260055501
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7849466363944697,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07729353774315405,
+            "cumulative_configurations": 19,
+            "l1_increment_fraction": 0.003807898252558953,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0011753006515968732,
+              "real": 0.06065991766695731
+            },
+            "phase_change": 0.00016268176284879024,
+            "relative_increment": 0.0038392687450296064,
+            "shell": 18,
+            "shell_absolute_sum": 0.0002943259273062558,
+            "shell_amplitude": {
+              "imag": -1.4338682696883323e-05,
+              "real": 0.00023249169329210833
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7849654632963641,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.07752973980015697,
+            "cumulative_configurations": 20,
+            "l1_increment_fraction": 0.003046599377371272,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0011873833683048174,
+              "real": 0.06084658369899336
+            },
+            "phase_change": 0.00013908450782919115,
+            "relative_increment": 0.0030736494458968636,
+            "shell": 19,
+            "shell_absolute_sum": 0.00023620205700291495,
+            "shell_amplitude": {
+              "imag": -1.2082716707944192e-05,
+              "real": 0.0001866660320360492
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7849815181631983,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.0777193031786884,
+            "cumulative_configurations": 21,
+            "l1_increment_fraction": 0.0024390771761757927,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0011975432801914004,
+              "real": 0.06099646205132958
+            },
+            "phase_change": 0.0001185701195680631,
+            "relative_increment": 0.0024623292509198,
+            "shell": 20,
+            "shell_absolute_sum": 0.00018956337853142562,
+            "shell_amplitude": {
+              "imag": -1.0159911886582985e-05,
+              "real": 0.0001498783523362244
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7849951709928805,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.0778714422666288,
+            "cumulative_configurations": 22,
+            "l1_increment_fraction": 0.001953721203974788,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.001206069381518178,
+              "real": 0.061116807104907384
+            },
+            "phase_change": 0.00010080664708236211,
+            "relative_increment": 0.001973650483584889,
+            "shell": 21,
+            "shell_absolute_sum": 0.0001521390879404112,
+            "shell_amplitude": {
+              "imag": -8.526101326777693e-06,
+              "real": 0.0001203450535777998
+            },
+            "skipped_configurations": 0
+          }
+        ],
+        "skipped_sectors": [],
+        "stable_shells": 2,
+        "tail_absolute_estimate": 0.0006184833890985658,
+        "tail_ratio_bound": 0.8025763684898122,
+        "tail_relative_estimate": 0.007942364634533192,
+        "tail_tolerance": 0.01
+      },
+      "shells": [
+        {
+          "cancellation_ratio": 0.7835244022395794,
+          "l1_increment_fraction": 1.0,
+          "label": 1.5,
+          "relative_increment": 1.0,
+          "shell": 0,
+          "shell_absolute_sum": 0.0155302475771981
+        },
+        {
+          "cancellation_ratio": 0.7836836970568204,
+          "l1_increment_fraction": 0.44507014542630086,
+          "label": 2.0,
+          "relative_increment": 0.4451839456233602,
+          "shell": 1,
+          "shell_absolute_sum": 0.012455717584342073
+        },
+        {
+          "cancellation_ratio": 0.783832054566236,
+          "l1_increment_fraction": 0.2630647715497269,
+          "label": 2.5,
+          "relative_increment": 0.2632061671993307,
+          "shell": 2,
+          "shell_absolute_sum": 0.009990188075689157
+        },
+        {
+          "cancellation_ratio": 0.7839693324443343,
+          "l1_increment_fraction": 0.17423605549270296,
+          "label": 3.0,
+          "relative_increment": 0.17438337353549466,
+          "shell": 3,
+          "shell_absolute_sum": 0.008012962041820912
+        },
+        {
+          "cancellation_ratio": 0.7840955471090931,
+          "l1_increment_fraction": 0.12261959192389048,
+          "label": 3.5,
+          "relative_increment": 0.12276423783556453,
+          "shell": 4,
+          "shell_absolute_sum": 0.006427276579862631
+        },
+        {
+          "cancellation_ratio": 0.784210862373698,
+          "l1_increment_fraction": 0.08954976318179374,
+          "label": 4.0,
+          "relative_increment": 0.08968763146269819,
+          "shell": 5,
+          "shell_absolute_sum": 0.005155554129145662
+        },
+        {
+          "cancellation_ratio": 0.7843155738178281,
+          "l1_increment_fraction": 0.0670193022331385,
+          "label": 4.5,
+          "relative_increment": 0.06714830573307444,
+          "shell": 6,
+          "shell_absolute_sum": 0.004135596435766549
+        },
+        {
+          "cancellation_ratio": 0.7844100900030914,
+          "l1_increment_fraction": 0.05101930166809605,
+          "label": 5.0,
+          "relative_increment": 0.05113842796256856,
+          "shell": 7,
+          "shell_absolute_sum": 0.003317533989523635
+        },
+        {
+          "cancellation_ratio": 0.7844949117520268,
+          "l1_increment_fraction": 0.03931925231355843,
+          "label": 5.5,
+          "relative_increment": 0.03942812797675265,
+          "shell": 8,
+          "shell_absolute_sum": 0.002661380893040831
+        },
+        {
+          "cancellation_ratio": 0.7845706106915089,
+          "l1_increment_fraction": 0.030579032997151614,
+          "label": 6.0,
+          "relative_increment": 0.030677691084851258,
+          "shell": 9,
+          "shell_absolute_sum": 0.002135074938425897
+        },
+        {
+          "cancellation_ratio": 0.7846378081486884,
+          "l1_increment_fraction": 0.023945201540117603,
+          "label": 6.5,
+          "relative_increment": 0.024033942309894595,
+          "shell": 10,
+          "shell_absolute_sum": 0.0017129065540992198
+        },
+        {
+          "cancellation_ratio": 0.7846971553066372,
+          "l1_increment_fraction": 0.018849046223238384,
+          "label": 7.0,
+          "relative_increment": 0.018928345842750775,
+          "shell": 11,
+          "shell_absolute_sum": 0.0013742594228583376
+        },
+        {
+          "cancellation_ratio": 0.784749315306827,
+          "l1_increment_fraction": 0.014897737499935315,
+          "label": 7.5,
+          "relative_increment": 0.014968184200549994,
+          "shell": 12,
+          "shell_absolute_sum": 0.0011026009064413285
+        },
+        {
+          "cancellation_ratio": 0.7847949477543531,
+          "l1_increment_fraction": 0.011812019750410423,
+          "label": 8.0,
+          "relative_increment": 0.011874267302514646,
+          "shell": 13,
+          "shell_absolute_sum": 0.0008846726984426549
+        },
+        {
+          "cancellation_ratio": 0.7848346958626433,
+          "l1_increment_fraction": 0.009388722067775484,
+          "label": 8.5,
+          "relative_increment": 0.009443455178922379,
+          "shell": 14,
+          "shell_absolute_sum": 0.0007098419724679686
+        },
+        {
+          "cancellation_ratio": 0.7848691762838663,
+          "l1_increment_fraction": 0.007477233055350696,
+          "label": 9.0,
+          "relative_increment": 0.007525141554268889,
+          "shell": 15,
+          "shell_absolute_sum": 0.0005695811813524209
+        },
+        {
+          "cancellation_ratio": 0.7848989715190338,
+          "l1_increment_fraction": 0.005964196747664103,
+          "label": 9.5,
+          "relative_increment": 0.00600595654991107,
+          "shell": 16,
+          "shell_absolute_sum": 0.0004570509849928024
+        },
+        {
+          "cancellation_ratio": 0.7849246246911873,
+          "l1_increment_fraction": 0.00476324161933995,
+          "label": 10.0,
+          "relative_increment": 0.004799501065624907,
+          "shell": 17,
+          "shell_absolute_sum": 0.00036676585037761865
+        },
+        {
+          "cancellation_ratio": 0.7849466363944697,
+          "l1_increment_fraction": 0.003807898252558953,
+          "label": 10.5,
+          "relative_increment": 0.0038392687450296064,
+          "shell": 18,
+          "shell_absolute_sum": 0.0002943259273062558
+        },
+        {
+          "cancellation_ratio": 0.7849654632963641,
+          "l1_increment_fraction": 0.003046599377371272,
+          "label": 11.0,
+          "relative_increment": 0.0030736494458968636,
+          "shell": 19,
+          "shell_absolute_sum": 0.00023620205700291495
+        },
+        {
+          "cancellation_ratio": 0.7849815181631983,
+          "l1_increment_fraction": 0.0024390771761757927,
+          "label": 11.5,
+          "relative_increment": 0.0024623292509198,
+          "shell": 20,
+          "shell_absolute_sum": 0.00018956337853142562
+        },
+        {
+          "cancellation_ratio": 0.7849951709928805,
+          "l1_increment_fraction": 0.001953721203974788,
+          "label": 12.0,
+          "relative_increment": 0.001973650483584889,
+          "shell": 21,
+          "shell_absolute_sum": 0.0001521390879404112
+        }
+      ]
+    },
+    "finite_section_scan_p0": {
+      "path_converged": false,
+      "records": [
+        {
+          "amplitude": {
+            "absolute": 0.22178025405828516,
+            "imag": -0.0042071290512117375,
+            "real": 0.22174034625052783
+          },
+          "label": "N=4",
+          "relative_change": null,
+          "shell_converged": true
+        },
+        {
+          "amplitude": {
+            "absolute": 0.10506392929959137,
+            "imag": -0.0020847619298545693,
+            "real": 0.10504324351220959
+          },
+          "label": "N=6",
+          "relative_change": 0.5262704804609881,
+          "shell_converged": true
+        },
+        {
+          "amplitude": {
+            "absolute": 0.0611287061375545,
+            "imag": -0.001206069381518178,
+            "real": 0.061116807104907384
+          },
+          "label": "N=8",
+          "relative_change": 0.4181760989254711,
+          "shell_converged": true
+        },
+        {
+          "amplitude": {
+            "absolute": 0.03995423014472981,
+            "imag": -0.0007872225684630416,
+            "real": 0.039946474025697676
+          },
+          "label": "N=10",
+          "relative_change": 0.3463916934033656,
+          "shell_converged": true
+        }
+      ],
+      "stabilized": false
+    },
+    "standard_p1_N8": {
+      "result": {
+        "amplitude": {
+          "imag": -0.10608058426112221,
+          "real": 6.919969136807763
+        },
+        "backend": "two-vertex-paired-ch-internal-sum",
+        "backend_metadata": {
+          "gamma": 1.2,
+          "implemented_representation_domain": "equal-k diagonal only",
+          "left_boundary_role": "outgoing",
+          "left_orientation": {
+            "boundary_role": "outgoing",
+            "face_coorientations": [
+              1,
+              -1,
+              1,
+              -1
+            ],
+            "globally_time_orientable": true,
+            "normal_time_orientation": null,
+            "simplex_branch": 1,
+            "tetrahedron_handedness": 1,
+            "wedge_orientations": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "left_source": "left-reduced-ch-source",
+          "right_boundary_role": "incoming",
+          "right_orientation": {
+            "boundary_role": "incoming",
+            "face_coorientations": [
+              -1,
+              1,
+              -1,
+              1
+            ],
+            "globally_time_orientable": true,
+            "normal_time_orientation": null,
+            "simplex_branch": 1,
+            "tetrahedron_handedness": -1,
+            "wedge_orientations": [
+              -1,
+              -1,
+              -1,
+              -1
+            ]
+          },
+          "right_source": "right-reduced-ch-source",
+          "section_cutoff": 8,
+          "shared_intertwiner_basis": "two nonorthogonal paired SU(1,1) channels",
+          "sheet_pattern": "D+,D-,D+,D-",
+          "spacetime_signature": "+---"
+        },
+        "contraction_convention": "sum_lambda w(lambda) c_L^dagger G^-1 c_R",
+        "converged": false,
+        "evidence": "controlled-truncation",
+        "extrapolation": {
+          "last_partial_difference": 8.026292388170157,
+          "method": "complex Aitken delta-squared",
+          "shells_used": 3,
+          "value": {
+            "imag": 0.006776963410322537,
+            "real": -1.1055297682031762
+          }
+        },
+        "face_amplitude_convention": "product_f (2*k_f-1)^1; shared-edge weight 1; equal-k paired sector",
+        "formulation": "paired-discrete CH on a fixed timelike two-vertex complex",
+        "l1_tolerance": 0.01,
+        "relative_tolerance": 0.001,
+        "representation_label_kind": "SU(1,1) paired-discrete k",
+        "schema": "timelike-foam-two-vertex-internal-sum-v1",
+        "sectors": [
+          {
+            "absolute_term_sum": 0.2484839612351696,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.0016494006073479483,
+              "real": 0.19468626037847583
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 7.55776552452403e-11,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 5.454469098609138e-10,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              1.5,
+              1.5,
+              1.5,
+              1.5
+            ],
+            "left_norm": 0.11255047112440163,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 16.0
+            },
+            "right_norm": 0.10811522363477281,
+            "shell": 0
+          },
+          {
+            "absolute_term_sum": 1.0089131243317078,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.008953661537268131,
+              "real": 0.7908202487347848
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 2.687496891695673e-10,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.922496273287777e-09,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ],
+            "left_norm": 0.10149612466268457,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 81.0
+            },
+            "right_norm": 0.09620040857062528,
+            "shell": 1
+          },
+          {
+            "absolute_term_sum": 2.557488147376424,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.028447842963633084,
+              "real": 2.0055169177991314
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 7.819106473405668e-10,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 5.54417778353411e-09,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              2.5,
+              2.5,
+              2.5,
+              2.5
+            ],
+            "left_norm": 0.09152923626478109,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 256.0
+            },
+            "right_norm": 0.0856010746091455,
+            "shell": 2
+          },
+          {
+            "absolute_term_sum": 5.00810127613807,
+            "channel_pairs": 4,
+            "channels": 2,
+            "contribution": {
+              "imag": -0.06702967915287306,
+              "real": 3.928945709895371
+            },
+            "diagnostics": {
+              "basis_gram_condition_number": 1.2857142857142858,
+              "gamma": 1.2,
+              "left_max_tail_probability": 1.9716236421274402e-09,
+              "max_intertwiner_invariance_residual": 0.0,
+              "right_max_tail_probability": 1.3857024749874824e-08,
+              "section_cutoff": 8
+            },
+            "gram_condition_number": 1.2857142857142858,
+            "labels": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ],
+            "left_norm": 0.08254265322450886,
+            "nonzero_channel_terms": 4,
+            "representation_weight": {
+              "imag": 0.0,
+              "real": 625.0
+            },
+            "right_norm": 0.0761717091131035,
+            "shell": 3
+          }
+        ],
+        "shells": [
+          {
+            "cancellation_ratio": 0.7835244022395794,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 0.2484839612351696,
+            "cumulative_configurations": 1,
+            "l1_increment_fraction": 1.0,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.0016494006073479483,
+              "real": 0.19468626037847583
+            },
+            "phase_change": 0.0,
+            "relative_increment": 1.0,
+            "shell": 0,
+            "shell_absolute_sum": 0.2484839612351696,
+            "shell_amplitude": {
+              "imag": -0.0016494006073479483,
+              "real": 0.19468626037847583
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7838124948240518,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 1.2573970855668775,
+            "cumulative_configurations": 2,
+            "l1_increment_fraction": 0.8023822672349008,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.01060306214461608,
+              "real": 0.9855065091132607
+            },
+            "phase_change": 0.002286689570581424,
+            "relative_increment": 0.8024555458331961,
+            "shell": 1,
+            "shell_absolute_sum": 1.0089131243317078,
+            "shell_amplitude": {
+              "imag": -0.008953661537268131,
+              "real": 0.7908202487347848
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7841070329458812,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 3.8148852329433014,
+            "cumulative_configurations": 3,
+            "l1_increment_fraction": 0.6703971394188557,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.03905090510824916,
+              "real": 2.9910234269123923
+            },
+            "phase_change": 0.0022967102834182992,
+            "relative_increment": 0.6705222457985011,
+            "shell": 2,
+            "shell_absolute_sum": 2.557488147376424,
+            "shell_amplitude": {
+              "imag": -0.028447842963633084,
+              "real": 2.0055169177991314
+            },
+            "skipped_configurations": 0
+          },
+          {
+            "cancellation_ratio": 0.7844035769646953,
+            "channel_pairs": 4,
+            "configurations": 1,
+            "cumulative_absolute_sum": 8.822986509081371,
+            "cumulative_configurations": 4,
+            "l1_increment_fraction": 0.567619736353819,
+            "nonzero_channel_terms": 4,
+            "partial_amplitude": {
+              "imag": -0.10608058426112221,
+              "real": 6.919969136807763
+            },
+            "phase_change": 0.002273139179280346,
+            "relative_increment": 0.5677851645579521,
+            "shell": 3,
+            "shell_absolute_sum": 5.00810127613807,
+            "shell_amplitude": {
+              "imag": -0.06702967915287306,
+              "real": 3.928945709895371
+            },
+            "skipped_configurations": 0
+          }
+        ],
+        "skipped_sectors": [],
+        "stable_shells": 2,
+        "tail_absolute_estimate": null,
+        "tail_ratio_bound": null,
+        "tail_relative_estimate": null,
+        "tail_tolerance": 0.01
+      },
+      "shells": [
+        {
+          "cancellation_ratio": 0.7835244022395794,
+          "l1_increment_fraction": 1.0,
+          "label": 1.5,
+          "relative_increment": 1.0,
+          "shell": 0,
+          "shell_absolute_sum": 0.2484839612351696
+        },
+        {
+          "cancellation_ratio": 0.7838124948240518,
+          "l1_increment_fraction": 0.8023822672349008,
+          "label": 2.0,
+          "relative_increment": 0.8024555458331961,
+          "shell": 1,
+          "shell_absolute_sum": 1.0089131243317078
+        },
+        {
+          "cancellation_ratio": 0.7841070329458812,
+          "l1_increment_fraction": 0.6703971394188557,
+          "label": 2.5,
+          "relative_increment": 0.6705222457985011,
+          "shell": 2,
+          "shell_absolute_sum": 2.557488147376424
+        },
+        {
+          "cancellation_ratio": 0.7844035769646953,
+          "l1_increment_fraction": 0.567619736353819,
+          "label": 3.0,
+          "relative_increment": 0.5677851645579521,
+          "shell": 3,
+          "shell_absolute_sum": 5.00810127613807
+        }
+      ]
+    }
+  },
+  "orientation_controls": {
+    "boundary_antipode": {
+      "amplitudes": [
+        [
+          {
+            "absolute": 0.7006634290600585,
+            "imag": -0.6948724001762379,
+            "real": -0.08989765456069487
+          },
+          {
+            "absolute": 0.8107862795153856,
+            "imag": -0.04088895882327076,
+            "real": 0.8097545826339916
+          }
+        ],
+        [
+          {
+            "absolute": 0.813819770202305,
+            "imag": 0.03663851678861302,
+            "real": 0.8129946109659418
+          },
+          {
+            "absolute": 0.8057316445039131,
+            "imag": 0.7982825627436685,
+            "real": -0.10930888790204224
+          }
+        ]
+      ],
+      "antiunitary_branch_action": "S_alpha -> -S_alpha",
+      "map_category": "antiunitary-boundary-antipode",
+      "maximum_branch_amplitude_change": 1.2056849809031769,
+      "permutation": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "sheet_exchange": "D+ <-> D-"
+    },
+    "branch_gluing": {
+      "amplitudes": [
+        [
+          {
+            "absolute": 0.8292885656824444,
+            "imag": -0.04664297744219004,
+            "real": 0.8279758195907494
+          },
+          {
+            "absolute": 0.7668283213999699,
+            "imag": -0.7588685200170341,
+            "real": -0.11020092480669968
+          }
+        ],
+        [
+          {
+            "absolute": 0.7647942525634366,
+            "imag": 0.7586265440075419,
+            "real": -0.09693304638377331
+          },
+          {
+            "absolute": 0.8224819045758365,
+            "imag": 0.032365473689605906,
+            "real": 0.8218448512143535
+          }
+        ]
+      ],
+      "compatibility_convention": "same global simplex branch",
+      "compatible_incompatible_magnitude_contrast": 0.06007394814743727,
+      "normalized_overlaps": [
+        [
+          0.999972804652898,
+          0.928411353994754
+        ],
+        [
+          0.9260143879915703,
+          0.9999061919800052
+        ]
+      ]
+    },
+    "coefficient_benchmark": {
+      "dense_vs_factorized_max_residual": 1.3877787807814457e-17,
+      "external_max_residual": null,
+      "external_reference_used": null
+    },
+    "coordinate_inversion_null": {
+      "algebraic_max_residual": 6.464129954868286e-15,
+      "forward_integral": {
+        "absolute": 0.014489561592544928,
+        "imag": -5.1793762529200645e-20,
+        "real": 0.014489561592544928
+      },
+      "integral_difference": 3.4704902273942924e-18,
+      "inversion_closed_base_samples": 256,
+      "inverted_integral": {
+        "absolute": 0.014489561592544924,
+        "imag": -1.3688351525574456e-19,
+        "real": 0.014489561592544924
+      },
+      "map_category": "integrated-coordinate-reparametrization"
+    },
+    "model": {
+      "branch_order": [
+        1,
+        -1
+      ],
+      "cutoff": 16,
+      "face_sectors": [
+        "D+",
+        "D-",
+        "D+",
+        "D-"
+      ],
+      "gamma": 1.2,
+      "k": 1.5,
+      "shared_tetrahedron": "timelike",
+      "vertex_backend": "branch-resolved-reduced-ch-source"
+    },
+    "scope": {
+      "claim": "orientation controls for a reduced CH shared-boundary source",
+      "continuous_series": false,
+      "full_CH_vertex": false,
+      "internal_face_sums": false
+    }
+  },
+  "schema": "timelike-foam-orientation-continuation-v1",
+  "source": {
+    "evidence_boundary": "finite-cutoff controls; no regulator-independent CH amplitude or continuum claim",
+    "formulation": "fixed Lorentzian two-vertex spin foam",
+    "remote_main_commit": "e8d14221b1ce471401966082b8e06245e829b88e",
+    "repository": "https://github.com/gutama/timelike-foam"
+  }
+}
