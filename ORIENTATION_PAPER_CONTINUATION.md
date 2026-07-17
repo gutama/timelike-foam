@@ -1,5 +1,31 @@
 # Orientation-paper continuation
 
+## Prepared manuscript
+
+The continuation is now drafted as
+[`paper/orientation_transport_two_vertex.tex`](paper/orientation_transport_two_vertex.tex),
+with its generated numerical ledger in
+[`paper/data/continuation_results.json`](paper/data/continuation_results.json).
+The current typeset manuscript is
+[`output/pdf/orientation_transport_two_vertex.pdf`](output/pdf/orientation_transport_two_vertex.pdf).
+
+| Evidence level | Current paper claim |
+| --- | --- |
+| Exact at finite cutoff | Complete inverse-Gram intertwiner gluing is basis independent; Haar-coordinate inversion is null under the stated inversion-invariant hypotheses. |
+| Controlled numerical evidence | Generic Lorentzian reconstruction and four shared-triangle shape constraints close; reduced EPRL/paired-CH calculations expose a nontrivial orientation-branch matrix and pass their stated implementation controls. |
+| Open | No available scan jointly establishes generic mixed-causal CH coefficients and removal of the representation and finite-section regulators, so a physical branch-selection claim is not made. |
+
+Reproduce the paper data and build the PDF from the repository root with
+
+```bash
+PYTHONPATH=src python paper/generate_continuation_data.py
+latexmk -pdf -interaction=nonstopmode -halt-on-error \
+  -output-directory=output/pdf paper/orientation_transport_two_vertex.tex
+```
+
+The reproducibility baseline is remote `main` commit
+`e8d14221b1ce471401966082b8e06245e829b88e`.
+
 ## New finite-cutoff proposition
 
 For two vertices sharing a timelike tetrahedron `tau`, let `B_v,sigma` be the
