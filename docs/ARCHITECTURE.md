@@ -32,6 +32,9 @@ SimplicialTwoVertexComplex
 - `sl2cfoam.py`: pinned production-build attestation, doubled-spin adapter,
   five exact recoupling-tree maps, live ctypes backend, immutable reference
   archive, and absolute/shape comparison reports.
+- `ch_node_derivation.py`: derived shared-node intertwiner channels from
+  the regulated stabilizer group integral, with algebraic joint-kernel and
+  Cesaro-average paths and the Cartan shell-average negative control.
 - `intertwiners.py`, `vertex.py`, and `gluing.py`: shared timelike-tetrahedron
   state space and basis-independent two-vertex contraction.
 - `internal_sum.py`: nested four-face representation domains, complete
