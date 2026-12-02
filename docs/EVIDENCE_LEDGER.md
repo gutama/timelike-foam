@@ -27,5 +27,7 @@
 | Triangle charges set the focusing source | supplied-deficit vertex map | C | `sum_v k_v = kappa sum_t q_t`; deficits are inputs, not derived |
 | Null hinges escape spectral detection | finite spin holonomy | A | `det(I-U)=0` and fermion ring/graph determinants equal flat values for every null strength; `H`-metric defect and directed two-site determinant are nonzero and jointly invariant |
 | Boson hinge ring pairs with the fermion ring | finite hinge model | C | elliptic closed form and `det(I-U)^2` massless limit; parabolic zero mode and observer rescaling |
+| A closed timelike hinge has a derived deficit equal to its holonomy angle | hinge star of `n` reconstructed simplices | A | deficit from edge data to `1e-11`; Poincare holonomy fixes the hinge and rotates by `-epsilon`; continuous spin lift, obstruction `16 sin^4(epsilon/4)` |
+| Dual-ring focusing on a closed hinge loses admissibility at a derived deficit | dual-ring matter with source `kappa A epsilon / n` | C | four-fold twisted-ring closed form; Morse index 0/nullity 4/index 4 at 0.97, 1.00, 1.03 of the critical deficit; window with re-admission |
 | Orientation preference is physical | covariant spin foam | open | survives antipode, branch sum, Haar null, and external CH coefficients |
 | Continuum GR emerges | refinement limit | open | controlled refinement/coarse graining and observables |

@@ -38,6 +38,9 @@
   vertex map.
 - `curvature.py`: `NullHinge`, `holonomy_metric_defect`, the directed
   two-site determinant in `(+---)`, and `boson_hinge_ring`.
+- `hinge_star.py`: `n` simplices around one interior timelike triangle. Each
+  adjacent pair is the two-vertex carrier. The deficit, holonomy and spin
+  lift are derived from edge data, and dual-ring focusing has a closed form.
 - See `FOCUSING.md`. The orientation-gate bridge there is a hypothesis, not a
   result.
 
