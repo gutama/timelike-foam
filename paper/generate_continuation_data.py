@@ -28,7 +28,6 @@ from timelike_foam import (
 )
 from timelike_foam.orientation_experiment import calculate_orientation_controls
 
-
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 FIGURE_DIR = ROOT / "figures"

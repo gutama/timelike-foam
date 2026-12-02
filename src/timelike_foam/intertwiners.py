@@ -55,7 +55,7 @@ class TimelikeIntertwinerBasis:
         cls,
         tetrahedron: SharedTimelikeTetrahedron,
         cutoff: int,
-    ) -> "TimelikeIntertwinerBasis":
+    ) -> TimelikeIntertwinerBasis:
         tetrahedron.validate_paired_discrete_backend()
         k = tetrahedron.faces[0].k
         n = cutoff
@@ -163,7 +163,7 @@ class TimelikeIntertwinerBasis:
                 )
         return results
 
-    def transformed(self, matrix: np.ndarray) -> "TimelikeIntertwinerBasis":
+    def transformed(self, matrix: np.ndarray) -> TimelikeIntertwinerBasis:
         """Return an invertible channel-basis transformation for validation."""
 
         matrix = np.asarray(matrix, dtype=complex)

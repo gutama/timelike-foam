@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import itertools
-from functools import lru_cache
+from collections.abc import Mapping, Sequence
+from functools import cache
 from math import factorial, sqrt
-from typing import Mapping, Sequence
 
 import numpy as np
-
 
 K5_NODES = (0, 1, 2, 3, 4)
 K5_EDGES = tuple(itertools.combinations(K5_NODES, 2))
@@ -26,7 +25,7 @@ def validate_spin(spin: float) -> None:
 
 def magnetic_values(spin: float) -> tuple[float, ...]:
     validate_spin(spin)
-    doubled = int(round(2.0 * spin))
+    doubled = round(2.0 * spin)
     return tuple(value / 2.0 for value in range(-doubled, doubled + 1, 2))
 
 
@@ -41,7 +40,7 @@ def triangle_admissible(left: float, right: float, total: float) -> bool:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def wigner_3j(
     j1: float,
     j2: float,
@@ -115,13 +114,13 @@ def admissible_intertwiners(spins: Sequence[float]) -> tuple[float, ...]:
     upper = min(j1 + j2, j3 + j4)
     return tuple(
         doubled / 2.0
-        for doubled in range(int(round(2 * lower)), int(round(2 * upper)) + 1, 2)
+        for doubled in range(round(2 * lower), round(2 * upper) + 1, 2)
         if triangle_admissible(j1, j2, doubled / 2.0)
         and triangle_admissible(j3, j4, doubled / 2.0)
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def four_valent_intertwiner(
     spins: tuple[float, float, float, float],
     channel: float,

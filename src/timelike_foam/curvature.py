@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 import numpy as np
 from scipy.linalg import expm
 
 from .conventions import EvidenceTier, SpacetimeSignature
-from .lorentz import I2, PAULI, MINKOWSKI_METRIC
 from .focusing import covariant_laplacian
+from .lorentz import I2, MINKOWSKI_METRIC, PAULI
 from .matter_graph import covariant_loop_dirac
 
 

@@ -17,13 +17,12 @@ an invariant cross-check; it is not conflated with the Clifford object.
 from __future__ import annotations
 
 import cmath
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Sequence
 
 import numpy as np
 
 from .conventions import EvidenceTier
-
 
 MINKOWSKI_METRIC = np.diag([1.0, -1.0, -1.0, -1.0])
 I2 = np.eye(2, dtype=complex)

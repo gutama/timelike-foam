@@ -12,11 +12,12 @@ import ctypes
 import hashlib
 import itertools
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import Self
 
 import numpy as np
 
@@ -30,7 +31,6 @@ from .recoupling import (
     magnetic_values,
     validate_spin,
 )
-
 
 SL2CFOAM_NEXT_REPOSITORY = "https://github.com/qg-cpt-marseille/sl2cfoam-next"
 SL2CFOAM_NEXT_COMMIT = "052e4346028870bd76f69a3034e6cae8defb8f7f"
@@ -49,7 +49,7 @@ SL2CFOAM_NODE_EDGES: tuple[tuple[tuple[int, int], ...], ...] = (
 
 def _doubled_spin(spin: float) -> int:
     validate_spin(spin)
-    return int(round(2.0 * spin))
+    return round(2.0 * spin)
 
 
 @dataclass(frozen=True)
@@ -73,7 +73,7 @@ class SL2CfoamBuildManifest:
             )
 
     @classmethod
-    def from_mapping(cls, value: Mapping[str, object]) -> "SL2CfoamBuildManifest":
+    def from_mapping(cls, value: Mapping[str, object]) -> SL2CfoamBuildManifest:
         manifest = cls(
             commit=str(value["commit"]),
             rho_map=str(value["rho_map"]),
@@ -237,13 +237,13 @@ class SL2CfoamReferenceArchive:
     vertex_cases: tuple[Mapping[str, object], ...]
 
     @classmethod
-    def load(cls, path: str | Path) -> "SL2CfoamReferenceArchive":
+    def load(cls, path: str | Path) -> SL2CfoamReferenceArchive:
         archive_path = Path(path)
         payload = json.loads(archive_path.read_text(encoding="utf-8"))
         return cls._from_payload(payload, archive_path)
 
     @classmethod
-    def bundled(cls) -> "SL2CfoamReferenceArchive":
+    def bundled(cls) -> SL2CfoamReferenceArchive:
         """Load the digest-protected reference shipped in wheels and sdists."""
 
         resource = resources.files("timelike_foam").joinpath(
@@ -257,7 +257,7 @@ class SL2CfoamReferenceArchive:
     @classmethod
     def _from_payload(
         cls, payload: dict[str, object], archive_path: Path
-    ) -> "SL2CfoamReferenceArchive":
+    ) -> SL2CfoamReferenceArchive:
         if payload.get("schema_version") != 1:
             raise ValueError("unsupported sl2cfoam reference schema")
         expected_digest = payload.pop("payload_sha256", None)
@@ -459,7 +459,7 @@ class SL2CfoamNextBackend:
             self._library.sl2cfoam_free()
             self._closed = True
 
-    def __enter__(self) -> "SL2CfoamNextBackend":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

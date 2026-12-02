@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from itertools import combinations
-from typing import TYPE_CHECKING, Mapping, cast
+from typing import TYPE_CHECKING, cast
 
 from .conventions import BoundaryRole, OrientationData
 from .geometry import SharedTimelikeTetrahedron
@@ -115,7 +116,7 @@ class SimplicialTwoVertexComplex:
         tolerance: float = 1e-9,
         relative_tolerance: float = 1e-9,
         require_generic_boundary: bool = True,
-    ) -> "GluedLorentzianSimplexPair":
+    ) -> GluedLorentzianSimplexPair:
         """Reconstruct this carrier and impose its full internal-face metric."""
 
         from .reconstruction import reconstruct_glued_lorentzian_simplices

@@ -2,7 +2,6 @@
 
 from timelike_foam import ResearchStackConfig, calculate_research_stack
 
-
 result = calculate_research_stack(
     ResearchStackConfig(cutoff=4, deficit=0.2, fermion_mass=0.7)
 )

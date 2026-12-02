@@ -11,9 +11,9 @@ the amplitude contains four ``B4`` boosters.
 from __future__ import annotations
 
 import itertools
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Mapping, Sequence
 
 import numpy as np
 from scipy.linalg import eigh_tridiagonal
@@ -81,7 +81,7 @@ def principal_series_generators(
     validate_spin(k)
     if j_max < k or abs(j_max - k - round(j_max - k)) > 1e-10:
         raise ValueError("j_max must equal k plus a nonnegative integer")
-    spins = tuple(k + offset for offset in range(int(round(j_max - k)) + 1))
+    spins = tuple(k + offset for offset in range(round(j_max - k) + 1))
     basis = tuple((spin, m) for spin in spins for m in magnetic_values(spin))
     index = {state: position for position, state in enumerate(basis)}
     dimension = len(basis)
@@ -189,7 +189,7 @@ class PrincipalSeriesBoost:
         self.k = float(k)
         self.rho = float(rho)
         self.j_max = float(j_max)
-        spins = tuple(k + offset for offset in range(int(round(j_max - k)) + 1))
+        spins = tuple(k + offset for offset in range(round(j_max - k) + 1))
 
         def ladder_magnitude(spin: float) -> float:
             if spin == 0:
@@ -407,14 +407,14 @@ def estimate_booster_convergence(
 ) -> BoosterConvergenceReport:
     """Successive-regulator diagnostic for one representative ``B4``."""
 
-    options = dict(
-        gamma=gamma,
-        boundary_spins=boundary_spins,
-        bulk_spins=bulk_spins,
-        boundary_intertwiner=boundary_intertwiner,
-        bulk_intertwiner=bulk_intertwiner,
-        integrator=integrator,
-    )
+    options = {
+        "gamma": gamma,
+        "boundary_spins": boundary_spins,
+        "bulk_spins": bulk_spins,
+        "boundary_intertwiner": boundary_intertwiner,
+        "bulk_intertwiner": bulk_intertwiner,
+        "integrator": integrator,
+    }
     value = booster_b4(
         **options,
         j_max=j_max,

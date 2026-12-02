@@ -32,9 +32,10 @@ import itertools
 import json
 import math
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Mapping, Protocol, Sequence, TypeAlias
+from typing import Protocol, TypeAlias
 
 import numpy as np
 
@@ -50,7 +51,6 @@ from .recoupling import (
     validate_spin,
 )
 from .vertex import VertexSourceBackend
-
 
 _FourLabels: TypeAlias = tuple[float, float, float, float]
 _DiagnosticValue: TypeAlias = float | int | str
@@ -383,7 +383,7 @@ def rectangular_internal_configurations(
             raise ValueError("every shared face requires at least one label")
         if any(not np.isfinite(value) or value < 0.0 for value in row):
             raise ValueError("representation grids must be finite and nonnegative")
-        if any(right <= left for left, right in zip(row, row[1:], strict=False)):
+        if any(right <= left for left, right in itertools.pairwise(row)):
             raise ValueError("each representation grid must be strictly increasing")
         normalized.append(row)
     configurations = []
@@ -433,7 +433,7 @@ def paired_ch_internal_configurations(
         for value in values
     ):
         raise ValueError("CH discrete k values must be half-integers greater than 1")
-    if any(right <= left for left, right in zip(values, values[1:], strict=False)):
+    if any(right <= left for left, right in itertools.pairwise(values)):
         raise ValueError("CH k values must be strictly increasing")
     return tuple(
         InternalRepresentationConfiguration(
@@ -621,7 +621,7 @@ def sum_internal_sectors(
         if all(record.shell_absolute_sum > 0.0 for record in tail_window):
             ratios = tuple(
                 right.shell_absolute_sum / left.shell_absolute_sum
-                for left, right in zip(tail_window, tail_window[1:], strict=False)
+                for left, right in itertools.pairwise(tail_window)
             )
             if ratios and all(0.0 <= ratio < 1.0 for ratio in ratios):
                 tail_ratio_bound = float(max(ratios))

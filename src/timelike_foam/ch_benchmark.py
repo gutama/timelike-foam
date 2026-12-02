@@ -22,23 +22,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
 from importlib import resources
-from itertools import combinations, permutations
+from itertools import combinations, pairwise, permutations
 from math import log2
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 from scipy.stats import qmc
 
 from .conventions import EvidenceTier, FaceCausalType
 from .lorentz import PAULI
+from .reconstruction import MINKOWSKI_METRIC, LorentzianSimplex
 from .recoupling import K5_EDGES, K5_NODE_EDGES, K5_NODES
-from .reconstruction import LorentzianSimplex, MINKOWSKI_METRIC
-
 
 CH_CRITICAL_REFERENCE_REPOSITORY = (
     "https://github.com/dqu2017/Real-and-Complex-Critical-Points"
@@ -725,7 +724,7 @@ def coherent_endpoint_value(
         return complex(
             np.sqrt(2.0 * spin + 1.0)
             * np.exp(exponent * np.log(norm))
-            * inner ** int(round(2.0 * spin))
+            * inner ** round(2.0 * spin)
         )
 
     sheet = int(endpoint.sheet)
@@ -739,7 +738,7 @@ def coherent_endpoint_value(
     return complex(
         np.sqrt(2.0 * spin - 1.0)
         * np.exp(exponent * np.log(positive_norm))
-        * inner ** -int(round(2.0 * spin))
+        * inner ** -round(2.0 * spin)
     )
 
 
@@ -760,7 +759,7 @@ def _coherent_endpoint_values(
         return (
             np.sqrt(2.0 * spin + 1.0)
             * np.exp(exponent * np.log(norms))
-            * inner ** int(round(2.0 * spin))
+            * inner ** round(2.0 * spin)
         )
 
     sheet = int(endpoint.sheet)
@@ -786,7 +785,7 @@ def _coherent_endpoint_values(
     result[support] = (
         np.sqrt(2.0 * spin - 1.0)
         * np.exp(exponent * np.log(positive_norms[support]))
-        * inner ** -int(round(2.0 * spin))
+        * inner ** -round(2.0 * spin)
     )
     return result
 
@@ -963,7 +962,7 @@ def coherent_state_norm_quadrature(
 def _power_of_two_exponent(points: int, name: str) -> int:
     if points < 2 or points & (points - 1):
         raise ValueError(f"{name} must be a power of two")
-    return int(round(log2(points)))
+    return round(log2(points))
 
 
 def _standard_error(values: Sequence[complex]) -> float:
@@ -1376,7 +1375,7 @@ def benchmark_ch_coefficient(
 def benchmark_mixed_causal_coefficients(
     channels: Sequence[int] = tuple(range(6)),
     regulator: CHIntegrationRegulator = CHIntegrationRegulator(),
-    **benchmark_options: int | float,
+    **benchmark_options: float,
 ) -> CHCoefficientVectorBenchmark:
     """Benchmark a complete selected vector of mixed-causal channel values."""
 
@@ -1450,7 +1449,7 @@ def scan_ch_regulators(
         )
     differences = tuple(
         float(abs(right.estimate.value - left.estimate.value))
-        for left, right in zip(points, points[1:])
+        for left, right in pairwise(points)
     )
     return CHRegulatorScan(
         channel=boundary.channel,
