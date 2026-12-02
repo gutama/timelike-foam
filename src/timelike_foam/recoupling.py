@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import itertools
-from functools import lru_cache
+from collections.abc import Mapping, Sequence
+from functools import cache
 from math import factorial, sqrt
-from typing import Mapping, Sequence
 
 import numpy as np
-
 
 K5_NODES = (0, 1, 2, 3, 4)
 K5_EDGES = tuple(itertools.combinations(K5_NODES, 2))
@@ -41,7 +40,7 @@ def triangle_admissible(left: float, right: float, total: float) -> bool:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def wigner_3j(
     j1: float,
     j2: float,
@@ -121,7 +120,7 @@ def admissible_intertwiners(spins: Sequence[float]) -> tuple[float, ...]:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def four_valent_intertwiner(
     spins: tuple[float, float, float, float],
     channel: float,

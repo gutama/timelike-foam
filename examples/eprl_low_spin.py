@@ -3,7 +3,6 @@
 from timelike_foam.eprl import compute_eprl_vertex
 from timelike_foam.recoupling import K5_EDGES, K5_NODES
 
-
 spins = {edge: 0.5 for edge in K5_EDGES}
 intertwiners = {node: 0.0 for node in K5_NODES}
 

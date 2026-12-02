@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import argparse
 import json
+from dataclasses import dataclass
 
 import numpy as np
 from scipy.linalg import expm
@@ -18,7 +18,11 @@ from .geometry import SharedTimelikeTetrahedron
 from .gluing import GluingResult, glue_two_vertices
 from .intertwiners import TimelikeIntertwinerBasis
 from .lorentz import PAULI, validate_sl2c_lorentz
-from .matter_graph import GraphDiracMatterWeight, MatterGraph, fundamental_cycle_holonomies
+from .matter_graph import (
+    GraphDiracMatterWeight,
+    MatterGraph,
+    fundamental_cycle_holonomies,
+)
 from .reconstruction import (
     GluedLorentzianSimplexPair,
     edge_squared_data,

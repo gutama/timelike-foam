@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Hashable, Mapping, Sequence
 
 import numpy as np
 from scipy.linalg import expm
@@ -14,7 +14,6 @@ from .complex import SimplicialTwoVertexComplex
 from .conventions import EvidenceTier
 from .lorentz import I2, PAULI
 from .matter import MatterWeightResult
-
 
 Vertex = Hashable
 Edge = tuple[Vertex, Vertex]
@@ -138,7 +137,7 @@ class MatterGraph:
         *,
         mass: float,
         links: Mapping[tuple[int, int], np.ndarray] | None = None,
-    ) -> "MatterGraph":
+    ) -> MatterGraph:
         edge_links = tuple(
             np.asarray((links or {}).get(edge, I2), dtype=complex)
             for edge in complex_data.edges

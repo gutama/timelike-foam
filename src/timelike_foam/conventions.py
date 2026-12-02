@@ -74,7 +74,7 @@ class OrientationData:
         if any(value not in (-1, 1) for value in self.wedge_orientations):
             raise ValueError("wedge orientations must each be -1 or +1")
 
-    def dual_role(self) -> "OrientationData":
+    def dual_role(self) -> OrientationData:
         """Reverse only the boundary carrier used by the gluing contraction.
 
         This is deliberately not an inversion of an integrated SL(2,C) variable
@@ -100,7 +100,7 @@ class OrientationData:
     def boundary_antipode(
         self,
         permutation: tuple[int, int, int, int] = (1, 0, 3, 2),
-    ) -> "OrientationData":
+    ) -> OrientationData:
         """Antipode all face fluxes while preserving independent carriers.
 
         The boundary role, four-simplex branch, normal time orientation, and
@@ -127,7 +127,7 @@ class OrientationData:
             globally_time_orientable=self.globally_time_orientable,
         )
 
-    def with_simplex_branch(self, branch: int) -> "OrientationData":
+    def with_simplex_branch(self, branch: int) -> OrientationData:
         _sign(branch, "simplex_branch")
         return OrientationData(
             boundary_role=self.boundary_role,

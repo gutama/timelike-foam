@@ -32,9 +32,10 @@ import itertools
 import json
 import math
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Mapping, Protocol, Sequence, TypeAlias
+from typing import Protocol, TypeAlias
 
 import numpy as np
 
@@ -50,7 +51,6 @@ from .recoupling import (
     validate_spin,
 )
 from .vertex import VertexSourceBackend
-
 
 _FourLabels: TypeAlias = tuple[float, float, float, float]
 _DiagnosticValue: TypeAlias = float | int | str

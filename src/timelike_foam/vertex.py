@@ -84,7 +84,7 @@ class CoherentCHVertexSource:
     def boundary_antipode(
         self,
         permutation: tuple[int, int, int, int] = (1, 0, 3, 2),
-    ) -> "CoherentCHVertexSource":
+    ) -> CoherentCHVertexSource:
         """Antiunitary sheet exchange followed by canonical face relabeling."""
 
         if sorted(permutation) != [0, 1, 2, 3]:
@@ -173,7 +173,7 @@ class BranchResolvedCHVertexSource:
     def boundary_antipode(
         self,
         permutation: tuple[int, int, int, int] = (1, 0, 3, 2),
-    ) -> "BranchResolvedCHVertexSource":
+    ) -> BranchResolvedCHVertexSource:
         """Conjugate both the base packet and its branch phase."""
 
         return BranchResolvedCHVertexSource(

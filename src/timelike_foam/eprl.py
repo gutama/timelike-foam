@@ -11,9 +11,9 @@ the amplitude contains four ``B4`` boosters.
 from __future__ import annotations
 
 import itertools
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Mapping, Sequence
 
 import numpy as np
 from scipy.linalg import eigh_tridiagonal

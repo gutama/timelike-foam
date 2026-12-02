@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import combinations
-from typing import Mapping, Sequence
 
 import numpy as np
 
 from .conventions import EvidenceTier, FaceCausalType
 from .lorentz import MINKOWSKI_METRIC, bivector_from_vectors, simplicity_invariant_ray
-
 
 Edge = tuple[int, int]
 

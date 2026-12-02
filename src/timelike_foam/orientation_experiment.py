@@ -17,7 +17,6 @@ from .null_controls import coordinate_inversion_null_control
 from .orientation import TimelikeBoundaryAntipode
 from .vertex import BranchResolvedCHVertexSource
 
-
 LEFT_CHANNEL_ACTIONS = (0.73, 1.11)
 RIGHT_CHANNEL_ACTIONS = (0.69, 1.05)
 

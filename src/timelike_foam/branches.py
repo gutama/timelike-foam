@@ -13,7 +13,6 @@ from .intertwiners import TimelikeIntertwinerBasis
 from .matter import MatterWeightBackend
 from .vertex import BranchResolvedCHVertexSource
 
-
 BRANCH_ORDER = (1, -1)
 
 

@@ -9,9 +9,9 @@ validated external CH coefficients; their provenance is carried explicitly.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
 
 import numpy as np
 
@@ -80,7 +80,7 @@ class CHContinuousQuadrature:
         s_max: float,
         points: int,
         parity: float = 0.0,
-    ) -> "CHContinuousQuadrature":
+    ) -> CHContinuousQuadrature:
         nodes, weights = continuous_quadrature(s_max, points, parity)
         return cls(nodes=nodes, weights=weights, parity=parity, s_max=s_max)
 
@@ -199,7 +199,7 @@ class CHCoefficientArchive:
     schema: str = "timelike-foam-ch-v2"
 
     @classmethod
-    def from_json(cls, path: str | Path) -> "CHCoefficientArchive":
+    def from_json(cls, path: str | Path) -> CHCoefficientArchive:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         if payload.get("schema") != "timelike-foam-ch-v2":
             raise ValueError("unsupported CH coefficient archive schema")

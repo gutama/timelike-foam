@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
@@ -29,16 +30,14 @@ from importlib import resources
 from itertools import combinations, permutations
 from math import log2
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 from scipy.stats import qmc
 
 from .conventions import EvidenceTier, FaceCausalType
 from .lorentz import PAULI
+from .reconstruction import MINKOWSKI_METRIC, LorentzianSimplex
 from .recoupling import K5_EDGES, K5_NODE_EDGES, K5_NODES
-from .reconstruction import LorentzianSimplex, MINKOWSKI_METRIC
-
 
 CH_CRITICAL_REFERENCE_REPOSITORY = (
     "https://github.com/dqu2017/Real-and-Complex-Critical-Points"
@@ -1376,7 +1375,7 @@ def benchmark_ch_coefficient(
 def benchmark_mixed_causal_coefficients(
     channels: Sequence[int] = tuple(range(6)),
     regulator: CHIntegrationRegulator = CHIntegrationRegulator(),
-    **benchmark_options: int | float,
+    **benchmark_options: float,
 ) -> CHCoefficientVectorBenchmark:
     """Benchmark a complete selected vector of mixed-causal channel values."""
 

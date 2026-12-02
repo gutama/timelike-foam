@@ -72,7 +72,7 @@ class ReferenceCoefficientTable:
     schema: str = "timelike-foam-reference-v1"
 
     @classmethod
-    def from_json(cls, path: str | Path) -> "ReferenceCoefficientTable":
+    def from_json(cls, path: str | Path) -> ReferenceCoefficientTable:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         if payload.get("schema") != "timelike-foam-reference-v1":
             raise ValueError("unsupported reference coefficient schema")

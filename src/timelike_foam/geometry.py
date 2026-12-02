@@ -19,7 +19,6 @@ import numpy as np
 
 from .conventions import CHSeries, FaceCausalType
 
-
 MINKOWSKI_4 = np.diag([1.0, -1.0, -1.0, -1.0])
 
 
@@ -77,7 +76,7 @@ class CHFaceLabel:
         gamma: float,
         parity: float = 0.0,
         area: float | None = None,
-    ) -> "CHFaceLabel":
+    ) -> CHFaceLabel:
         """Timelike CH face in a principal continuous series.
 
         This package uses ``A = gamma*sqrt(s^2+1/4)`` as its explicit area
@@ -124,7 +123,7 @@ class SharedTimelikeTetrahedron:
         area: float | None = None,
         normal: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0),
         name: str = "tau",
-    ) -> "SharedTimelikeTetrahedron":
+    ) -> SharedTimelikeTetrahedron:
         """Four spacelike faces in the dual sheet pattern (+,-,+,-)."""
 
         if k <= 1.0 and area is None:
@@ -161,7 +160,7 @@ class SharedTimelikeTetrahedron:
     def boundary_antipode(
         self,
         permutation: tuple[int, int, int, int] = (1, 0, 3, 2),
-    ) -> "SharedTimelikeTetrahedron":
+    ) -> SharedTimelikeTetrahedron:
         """Exchange D+ and D- sheets and canonically relabel the faces."""
 
         if sorted(permutation) != [0, 1, 2, 3]:
