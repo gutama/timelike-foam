@@ -70,6 +70,10 @@
   a mechanism, not a derived continuum matter action.
 - The classical invariant ray associated with `K=gamma L` is a bridge to the
   bivector plane; it is not the weak quantum simplicity condition itself.
+- The boson focusing source uses supplied triangle charges and an observer
+  fiber metric. The covariance, Morse-index, and Gaussian-moment identities
+  are exact; the source map and the hinge-ring comparison are models (see
+  [FOCUSING.md](docs/FOCUSING.md)).
 
 ## Open research gates
 

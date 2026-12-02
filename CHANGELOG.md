@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added a complex-boson focusing operator on the matter graph: an
+  `H_v`-metric covariant Laplacian that keeps boosts and positivity,
+  `F = Delta - K` with `K_v = k_v H_v`, Morse index, `det(Phi)^{-1}` reading,
+  critical couplings, and a consistently normalized graded weight.
+- Added null (parabolic) hinges, an `H`-metric holonomy defect, the directed
+  two-site determinant in `(+---)`, and a boson companion to the hinge-link
+  ring.
+
 - Derived the shared timelike-node intertwiner channels from the regulated SU(1,1) stabilizer integral along two independent paths (joint-kernel SVD and Cesaro-regulated group average), with a measured non-convergent Cartan shell-average control and a gluing-compatible derived basis.
 
 - Added simultaneous four-face representation and complete shared-intertwiner

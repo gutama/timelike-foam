@@ -30,6 +30,17 @@
 - `backreaction.py`: disconnected factorization, shared-hinge determinant
   interaction, and coupled finite effective action.
 
+## Focusing operator and null hinges (Shear Clocks)
+
+- `focusing.py`: `H_v`-metric covariant boson Laplacian, focusing operator
+  `F = Delta - K` with `K_v = k_v H_v`, Morse index, `det(Phi)^{-1}` reading,
+  critical couplings, graded fermion/boson weight, and the supplied-deficit
+  vertex map.
+- `curvature.py`: `NullHinge`, `holonomy_metric_defect`, the directed
+  two-site determinant in `(+---)`, and `boson_hinge_ring`.
+- See `FOCUSING.md`. The orientation-gate bridge there is a hypothesis, not a
+  result.
+
 ## Orientation continuation
 
 - `orientation.py`, `branches.py`, and `null_controls.py`: physical boundary

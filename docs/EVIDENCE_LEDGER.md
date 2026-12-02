@@ -22,5 +22,10 @@
 | Matter induces a field equation | matter-first proposal | C | determinant derivative/current equality and numerical residual |
 | Curvature opens a hinge-link spectral gap | finite hinge model | C | holonomy obstruction and singular-value scan |
 | Shared hinges interact through matter | finite graph model | C | connected determinant nonzero; disconnected control zero |
+| Boson focusing operator is `SL(2,C)`-covariant including boosts | complex bosons with fiber metric `H_v` on the matter graph | A | congruence of `Delta`; invariant inertia and `det Phi`; a fixed `K=kI` control breaks it |
+| Focusing reading is the complex Gaussian moment `det(Phi)^{-1}` | finite Gaussian | A | Cholesky ratio, crossing product `prod(1-kappa mu)`, Morse count = crossings, realification, seeded Monte Carlo |
+| Triangle charges set the focusing source | supplied-deficit vertex map | C | `sum_v k_v = kappa sum_t q_t`; deficits are inputs, not derived |
+| Null hinges escape spectral detection | finite spin holonomy | A | `det(I-U)=0` and fermion ring/graph determinants equal flat values for every null strength; `H`-metric defect and directed two-site determinant are nonzero and jointly invariant |
+| Boson hinge ring pairs with the fermion ring | finite hinge model | C | elliptic closed form and `det(I-U)^2` massless limit; parabolic zero mode and observer rescaling |
 | Orientation preference is physical | covariant spin foam | open | survives antipode, branch sum, Haar null, and external CH coefficients |
 | Continuum GR emerges | refinement limit | open | controlled refinement/coarse graining and observables |
