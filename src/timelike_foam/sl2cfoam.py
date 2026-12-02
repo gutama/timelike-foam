@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
 from pathlib import Path
+from typing import Self
 
 import numpy as np
 
@@ -48,7 +49,7 @@ SL2CFOAM_NODE_EDGES: tuple[tuple[tuple[int, int], ...], ...] = (
 
 def _doubled_spin(spin: float) -> int:
     validate_spin(spin)
-    return int(round(2.0 * spin))
+    return round(2.0 * spin)
 
 
 @dataclass(frozen=True)
@@ -458,7 +459,7 @@ class SL2CfoamNextBackend:
             self._library.sl2cfoam_free()
             self._closed = True
 
-    def __enter__(self) -> SL2CfoamNextBackend:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

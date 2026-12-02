@@ -128,13 +128,13 @@ class CHMixedCausalBenchmarkTests(unittest.TestCase):
     def test_independent_estimators_are_reproducible_and_uncertainty_compatible(self):
         boundary = mixed_causal_reference_boundary(0)
         regulator = CHIntegrationRegulator(rapidity_cutoff=0.25)
-        options = dict(
-            group_points=8,
-            cp1_points=8,
-            polar_points=4,
-            azimuth_points=8,
-            replicas=2,
-        )
+        options = {
+            "group_points": 8,
+            "cp1_points": 8,
+            "polar_points": 4,
+            "azimuth_points": 8,
+            "replicas": 2,
+        }
         first = benchmark_ch_coefficient(boundary, regulator, **options)
         second = benchmark_ch_coefficient(boundary, regulator, **options)
         self.assertEqual(first.qmc.value, second.qmc.value)

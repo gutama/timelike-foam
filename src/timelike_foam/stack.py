@@ -54,8 +54,11 @@ class ResearchStackResult:
     evidence: EvidenceTier = EvidenceTier.MODEL
 
 
+_REFERENCE_CARRIER = SimplicialTwoVertexComplex()
+
+
 def reference_two_vertex_geometry(
-    carrier: SimplicialTwoVertexComplex = SimplicialTwoVertexComplex(),
+    carrier: SimplicialTwoVertexComplex = _REFERENCE_CARRIER,
     *,
     tolerance: float = 1e-9,
 ) -> GluedLorentzianSimplexPair:

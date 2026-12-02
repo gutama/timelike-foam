@@ -27,6 +27,7 @@ four-label recoupling, remain supplied finite tensors.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 from numpy.polynomial.legendre import leggauss
@@ -367,7 +368,7 @@ def cartan_weighted_diagnostic(
         or boost_cutoffs[0] <= 0
         or any(
             right <= left
-            for left, right in zip(boost_cutoffs, boost_cutoffs[1:])
+            for left, right in pairwise(boost_cutoffs)
         )
     ):
         raise ValueError("boost_cutoffs must be positive and strictly increasing")

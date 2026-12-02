@@ -25,7 +25,7 @@ def validate_spin(spin: float) -> None:
 
 def magnetic_values(spin: float) -> tuple[float, ...]:
     validate_spin(spin)
-    doubled = int(round(2.0 * spin))
+    doubled = round(2.0 * spin)
     return tuple(value / 2.0 for value in range(-doubled, doubled + 1, 2))
 
 
@@ -114,7 +114,7 @@ def admissible_intertwiners(spins: Sequence[float]) -> tuple[float, ...]:
     upper = min(j1 + j2, j3 + j4)
     return tuple(
         doubled / 2.0
-        for doubled in range(int(round(2 * lower)), int(round(2 * upper)) + 1, 2)
+        for doubled in range(round(2 * lower), round(2 * upper) + 1, 2)
         if triangle_admissible(j1, j2, doubled / 2.0)
         and triangle_admissible(j3, j4, doubled / 2.0)
     )
