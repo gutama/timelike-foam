@@ -82,7 +82,8 @@ unless `D_0 = D`, because `Phi` is normalized by the boson's own `Delta`.
 
 ### Curvature source (Tier C)
 
-The glued pair has no closed interior hinge, so deficits are supplied.
+The glued pair has no closed interior hinge, so deficits are supplied there.
+The closed hinge below derives them from edge data instead.
 `vertex_curvature_from_triangles` spreads each triangle charge `q_t` (for
 example `A_t epsilon_t`) equally over its three vertices:
 `k_v = kappa sum_{t containing v} q_t / 3`. The complex has 16 triangles.
@@ -127,13 +128,91 @@ same ring, the same closing-link holonomy and the same mass, with the metric
 | hyperbolic | `16 sinh^4(delta/4)` | no `H`-isometric observer exists; the gap and the defect are reported |
 | parabolic | `0` for all `s` | massless: zero mode for all `s`. Massive, fixed observer: grows with `s`. Boosting the observer by `eta` along `l` equals rescaling `s -> e^{-eta} s` |
 
+## Closed hinge: the hinge star
+
+`hinge_star.py` closes the cycle that the two-vertex pair leaves open. The
+`n >= 3` simplices are `sigma_i = (0, 1, 2, a_i, a_{i+1})`. Each consecutive
+pair shares the timelike tetrahedron `tau_i = (0, 1, 2, a_{i+1})`, so each
+pair is an instance of the paper's carrier. The triangle `(0, 1, 2)` is then
+interior. The complex has `n+3` vertices, `4n+3` edges, `6n+1` triangles,
+`4n` tetrahedra and Euler characteristic 1.
+
+Everything below is derived from the signed squared edge lengths, using the
+existing reconstruction:
+
+- **Simplices and gluing.** Each simplex is rebuilt in its own frame, and
+  every shared tetrahedron is checked for shape matching.
+- **Deficit.** The interior dihedral angles at the hinge are the angles
+  between apex directions in the spacelike plane normal to the timelike
+  hinge. The deficit is `epsilon = 2 pi - sum theta_i`.
+- **Holonomy.** Develop `sigma_1 ... sigma_{n-1}` into the frame of
+  `sigma_0`, then align `sigma_0` across the last shared tetrahedron. The
+  resulting Poincare map fixes the hinge pointwise and rotates the oriented
+  normal plane by `-epsilon`. All alignments are proper and orthochronous.
+- **Spin lift.** The Dirac lift that is continuous from the flat star has
+  eigenphases `+-epsilon/2` and obstruction `16 sin^4(epsilon/4)`.
+
+`conical_hinge_star_edges` generates consistent edge data with a chosen
+deficit, by cutting a wedge out of a cone. The reconstruction sees only the
+numbers, and the tests recover the target deficit to `1e-11` for
+`n = 3 ... 6`.
+
+### Focusing on the dual ring (Tier C)
+
+Matter sits on the dual ring: the sites are the simplices and the links are
+the shared tetrahedra. Transport around a hinge needs this carrier, because a
+primal vertex on the hinge has no unambiguous frame.
+
+- **Links.** All links are the identity in developed gauge, except the
+  closing link, which carries the derived spin holonomy.
+- **Fiber metric.** It is built from a timelike observer in the hinge plane.
+  The holonomy preserves this observer, so the links are `H`-isometric.
+- **Source.** Each site gets `k = kappa A epsilon / n`.
+
+With these choices `F` splits into twisted rings, which gives closed forms:
+
+- `Phi` has eigenvalues `1 - k/lambda_j`, each four-fold, with
+  `lambda_j = m^2 + 2 - 2 cos((2 pi j + epsilon/2)/n)`. The Morse index is
+  therefore a multiple of 4.
+- The operator is admissible exactly when
+  `kappa A epsilon / n < m^2 + 4 sin^2(epsilon/(4n))`.
+- The fermion ring determinant equals `hinge_link_dirac(epsilon)`, and the
+  boson determinant equals `elliptic_boson_ring_determinant(epsilon)`. The
+  supplied-deficit ring models are recovered from geometry.
+
+The source grows linearly in `epsilon`, while the holonomy raises the ring
+spectrum quadratically, so the outcome depends on the parameters.
+
+| Parameters (`n = 3`, `A = 0.285`) | Where the operator is not admissible |
+| --- | --- |
+| `m = 0`, `kappa = 1` | `0 < epsilon < 3.520`: any positive deficit at first, then admissible again |
+| `m = 0.25`, `kappa = 1` | a window `0.888 < epsilon < 2.593`, admissible on both sides |
+| `m = 0.3`, `kappa = 2` | `epsilon > 0.5119` (`critical_hinge_deficit`) |
+| `m = 0.3`, `kappa = 1` | nowhere |
+
+The tests build geometries at 0.97, 1.00 and 1.03 times the critical deficit.
+They confirm admissible, nullity 4, and Morse index 4 respectively. A
+negative deficit (angle excess) defocuses.
+
+These numbers are outputs of the model, not physics claims. The placement on
+the dual ring, the even split of `A epsilon` over the sites, and the observer
+field are choices. Only timelike (elliptic) hinges are handled. Spacelike
+hinges, with boost holonomy and mixed dihedral angles, are not.
+
+**Convention note.** For timelike facets, `LorentzianSimplex.dihedral_angle`
+returns the angle between the outward normals, which is `pi` minus the
+interior Regge angle. A test pins this relation. The function is not changed
+here because nothing else in the package uses it.
+
 ## Evidence boundary
 
 - Exact (Tier A): the operator identities, covariance, the Morse and sign
   counts, the reading as a Gaussian moment, realification, and the null-hinge
-  invisibility and detector invariance.
+  invisibility and detector invariance. Also the hinge-star reconstruction:
+  the derived deficit, the holonomy and its spin lift.
 - Model (Tier C): triangle charges as the source of `K`, the boson ring
-  comparison, and the choice of observer field `H_v`.
+  comparison, the choice of observer field `H_v`, and dual-ring matter on the
+  hinge star together with its admissibility windows.
 - Nothing here derives a matter action, a spin-foam measure, or a continuum
   focusing equation.
 

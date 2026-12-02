@@ -110,6 +110,16 @@ from .focusing import (
 )
 from .geometry import CHFaceLabel, SharedTimelikeTetrahedron
 from .gluing import GluingResult, glue_two_vertices
+from .hinge_star import (
+    HingeStarComplex,
+    HingeStarFocusing,
+    HingeStarGeometry,
+    conical_hinge_star_edges,
+    critical_hinge_deficit,
+    hinge_admissibility_windows,
+    hinge_star_focusing,
+    reconstruct_hinge_star,
+)
 from .internal_sum import (
     EPRLTwoVertexInternalBackend,
     InternalRegulatorCase,
@@ -237,6 +247,9 @@ __all__ = [
     "GradedWeight",
     "GraphDiracMatterWeight",
     "GroupAverageChannelDerivation",
+    "HingeStarComplex",
+    "HingeStarFocusing",
+    "HingeStarGeometry",
     "InternalRegulatorCase",
     "InternalRegulatorRecord",
     "InternalRegulatorScan",
@@ -295,10 +308,12 @@ __all__ = [
     "compare_two_hinge_backreaction",
     "compute_eprl_vertex",
     "compute_eprl_vertex_tensor",
+    "conical_hinge_star_edges",
     "coordinate_inversion_null_control",
     "coupled_effective_action",
     "covariant_laplacian",
     "critical_couplings",
+    "critical_hinge_deficit",
     "curvature_from_versor",
     "derive_channels_algebraic",
     "derive_channels_group_average",
@@ -318,7 +333,9 @@ __all__ = [
     "glue_two_vertices",
     "graded_weight",
     "graph_focusing",
+    "hinge_admissibility_windows",
     "hinge_link_dirac",
+    "hinge_star_focusing",
     "holonomy_metric_defect",
     "internal_regulator_scan_payload",
     "internal_sum_payload",
@@ -332,6 +349,7 @@ __all__ = [
     "principal_series_generators",
     "principal_series_residuals",
     "reconstruct_glued_lorentzian_simplices",
+    "reconstruct_hinge_star",
     "reconstruct_lorentzian_simplex",
     "rectangular_internal_configurations",
     "reference_eprl_internal_backend",

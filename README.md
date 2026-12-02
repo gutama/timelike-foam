@@ -222,8 +222,9 @@ to solve the full theory:
   derivation of Einstein's equations.
 - The hinge calculations demonstrate holonomy sensitivity and determinant
   correlations on finite complexes; they do not derive the spin-foam measure.
-- The boson focusing operator is exact finite Gaussian algebra on a supplied
-  curvature source. Null-hinge strengths are frame dependent and are seen
+- The boson focusing operator is exact finite Gaussian algebra. Its curvature
+  source is supplied on the two-vertex pair and derived from edge data on the
+  hinge star; the matter placement and source map remain model choices. Null-hinge strengths are frame dependent and are seen
   only by detectors that carry an observer or hopping frame.
 - A tetrad area blade, Holst momentum, representation generator, and curvature
   bivector are distinct typed objects.

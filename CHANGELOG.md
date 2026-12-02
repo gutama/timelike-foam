@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added the hinge star: `n` Lorentzian four-simplices around a closed timelike
+  hinge, each adjacent pair being the two-vertex carrier. The deficit,
+  Poincare holonomy and continuous spin lift are derived from edge data, and
+  the focusing operator on the dual ring has a closed form with derived
+  admissibility windows.
 - Added a complex-boson focusing operator on the matter graph: an
   `H_v`-metric covariant Laplacian that keeps boosts and positivity,
   `F = Delta - K` with `K_v = k_v H_v`, Morse index, `det(Phi)^{-1}` reading,
