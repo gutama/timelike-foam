@@ -47,3 +47,21 @@ Its numerical baseline is commit `12594b4d7e6781be27e20f137d96352b4257294a`.
 It establishes the finite CW spectral obstruction and reports unitary group
 averaging on the regular discrete-series and null domains; it does not claim
 a full spin-foam amplitude or a physical regulator removal.
+
+## Hypercomplex Clifford–Weyl quantization
+
+*Hypercomplex Clifford–Weyl Quantization: Parity, positivity, and the null
+closure obstruction* develops a scalar-ring extension of the graded
+Clifford–Weyl algebra, independently of the causal geometry parameter.
+
+- [Rendered PDF](../output/pdf/hypercomplex_clifford_weyl.pdf)
+- [LaTeX manuscript](hypercomplex_clifford_weyl/hypercomplex_clifford_weyl.tex)
+- [Source, exact verification, and reproduction instructions](hypercomplex_clifford_weyl/README.md)
+
+The reference carrier is pinned to commit
+`f2cf62227bd83b9a0355e68b81e87eefcaaca8ca`. The paper proves the joint
+Hermiticity and positivity selection criterion, distinguishes nilpotent
+scalar kernel defects from genuine geometric null intertwiners, and
+reports exact jet-lifting dimensions through equal spin five and three
+mixed-label controls. The indefinite and nilpotent scalar cases are
+algebraic deformations, not positive-norm physical quantum theories.

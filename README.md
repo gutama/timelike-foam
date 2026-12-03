@@ -249,6 +249,7 @@ git push -u origin main
 
 - [Orientation Transport Across a Timelike Tetrahedron](output/pdf/orientation_transport_two_vertex.pdf)
 - [Coherent Quantum Tetrahedra Across Three Geometries](output/pdf/coherent_quantum_tetrahedra.pdf)
+- [Hypercomplex Clifford–Weyl Quantization](output/pdf/hypercomplex_clifford_weyl.pdf)
 
 See the [manuscript index](paper/README.md) for LaTeX sources, numerical data,
 and reproduction instructions.
