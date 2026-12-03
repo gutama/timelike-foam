@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added invariant states of the four-face closure constraints
+  `G_a^tot |Psi> = 0` across spacelike, null, and timelike geometries: exact
+  invariant spaces on harmonic face polynomials, the rescaling family
+  `Inv_kappa = D(kappa) Inv_1`, the Wick map, and the null limit inside the
+  larger null invariant space.
 - Added `clifford_weyl.py` and `spacetime_tetrahedron.py`: exact graded PBW
   Clifford-Weyl algebra `CW(E,B)` (`ai.viXra:2611.0071`), three-geometries
   `Cl_kappa` rotors/Wick/Bargmann Witt pairs (`ai.viXra:2611.0066`, bridged to

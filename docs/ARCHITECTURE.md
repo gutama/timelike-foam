@@ -23,6 +23,9 @@ SimplicialTwoVertexComplex
   Wick rotation, Bargmann null Witt pairs, Krein symmetry, `PhaseSpaceKappa`,
   and finite Fock-space graded reflections. It imports only `conventions` at
   load time; its two `(+---)` Dirac bridge methods import `curvature` lazily.
+- `closure_invariants.py`: Schrodinger representation of the four-face closure
+  algebra, per-face spin carriers `V_l(kappa)`, exact invariant spaces of
+  `G_a^tot`, the rescaling family across `kappa`, and the null limit.
 - `spacetime_tetrahedron.py`: unified spacetime tetrahedron across all three
   geometries (spacelike `kappa>0`, null `kappa=0` with Bargmann partner,
   timelike `kappa<0`), signed-length reconstruction in all three inertias,

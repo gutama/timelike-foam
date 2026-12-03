@@ -75,3 +75,7 @@
   Minkowski inertias, simplex-facet extraction, `O(c^-2)` contraction, `K_4`
   Dirac/focusing probes, focusing-to-Gaussian positivity bridge, and Lieb's
   `pi`-flux rule on the tetrahedral 4-cycle. See `SPACETIME_TETRAHEDRON.md`.
+- `closure_invariants.py`: invariant states of the four-face closure
+  constraints across the three geometries: per-face spin carriers, exact
+  invariant spaces, the rescaling family `D(kappa) Inv_1`, and the null limit.
+  See `CLOSURE_INVARIANTS.md`.
