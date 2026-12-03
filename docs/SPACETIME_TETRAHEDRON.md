@@ -65,10 +65,29 @@ for the null case) and rejects non-Minkowski inertias such as `(2, 1, 0)`.
 
 `SpacetimeTetrahedron.from_simplex_facet` extracts any spacelike, timelike, or
 null tetrahedral facet from an existing `LorentzianSimplex` in
-`reconstruction.py`. For a timelike tetrahedron with four spacelike faces in
-alternating `(D+, D-, D+, D-)` sheet order
-(`paired_spacelike_face_timelike_tetrahedron`), `to_shared_timelike_tetrahedron`
-bridges directly into `SharedTimelikeTetrahedron` and `TimelikeIntertwinerBasis`.
+`reconstruction.py`.
+
+Each spacelike face of a timelike tetrahedron carries a `D+` or `D-` hint: the
+time orientation of the face's outward normal inside the tetrahedron. The
+hint depends only on the geometry and the time orientation. Frame choices,
+vertex order, mirror images and proper orthochronous motions leave it
+unchanged; time reversal swaps it. Orientation reversal of a shared boundary
+is the separate `SharedTimelikeTetrahedron.boundary_antipode` map.
+
+`to_shared_timelike_tetrahedron` assigns CH labels to a timelike tetrahedron
+and keeps each face's geometric area.
+
+- **Spacelike faces.** The label is the half-integer `k >= 3/2` whose
+  `gamma sqrt(k(k-1))` is nearest the area.
+- **Timelike faces.** The label is `s` with `gamma sqrt(s^2 + 1/4) = A`. An
+  area below `gamma/2` raises.
+- **Quantization error.** The labels are quantized, and
+  `area_formula_residuals()` reports the discrete error face by face.
+- **The paired backend.** `TimelikeIntertwinerBasis.paired_discrete_series`
+  needs two `D+` and two `D-` faces with equal `k`, which a generic tetrahedron
+  does not have. Pass `k_override` to use it; the residuals then measure the
+  distance to the equal-area tetrahedron (about `-0.5` for
+  `paired_spacelike_face_timelike_tetrahedron` at `gamma = 1.2`, `k = 3/2`).
 
 ## Clifford-Weyl algebra `CW(E, B)` on the tetrahedron
 
@@ -98,14 +117,20 @@ On a spacetime tetrahedron of geometry `kappa`:
   `J = gamma_0` and CAR null fermion `f = (gamma_0 + gamma_3)/2` in
   `timelike-foam`'s `(+---)` Dirac matrices, proving that
   `f^dagger f = J f = lim_{N -> n_+/sqrt(2)} dirac_fiber_metric(N)`.
-- `tetrahedron_gaussian_state` bridges a realified focusing operator `F` from
-  `focusing.py` and four-vertex Majoranas to Theorem 3.5 of `ai.viXra:2611.0071`:
-  the graded Gaussian functional is a positive state if and only if `F > 0`,
-  `thermal_scale >= 1/2`, and `||M|| <= 1`.
+- `tetrahedron_gaussian_state` builds a graded Gaussian functional from a
+  realified focusing operator `F` and four-vertex Majoranas, and checks it
+  against Theorem 3.5 of `ai.viXra:2611.0071`. It is a positive state if and
+  only if `F > 0`, `thermal_scale >= 1/2`, and `||M|| <= 1`. The `F > 0` part
+  holds by construction, since the covariance is
+  `thermal_scale * diag(F^{-1}, F)`. This is a consistency demonstration of the
+  criterion, not independent evidence about focusing.
 - `tetrahedron_bipartite_reflection` realizes the particle-hole reflection
   across the tetrahedral bipartition `{0, 1} <-> {2, 3}` on the 4-cycle
   `0-1-3-2-0`, confirming Lieb's `pi`-flux rule (`ai.viXra:2611.0071`,
-  Proposition 5.6).
+  Proposition 5.6). This is a square plaquette inside the tetrahedral
+  1-skeleton. The other two edges, `(0, 3)` and `(1, 2)`, also cross the
+  reflection plane but are not reflection pairs, so they are omitted;
+  hopping on all six edges is not covered.
 
 ## Evidence boundary
 

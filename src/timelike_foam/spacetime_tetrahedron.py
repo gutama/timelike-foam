@@ -42,8 +42,9 @@ For every face ``f in {0, 1, 2, 3}`` with oriented simple area bivector
 * the unified Clifford-Weyl algebra ``CW(E, B)`` (ai.viXra:2611.0071) realizes
   the stabilizer Lie algebra ``g_kappa`` simultaneously on bosonic Weyl phase
   space and fermionic Clifford vectors/spinors, alongside graded Gaussian
-  positivity and bipartite graded reflection positivity on the tetrahedral
-  1-skeleton.
+  positivity and bipartite graded reflection positivity on the 4-cycle
+  ``0-1-3-2-0`` of the tetrahedral 1-skeleton (its edges ``(0, 3)`` and
+  ``(1, 2)`` are omitted).
 
 Evidence
 --------
@@ -913,10 +914,10 @@ def reference_spacetime_tetrahedron(
 ) -> SpacetimeTetrahedron:
     """Asymmetric nondegenerate reference tetrahedron smooth across all ``kappa``.
 
-    At ``kappa = -1`` (timelike) this tetrahedron has two spacelike faces
-    (one ``D+`` and one ``D-`` orientation) and two timelike faces, while at
-    ``kappa = +1`` all four faces are spacelike and at ``kappa = 0`` it has
-    nondegenerate null and transverse structure.
+    At ``kappa = -1`` (timelike) this tetrahedron has one spacelike face
+    (opposite vertex 3) and three timelike faces, while at ``kappa = +1`` all
+    four faces are spacelike and at ``kappa = 0`` it has nondegenerate null and
+    transverse structure.
     """
 
     coords = np.array(
@@ -1433,6 +1434,10 @@ def tetrahedron_gaussian_state(
     ``Gamma_F = I + i M``. By Theorem 3.5 of ai.viXra:2611.0071, the resulting
     graded Wick functional is a positive state if and only if ``F > 0``,
     ``thermal_scale >= 1/2``, and ``||M|| <= 1``.
+
+    The ``F > 0`` condition holds by construction, since ``F`` enters the
+    covariance directly. This is a consistency demonstration of the graded
+    Gaussian criterion, not independent evidence about focusing.
     """
 
     f_real = realified(np.asarray(focusing_operator, dtype=complex))
