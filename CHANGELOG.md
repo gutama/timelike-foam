@@ -6,7 +6,10 @@
   `G_a^tot |Psi> = 0` across spacelike, null, and timelike geometries: exact
   invariant spaces on harmonic face polynomials, the rescaling family
   `Inv_kappa = D(kappa) Inv_1`, the Wick map, and the null limit inside the
-  larger null invariant space.
+  possibly larger null invariant space. Added an exact rational sparse
+  chiral null solver, rank-checked compact transport for nonzero kappa,
+  analytic harmonic carriers and tensor contractions without dense Kronecker
+  intermediates; validate all spin labels and numerical tolerances.
 - Added `clifford_weyl.py` and `spacetime_tetrahedron.py`: exact graded PBW
   Clifford-Weyl algebra `CW(E,B)` (`ai.viXra:2611.0071`), three-geometries
   `Cl_kappa` rotors/Wick/Bargmann Witt pairs (`ai.viXra:2611.0066`, bridged to

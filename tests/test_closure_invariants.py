@@ -1,4 +1,5 @@
 import unittest
+from fractions import Fraction
 from itertools import product
 
 import numpy as np
@@ -11,6 +12,7 @@ from timelike_foam.closure_invariants import (
     face_spin_carrier,
     kappa_rescaling,
     normal_contracted_invariants,
+    null_chiral_invariant_space,
     null_limit,
     orthonormal_span,
     rescaled_invariant_space,
@@ -74,6 +76,18 @@ def _determinant_times_normal(faces, normal_face):
 
 
 class SchrodingerRepresentationTests(unittest.TestCase):
+    def test_degree_preservation_after_full_operator_cancellation(self):
+        # q0_0 * (sum_a q0_a p0_a + i) is zero on all linear polynomials,
+        # although its individual PBW words raise the degree.
+        algebra = TetrahedronFourFaceCW.create(1.0).algebra
+        q = [algebra.generator(f"q0_{a}") for a in range(3)]
+        p = [algebra.generator(f"p0_{a}") for a in range(3)]
+        euler = sum((q[a] * p[a] for a in range(3)), algebra.zero())
+        operator = q[0] * (euler + 1j)
+        np.testing.assert_array_equal(schrodinger_matrix(operator, {0: 1}), np.zeros((3, 3)))
+        with self.assertRaises(ValueError):
+            schrodinger_matrix(operator, {0: 2})
+
     def test_representation_is_a_homomorphism_on_g_kappa(self):
         degrees = {0: 2, 1: 1, 2: 1, 3: 0}
         for kappa in (1.0, 0.0, -0.7):
@@ -124,6 +138,16 @@ class SchrodingerRepresentationTests(unittest.TestCase):
 
 
 class FaceCarrierTests(unittest.TestCase):
+    def test_analytic_carriers_distinguish_exactly_null_and_nearly_null(self):
+        for kappa in (1e-20, -1e-20, 1e20, -1e20):
+            for spin in (1, 2, 3, 4):
+                carrier = face_spin_carrier(kappa, spin)
+                expected = carrier.casimir_value * np.eye(carrier.dimension)
+                self.assertLess(np.linalg.norm((carrier.casimir - expected) / abs(carrier.casimir_value)), 1e-12)
+                self.assertLess(carrier.invariance_residual, 1e-12)
+        with self.assertRaises(ValueError):
+            face_spin_carrier(1e-16, 1, four_face=TetrahedronFourFaceCW.create(0.0))
+
     def test_spin_carriers_have_constant_dimension_and_kappa_casimir(self):
         for kappa in (1.0, 0.3, 0.0, -0.3, -1.0):
             for spin in range(4):
@@ -159,6 +183,61 @@ class FaceCarrierTests(unittest.TestCase):
 
 
 class InvariantSpaceTests(unittest.TestCase):
+    def test_public_nonnull_kernel_preserves_rank_at_extreme_scales(self):
+        for spins in ((1, 1, 1, 1), (2, 2, 2, 2), (1, 1, 1, 2), (1, 2, 2, 3)):
+            expected = compact_coupling_count(spins)
+            for kappa in (1e-20, -1e-20, 1e-12, -1e-12, 1e12, -1e12, 1e20, -1e20):
+                space = closure_invariant_space(kappa, spins)
+                self.assertEqual(space.dimension, expected)
+                self.assertEqual(space.solver, "compact-transport")
+                self.assertLess(space.relative_constraint_residual, 1e-12)
+                self.assertEqual(orthonormal_span(space.monomial_basis).shape[1], expected)
+        # Independent ambient PBW action and Cartesian pairings, not just
+        # the internal carrier-basis residual, even near the null endpoint.
+        pairings = (((0, 1), (2, 3)), ((0, 2), (1, 3)), ((0, 3), (1, 2)))
+        for kappa in (1e-12, -1e-12, 1e12, -1e12, 0.3, -0.7):
+            space = closure_invariant_space(kappa, (1, 1, 1, 1))
+            four_face = TetrahedronFourFaceCW.create(kappa)
+            for gen in four_face.total_closure:
+                matrix = schrodinger_matrix(gen, {f: 1 for f in range(4)})
+                self.assertLess(np.linalg.norm((matrix / max(1.0, np.linalg.norm(matrix))) @ space.monomial_basis), 1e-12)
+            # At extreme scales the raw pairing columns themselves can be
+            # ill-conditioned; compare to the transported compact span instead.
+            if 0.1 < abs(kappa) < 1.0:
+                classical = np.column_stack([_pairing_product(kappa, pair) for pair in pairings])
+                self.assertLess(subspace_residual(space.monomial_basis, classical), 1e-12)
+
+    def test_sparse_exact_null_kernel_certificates_and_higher_spin(self):
+        for spin in range(1, 8):
+            exact = null_chiral_invariant_space((spin,) * 4)
+            # Verified finite range; not a theorem for arbitrary l.
+            self.assertEqual(exact.dimension, 6 * spin)
+            self.assertEqual(exact.constraint_rank + exact.dimension, len(exact.weights))
+            self.assertLessEqual(exact.constraint_nnz, 4 * len(exact.weights))
+            for vector in exact.vectors:
+                # Check the two chiral actions directly on each sparse vector
+                # without using the solver's internal row builder.
+                translated = {}
+                for index, coefficient in vector:
+                    weight = exact.weights[index]
+                    self.assertEqual(sum(weight), 0)
+                    self.assertIsInstance(coefficient, Fraction)
+                    for face, m in enumerate(weight):
+                        if m:
+                            direction = 1 if m < 0 else -1
+                            target = (*weight[:face], m + direction, *weight[face + 1:])
+                            translated[target] = translated.get(target, Fraction(0)) + abs(m) * coefficient
+                self.assertTrue(all(value == 0 for value in translated.values()))
+        for spins in ((0,), (1, 1), (2, 2), (1, 1, 0, 0)):
+            self.assertEqual(null_chiral_invariant_space(spins).dimension, compact_coupling_count(spins))
+            self.assertEqual(null_limit(spins).null_excess, 0)
+        # Former full Kronecker intermediate would be >5 GB for spin 4;
+        # the actual Cartesian output is about 19 MB.
+        space = closure_invariant_space(0.0, (4, 4, 4, 4))
+        self.assertEqual(space.solver, "exact-null-chiral")
+        self.assertEqual(space.monomial_basis.shape, (50625, 24))
+        self.assertLess(space.relative_constraint_residual, 1e-12)
+
     def test_nonnull_dimensions_match_so3_coupling(self):
         for spins in SPINS:
             for kappa in KAPPAS:
@@ -320,6 +399,32 @@ class OneFamilyTests(unittest.TestCase):
         for bad_probes in ((0.0,), (-1e-2,), (float("nan"),)):
             with self.assertRaises(ValueError):
                 null_limit((1, 1, 1, 1), probe_kappas=bad_probes)
+
+    def test_all_public_spin_and_tolerance_validators(self):
+        functions = (
+            compact_coupling_count, null_chiral_invariant_space,
+            lambda spins: closure_invariant_space(1.0, spins),
+            lambda spins: rescaled_invariant_space(spins, 1.0),
+            null_limit, normal_contracted_invariants, wick_map,
+            lambda spins: kappa_rescaling(spins, 1.0),
+        )
+        for bad in ((), (1.9, 1), (True, 1), (np.bool_(False),), (-0.3,), (-1,)):
+            for fn in functions:
+                with self.assertRaises(ValueError):
+                    fn(bad)
+        for bad in (True, 1.5, -1):
+            with self.assertRaises(ValueError):
+                face_monomials(bad)
+            with self.assertRaises(ValueError):
+                face_spin_carrier(1.0, bad)
+        for bad in (float("nan"), float("inf"), -1.0, 0.0, 1.0):
+            with self.assertRaises(ValueError):
+                closure_invariant_space(1.0, (1, 1), tolerance=bad)
+            with self.assertRaises(ValueError):
+                orthonormal_span(np.eye(2), tolerance=bad)
+        with self.assertRaises(RuntimeError):
+            closure_invariant_space(1.0, (1, 1, 1, 1), tolerance=0.9)
+        self.assertEqual(compact_coupling_count((np.int64(2), 2)), 1)
 
 
 if __name__ == "__main__":

@@ -84,10 +84,12 @@ from .clifford_weyl import (
 from .closure_invariants import (
     ClosureInvariantSpace,
     FaceSpinCarrier,
+    NullChiralInvariantSpace,
     NullLimitReport,
     closure_invariant_space,
     compact_coupling_count,
     face_spin_carrier,
+    null_chiral_invariant_space,
     null_limit,
     rescaled_invariant_space,
 )
@@ -322,6 +324,7 @@ __all__ = [
     "IntertwinerBasisMap",
     "LorentzianSimplex",
     "MatterGraph",
+    "NullChiralInvariantSpace",
     "NullHinge",
     "NullLimitReport",
     "OpenCHTensorVertexSource",
@@ -426,6 +429,7 @@ __all__ = [
     "majorana_reflection_map",
     "mixed_causal_reference_boundary",
     "mixed_causal_reference_simplex",
+    "null_chiral_invariant_space",
     "null_limit",
     "paired_ch_internal_configurations",
     "paired_spacelike_face_timelike_tetrahedron",

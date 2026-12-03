@@ -27,6 +27,21 @@ also commute with the dual Laplacian `kappa d_0^2 + d_1^2 + d_2^2`.
 `face_spin_carrier(kappa, l)` is `V_l(kappa)`: degree-`l` polynomials killed
 by the dual Laplacian.
 
+Writing `w=x_0`, `z=x_1+i*x_2`, and `r=|m|`, the weight-`m` harmonic is
+constructed directly (use `zbar` for negative `m`):
+
+```text
+H_m = sum_{j=0}^{floor((l-r)/2)} c_j kappa^j w^(l-r-2j) z^r (z zbar)^j,
+c_0 = 1,
+c_{j+1} = -c_j (l-r-2j)(l-r-2j-1) / [4(j+1)(r+j+1)].
+```
+
+Each column is normalized after scaling at large `|kappa|`. The ladder
+coefficients are analytic and have exact structural zeros; their action is
+checked independently against the CW Schrödinger matrices and harmonic
+equation. Thus near-null generators are not inferred by subtracting noisy
+eigenvectors.
+
 | `kappa` | Dimension | Weights | Casimir `L_1^2 + L_2^2 + kappa L_3^2` |
 | --- | --- | --- | --- |
 | `> 0` (spacelike) | `2l + 1` | `-l .. l` | `kappa l(l+1)` (`SO(3)` spin `l`) |
@@ -35,9 +50,24 @@ by the dual Laplacian.
 
 ## Invariant spaces
 
-`closure_invariant_space(kappa, spins)` computes the exact kernel on
+`closure_invariant_space(kappa, spins)` computes the joint kernel on
 `tensor_f V_{l_f}(kappa)`, for one to four faces. It first restricts to total
-`L_3`-weight 0, then takes the kernel of `G_1 +/- i G_2` there.
+`L_3`-weight 0. For **every nonzero `kappa`**, it computes the kernel at
+the well-conditioned compact reference `kappa=1`, checks its rank against
+the compact coupling count, and transports it in chiral coordinates using
+the exact diagonal similarity with a filtration-adapted normalization.
+The solver never infers the dimension from the singular values of an
+ill-conditioned nonzero `kappa` constraint matrix. Exactly zero `kappa`
+dispatches instead to the rational solver below. The returned Cartesian
+and normalized carrier coordinates are floating point; both dimension and
+constraint residual are validated. `relative_constraint_residual` is the
+maximum column residual after scaling each generator by its largest entry
+and dividing by the number of faces; `constraint_residual` is the absolute
+Frobenius residual. The singular-value diagnostics refer to the compact
+reference, and are undefined (NaN) for the exact null branch.
+
+Tensor products are contracted against the invariant columns one face at a
+time: the full Cartesian-by-carrier Kronecker matrix is never allocated.
 
 Dimensions:
 
@@ -46,6 +76,8 @@ Dimensions:
 | `(1,1,1,1)` | 3 | 6 |
 | `(2,2,2,2)` | 5 | 12 |
 | `(3,3,3,3)` | 7 | 18 |
+| `(4,4,4,4)` | 9 | 24 |
+| `(5,5,5,5)` | 11 | 30 |
 | `(1,1,1,2)` | 2 | 6 |
 | `(0,1,1,1)` | 1 | 2 |
 
@@ -53,6 +85,34 @@ Off the null case the dimension equals the `SO(3)` coupling count
 (`compact_coupling_count`). For spin 1 the space is spanned by the classical
 pairings `B_kappa(x^f, x^g) B_kappa(x^h, x^k)`, with
 `B_kappa(x, y) = x_0 y_0 + kappa (x_1 y_1 + x_2 y_2)`.
+
+### Exact sparse null kernel
+
+`null_chiral_invariant_space(spins)` returns the independent rational kernel
+vectors in the unnormalized chiral weight-zero monomials. At `kappa=0`,
+`H_m = w^(l-|m|) z^|m|` for positive weight and uses `zbar` for negative
+weight. The two translation generators are
+
+```text
+L_+ = -2i w d_zbar,    L_- = -2i w d_z.
+```
+
+They move only inward toward `m=0`, with coefficient `-2i |m|`. The common
+factor can be removed, leaving sparse integer rows indexed by translated
+weight tuples. Rational row elimination and back-substitution return a
+complete basis: each free coordinate is an independent pivot certificate,
+and every vector is checked against the original integer rows exactly.
+There is no dense Cartesian expansion, no SVD, and no rank tolerance in
+this API. It is useful for higher spins when a dense Cartesian output is
+unneeded. The existing `closure_invariant_space(0, spins)` converts those
+exact vectors to normalized carrier and Cartesian coordinates on demand.
+
+Exact sparse elimination confirms `dim Inv_0(l,l,l,l) = 6l` for integer
+`1 <= l <= 7`; this is a verified finite range, not a general proof.
+The compact count is `2l+1` analytically. For example at `l=4`, the
+former dense Cartesian-by-carrier intermediate would require
+`50625 * 6561 * 16` bytes (5.31 GB); the new dense Cartesian result is
+`50625 * 24 * 16` bytes (19.44 MB), and the sparse-only API is smaller still.
 
 ## One family across the three geometries
 
@@ -68,7 +128,8 @@ pairings `B_kappa(x^f, x^g) B_kappa(x^h, x^k)`, with
   associated graded of `Inv_1` for the `x_0`-degree filtration
   (`null_limit(...).limit_basis`). The limit is Wick-invariant and lies inside
   `Inv_0`.
-- **Null excess.** `Inv_0` is strictly larger than the limit. In a null
+- **Null excess.** `Inv_0` contains the limit and can be strictly larger (not
+  for every spin tuple; `(1,1,0,0)` has dimension one on both sides). In a null
   tetrahedron the normal lies inside the tetrahedron and its `ISO(2)`
   stabilizer fixes it, so every carrier contains the invariant `x_0^l`.
   Invariants can therefore contract faces with the normal. Two examples are
@@ -88,14 +149,20 @@ pairings `B_kappa(x^f, x^g) B_kappa(x^h, x^k)`, with
   so `P(x) exp(-sum_f Q_kappa(x^(f))/2)` is a normalizable invariant state for
   every `P` in `Inv_kappa`. These are `SO(3)` intertwiner states with integer
   spins. The orbital realization gives no half-integer spins.
-- **Timelike and null (`kappa <= 0`).** The form is indefinite or degenerate
-  and the orbits are noncompact, so no nonzero invariant state is
-  normalizable. The polynomial invariants here are the finite-dimensional,
+- **Timelike and null (`kappa <= 0`).** In the ambient Schrödinger space
+  `L^2(R^(3n), dx)`, no nonzero invariant vector is normalizable. At null
+  `kappa`, a translation of `x_1 / x_0` on any face with `x_0 != 0` tiles a
+  full-measure set by disjoint unit intervals. At negative `kappa`, a boost
+  rescales a light-cone coordinate; disjoint multiplicative annuli tile its
+  nonzero set. Both flows preserve Lebesgue measure, so invariance would
+  replicate any nonzero norm infinitely often. This does not exclude
+  distributional or quotient-measure constructions. The polynomial invariants here are the finite-dimensional,
   non-unitary continuation, not the unitary Conrady-Hnybida intertwiners of
   `intertwiners.py`. Those need the distributional, regulated constructions
   that remain the open noncompact gate in `RESEARCH_STATUS.md`.
-- **Evidence.** The representation, carriers, invariant spaces, rescaling,
-  Wick map and null limit are exact finite linear algebra (Tier A). Calling
+- **Evidence.** The representation and similarity identities are exact
+  (Tier A), with a rational certificate for the null chiral kernel and
+  validated numerical coordinates elsewhere. Calling
   the `kappa <= 0` spaces intertwiners is a continuation, not a unitary
   result.
 
@@ -103,3 +170,6 @@ A natural next step is coherent intertwiners: project
 `tensor_f (m_f . x)^{l_f}`, peaked on the face fluxes of a
 `SpacetimeTetrahedron`, onto `Inv_1`, then carry the result through
 `D(kappa)`.
+This is a gauge-invariance construction, not yet a proof that the states
+are peaked on the classical vector closure `sum_f x^(f)=0`; peaking and flux
+matching must be tested in the chosen Hilbert-space measure.

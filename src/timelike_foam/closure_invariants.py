@@ -10,7 +10,7 @@ These close on ``g_kappa``: ``so(3)`` for ``kappa > 0``, ``iso(2)`` for
 ``kappa = 0`` and ``so(1, 2)`` for ``kappa < 0``. The closure constraints are
 ``G_a^tot = sum_f L_a^(f)``. This module represents the algebra by Schrodinger
 operators (``q -> x``, ``p -> -i d/dx``) on polynomials in each face's flux
-variables ``x = (x_0, x_1, x_2)`` and computes the invariant spaces exactly.
+variables ``x = (x_0, x_1, x_2)`` and computes their invariant spaces.
 
 **Per-face carriers.** The ``L_a`` preserve ``Q_kappa(x) = x_0^2 + kappa (x_1^2 + x_2^2)``,
 which is the face-area form of ``spacetime_tetrahedron``. They also commute
@@ -32,7 +32,7 @@ square root is imaginary: this is Weyl's unitarian trick, and the spaces are
 finite-dimensional, non-unitary ``SO(1, 2)`` intertwiners. As ``kappa -> 0``
 from either side the family converges, at rate ``O(kappa)``, to the
 associated graded of ``Inv_1`` for the ``x_0``-degree filtration. That limit
-lies inside the null invariant space ``Inv_0``, which is strictly larger:
+lies inside the null invariant space ``Inv_0``, which can be larger:
 at ``kappa = 0`` every carrier contains the invariant ``x_0^l``, because the
 null normal lies inside the tetrahedron and its ``ISO(2)`` stabilizer fixes
 it.
@@ -40,25 +40,30 @@ it.
 **Hilbert-space boundary.** For ``kappa > 0``, ``P(x) exp(-sum_f Q_kappa(x^f)/2)``
 is a normalizable invariant state for every invariant polynomial ``P``. For
 ``kappa <= 0`` the form is indefinite or degenerate, the orbits are
-noncompact, and no nonzero invariant state is normalizable. The invariant
+noncompact, and no nonzero invariant state is normalizable in the ambient
+Lebesgue Schrodinger Hilbert space. The invariant
 polynomials there are not the unitary Conrady-Hnybida intertwiners. Those
 need the distributional, regulated constructions that remain the repository's
 open gate.
 
-Evidence: the representation, carriers and invariant spaces are exact finite
-linear algebra (Tier A). Reading the ``kappa <= 0`` spaces as intertwiners is
-a continuation, not a unitary construction.
+Evidence: the representation and similarity identities are exact (Tier A).
+The null chiral kernel is computed over the rationals; Cartesian and compact
+kernel coordinates are floating-point with rank and residual validation.
+Reading the ``kappa <= 0`` spaces as intertwiners is a continuation, not a
+unitary construction.
 """
 
 from __future__ import annotations
 
+import operator
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import product
+from math import comb, fsum, prod
 
 import numpy as np
-from scipy import sparse
 
 from .clifford_weyl import CWElement
 from .conventions import EvidenceTier
@@ -66,14 +71,39 @@ from .spacetime_tetrahedron import TetrahedronFourFaceCW
 
 Monomial = tuple[int, int, int]
 _Key = tuple[tuple[int, ...], ...]
+_Weight = tuple[int, ...]
 _GENERATOR_NAME = re.compile(r"^([qp])(\d+)_([012])$")
+
+
+def _nonnegative_integer(value: int, name: str) -> int:
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError(f"{name} must be a nonnegative integer")
+    try:
+        parsed = operator.index(value)
+    except TypeError as exc:
+        raise ValueError(f"{name} must be a nonnegative integer") from exc
+    if parsed < 0:
+        raise ValueError(f"{name} must be a nonnegative integer")
+    return parsed
+
+
+def _validated_spins(spins: Sequence[int]) -> tuple[int, ...]:
+    parsed = tuple(_nonnegative_integer(value, "spin") for value in spins)
+    if not 1 <= len(parsed) <= 4:
+        raise ValueError("between one and four faces are supported")
+    return parsed
+
+
+def _validated_tolerance(tolerance: float) -> float:
+    if not np.isfinite(tolerance) or not 0.0 < tolerance < 1.0:
+        raise ValueError("tolerance must be finite and strictly between zero and one")
+    return float(tolerance)
 
 
 def face_monomials(degree: int) -> tuple[Monomial, ...]:
     """Exponents ``(a_0, a_1, a_2)`` of degree ``degree``, by descending ``a_0`` then ``a_1``."""
 
-    if isinstance(degree, bool) or degree < 0:
-        raise ValueError("degree must be nonnegative")
+    degree = _nonnegative_integer(degree, "degree")
     return tuple(
         (a0, a1, degree - a0 - a1) for a0 in range(degree, -1, -1) for a1 in range(degree - a0, -1, -1)
     )
@@ -97,7 +127,7 @@ def schrodinger_matrix(element: CWElement, degrees: Mapping[int, int]) -> np.nda
 
     data = element.algebra.data
     names = data.names
-    faces = sorted(degrees)
+    faces = sorted(_nonnegative_integer(face, "face") for face in degrees)
     position = {face: slot for slot, face in enumerate(faces)}
     generators: list[tuple[str, int, int] | None] = []
     active_indices: list[tuple[int, str, int, int]] = []
@@ -128,6 +158,7 @@ def schrodinger_matrix(element: CWElement, degrees: Mapping[int, int]) -> np.nda
 
     for column, monomial in enumerate(basis):
         start: dict[_Key, complex] = {monomial: 1.0 + 0.0j}
+        contributions: dict[_Key, list[complex]] = {}
         for word, coefficient in element.terms.items():
             state = {key: coefficient * value for key, value in start.items()}
             for generator in reversed(word):
@@ -153,12 +184,17 @@ def schrodinger_matrix(element: CWElement, degrees: Mapping[int, int]) -> np.nda
                     updated[new_key] = updated.get(new_key, 0.0j) + factor * value
                 state = updated
             for key, value in state.items():
-                row = index.get(key)
-                if row is None:
-                    if value != 0:
-                        raise ValueError("element does not preserve the face degrees")
-                    continue
-                result[row, column] += value
+                contributions.setdefault(key, []).append(value)
+        # Degree preservation is a property of the full operator, not of each
+        # PBW word. E.g. x_0(Euler-l) annihilates fixed degree l.
+        for key, values in contributions.items():
+            value = complex(fsum(v.real for v in values), fsum(v.imag for v in values))
+            row = index.get(key)
+            if row is None:
+                if value != 0:
+                    raise ValueError("element does not preserve the face degrees")
+                continue
+            result[row, column] = value
     return result
 
 
@@ -191,9 +227,12 @@ def _null_space(matrix: np.ndarray, tolerance: float) -> np.ndarray:
 def orthonormal_span(vectors: np.ndarray, tolerance: float = 1e-10) -> np.ndarray:
     """Orthonormal basis of the column span (scale-invariant rank-revealing SVD)."""
 
+    tolerance = _validated_tolerance(tolerance)
     arr = np.asarray(vectors, dtype=complex)
     if arr.ndim != 2:
         raise ValueError("vectors must be a 2D array")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("vectors must be finite")
     if arr.shape[0] == 0 or arr.shape[1] == 0:
         return np.zeros((arr.shape[0], 0), dtype=complex)
     left, singular, _ = np.linalg.svd(arr, full_matrices=False)
@@ -234,6 +273,8 @@ class FaceSpinCarrier:
     casimir: np.ndarray
     invariance_residual: float
     evidence: EvidenceTier = EvidenceTier.EXACT
+    chiral_norms: tuple[float, ...] = ()
+    chiral_scale_powers: tuple[int, ...] = ()
 
     @property
     def dimension(self) -> int:
@@ -244,6 +285,78 @@ class FaceSpinCarrier:
         """``kappa l (l + 1)``, holding as a scalar for every ``kappa`` (including ``0`` on ``V_l(0)``)."""
 
         return self.kappa * self.spin * (self.spin + 1)
+
+
+def _chiral_harmonics(kappa: float, spin: int) -> tuple[np.ndarray, np.ndarray, tuple[int, ...]]:
+    """Weight-m harmonics with leading term w^(l-|m|) z^|m| (or conjugate).
+
+    With w=x_0 and z=x_1+i*x_2 the harmonic equation is
+    kappa*d_w^2+4*d_z*d_zbar=0. The coefficient of
+    w^(n-2j) z^|m| (z*zbar)^j is c_j*kappa^j, starting at c_0=1.
+    At large |kappa| divide each column by |kappa|^floor(n/2) before
+    normalizing. This avoids both a numerical harmonic kernel and a singular
+    change of basis at kappa=0.
+    """
+
+    monomials = face_monomials(spin)
+    index = {monomial: i for i, monomial in enumerate(monomials)}
+    basis = np.zeros((len(monomials), 2 * spin + 1), dtype=complex)
+    powers = tuple((spin - abs(m)) // 2 if abs(kappa) > 1.0 else 0 for m in range(-spin, spin + 1))
+    magnitude = abs(kappa)
+    sign = -1.0 if kappa < 0.0 else 1.0
+    for column, m in enumerate(range(-spin, spin + 1)):
+        r = abs(m)
+        n = spin - r
+        coeff = 1.0
+        phase = 1j if m >= 0 else -1j
+        for j in range(n // 2 + 1):
+            factor = coeff * sign**j * magnitude ** (j - powers[column])
+            if factor != 0.0:
+                # Expand z^r * (x_1^2+x_2^2)^j into Cartesian monomials.
+                for a in range(r + 1):
+                    for b in range(j + 1):
+                        exponent = (n - 2 * j, r - a + 2 * (j - b), a + 2 * b)
+                        basis[index[exponent], column] += factor * comb(r, a) * phase**a * comb(j, b)
+            coeff *= -(n - 2 * j) * (n - 2 * j - 1) / (4 * (j + 1) * (r + j + 1))
+    norms = np.linalg.norm(basis, axis=0)
+    if not np.all(np.isfinite(norms)) or np.any(norms == 0.0):
+        raise ValueError("harmonic carrier exceeds numerical coefficient range")
+    return basis / norms, norms, powers
+
+
+def _chiral_ladders(
+    kappa: float, spin: int, norms: np.ndarray, powers: tuple[int, ...]
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Analytic normalized L_a matrices, derived from the leading chiral terms."""
+
+    ladders = []
+    magnitude = abs(kappa)
+    sign = -1.0 if kappa < 0.0 else 1.0
+    for direction in (1, -1):
+        ladder = np.zeros((2 * spin + 1, 2 * spin + 1), dtype=complex)
+        for m in range(-spin, spin + 1):
+            target = m + direction
+            if abs(target) > spin:
+                continue
+            source_index, target_index = m + spin, target + spin
+            inward = m * direction < 0
+            r = abs(m)
+            # L_+ = -i(2 w d_zbar - kappa z d_w), and vice versa.
+            # Inward steps are independent of kappa; outward ones are linear
+            # in kappa. Combine scale powers before evaluating magnitudes.
+            if inward:
+                coefficient = -2j * r
+                exponent = 0
+            else:
+                coefficient = 1j * sign * (spin - r) * (spin + r + 1) / (2 * (r + 1))
+                exponent = 1
+            exponent += powers[target_index] - powers[source_index]
+            ladder[target_index, source_index] = (
+                coefficient * magnitude**exponent * (norms[target_index] / norms[source_index])
+            )
+        ladders.append(ladder)
+    plus, minus = ladders
+    return (0.5 * (plus + minus), (plus - minus) / (2j), np.diag(np.arange(-spin, spin + 1)).astype(complex))
 
 
 def face_spin_carrier(
@@ -259,63 +372,29 @@ def face_spin_carrier(
     k_val = float(kappa)
     if not np.isfinite(k_val):
         raise ValueError("kappa must be finite")
-    if isinstance(spin, bool) or spin < 0:
-        raise ValueError("spin must be a nonnegative integer")
-    if not np.isfinite(tolerance) or tolerance < 0.0:
-        raise ValueError("tolerance must be finite and nonnegative")
+    spin = _nonnegative_integer(spin, "spin")
+    tolerance = _validated_tolerance(tolerance)
     algebra = TetrahedronFourFaceCW.create(k_val) if four_face is None else four_face
-    if abs(algebra.kappa - k_val) > 1e-15 * max(1.0, abs(k_val)):
+    if algebra.kappa != k_val:
         raise ValueError("four_face kappa does not match")
-    if isinstance(face, bool) or not 0 <= face < len(algebra.face_generators):
+    face = _nonnegative_integer(face, "face")
+    if not 0 <= face < len(algebra.face_generators):
         raise ValueError(f"face index must be in 0..{len(algebra.face_generators) - 1}")
     full = [schrodinger_matrix(generator, {face: spin}) for generator in algebra.face_generators[face]]
     monomials = face_monomials(spin)
-    if abs(k_val) > 1.0:
-        # For |kappa| > 1, build V_l(sgn(kappa)) (condition number O(1)) and apply the exact
-        # x_0 -> x_0 / sqrt(|kappa|) rescaling, which commutes with L_3.
-        sign_k = 1.0 if k_val > 0.0 else -1.0
-        base_harmonic = _null_space(_harmonic_operator(sign_k, spin), tolerance)
-        restricted_l3 = base_harmonic.conj().T @ full[2] @ base_harmonic
-        eigenvalues, vectors = np.linalg.eig(restricted_l3)
-        order = np.argsort(eigenvalues.real)
-        weights = tuple(round(float(value)) for value in eigenvalues.real[order])
-        if weights != tuple(range(-spin, spin + 1)):
-            raise RuntimeError(f"unexpected L_3 weights {weights} for spin {spin}")
-        a0 = np.array([m[0] for m in monomials], dtype=float)
-        scale = abs(k_val) ** (-0.5 * a0)
-        base_basis = base_harmonic @ vectors[:, order]
-        scaled_basis = scale[:, None] * base_basis
-        col_norms = np.linalg.norm(scaled_basis, axis=0)
-        basis = scaled_basis / col_norms
-        # Exact diagonal similarity D^{-1} M D cancels the |kappa| spread before restricting.
-        scaled_full = [(matrix * scale[None, :]) / scale[:, None] for matrix in full]
-        base_inverse = np.linalg.pinv(base_basis)
-        generators = tuple(
-            (col_norms[:, None] * (base_inverse @ matrix @ base_basis)) / col_norms[None, :]
-            for matrix in scaled_full
-        )
-        residual = max(
-            float(np.linalg.norm(matrix @ basis - basis @ part)) / max(1.0, float(np.linalg.norm(matrix)))
-            for matrix, part in zip(full, generators, strict=True)
-        )
-    else:
-        harmonic = _null_space(_harmonic_operator(k_val, spin), tolerance)
-        lift = np.linalg.pinv(harmonic)
-        restricted = [lift @ matrix @ harmonic for matrix in full]
-        residual = max(
-            float(np.linalg.norm(matrix @ harmonic - harmonic @ part))
-            for matrix, part in zip(full, restricted, strict=True)
-        )
-        eigenvalues, vectors = np.linalg.eig(restricted[2])
-        order = np.argsort(eigenvalues.real)
-        vectors = vectors[:, order]
-        weights = tuple(round(float(value)) for value in eigenvalues.real[order])
-        if weights != tuple(range(-spin, spin + 1)):
-            raise RuntimeError(f"unexpected L_3 weights {weights} for spin {spin}")
-        basis = harmonic @ vectors
-        basis = basis / np.linalg.norm(basis, axis=0)
-        inverse = np.linalg.pinv(basis)
-        generators = tuple(inverse @ matrix @ basis for matrix in full)
+    basis, norms, powers = _chiral_harmonics(k_val, spin)
+    weights = tuple(range(-spin, spin + 1))
+    generators = _chiral_ladders(k_val, spin, norms, powers)
+    residual = 0.0
+    for matrix, part in zip(full, generators, strict=True):
+        scale = max(1.0, float(np.max(np.abs(matrix))), float(np.max(np.abs(part))))
+        residual = max(residual, float(np.linalg.norm((matrix / scale) @ basis - basis @ (part / scale))))
+    harmonic = _harmonic_operator(k_val, spin)
+    if harmonic.size:
+        scale = max(1.0, float(np.max(np.abs(harmonic))))
+        residual = max(residual, float(np.linalg.norm((harmonic / scale) @ basis)))
+    if not np.isfinite(residual) or residual > tolerance:
+        raise RuntimeError(f"chiral carrier failed independent CW/harmonic validation: {residual:.3g}")
     l1, l2, l3 = generators
     return FaceSpinCarrier(
         kappa=k_val,
@@ -326,6 +405,8 @@ def face_spin_carrier(
         generators=(l1, l2, l3),
         casimir=l1 @ l1 + l2 @ l2 + k_val * (l3 @ l3),
         invariance_residual=residual,
+        chiral_norms=tuple(float(n) for n in norms),
+        chiral_scale_powers=powers,
     )
 
 
@@ -337,10 +418,7 @@ def face_spin_carrier(
 def compact_coupling_count(spins: Sequence[int]) -> int:
     """Number of ``SO(3)`` invariants in ``V_l1 (x) ... (x) V_ln`` for ``n <= 4`` faces."""
 
-    raw = list(spins)
-    if any(isinstance(value, bool) or int(value) < 0 for value in raw):
-        raise ValueError("spins must be nonnegative integers")
-    parsed = [int(value) for value in raw]
+    parsed = _validated_spins(spins)
     if len(parsed) == 1:
         return int(parsed[0] == 0)
     if len(parsed) == 2:
@@ -369,6 +447,8 @@ class ClosureInvariantSpace:
     smallest_kept_singular_value: float
     largest_dropped_singular_value: float
     evidence: EvidenceTier = EvidenceTier.EXACT
+    relative_constraint_residual: float = 0.0
+    solver: str = "direct"
 
     @property
     def dimension(self) -> int:
@@ -381,18 +461,202 @@ class ClosureInvariantSpace:
         return compact_coupling_count(self.spins)
 
 
-def _kronecker_sum(carriers: Sequence[FaceSpinCarrier], axis: int) -> sparse.csr_matrix:
-    dims = [carrier.dimension for carrier in carriers]
-    total: sparse.csr_matrix | None = None
-    for face, carrier in enumerate(carriers):
-        factors = [sparse.identity(dim, format="csr", dtype=complex) for dim in dims]
-        factors[face] = sparse.csr_matrix(carrier.generators[axis])
-        term = factors[0]
-        for factor in factors[1:]:
-            term = sparse.kron(term, factor, format="csr")
-        total = term if total is None else total + term
-    assert total is not None
-    return total
+def _weight_zero(spins: tuple[int, ...]) -> tuple[_Weight, ...]:
+    """Lexicographic zero-weight tuples without forming the full tensor grid."""
+
+    return tuple(
+        (*prefix, -sum(prefix))
+        for prefix in product(*(range(-l, l + 1) for l in spins[:-1]))
+        if abs(sum(prefix)) <= spins[-1]
+    )
+
+
+@dataclass(frozen=True)
+class NullChiralInvariantSpace:
+    """Exact sparse kernel at kappa=0 in the *unnormalized* chiral basis.
+
+    Each sparse vector is a tuple of (weight-zero column index, rational
+    coefficient) pairs; ``weights[index]`` identifies its tensor monomial.
+    No Cartesian tensor product or floating-point rank cutoff is required.
+    """
+
+    spins: tuple[int, ...]
+    weights: tuple[_Weight, ...]
+    vectors: tuple[tuple[tuple[int, Fraction], ...], ...]
+    constraint_rank: int
+    constraint_rows: int
+    constraint_nnz: int
+    evidence: EvidenceTier = EvidenceTier.EXACT
+
+    @property
+    def dimension(self) -> int:
+        return len(self.vectors)
+
+
+def _null_chiral_rows(weights: tuple[_Weight, ...]) -> dict[tuple[int, _Weight], dict[int, Fraction]]:
+    # L_+ acts only on negative m and L_- only on positive m, moving
+    # inward with coefficient -2i|m|. Common factors do not affect kernels.
+    rows: dict[tuple[int, _Weight], dict[int, Fraction]] = {}
+    for column, weight in enumerate(weights):
+        for face, m in enumerate(weight):
+            if m == 0:
+                continue
+            direction = 1 if m < 0 else -1
+            target = (*weight[:face], m + direction, *weight[face + 1 :])
+            row = rows.setdefault((direction, target), {})
+            row[column] = row.get(column, Fraction(0)) + abs(m)
+    return rows
+
+
+def null_chiral_invariant_space(spins: Sequence[int]) -> NullChiralInvariantSpace:
+    """Exact rational sparse elimination for the joint ISO(2) kernel.
+
+    At kappa=0, use ``w^(l-|m|) z^m`` for m>=0 and its antiholomorphic
+    counterpart for m<0. Restrict to total weight zero; the two translation
+    constraints are sparse integer matrices. Row elimination and backward
+    substitution over Q certify rank and produce a complete kernel basis.
+    """
+
+    parsed = _validated_spins(spins)
+    weights = _weight_zero(parsed)
+    rows = _null_chiral_rows(weights)
+    pivots: dict[int, dict[int, Fraction]] = {}
+    for original in rows.values():
+        row = original.copy()
+        while row:
+            pivot = min(row)
+            coefficient = row[pivot]
+            if pivot not in pivots:
+                pivots[pivot] = {i: value / coefficient for i, value in row.items()}
+                break
+            for i, value in pivots[pivot].items():
+                remainder = row.get(i, Fraction(0)) - coefficient * value
+                if remainder:
+                    row[i] = remainder
+                else:
+                    row.pop(i, None)
+    descending = sorted(pivots, reverse=True)
+    kernel = []
+    for free in range(len(weights)):
+        if free in pivots:
+            continue
+        vector = {free: Fraction(1)}
+        for pivot in descending:
+            value = -sum((entry * vector.get(i, Fraction(0)) for i, entry in pivots[pivot].items() if i != pivot), Fraction(0))
+            if value:
+                vector[pivot] = value
+        # Independent exact certificate against the original rows, not the
+        # row-reduced matrix. Free coordinates certify independence.
+        if any(sum((entry * vector.get(i, Fraction(0)) for i, entry in row.items()), Fraction(0)) for row in rows.values()):
+            raise RuntimeError("rational null-kernel certificate failed")
+        kernel.append(tuple(sorted(vector.items())))
+    return NullChiralInvariantSpace(
+        parsed, weights, tuple(kernel), len(pivots), len(rows), sum(len(row) for row in rows.values())
+    )
+
+
+def _tensor_transform(matrices: Sequence[np.ndarray], vectors: np.ndarray) -> np.ndarray:
+    """Apply tensor factors to a set of columns without materializing a Kronecker matrix."""
+
+    rank = vectors.shape[1]
+    dims = [matrix.shape[1] for matrix in matrices]
+    tensor = vectors.reshape((*dims, rank))
+    for axis, matrix in enumerate(matrices):
+        tensor = np.moveaxis(np.tensordot(matrix, tensor, axes=(1, axis)), 0, axis)
+    return tensor.reshape((prod(matrix.shape[0] for matrix in matrices), rank))
+
+
+def _constraint_residuals(carriers: Sequence[FaceSpinCarrier], basis: np.ndarray) -> tuple[float, float]:
+    """Absolute and scale-normalized closure residuals, via tensor actions."""
+
+    if basis.shape[1] == 0:
+        return 0.0, 0.0
+    tensor = basis.reshape((*(carrier.dimension for carrier in carriers), basis.shape[1]))
+    absolute = relative = 0.0
+    for axis in range(3):
+        matrices = [carrier.generators[axis] for carrier in carriers]
+        scale = max(float(np.max(np.abs(matrix))) for matrix in matrices)
+        if scale == 0.0:
+            continue
+        if not np.isfinite(scale):
+            raise RuntimeError("nonfinite closure generator")
+        action = np.zeros_like(tensor)
+        for face, matrix in enumerate(matrices):
+            action += np.moveaxis(np.tensordot(matrix / scale, tensor, axes=(1, face)), 0, face)
+        residual = float(np.linalg.norm(action))
+        absolute = max(absolute, residual * scale)
+        relative = max(relative, float(np.max(np.linalg.norm(action.reshape(basis.shape), axis=0))) / len(carriers))
+    return absolute, relative
+
+
+def _compact_kernel(
+    carriers: tuple[FaceSpinCarrier, ...], weights: tuple[_Weight, ...], expected: int, tolerance: float
+) -> tuple[np.ndarray, float, float]:
+    """Well-conditioned compact weight-zero kernel; check the known coupling count."""
+
+    rows: dict[tuple[int, _Weight], dict[int, complex]] = {}
+    for column, weight in enumerate(weights):
+        for face, (m, carrier) in enumerate(zip(weight, carriers, strict=True)):
+            for direction in (1, -1):
+                target_m = m + direction
+                if abs(target_m) > carrier.spin:
+                    continue
+                target = (*weight[:face], target_m, *weight[face + 1 :])
+                idx = (target_m + carrier.spin, m + carrier.spin)
+                coefficient = complex(carrier.generators[0][idx] + direction * 1j * carrier.generators[1][idx])
+                row = rows.setdefault((direction, target), {})
+                row[column] = row.get(column, 0.0j) + coefficient
+    if not rows:
+        local = np.eye(len(weights), dtype=complex)
+        kept = dropped = float("nan")
+    else:
+        matrix = np.zeros((len(rows), len(weights)), dtype=complex)
+        for i, row in enumerate(rows.values()):
+            for j, value in row.items():
+                matrix[i, j] = value
+        _, singular, vh = np.linalg.svd(matrix, full_matrices=matrix.shape[0] < matrix.shape[1])
+        rank = int(np.sum(singular > tolerance * float(singular.max(initial=0.0))))
+        local = vh[rank:].conj().T
+        kept = float(singular[rank - 1]) if rank else float("nan")
+        dropped = float(singular[rank]) if rank < len(singular) else 0.0
+    if local.shape[1] != expected:
+        raise RuntimeError(f"compact kernel dimension {local.shape[1]} does not match coupling count {expected}")
+    return local, kept, dropped
+
+
+def _filtered_transport(
+    vectors: np.ndarray, grading: np.ndarray, magnitude: float, multipliers: np.ndarray, tolerance: float
+) -> np.ndarray:
+    """Evaluate a diagonal family without losing rank to extreme scale ratios."""
+
+    space = orthonormal_span(vectors, tolerance)
+    if space.shape[1] == 0:
+        return space
+    descending = magnitude > 1.0
+    ordered = sorted({int(g) for g in grading}, reverse=descending)
+    scale_base = magnitude ** (-0.5 if descending else 0.5)
+    cols = []
+    for degree in ordered:
+        excluded = (grading < degree) if descending else (grading > degree)
+        subspace = space @ _null_space(space[excluded], tolerance) if excluded.any() else space
+        if subspace.shape[1] == 0:
+            continue
+        at_degree = subspace[grading == degree]
+        _, singular, vh = np.linalg.svd(at_degree, full_matrices=False)
+        rank = int(np.sum(singular > tolerance))
+        if not rank:
+            continue
+        chosen = subspace @ vh[:rank].conj().T
+        exponents = np.where(excluded, 0, grading - degree if descending else degree - grading)
+        factors = np.where(excluded, 0.0, scale_base**exponents) * multipliers
+        scaled = factors[:, None] * chosen
+        norms = np.linalg.norm(scaled, axis=0)
+        if np.any(norms == 0) or not np.all(np.isfinite(norms)):
+            raise RuntimeError("diagonal transport lost a filtration component")
+        cols.append(scaled / norms)
+    if not cols:
+        return np.zeros((space.shape[0], 0), dtype=complex)
+    return orthonormal_span(np.hstack(cols), tolerance)
 
 
 def closure_invariant_space(
@@ -401,58 +665,87 @@ def closure_invariant_space(
     *,
     tolerance: float = 1e-9,
 ) -> ClosureInvariantSpace:
-    """Exact kernel of ``G_1, G_2, G_3`` on ``tensor_f V_{l_f}(kappa)`` for one to four faces.
+    """Joint closure kernel on one to four faces, with sign-exact dispatch.
 
-    ``G_3`` is diagonal in the weight basis, so the kernel lies in total weight
-    zero. There it is the common kernel of the raising and lowering operators
-    ``G_1 +/- i G_2``, found by SVD with relative ``tolerance``. Near
-    ``kappa = 0`` the extra null invariants have singular values of order
-    ``kappa`` or ``kappa^2``; ``rescaled_invariant_space`` is exact at any
-    ``kappa != 0``.
+    For nonzero kappa, solve only at the compact reference kappa=1 and
+    transport its known-dimensional kernel by a filtration-adapted diagonal
+    similarity. Singular values describe that compact reference. At exactly
+    kappa=0 use the rational chiral kernel (singular values are undefined).
+    Returned normalized coordinates are floating point and checked against
+    the actual generators. Neither branch is a unitary noncompact intertwiner.
     """
 
-    spins = tuple(int(value) for value in spins)
-    if not 1 <= len(spins) <= 4:
-        raise ValueError("between one and four faces are supported")
+    spins = _validated_spins(spins)
+    tolerance = _validated_tolerance(tolerance)
+    kappa = float(kappa)
+    if not np.isfinite(kappa):
+        raise ValueError("kappa must be finite")
     four_face = TetrahedronFourFaceCW.create(kappa)
     carriers = tuple(
         face_spin_carrier(kappa, spin, four_face=four_face, face=face) for face, spin in enumerate(spins)
     )
-    g1, g2, g3 = (_kronecker_sum(carriers, axis) for axis in range(3))
-    weights = np.array([sum(combo) for combo in product(*(carrier.weights for carrier in carriers))])
-    zero = np.flatnonzero(weights == 0)
-    shifted = np.flatnonzero(np.abs(weights) == 1)
-    kept = dropped = float("nan")
-    if len(shifted) == 0:
-        local = np.eye(len(zero), dtype=complex)
+    weights = _weight_zero(spins)
+    if kappa == 0.0:
+        exact = null_chiral_invariant_space(spins)
+        expected = exact.dimension
+        local = np.zeros((len(weights), expected), dtype=complex)
+        for column, vector in enumerate(exact.vectors):
+            coefficient_scale = max(abs(value) for _, value in vector)
+            for row, coefficient in vector:
+                # Convert the unnormalized chiral monomial to normalized
+                # carrier coordinates only after exact elimination.
+                factor = prod(
+                    carrier.chiral_norms[m + carrier.spin] / max(carrier.chiral_norms)
+                    for carrier, m in zip(carriers, weights[row], strict=True)
+                )
+                local[row, column] = float(coefficient / coefficient_scale) * factor
+        local = orthonormal_span(local, tolerance)
+        kept = dropped = float("nan")
+        solver = "exact-null-chiral"
     else:
-        stacked = np.vstack(
-            [
-                (g1 + 1j * g2)[shifted][:, zero].toarray(),
-                (g1 - 1j * g2)[shifted][:, zero].toarray(),
-            ]
-        )
-        _, singular, rows = np.linalg.svd(stacked, full_matrices=stacked.shape[0] < stacked.shape[1])
-        threshold = tolerance * max(1.0, float(singular.max(initial=0.0)))
-        rank = int(np.sum(singular > threshold))
-        local = rows[rank:].conj().T
-        kept = float(singular[rank - 1]) if rank else float("nan")
-        dropped = float(singular[rank]) if rank < len(singular) else 0.0
-    basis = np.zeros((len(weights), local.shape[1]), dtype=complex)
+        expected = compact_coupling_count(spins)
+        reference = carriers if kappa == 1.0 else tuple(face_spin_carrier(1.0, spin) for spin in spins)
+        local, kept, dropped = _compact_kernel(reference, weights, expected, tolerance)
+        solver = "compact-reference"
+        if kappa != 1.0 and expected:
+            grades = []
+            multipliers = []
+            for weight in weights:
+                total_n = sum(spin - abs(m) for spin, m in zip(spins, weight, strict=True))
+                powers = sum(carrier.chiral_scale_powers[m + carrier.spin] for carrier, m in zip(carriers, weight, strict=True))
+                grades.append(total_n - 2 * powers)
+                ratio = prod(
+                    carrier.chiral_norms[m + carrier.spin] / ref.chiral_norms[m + ref.spin]
+                    for carrier, ref, m in zip(carriers, reference, weight, strict=True)
+                )
+                multipliers.append(ratio * ((-1j)**total_n if kappa < 0.0 else 1.0))
+            local = _filtered_transport(local, np.asarray(grades), abs(kappa), np.asarray(multipliers), tolerance)
+            solver = "compact-transport"
+    if local.shape[1] != expected:
+        raise RuntimeError(f"closure kernel dimension {local.shape[1]} does not match certified dimension {expected}")
+    dims = tuple(carrier.dimension for carrier in carriers)
+    zero = [int(np.ravel_multi_index(tuple(m + s for m, s in zip(weight, spins, strict=True)), dims)) for weight in weights]
+    basis = np.zeros((prod(dims), expected), dtype=complex)
     basis[zero] = local
-    residual = max((float(np.linalg.norm(g @ basis)) for g in (g1, g2, g3)), default=0.0)
-    monomial = carriers[0].basis
-    for carrier in carriers[1:]:
-        monomial = np.kron(monomial, carrier.basis)
+    residual, relative = _constraint_residuals(carriers, basis)
+    if not np.isfinite(relative) or relative > tolerance:
+        raise RuntimeError(f"closure kernel failed generator validation: relative residual {relative:.3g}")
+    monomial = _tensor_transform([carrier.basis for carrier in carriers], basis)
+    if expected:
+        singular = np.linalg.svd(monomial, compute_uv=False)
+        if int(np.sum(singular > tolerance * singular[0])) != expected:
+            raise RuntimeError("Cartesian invariant basis lost numerical rank; use the sparse chiral kernel at kappa=0")
     return ClosureInvariantSpace(
         kappa=float(kappa),
         spins=spins,
         carriers=carriers,
         basis=basis,
-        monomial_basis=monomial @ basis,
+        monomial_basis=monomial,
         constraint_residual=residual,
         smallest_kept_singular_value=kept,
         largest_dropped_singular_value=dropped,
+        relative_constraint_residual=relative,
+        solver=solver,
     )
 
 
@@ -464,19 +757,26 @@ def closure_invariant_space(
 def x0_degree_grading(spins: Sequence[int]) -> np.ndarray:
     """Total ``x_0`` degree of each tensor monomial, in ``monomial_basis`` order."""
 
-    degrees = np.array([monomial[0] for monomial in face_monomials(int(spins[0]))])
+    spins = _validated_spins(spins)
+    degrees = np.array([monomial[0] for monomial in face_monomials(spins[0])])
     for spin in spins[1:]:
-        degrees = np.add.outer(degrees, np.array([m[0] for m in face_monomials(int(spin))])).reshape(-1)
+        degrees = np.add.outer(degrees, np.array([m[0] for m in face_monomials(spin)])).reshape(-1)
     return degrees
 
 
 def kappa_rescaling(spins: Sequence[int], kappa: float) -> np.ndarray:
-    """Diagonal of ``D(kappa)``: ``x_0^a -> kappa^(-a/2) x_0^a`` (principal root for ``kappa < 0``)."""
+    """Raw diagonal of D(kappa); use rescaled_invariant_space for extreme scales."""
 
     k_val = float(kappa)
     if not np.isfinite(k_val) or k_val == 0.0:
         raise ValueError("the rescaling requires a finite nonzero kappa; use null_limit at kappa = 0")
-    return np.asarray(complex(k_val) ** -0.5, dtype=complex) ** x0_degree_grading(spins)
+    grading = x0_degree_grading(spins)
+    try:
+        with np.errstate(over="raise", invalid="raise"):
+            phase = (-1j)**grading if k_val < 0 else np.ones_like(grading)
+            return np.asarray(phase * abs(k_val) ** (-0.5 * grading), dtype=complex)
+    except FloatingPointError as exc:
+        raise ValueError("raw rescaling exceeds coefficient range; use rescaled_invariant_space") from exc
 
 
 def wick_map(spins: Sequence[int]) -> np.ndarray:
@@ -503,46 +803,26 @@ def rescaled_invariant_space(
     k_val = float(kappa)
     if not np.isfinite(k_val) or k_val == 0.0:
         raise ValueError("the rescaling requires a finite nonzero kappa; use null_limit at kappa = 0")
-    if not np.isfinite(tolerance) or tolerance < 0.0:
-        raise ValueError("tolerance must be finite and nonnegative")
-    base = (
-        closure_invariant_space(1.0, spins).monomial_basis
-        if compact_basis is None
-        else np.asarray(compact_basis, dtype=complex)
-    )
-    space = orthonormal_span(base, tolerance)
-    if space.shape[1] == 0:
-        return np.zeros((space.shape[0], 0), dtype=complex)
+    spins = _validated_spins(spins)
+    tolerance = _validated_tolerance(tolerance)
+    if compact_basis is None:
+        space = closure_invariant_space(k_val, spins, tolerance=tolerance).monomial_basis
+        result = orthonormal_span(space, tolerance)
+        if result.shape[1] != compact_coupling_count(spins):
+            raise RuntimeError("Cartesian invariant basis lost rank")
+        return result
+    space = orthonormal_span(np.asarray(compact_basis, dtype=complex), tolerance)
     grading = x0_degree_grading(spins)
     if grading.shape[0] != space.shape[0]:
         raise ValueError("compact_basis row count does not match spins monomial dimension")
-    descending_filtration = abs(k_val) > 1.0
-    ordered_degrees = sorted({int(g) for g in grading}, reverse=not descending_filtration)
-    scale_base = complex(k_val) ** (-0.5 if descending_filtration else 0.5)
-    adapted_cols: list[np.ndarray] = []
-    for degree in ordered_degrees:
-        excluded = (grading < degree) if descending_filtration else (grading > degree)
-        subspace = space @ _null_space(space[excluded], tolerance) if excluded.any() else space
-        if subspace.shape[1] == 0:
-            continue
-        at_degree = subspace[grading == degree]
-        if at_degree.shape[0] == 0:
-            continue
-        _, singular, vh = np.linalg.svd(at_degree, full_matrices=False)
-        rank = int(np.sum(singular > tolerance))
-        if rank == 0:
-            continue
-        chosen = subspace @ vh[:rank].conj().T
-        if excluded.any():
-            chosen[excluded] = 0.0
-        exponents = np.where(excluded, 0, (grading - degree) if descending_filtration else (degree - grading))
-        factors = np.where(excluded, 0.0 + 0.0j, scale_base**exponents)
-        scaled = factors[:, None] * chosen
-        norms = np.linalg.norm(scaled, axis=0)
-        adapted_cols.append(scaled / norms)
-    if not adapted_cols:
-        return np.zeros((space.shape[0], 0), dtype=complex)
-    return orthonormal_span(np.hstack(adapted_cols), tolerance)
+    expected = compact_coupling_count(spins)
+    if space.shape[1] != expected:
+        raise ValueError("compact_basis does not have the full compact coupling dimension")
+    phase = (-1j)**grading if k_val < 0.0 else np.ones_like(grading)
+    result = _filtered_transport(space, grading, abs(k_val), phase, tolerance)
+    if result.shape[1] != expected:
+        raise RuntimeError("Cartesian diagonal transport lost rank")
+    return result
 
 
 def associated_graded(vectors: np.ndarray, grading: np.ndarray, tolerance: float = 1e-10) -> np.ndarray:
@@ -551,7 +831,11 @@ def associated_graded(vectors: np.ndarray, grading: np.ndarray, tolerance: float
     This is the limit of ``diag(t^(-grading)) span(vectors)`` as ``t -> 0+``.
     """
 
+    tolerance = _validated_tolerance(tolerance)
     space = orthonormal_span(vectors, tolerance)
+    grading = np.asarray(grading)
+    if grading.shape != (space.shape[0],) or not np.all(np.isfinite(grading)) or np.any(grading != np.floor(grading)):
+        raise ValueError("grading must contain one finite integer degree per row")
     if space.shape[1] == 0:
         return np.zeros((space.shape[0], 0), dtype=complex)
     pieces: list[np.ndarray] = []
@@ -616,9 +900,7 @@ def _embed_face_factor(rest: np.ndarray, rest_spins: Sequence[int], factor: np.n
 def normal_contracted_invariants(spins: Sequence[int]) -> np.ndarray:
     """``x_0^{l_f}`` on one face times a null invariant of the remaining faces."""
 
-    spins = tuple(int(value) for value in spins)
-    if not 1 <= len(spins) <= 4:
-        raise ValueError("between one and four faces are supported")
+    spins = _validated_spins(spins)
     if len(spins) == 1:
         spin = spins[0]
         single_normal = np.zeros((len(face_monomials(spin)), 1), dtype=complex)
@@ -641,7 +923,7 @@ def null_limit(
 ) -> NullLimitReport:
     """Associated-graded limit of ``Inv_kappa`` and its place in ``Inv_0``."""
 
-    spins = tuple(int(value) for value in spins)
+    spins = _validated_spins(spins)
     probes = [float(value) for value in probe_kappas]
     if any(not np.isfinite(value) or value <= 0.0 for value in probes):
         raise ValueError("probe_kappas must contain finite positive values")
