@@ -30,7 +30,7 @@ by the dual Laplacian.
 | `kappa` | Dimension | Weights | Casimir `L_1^2 + L_2^2 + kappa L_3^2` |
 | --- | --- | --- | --- |
 | `> 0` (spacelike) | `2l + 1` | `-l .. l` | `kappa l(l+1)` (`SO(3)` spin `l`) |
-| `= 0` (null) | `2l + 1` | `-l .. l` | nilpotent; `x_0^l` is an invariant vector |
+| `= 0` (null) | `2l + 1` | `-l .. l` | `0` identically on `V_l(0)` (`L_1, L_2` nilpotent; `x_0^l` is invariant) |
 | `< 0` (timelike) | `2l + 1` | `-l .. l` | `kappa l(l+1)` (finite-dimensional, non-unitary `SO(1,2)`) |
 
 ## Invariant spaces
@@ -58,10 +58,11 @@ pairings `B_kappa(x^f, x^g) B_kappa(x^h, x^k)`, with
 
 - **Rescaling.** For `kappa != 0`, the substitution `x_0 -> x_0 / sqrt(kappa)`
   carries `g_kappa` to `g_1`. Hence `Inv_kappa = D(kappa) Inv_1`, which
-  `rescaled_invariant_space` uses. It matches the direct computation to
-  `1e-12` for `kappa = 0.3, 2, -0.3, -1`. For `kappa < 0` the root is
-  imaginary: this is Weyl's unitarian trick. The Wick map `x_0 -> i x_0`
-  carries `Inv_kappa` onto `Inv_{-kappa}`.
+  `rescaled_invariant_space` computes using a filtration-adapted basis so the
+  conditioning remains `O(1)` at both small and large `|kappa|`. It matches
+  the direct computation to `1e-12` for `kappa = 0.3, 2, -0.3, -1`. For
+  `kappa < 0` the root is imaginary: this is Weyl's unitarian trick. The Wick
+  map `x_0 -> i x_0` carries `Inv_kappa` onto `Inv_{-kappa}`.
 - **Null limit.** As `kappa -> 0` from either side, `D(kappa) Inv_1`
   converges at rate `O(kappa)` to the same subspace. That subspace is the
   associated graded of `Inv_1` for the `x_0`-degree filtration
@@ -75,8 +76,11 @@ pairings `B_kappa(x^f, x^g) B_kappa(x^h, x^k)`, with
   null invariant of the other faces (`normal_contracted_invariants`).
   - For spins `(1,1,1,1)`, the limit plus the normal-contracted family span
     `Inv_0`: 3 + 4, with overlap 1, gives 6.
-  - For `(2,2,2,2)` they span 8 of the 12 dimensions. The other 4 come from
-    partial contractions and are not characterized here.
+  - For `(2,2,2,2)` they span 8 of the 12 dimensions. The remaining 4 are
+    spanned by the chiral two-pair `ISO(2)` invariants
+    `(z_a x_0^(b) - x_0^(a) z_b)^2 (zbar_c x_0^(d) - x_0^(c) zbar_d)^2`
+    (`z = x_1 + i x_2`), which stay harmonic on every face while pairing two
+    faces holomorphically and the complementary two antiholomorphically.
 
 ## States and the evidence boundary
 

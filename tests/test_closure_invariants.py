@@ -3,6 +3,7 @@ from itertools import product
 
 import numpy as np
 
+from timelike_foam.clifford_weyl import CliffordWeylAlgebra, OrthosymplecticData
 from timelike_foam.closure_invariants import (
     closure_invariant_space,
     compact_coupling_count,
@@ -11,6 +12,7 @@ from timelike_foam.closure_invariants import (
     kappa_rescaling,
     normal_contracted_invariants,
     null_limit,
+    orthonormal_span,
     rescaled_invariant_space,
     schrodinger_matrix,
     subspace_residual,
@@ -104,13 +106,21 @@ class SchrodingerRepresentationTests(unittest.TestCase):
             for generator in four_face.face_generators[0]:
                 self.assertLess(np.linalg.norm(schrodinger_matrix(generator, {0: 2}) @ area_form), 1e-14)
 
-    def test_rejects_foreign_faces_and_degree_changes(self):
+    def test_rejects_foreign_faces_degree_changes_and_noncanonical_forms(self):
         four_face = TetrahedronFourFaceCW.create(1.0)
         with self.assertRaises(ValueError):
             schrodinger_matrix(four_face.face_generators[1][0], {0: 1})
         q = four_face.algebra.generator("q0_0")
         with self.assertRaises(ValueError):
             schrodinger_matrix(q, {0: 1})
+        # Non-unit symplectic form (hbar = 2) must be rejected instead of silently failing homomorphism
+        data_h2 = OrthosymplecticData.from_blocks(
+            boson_names=("q0_0", "p0_0", "q0_1", "p0_1", "q0_2", "p0_2"),
+            symplectic=2.0 * np.kron(np.eye(3), np.array([[0.0, 1.0], [-1.0, 0.0]])),
+        )
+        alg_h2 = CliffordWeylAlgebra(data_h2)
+        with self.assertRaises(ValueError):
+            schrodinger_matrix(alg_h2.generator("q0_0") * alg_h2.generator("p0_1"), {0: 1})
 
 
 class FaceCarrierTests(unittest.TestCase):
@@ -121,15 +131,31 @@ class FaceCarrierTests(unittest.TestCase):
                 self.assertEqual(carrier.dimension, 2 * spin + 1)
                 self.assertEqual(carrier.weights, tuple(range(-spin, spin + 1)))
                 self.assertLess(carrier.invariance_residual, 1e-13)
-                if kappa != 0.0:
-                    self.assertLess(
-                        np.linalg.norm(carrier.casimir - carrier.casimir_value * np.eye(carrier.dimension)), 1e-12
-                    )
-                else:
-                    self.assertLess(np.linalg.norm(np.linalg.matrix_power(carrier.casimir, 2 * spin + 1)), 1e-12)
+                # Casimir L_1^2 + L_2^2 + kappa L_3^2 == kappa l (l + 1) I for every kappa, including 0
+                self.assertLess(
+                    np.linalg.norm(carrier.casimir - carrier.casimir_value * np.eye(carrier.dimension)), 1e-12
+                )
+                if kappa == 0.0:
+                    # L_1, L_2 themselves are nilpotent on V_l(0)
+                    for gen in carrier.generators[:2]:
+                        self.assertLess(np.linalg.norm(np.linalg.matrix_power(gen, 2 * spin + 1)), 1e-12)
                 self.assertIs(carrier.evidence, EvidenceTier.EXACT)
+        # Large-|kappa| carriers stay well-conditioned via rescaling from sgn(kappa)
+        for kappa, bound in ((1e8, 1e-10), (-1e8, 1e-10), (1e12, 1e-8), (-1e12, 1e-8)):
+            for spin in (2, 3):
+                carrier = face_spin_carrier(kappa, spin)
+                rel_cas = float(
+                    np.linalg.norm(carrier.casimir - carrier.casimir_value * np.eye(carrier.dimension))
+                ) / abs(carrier.casimir_value)
+                self.assertLess(carrier.invariance_residual, bound)
+                self.assertLess(rel_cas, bound)
         with self.assertRaises(ValueError):
             face_spin_carrier(1.0, 1, four_face=TetrahedronFourFaceCW.create(0.5))
+        for bad_face in (-1, 4):
+            with self.assertRaises(ValueError):
+                face_spin_carrier(1.0, 1, face=bad_face)
+        with self.assertRaises(ValueError):
+            face_spin_carrier(float("nan"), 1)
 
 
 class InvariantSpaceTests(unittest.TestCase):
@@ -172,13 +198,30 @@ class InvariantSpaceTests(unittest.TestCase):
 class OneFamilyTests(unittest.TestCase):
     def test_every_nonnull_space_is_the_rescaled_compact_space(self):
         for spins in SPINS:
+            compact = closure_invariant_space(1.0, spins).monomial_basis
             for kappa in (0.3, 2.0, -0.3, -1.0):
                 direct = closure_invariant_space(kappa, spins).monomial_basis
-                rescaled = rescaled_invariant_space(spins, kappa)
+                rescaled = rescaled_invariant_space(spins, kappa, compact_basis=compact)
                 self.assertLess(subspace_residual(rescaled, direct), 1e-12)
                 self.assertLess(subspace_residual(direct, rescaled), 1e-12)
         with self.assertRaises(ValueError):
             kappa_rescaling((1, 1), 0.0)
+
+    def test_rescaled_invariant_space_preserves_rank_at_extreme_kappa(self):
+        for spins in ((0, 1, 1, 1), (1, 1, 1, 1), (2, 2, 2, 2)):
+            compact = closure_invariant_space(1.0, spins).monomial_basis
+            want = compact_coupling_count(spins)
+            for kappa in (1e-12, -1e-12, 1e-6, 1e6, 1e12, -1e12, 1e22):
+                rescaled = rescaled_invariant_space(spins, kappa, compact_basis=compact)
+                self.assertEqual(rescaled.shape[1], want)
+        # Direct constraint check G_a |Psi> = 0 at extreme kappa for spin 1
+        compact_one = closure_invariant_space(1.0, (1, 1, 1, 1)).monomial_basis
+        for kappa in (1e-20, -1e-20, 1e20, -1e20):
+            rescaled = rescaled_invariant_space((1, 1, 1, 1), kappa, compact_basis=compact_one)
+            four_face = TetrahedronFourFaceCW.create(kappa)
+            for gen in four_face.total_closure:
+                mat = schrodinger_matrix(gen, {0: 1, 1: 1, 2: 1, 3: 1})
+                self.assertLess(np.linalg.norm(mat @ rescaled) / max(1.0, float(np.linalg.norm(mat))), 1e-12)
 
     def test_wick_map_exchanges_spacelike_and_timelike_invariants(self):
         for spins in SPINS:
@@ -204,13 +247,79 @@ class OneFamilyTests(unittest.TestCase):
                 self.assertAlmostEqual(ratio, 0.1, delta=0.02)  # O(kappa) approach
             self.assertLess(subspace_residual(normal_contracted_invariants(spins), closure_invariant_space(0.0, spins).monomial_basis), 1e-12)
 
-    def test_null_space_decomposition_counts(self):
+    def test_null_space_decomposition_counts_and_chiral_spin_two_invariants(self):
         spin_one = null_limit((1, 1, 1, 1))
         self.assertEqual((spin_one.null_dimension, spin_one.normal_contracted_rank), (6, 4))
         self.assertEqual(spin_one.unexplained_null_dimension, 0)  # limit + normal-contracted = Inv_0
+
+        # Single-face null invariant is x_0^l itself
+        single = null_limit((1,))
+        self.assertEqual((single.null_dimension, single.normal_contracted_rank, single.unexplained_null_dimension), (1, 1, 0))
+
         spin_two = null_limit((2, 2, 2, 2))
         self.assertEqual((spin_two.null_dimension, spin_two.limit_plus_normal_rank), (12, 8))
         self.assertEqual(spin_two.unexplained_null_dimension, 4)
+
+        # The 6 chiral two-pair ISO(2) invariants (z_a x0_b - x0_a z_b)^2 (zbar_c x0_d - x0_c zbar_d)^2
+        # complete limit + normal-contracted to span all 12 dimensions of Inv_0(2, 2, 2, 2).
+        def z_pow(power: int, conj: bool) -> dict[tuple[int, int, int], complex]:
+            sign = -1j if conj else 1j
+            if power == 0:
+                return {(2, 0, 0): 1.0 + 0.0j}
+            if power == 1:
+                return {(1, 1, 0): 1.0 + 0.0j, (1, 0, 1): sign}
+            return {(0, 2, 0): 1.0 + 0.0j, (0, 1, 1): 2.0 * sign, (0, 0, 2): -1.0 + 0.0j}
+
+        def chiral_pair(a: int, b: int, c: int, d: int) -> np.ndarray:
+            coeffs: dict[tuple[tuple[int, int, int], ...], complex] = {}
+            terms = ((1.0, 2, 0), (-2.0, 1, 1), (1.0, 0, 2))
+            for c1, ka, kb in terms:
+                for c2, kc, kd in terms:
+                    for ma, va in z_pow(ka, False).items():
+                        for mb, vb in z_pow(kb, False).items():
+                            for mc, vc in z_pow(kc, True).items():
+                                for md, vd in z_pow(kd, True).items():
+                                    monomial: list[tuple[int, int, int]] = [(0, 0, 0)] * 4
+                                    monomial[a], monomial[b], monomial[c], monomial[d] = ma, mb, mc, md
+                                    key = tuple(monomial)
+                                    coeffs[key] = coeffs.get(key, 0.0j) + c1 * c2 * va * vb * vc * vd
+            return _polynomial(coeffs, (2, 2, 2, 2))
+
+        chiral = np.column_stack(
+            [
+                chiral_pair(0, 1, 2, 3),
+                chiral_pair(2, 3, 0, 1),
+                chiral_pair(0, 2, 1, 3),
+                chiral_pair(1, 3, 0, 2),
+                chiral_pair(0, 3, 1, 2),
+                chiral_pair(1, 2, 0, 3),
+            ]
+        )
+        null_two = closure_invariant_space(0.0, (2, 2, 2, 2)).monomial_basis
+        self.assertLess(subspace_residual(chiral, null_two), 1e-12)
+        combined = np.hstack([spin_two.limit_basis, normal_contracted_invariants((2, 2, 2, 2)), chiral])
+        self.assertEqual(orthonormal_span(combined).shape[1], spin_two.null_dimension)
+
+    def test_linear_algebra_scale_invariance_and_input_validation(self):
+        # Scale-invariant orthonormal_span and subspace_residual
+        e0_small = np.array([[1e-12], [0.0]], dtype=complex)
+        e0 = np.array([[1.0], [0.0]], dtype=complex)
+        e1 = np.array([[0.0], [1.0]], dtype=complex)
+        self.assertAlmostEqual(subspace_residual(e0_small, e1), 1.0, places=12)
+        self.assertAlmostEqual(subspace_residual(e0, e0_small), 0.0, places=12)
+        self.assertEqual(orthonormal_span(np.zeros((0, 2))).shape, (0, 0))
+        with self.assertRaises(ValueError):
+            orthonormal_span(np.array([1.0, 0.0]))
+        with self.assertRaises(ValueError):
+            subspace_residual(np.eye(2), np.eye(3))
+
+        # Negative / bool spins and invalid probe_kappas must raise
+        for bad_spins in ((-1,), (-1, -1), (1, 1, 1, -1), (True, 1)):
+            with self.assertRaises(ValueError):
+                compact_coupling_count(bad_spins)
+        for bad_probes in ((0.0,), (-1e-2,), (float("nan"),)):
+            with self.assertRaises(ValueError):
+                null_limit((1, 1, 1, 1), probe_kappas=bad_probes)
 
 
 if __name__ == "__main__":
