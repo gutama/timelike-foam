@@ -24,19 +24,20 @@ to quantum coherent intertwiners across all three causal geometries:
      is bounded in ``[-1 - 1/l, 1 + 1/l]`` and **cannot** reproduce hyperbolic
      dihedral invariants ``|cosh eta_{fg}| > 1`` at large ``l``.
    - At ``kappa = 0`` (null), the ``kappa -> 0+/-`` contraction limit of the CW
-     coherent intertwiner converges at ``O(kappa)`` to a canonical ray inside
+     coherent intertwiner has measured ``O(|kappa|)`` distance to
      ``Inv_0^lim subset Inv_0``, while direct projection onto ``Inv_0`` measures
      the projection weight in ``Inv_0^lim`` versus the null excess.
 
 2. **Unitary group-averaged coherent intertwiners across all three regimes.**
-   - **Spacelike (``kappa > 0``, Tier A):** exact ``SU(2)`` Gauss-Legendre group
-     averaging over Perelomov/Livine-Speziale spinors for any integer or
+   - **Spacelike (``kappa > 0``, Tier A):** exact ``SU(2)`` recoupling projection
+     over Perelomov/Livine-Speziale spinors for integer or
      half-integer spins ``j_f >= 1/2``; cross-validates the finite CW Fischer
      projection at integer spins to machine precision.
    - **Timelike (``kappa < 0``, spacelike faces, Tier B):** exact analytic
      ``SU(1,1)`` Perelomov overlaps in the infinite-dimensional unitary discrete
      series ``D_{k_f}^+`` and ``D_{k_f}^-`` integrated over ``SU(1,1)`` with
-     explicit rapidity-cutoff tail bound (no Hilbert-space cutoff truncation).
+     explicit rapidity-cutoff tail bounds and grid refinement (no Hilbert-space
+     cutoff truncation). Unresolved quadrature is Tier Open.
      Recovers all six hyperbolic dihedral invariants ``+/- cosh eta_{fg}``
      (magnitude ``> 1``) at rate ``O(1/k)`` and exponentially suppresses broken
      closure. Timelike faces (``Q_kappa(F_f) < 0``) belong to the distributional
@@ -46,7 +47,8 @@ to quantum coherent intertwiners across all three causal geometries:
      representations ``H_{rho_f} = L^2(S^1)`` with Casimir
      ``L_1^2 + L_2^2 = rho_f^2 = |F_{f,perp}|^2``. Integrating ``R^2``
      analytically imposes exact transverse closure on the 4-bar linkage (or
-     rigid triangle when one face has ``rho_f = 0``), and ``SO(2)`` averaging
+     rigid triangle when one face has ``rho_f = 0``) on regular closure levels;
+     singular linkages require a regulator. The ``SO(2)`` averaging
      evaluates in closed form via modified Bessel functions ``I_{|M|}``.
      Recovers all six ``ISO(2)``-invariant Bargmann dot products
      ``P_{fg} = F_{f,perp} . F_{g,perp}`` and chiral cross products
@@ -56,9 +58,12 @@ to quantum coherent intertwiners across all three causal geometries:
 
 from __future__ import annotations
 
+import operator
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import ceil, factorial, pi, sqrt
+from itertools import product
+from math import ceil, lgamma, pi, prod, sqrt
+from numbers import Real
 
 import numpy as np
 from scipy.special import ive
@@ -75,6 +80,7 @@ from .closure_invariants import (
 )
 from .conventions import CHSeries, EvidenceTier
 from .intertwiners import TimelikeIntertwinerBasis
+from .recoupling import admissible_intertwiners, clebsch_gordan
 from .representations import (
     coherent_tail_bound,
     discrete_series_generators,
@@ -87,6 +93,86 @@ from .spacetime_tetrahedron import (
 
 Pair = tuple[int, int]
 _PAIRS: tuple[Pair, ...] = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+_FLOAT_LOG_MAX = float(np.log(np.finfo(float).max))
+_FLOAT_LOG_MIN = float(np.log(np.nextafter(0.0, 1.0)))
+_EPS = float(np.finfo(float).eps)
+
+
+def _integer(value: int, name: str, *, minimum: int | None = None) -> int:
+    try:
+        parsed = operator.index(value) if not isinstance(value, (bool, np.bool_)) else None
+    except TypeError as exc:
+        raise ValueError(f"{name} must be an integer") from exc
+    if parsed is None or (minimum is not None and parsed < minimum):
+        raise ValueError(f"invalid integer {name}")
+    return parsed
+
+
+def _four_spins(spins: Sequence[int]) -> tuple[int, int, int, int]:
+    if len(spins) != 4:
+        raise ValueError("spins must be four nonnegative integers")
+    parsed = [_integer(s, "spin", minimum=0) for s in spins]
+    return parsed[0], parsed[1], parsed[2], parsed[3]
+
+
+def _real_from_log(log_abs: float, sign: float = 1.0) -> float:
+    """Materialize a scalar only where representable; log metadata is authoritative."""
+    if sign == 0.0 or log_abs == -float("inf"):
+        return 0.0
+    if log_abs > _FLOAT_LOG_MAX:
+        return sign * float("inf")
+    if log_abs < _FLOAT_LOG_MIN:
+        return sign * 0.0
+    return sign * float(np.exp(log_abs))
+
+
+def _scaled_vector(vector: np.ndarray, log_factors: np.ndarray | float) -> tuple[np.ndarray, float]:
+    """Return the normalized diagonal-scaled vector and log of its norm."""
+    values = np.asarray(vector, dtype=complex)
+    magnitudes = np.abs(values)
+    nonzero = magnitudes > 0.0
+    if not np.any(nonzero):
+        return np.zeros_like(values), -float("inf")
+    scales = np.broadcast_to(np.asarray(log_factors, dtype=float), values.shape)
+    log_abs = np.log(magnitudes[nonzero]) + scales[nonzero]
+    peak = float(np.max(log_abs))
+    out = np.zeros_like(values)
+    active = values[nonzero]
+    # Complex division by subnormal real numbers can overflow internally.
+    phase = active.real / magnitudes[nonzero] + 1j * (active.imag / magnitudes[nonzero])
+    out[nonzero] = phase * np.exp(log_abs - peak)
+    norm = float(np.linalg.norm(out))
+    if not np.isfinite(norm) or norm == 0.0:
+        raise RuntimeError("scaled vector cannot be represented")
+    return out / norm, peak + float(np.log(norm))
+
+
+def _materialize_scaled(vector: np.ndarray, log_scale: float) -> np.ndarray:
+    """Scale componentwise without an overflowing intermediate scalar."""
+    magnitude = np.abs(vector)
+    result = np.zeros_like(vector, dtype=complex)
+    mask = magnitude > 0.0
+    if np.any(mask):
+        exponents = np.log(magnitude[mask]) + log_scale
+        if np.any(exponents > _FLOAT_LOG_MAX):
+            raise ValueError("scaled coefficient exceeds floating-point range")
+        active = vector[mask]
+        phase = active.real / magnitude[mask] + 1j * (active.imag / magnitude[mask])
+        result[mask] = phase * np.exp(exponents)
+    return result
+
+
+def _scaled_flux(kappa: float, flux: np.ndarray) -> tuple[np.ndarray, float]:
+    """Unit-curvature coordinates with a separate positive flux scale."""
+    nonzero = np.abs(flux) > 0.0
+    if not np.any(nonzero):
+        raise ValueError("face flux vector must be nonzero")
+    logs = np.full(3, -np.inf)
+    logs[nonzero] = np.log(np.abs(flux[nonzero]))
+    if kappa != 0.0:
+        logs[1:] += 0.5 * float(np.log(abs(kappa)))
+    peak = float(np.max(logs))
+    return np.sign(flux) * np.exp(logs - peak), peak
 
 
 # ---------------------------------------------------------------------------
@@ -164,8 +250,7 @@ def area_matched_spins(
 
     if not np.isfinite(scale) or scale <= 0.0:
         raise ValueError("scale must be a finite positive scalar")
-    if isinstance(minimum_spin, bool) or minimum_spin < 0:
-        raise ValueError("minimum_spin must be a nonnegative integer")
+    minimum_spin = _integer(minimum_spin, "minimum_spin", minimum=0)
     raw = tuple(
         max(minimum_spin, round(scale * (face.metric_area if face.causal_type is not None else face.bargmann_null_area)))
         for face in tetrahedron.faces
@@ -179,7 +264,7 @@ def _normalize_four_fluxes(
 ) -> tuple[float, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
     if isinstance(tetrahedron_or_fluxes, SpacetimeTetrahedron):
         k_val = tetrahedron_or_fluxes.frame.kappa
-        if kappa is not None and abs(float(kappa) - k_val) > 1e-12 * max(1.0, abs(k_val)):
+        if kappa is not None and float(kappa) != k_val:
             raise ValueError("supplied kappa does not match tetrahedron.frame.kappa")
         fluxes = tuple(face.intrinsic_flux.copy() for face in tetrahedron_or_fluxes.faces)
         return k_val, (fluxes[0], fluxes[1], fluxes[2], fluxes[3])
@@ -197,16 +282,23 @@ def _normalize_four_fluxes(
     return k_val, (raw_list[0], raw_list[1], raw_list[2], raw_list[3])
 
 
-def _coherent_harmonic_vector(kappa: float, flux: np.ndarray) -> tuple[np.ndarray, complex, str]:
-    """Exact harmonic vector ``m in C^3`` obeying ``kappa m_0^2 + m_1^2 + m_2^2 = 0`` and ``L(F)(m.x) = lam (m.x)``."""
+def _unit_harmonic_vector(kappa: float, flux: np.ndarray) -> tuple[np.ndarray, complex, str]:
+    """Harmonic vector in sign(kappa) coordinates for a scaled face flux."""
 
     f0, f1, f2 = (float(flux[0]), float(flux[1]), float(flux[2]))
-    r_sq = f1 * f1 + f2 * f2
-    if f0 == 0.0 and r_sq == 0.0:
-        raise ValueError("face flux vector must be nonzero")
-    q_val = f0 * f0 + kappa * r_sq
-    scale = max(f0 * f0, abs(kappa) * r_sq, 1e-30)
-    tol = 1e-12 * scale
+    r = float(np.hypot(f1, f2))
+    if kappa == 0.0:
+        if f0 == 0.0:
+            return np.array([1.0, 0.0, 0.0], dtype=complex), 0.0j, "null"
+        # Homogeneous charts avoid dividing by a nearly vanishing null height.
+        if f0 > 0.0:
+            m = np.array([-f1 - 1j * f2, f0, 1j * f0], dtype=complex)
+        else:
+            m = np.array([f1 - 1j * f2, -f0, 1j * f0], dtype=complex)
+        return m, complex(abs(f0)), "spacelike"
+    q_val = f0 * f0 + r * r if kappa > 0.0 else (abs(f0) - r) * (abs(f0) + r)
+    # Only indefinite face norms can suffer a cancellation at the light cone.
+    tol = 0.0 if kappa > 0.0 else 8.0 * _EPS * max(f0 * f0, r * r)
     if q_val > tol:
         area = sqrt(q_val)
         if f0 >= 0.0:
@@ -218,31 +310,101 @@ def _coherent_harmonic_vector(kappa: float, flux: np.ndarray) -> tuple[np.ndarra
         return m, complex(area), "spacelike"
     if q_val < -tol:
         area = sqrt(-q_val)
-        r = sqrt(r_sq)
         m = np.array([r, (-f0 * f1 - area * f2) / r, (-f0 * f2 + area * f1) / r], dtype=complex)
         return m, 1j * area, "timelike"
-    # Null face: Q_kappa(F) == 0
-    if abs(kappa) <= 1e-14 or abs(f0) <= 1e-12 * sqrt(max(1e-30, r_sq)):
-        return np.array([1.0, 0.0, 0.0], dtype=complex), 0.0j, "null"
+    # Indefinite null face (within the precision of the input geometry).
     return np.array([f0, kappa * f1, kappa * f2], dtype=complex), 0.0j, "null"
+
+
+def _physical_eigenvalue(value: complex, log_flux_scale: float) -> complex:
+    if value == 0.0j:
+        return 0.0j
+    magnitude = _real_from_log(float(np.log(abs(value))) + log_flux_scale)
+    if not np.isfinite(magnitude):
+        raise ValueError("physical flux eigenvalue exceeds floating-point range")
+    return complex(value / abs(value) * magnitude)
 
 
 def _power_monomial_vector(m_vec: np.ndarray, spin: int) -> np.ndarray:
     """Normalized Cartesian monomial vector of ``(m_vec . x)^spin``."""
 
-    m0, m1, m2 = m_vec
-    fact_l = factorial(spin)
-    coeffs = np.array(
-        [
-            (fact_l // (factorial(a0) * factorial(a1) * factorial(a2))) * (m0**a0) * (m1**a1) * (m2**a2)
-            for a0, a1, a2 in face_monomials(spin)
-        ],
-        dtype=complex,
-    )
-    norm = float(np.linalg.norm(coeffs))
+    monomials = face_monomials(spin)
+    magnitude = np.abs(m_vec)
+    phase = np.ones(3, dtype=complex)
+    nonzero = magnitude > 0.0
+    phase[nonzero] = m_vec[nonzero].real / magnitude[nonzero] + 1j * (m_vec[nonzero].imag / magnitude[nonzero])
+    logs = np.full(len(monomials), -np.inf)
+    phases = np.ones(len(monomials), dtype=complex)
+    for i, monomial in enumerate(monomials):
+        if any(a and not nonzero[j] for j, a in enumerate(monomial)):
+            continue
+        logs[i] = lgamma(spin + 1) - sum(lgamma(a + 1) for a in monomial) + sum(
+            a * float(np.log(magnitude[j])) for j, a in enumerate(monomial) if a
+        )
+        phases[i] = prod(phase[j]**a for j, a in enumerate(monomial))
+    peak = float(np.max(logs))
+    if not np.isfinite(peak):
+        raise RuntimeError("coherent polynomial vanished")
+    coeffs = phases * np.exp(logs - peak)
+    return coeffs / np.linalg.norm(coeffs)
+
+
+def _chiral_face_coefficients(
+    carrier: FaceSpinCarrier, flux: np.ndarray, lam: complex, kind: str, m_vec: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Log magnitudes/phases of harmonic weight coefficients, no ill-conditioned solve.
+
+    The leading term of H_m is w^(l-|m|) z^|m| (or zbar). A coherent
+    power's leading chiral coefficient follows directly from its binomial
+    expansion. In the pole charts the suppressed chiral factor is -k*u^2
+    or -k*v^2; forming it as (m1 +/- i*m2)/2 loses it to cancellation.
+    """
+    kappa, spin = carrier.kappa, carrier.spin
+    f0, f1, f2 = (float(x) for x in flux)
+    factors = np.array([m_vec[0], 0.5*(m_vec[1]-1j*m_vec[2]), 0.5*(m_vec[1]+1j*m_vec[2])])
+    if kind == "spacelike" and kappa != 0.0:
+        chart = (f1+1j*f2)/(lam.real+f0) if f0 >= 0.0 else (f1-1j*f2)/(lam.real-f0)
+        factors[1:] = (1.0, 0.0) if f0 >= 0.0 else (0.0, 1.0)
+        suppressed = 2 if f0 >= 0.0 else 1
+    else:
+        chart = 0.0j
+        suppressed = -1
+    factor_logs = np.full(3, -np.inf)
+    factor_phase = np.ones(3, dtype=complex)
+    for i, value in enumerate(factors):
+        if value != 0.0:
+            magnitude = abs(value)
+            factor_logs[i] = np.log(magnitude)
+            factor_phase[i] = complex(value.real/magnitude, value.imag/magnitude)
+    if suppressed >= 0 and chart != 0.0:
+        magnitude = abs(chart)
+        factor_logs[suppressed] = 2.0*np.log(magnitude)
+        factor_phase[suppressed] = -kappa * complex(chart.real/magnitude, chart.imag/magnitude)**2
+    logs = np.full(carrier.dimension, -np.inf)
+    phases = np.ones(carrier.dimension, dtype=complex)
+    for col, m in enumerate(carrier.weights):
+        r = abs(m)
+        exponents = (spin-r, r if m >= 0 else 0, r if m < 0 else 0)
+        if any(a and not np.isfinite(factor_logs[i]) for i, a in enumerate(exponents)):
+            continue
+        logs[col] = (lgamma(spin+1)-lgamma(r+1)-lgamma(spin-r+1)+np.log(carrier.chiral_norms[col])
+                     + sum(a*factor_logs[i] for i, a in enumerate(exponents) if a))
+        phases[col] = prod(factor_phase[i]**a for i, a in enumerate(exponents))
+    return logs, phases
+
+
+def _chiral_normalized_polynomial(
+    carrier: FaceSpinCarrier, logs: np.ndarray, phases: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, float]:
+    peak = float(np.max(logs))
+    if not np.isfinite(peak):
+        raise RuntimeError("chiral coherent packet vanished")
+    coeff = phases * np.exp(logs-peak)
+    poly = carrier.basis @ coeff
+    norm = float(np.linalg.norm(poly))
     if norm == 0.0 or not np.isfinite(norm):
-        raise RuntimeError("coherent polynomial vanished or overflowed")
-    return coeffs / norm
+        raise RuntimeError("chiral coherent polynomial lost numerical rank")
+    return poly/norm, coeff/norm, peak+float(np.log(norm))
 
 
 def classical_dihedral_invariants(
@@ -258,11 +420,16 @@ def classical_dihedral_invariants(
     """
 
     k_val, f_tuple = _normalize_four_fluxes(fluxes, kappa=kappa)
-    lams = [_coherent_harmonic_vector(k_val, vec)[1] for vec in f_tuple]
+    unit = 0.0 if k_val == 0.0 else (1.0 if k_val > 0.0 else -1.0)
+    scaled = [_scaled_flux(k_val, vec)[0] for vec in f_tuple]
+    lams = [_unit_harmonic_vector(unit, vec)[1] for vec in scaled]
     result: dict[Pair, complex] = {}
     for f_idx, g_idx in _PAIRS:
-        ff, fg = f_tuple[f_idx], f_tuple[g_idx]
-        b_fg = float(ff[0] * fg[0] + k_val * (ff[1] * fg[1] + ff[2] * fg[2]))
+        ff, fg = scaled[f_idx], scaled[g_idx]
+        if unit == 0.0:
+            result[(f_idx, g_idx)] = complex(np.sign(ff[0]) * np.sign(fg[0])) if ff[0] != 0.0 and fg[0] != 0.0 else complex(float("nan"))
+            continue
+        b_fg = float(ff[0] * fg[0] + unit * (ff[1] * fg[1] + ff[2] * fg[2]))
         denom = lams[f_idx] * lams[g_idx]
         result[(f_idx, g_idx)] = complex(b_fg / denom) if abs(denom) > 0.0 else complex(float("nan"))
     return result
@@ -278,13 +445,35 @@ def _fischer_monomial_weights(kappa: float, spin: int) -> np.ndarray:
 
     if not np.isfinite(kappa) or kappa == 0.0:
         raise ValueError("nondegenerate Fischer/Krein metric requires finite nonzero kappa")
-    return np.array(
-        [
-            factorial(a0) * factorial(a1) * factorial(a2) * (kappa ** (-(a1 + a2)))
-            for a0, a1, a2 in face_monomials(spin)
-        ],
-        dtype=float,
-    )
+    logs = np.array([
+        lgamma(a0 + 1) + lgamma(a1 + 1) + lgamma(a2 + 1) - (a1 + a2) * np.log(abs(kappa))
+        for a0, a1, a2 in face_monomials(spin)
+    ])
+    if np.any(logs > _FLOAT_LOG_MAX) or np.any(logs < _FLOAT_LOG_MIN):
+        raise ValueError("raw Fischer metric exceeds floating-point range; use unit-curvature coordinates")
+    signs = np.array([(-1.0)**(a1 + a2) if kappa < 0.0 else 1.0 for _, a1, a2 in face_monomials(spin)])
+    return signs * np.exp(logs)
+
+
+def _chiral_transport_logs(unit: FaceSpinCarrier, target: FaceSpinCarrier) -> np.ndarray:
+    """D(rt): x_perp -> rt*x_perp in normalized chiral weight coordinates."""
+    if unit.spin != target.spin or unit.kappa != (1.0 if target.kappa > 0.0 else -1.0):
+        raise ValueError("unit and target carriers are incompatible")
+    if not unit.chiral_norms or not target.chiral_norms:
+        raise ValueError("analytic chiral carrier normalization is required")
+    power = np.array([abs(m) + 2 * n for m, n in zip(target.weights, target.chiral_scale_powers, strict=True)], dtype=float)
+    return 0.5 * np.log(abs(target.kappa)) * power + np.log(target.chiral_norms) - np.log(unit.chiral_norms)
+
+
+def _unit_metric(carrier: FaceSpinCarrier) -> np.ndarray:
+    # L3 already has distinct exact weights, so its invariant metric is
+    # diagonal. Avoid creating meaningless small off-diagonal entries that
+    # would be amplified by the similarity at extreme kappa.
+    weights = _fischer_monomial_weights(carrier.kappa, carrier.spin)
+    diagonal = np.sum(weights[:, None] * np.abs(carrier.basis)**2, axis=0)
+    if np.any(diagonal == 0.0) or not np.all(np.isfinite(diagonal)):
+        raise RuntimeError("unit-curvature Fischer metric is degenerate")
+    return np.diag(diagonal).astype(complex)
 
 
 def carrier_fischer_metric(kappa: float, carrier: FaceSpinCarrier) -> np.ndarray:
@@ -299,11 +488,16 @@ def carrier_fischer_metric(kappa: float, carrier: FaceSpinCarrier) -> np.ndarray
     """
 
     k_val = float(kappa)
-    if abs(carrier.kappa - k_val) > 1e-12 * max(1.0, abs(k_val)):
+    if carrier.kappa != k_val or not np.isfinite(k_val) or k_val == 0.0:
         raise ValueError("carrier kappa does not match")
-    weights = _fischer_monomial_weights(k_val, carrier.spin)
-    metric = carrier.basis.conj().T @ (weights[:, None] * carrier.basis)
-    return np.asarray(0.5 * (metric + metric.conj().T), dtype=complex)
+    if abs(k_val) == 1.0:
+        return _unit_metric(carrier)
+    ref = face_spin_carrier(1.0 if k_val > 0.0 else -1.0, carrier.spin)
+    diagonal = np.diag(_unit_metric(ref)).real
+    logs = np.log(np.abs(diagonal)) - 2.0 * _chiral_transport_logs(ref, carrier)
+    if np.any(logs > _FLOAT_LOG_MAX) or np.any(logs < _FLOAT_LOG_MIN):
+        raise ValueError("raw Fischer metric exceeds floating-point range; use unit-curvature coordinates")
+    return np.diag(np.sign(diagonal) * np.exp(logs)).astype(complex)
 
 
 def _apply_tensor_metrics(metrics: Sequence[np.ndarray], array: np.ndarray) -> np.ndarray:
@@ -337,6 +531,14 @@ class FaceCoherentState:
     flux_expectation: np.ndarray | None
     flux_dispersion: float | None
     evidence: EvidenceTier = EvidenceTier.EXACT
+    unit_kappa: float | None = None
+    unit_monomial_vector: np.ndarray | None = None
+    unit_carrier_vector: np.ndarray | None = None
+    unit_to_cartesian_log_norm: float | None = None
+    fischer_norm_logabs: float | None = None
+    fischer_norm_sign: float | None = None
+    unit_carrier_logabs: np.ndarray | None = None
+    unit_carrier_phase: np.ndarray | None = None
 
 
 def face_coherent_state(
@@ -351,40 +553,68 @@ def face_coherent_state(
     k_val = float(kappa)
     if not np.isfinite(k_val):
         raise ValueError("kappa must be finite")
-    if isinstance(spin, bool) or spin < 0:
-        raise ValueError("spin must be a nonnegative integer")
+    spin = _integer(spin, "spin", minimum=0)
     flux_arr = np.asarray(flux, dtype=float)
     if flux_arr.shape != (3,) or not np.all(np.isfinite(flux_arr)):
         raise ValueError("flux must be a finite length-3 vector")
     active_carrier = face_spin_carrier(k_val, spin) if carrier is None else carrier
-    if active_carrier.spin != spin or abs(active_carrier.kappa - k_val) > 1e-12 * max(1.0, abs(k_val)):
+    if active_carrier.spin != spin or active_carrier.kappa != k_val:
         raise ValueError("supplied carrier does not match (kappa, spin)")
 
-    m_vec, lam, kind = _coherent_harmonic_vector(k_val, flux_arr)
-    poly = _power_monomial_vector(m_vec, spin)
-    coeff = np.linalg.lstsq(active_carrier.basis, poly, rcond=None)[0]
-    harm_res = float(np.linalg.norm(active_carrier.basis @ coeff - poly))
-    l1, l2, l3 = active_carrier.generators
-    l_flux = flux_arr[0] * l3 - flux_arr[1] * l2 + flux_arr[2] * l1
-    eig_scale = max(1.0, abs(spin * lam) * float(np.linalg.norm(coeff)), float(np.linalg.norm(l_flux @ coeff)))
-    eig_res = float(np.linalg.norm(l_flux @ coeff - spin * lam * coeff)) / eig_scale
+    unit_k = 0.0 if k_val == 0.0 else (1.0 if k_val > 0.0 else -1.0)
+    scaled_flux, log_flux_scale = _scaled_flux(k_val, flux_arr)
+    m_unit, scaled_lam, kind = _unit_harmonic_vector(unit_k, scaled_flux)
+    lam = _physical_eigenvalue(scaled_lam, log_flux_scale)
+    unit_carrier = active_carrier if k_val == unit_k else face_spin_carrier(unit_k, spin)
+    raw_logs, phases = _chiral_face_coefficients(unit_carrier, scaled_flux, scaled_lam, kind, m_unit)
+    unit_poly, unit_coeff, unit_log_norm = _chiral_normalized_polynomial(unit_carrier, raw_logs, phases)
+    unit_logs = raw_logs-unit_log_norm
+    # Compare the chiral construction with the independent Cartesian
+    # multinomial formula (not a least-squares fit).
+    direct_poly = _power_monomial_vector(m_unit, spin)
+    harm_res = subspace_residual(unit_poly[:, None], direct_poly[:, None])
+    l1, l2, l3 = unit_carrier.generators
+    l_flux = scaled_flux[0] * l3 - scaled_flux[1] * l2 + scaled_flux[2] * l1
+    eig_scale = max(float(np.linalg.norm(l_flux)) * float(np.linalg.norm(unit_coeff)), abs(spin * scaled_lam) * float(np.linalg.norm(unit_coeff)))
+    eig_res = float(np.linalg.norm(l_flux @ unit_coeff - spin * scaled_lam * unit_coeff)) / eig_scale if eig_scale else 0.0
+
+    log_poly_norm = 0.0
+    if k_val != 0.0:
+        log_rt = 0.5 * float(np.log(abs(k_val)))
+        poly, coeff, log_poly_norm = _chiral_normalized_polynomial(
+            active_carrier, unit_logs + _chiral_transport_logs(unit_carrier, active_carrier), phases
+        )
+        m_vec, _ = _scaled_vector(m_unit, np.array([0.0, log_rt, log_rt]))
+    else:
+        poly, coeff, m_vec = unit_poly, unit_coeff, m_unit
+    harm_res = max(harm_res, float(np.linalg.norm(active_carrier.basis @ coeff - poly)))
+    if harm_res > 1e-10 or eig_res > 1e-10 or not np.isfinite(harm_res + eig_res):
+        raise RuntimeError(f"coherent face failed harmonic/eigenvalue validation ({harm_res:.3g}, {eig_res:.3g})")
 
     fischer_norm: float | None = None
     flux_exp: np.ndarray | None = None
     flux_disp: float | None = None
+    norm_log: float | None = None
+    norm_sign: float | None = None
     if k_val != 0.0:
-        g_c = carrier_fischer_metric(k_val, active_carrier)
-        raw_norm = complex(coeff.conj() @ g_c @ coeff).real
-        fischer_norm = float(raw_norm)
-        # Expectation of (L_3, -L_2, L_1) is well-defined when the Fischer/Krein norm is nonzero.
-        norm_scale = float(np.linalg.norm(g_c)) * float(np.vdot(coeff, coeff).real)
-        if abs(raw_norm) > 1e-12 * max(1.0, norm_scale):
-            e_l3 = complex(coeff.conj() @ g_c @ (l3 @ coeff)) / raw_norm
-            e_ml2 = complex(coeff.conj() @ g_c @ (-l2 @ coeff)) / raw_norm
-            e_l1 = complex(coeff.conj() @ g_c @ (l1 @ coeff)) / raw_norm
-            flux_exp = np.array([e_l3, e_ml2, e_l1], dtype=complex)
-            cas_exp = complex(coeff.conj() @ g_c @ (active_carrier.casimir @ coeff)) / raw_norm
-            var_val = (cas_exp - (e_l1 * e_l1 + e_ml2 * e_ml2 + k_val * e_l3 * e_l3)).real
+        g_c = _unit_metric(unit_carrier)
+        raw_norm = float(complex(unit_coeff.conj() @ g_c @ unit_coeff).real)
+        # Non-real boost eigenvalues (and nonconstant null highest weight
+        # polynomials) have analytically zero Krein norm, not rounding noise.
+        if k_val < 0.0 and spin > 0 and kind != "spacelike":
+            raw_norm = 0.0
+        norm_sign = float(np.sign(raw_norm))
+        norm_log = float(np.log(abs(raw_norm))) - 2.0 * log_poly_norm if raw_norm != 0.0 else -float("inf")
+        fischer_norm = _real_from_log(norm_log, norm_sign)
+        norm_scale = float(np.sum(np.abs(np.diag(g_c)) * np.abs(unit_coeff)**2))
+        if abs(raw_norm) > 32.0 * _EPS * norm_scale:
+            e_l3 = complex(unit_coeff.conj() @ g_c @ (l3 @ unit_coeff)) / raw_norm
+            e_ml2 = complex(unit_coeff.conj() @ g_c @ (-l2 @ unit_coeff)) / raw_norm
+            e_l1 = complex(unit_coeff.conj() @ g_c @ (l1 @ unit_coeff)) / raw_norm
+            rt = sqrt(abs(k_val))
+            flux_exp = np.array([e_l3, rt * e_ml2, rt * e_l1], dtype=complex)
+            cas_exp = complex(unit_coeff.conj() @ g_c @ (unit_carrier.casimir @ unit_coeff)) / raw_norm
+            var_val = abs(k_val) * (cas_exp - (e_l1 * e_l1 + e_ml2 * e_ml2 + unit_k * e_l3 * e_l3)).real
             flux_disp = float(sqrt(max(0.0, var_val))) if k_val > 0.0 else float(var_val)
 
     return FaceCoherentState(
@@ -401,6 +631,14 @@ def face_coherent_state(
         fischer_norm=fischer_norm,
         flux_expectation=flux_exp,
         flux_dispersion=flux_disp,
+        unit_kappa=unit_k,
+        unit_monomial_vector=unit_poly,
+        unit_carrier_vector=unit_coeff,
+        unit_to_cartesian_log_norm=log_poly_norm,
+        fischer_norm_logabs=norm_log,
+        fischer_norm_sign=norm_sign,
+        unit_carrier_logabs=unit_logs,
+        unit_carrier_phase=phases,
     )
 
 
@@ -426,6 +664,28 @@ class CWCoherentIntertwiner:
     null_limit_fraction: float | None
     projection_kind: str
     evidence: EvidenceTier = EvidenceTier.EXACT
+    # Primary nondegenerate representation: a unit-curvature ray with unit
+    # Cartesian Euclidean norm. Physical coordinates are
+    # exp(unit_log_amplitude) * D(sqrt(|kappa|)) * unit_monomial_vector.
+    unit_kappa: float | None = None
+    unit_monomial_vector: np.ndarray | None = None
+    unit_carrier_vector: np.ndarray | None = None
+    unit_invariant_coordinates: np.ndarray | None = None
+    unit_log_amplitude: float | None = None
+    product_metric_norm_logabs: float | None = None
+    projected_metric_norm_logabs: float | None = None
+    product_metric_norm_sign: float | None = None
+    cartesian_log_scale: float = 0.0
+    transport_roundtrip_residual: float | None = None
+    cartesian_resolved: bool = True
+    projection_status: str = "computed"
+
+
+def _tensor_log_sum(factors: Sequence[np.ndarray]) -> np.ndarray:
+    result = factors[0]
+    for factor in factors[1:]:
+        result = np.add.outer(result, factor).reshape(-1)
+    return result
 
 
 def _pairwise_cw_expectations(
@@ -461,19 +721,25 @@ def _pairwise_cw_expectations(
 
 def _cw_constraint_residual(carriers: Sequence[FaceSpinCarrier], state: np.ndarray) -> tuple[float, float]:
     dims = [c.dimension for c in carriers]
-    tensor = state.reshape(dims)
-    state_norm = float(np.linalg.norm(state))
+    peak = float(np.max(np.abs(state)))
+    if peak == 0.0:
+        return 0.0, 0.0
+    tensor = (state / peak).reshape(dims)
+    state_norm = float(np.linalg.norm(tensor))
     absolute = 0.0
     relative = 0.0
     for axis in range(3):
         mats = [c.generators[axis] for c in carriers]
-        scale = max(1.0, *(float(np.max(np.abs(m))) for m in mats))
+        scale = max(float(np.max(np.abs(m))) for m in mats)
+        if scale == 0.0:
+            continue
         action = np.zeros_like(tensor)
         for face, mat in enumerate(mats):
             action += np.moveaxis(np.tensordot(mat / scale, tensor, axes=(1, face)), 0, face)
         err = float(np.linalg.norm(action))
-        absolute = max(absolute, err * scale)
-        relative = max(relative, err / (len(carriers) * max(1e-30, state_norm)))
+        if err:
+            absolute = max(absolute, _real_from_log(float(np.log(err) + np.log(scale) + np.log(peak))))
+        relative = max(relative, err / (len(carriers) * state_norm))
     return absolute, relative
 
 
@@ -493,12 +759,9 @@ def cw_coherent_intertwiner_from_fluxes(
     """
 
     k_val, f_tuple = _normalize_four_fluxes(fluxes, kappa=kappa)
-    spin_list = [int(s) for s in spins]
-    if len(spin_list) != 4 or any(isinstance(s, bool) or s < 0 for s in spins):
-        raise ValueError("spins must be four nonnegative integers")
-    spin_tuple = (spin_list[0], spin_list[1], spin_list[2], spin_list[3])
+    spin_tuple = _four_spins(spins)
     inv = closure_invariant_space(k_val, spin_tuple) if invariant_space is None else invariant_space
-    if inv.spins != spin_tuple or abs(inv.kappa - k_val) > 1e-12 * max(1.0, abs(k_val)):
+    if inv.spins != spin_tuple or inv.kappa != k_val:
         raise ValueError("supplied invariant_space does not match (kappa, spins)")
 
     face_states = tuple(
@@ -511,49 +774,67 @@ def cw_coherent_intertwiner_from_fluxes(
         prod_carrier = np.kron(prod_carrier, st.carrier_vector)
 
     classical = classical_dihedral_invariants(k_val, f_tuple)
+    primary_k: float | None = None
+    primary_mono: np.ndarray | None = None
+    primary_carrier: np.ndarray | None = None
+    primary_coords: np.ndarray | None = None
+    primary_log_amp: float | None = None
+    prod_log: float | None = None
+    proj_log: float | None = None
+    prod_sign: float | None = None
+    cart_scale = 0.0
+    roundtrip: float | None = None
+    cart_resolved = True
+    projection_status = "computed"
     if k_val != 0.0:
-        # Solve in unit curvature sgn(kappa) = +/-1 via the exact monomial rescaling
-        # tilde_c_a = |kappa|^{-(a1+a2)/2} c_a so the Fischer/Krein Gram matrix stays
-        # O(1)-conditioned for arbitrarily small |kappa| > 0.
+        # Solve in unit curvature and transport componentwise, never by an
+        # ill-conditioned Cartesian least-squares map or Euclidean reprojection.
         sgn = 1.0 if k_val > 0.0 else -1.0
-        rt_k = sqrt(abs(k_val))
-        unit_inv = inv if abs(abs(k_val) - 1.0) <= 1e-14 else closure_invariant_space(sgn, spin_tuple)
-        unit_metrics = [carrier_fischer_metric(sgn, carrier) for carrier in unit_inv.carriers]
+        primary_k = sgn
+        log_rt = 0.5 * float(np.log(abs(k_val)))
+        unit_inv = inv if k_val == sgn else closure_invariant_space(sgn, spin_tuple)
+        unit_metrics = [_unit_metric(carrier) for carrier in unit_inv.carriers]
+        unit_face_logs: list[np.ndarray] = []
+        unit_face_phases: list[np.ndarray] = []
+        input_log_scale = 0.0
+        prod_sign = 1.0
+        prod_log = 0.0
+        for fs in face_states:
+            assert fs.unit_carrier_logabs is not None and fs.unit_carrier_phase is not None
+            assert fs.unit_to_cartesian_log_norm is not None
+            assert fs.fischer_norm_logabs is not None and fs.fischer_norm_sign is not None
+            unit_face_logs.append(fs.unit_carrier_logabs)
+            unit_face_phases.append(fs.unit_carrier_phase)
+            input_log_scale += fs.unit_to_cartesian_log_norm
+            prod_sign *= fs.fischer_norm_sign
+            prod_log += fs.fischer_norm_logabs
 
-        unit_face_vecs: list[np.ndarray] = []
-        t_mats: list[np.ndarray] = []
-        face_alphas: list[float] = []
-        for fs, c_k, c_u in zip(face_states, inv.carriers, unit_inv.carriers, strict=True):
-            deg = np.array([a1 + a2 for _, a1, a2 in face_monomials(c_k.spin)], dtype=float)
-            raw_tilde = fs.monomial_vector * (rt_k ** (-deg))
-            alpha_f = float(np.linalg.norm(raw_tilde))
-            if alpha_f == 0.0 or not np.isfinite(alpha_f):
-                raise RuntimeError("rescaled coherent state vanished or overflowed")
-            face_alphas.append(alpha_f)
-            u_coeff = np.linalg.lstsq(c_u.basis, raw_tilde / alpha_f, rcond=None)[0]
-            unit_face_vecs.append(u_coeff)
-            if abs(abs(k_val) - 1.0) <= 1e-14:
-                t_mats.append(np.eye(c_k.dimension, dtype=complex))
-            else:
-                scaled_u = (rt_k**deg)[:, None] * c_u.basis
-                t_f = np.linalg.lstsq(c_k.basis, scaled_u, rcond=None)[0]
-                t_mats.append(t_f)
-
-        unit_prod = unit_face_vecs[0]
-        for vec in unit_face_vecs[1:]:
-            unit_prod = np.kron(unit_prod, vec)
+        log_product = _tensor_log_sum(unit_face_logs)
+        total_weight = _tensor_log_sum([np.asarray(c.weights, dtype=float) for c in unit_inv.carriers])
+        # Only total L3 weight zero can contribute to an invariant. Scale
+        # that sector directly; its probability may be far below float range.
+        supported = (total_weight == 0.0) & np.isfinite(log_product)
+        product_peak = float(np.max(log_product[supported])) if np.any(supported) else -float("inf")
+        phase_product = unit_face_phases[0]
+        for vec in unit_face_phases[1:]:
+            phase_product = np.kron(phase_product, vec)
+        unit_prod = np.zeros_like(phase_product)
+        unit_prod[supported] = phase_product[supported] * np.exp(log_product[supported] - product_peak)
         g_unit_prod = _apply_tensor_metrics(unit_metrics, unit_prod)
-        unit_prod_norm = float(complex(unit_prod.conj() @ g_unit_prod).real)
-        alpha_prod = float(np.prod(face_alphas))
-        prod_norm = unit_prod_norm * (alpha_prod * alpha_prod)
+        prod_norm = _real_from_log(prod_log, prod_sign)
 
-        if inv.dimension == 0:
-            coords = np.zeros(0, dtype=complex)
+        if inv.dimension == 0 or not np.any(supported):
+            coords = np.zeros(inv.dimension, dtype=complex)
             coh_carrier = np.zeros_like(prod_carrier)
             coh_mono = np.zeros(inv.monomial_basis.shape[0], dtype=complex)
             proj_norm = 0.0
-            unit_proj_norm = 0.0
+            proj_log = -float("inf")
             pairwise: dict[Pair, complex] | None = None
+            primary_coords = np.zeros(unit_inv.dimension, dtype=complex)
+            primary_carrier = np.zeros_like(unit_prod)
+            primary_mono = np.zeros(unit_inv.monomial_basis.shape[0], dtype=complex)
+            primary_log_amp = -float("inf")
+            projection_status = "exact-zero"
         else:
             g_unit_basis = _apply_tensor_metrics(unit_metrics, unit_inv.basis)
             g_unit_inv = unit_inv.basis.conj().T @ g_unit_basis
@@ -561,25 +842,70 @@ def cw_coherent_intertwiner_from_fluxes(
             eigs = np.linalg.eigvalsh(g_unit_inv)
             if eigs[0] <= 0.0:
                 raise RuntimeError(f"Fischer/Krein metric failed positivity on Inv_kappa (min eig={eigs[0]:.3e})")
-            unit_coords = np.linalg.solve(g_unit_inv, unit_inv.basis.conj().T @ g_unit_prod)
+            rhs = unit_inv.basis.conj().T @ g_unit_prod
+            cancellation_scale = float(np.linalg.norm(np.abs(unit_inv.basis).T @ np.abs(g_unit_prod)))
+            if float(np.linalg.norm(rhs)) <= 32.0 * _EPS * max(1, int(np.count_nonzero(supported))) * cancellation_scale:
+                unit_coords = np.zeros(unit_inv.dimension, dtype=complex)
+            else:
+                unit_coords = np.linalg.solve(g_unit_inv, rhs)
             unit_coh_carrier = unit_inv.basis @ unit_coords
             unit_proj_norm = float(complex(unit_coords.conj() @ g_unit_inv @ unit_coords).real)
-            proj_norm = unit_proj_norm * (alpha_prod * alpha_prod)
-            mapped_carrier = _apply_tensor_metrics(t_mats, unit_coh_carrier)
-            coh_carrier = alpha_prod * mapped_carrier if np.isfinite(alpha_prod) else mapped_carrier
-            coords = inv.basis.conj().T @ coh_carrier
-            coh_carrier = inv.basis @ coords
-            coh_mono = inv.monomial_basis @ coords
-            pairwise = (
-                _pairwise_cw_expectations(unit_inv.carriers, unit_metrics, unit_coh_carrier, sgn)
-                if unit_proj_norm > 0.0
-                else None
-            )
-        ratio = (
-            unit_proj_norm / unit_prod_norm
-            if abs(unit_prod_norm) > 1e-14 * max(1.0, abs(unit_proj_norm))
-            else float("nan")
-        )
+            if unit_proj_norm < 0.0 or not np.isfinite(unit_proj_norm):
+                raise RuntimeError("unit-curvature projection has invalid Gram norm")
+            unit_mono = unit_inv.monomial_basis @ unit_coords
+            primary_mono, unit_log = _scaled_vector(unit_mono, 0.0)
+            if unit_log == -float("inf"):
+                primary_carrier = np.zeros_like(unit_coh_carrier)
+                primary_coords = np.zeros_like(unit_coords)
+                primary_log_amp = proj_log = -float("inf")
+                coh_carrier = np.zeros_like(prod_carrier)
+                coh_mono = np.zeros(inv.monomial_basis.shape[0], dtype=complex)
+                coords = np.zeros(inv.dimension, dtype=complex)
+                proj_norm = float("nan")
+                pairwise = None
+                projection_status = "unresolved"
+                cart_resolved = False
+            else:
+                primary_carrier = _materialize_scaled(unit_coh_carrier, -unit_log)
+                primary_coords = _materialize_scaled(unit_coords, -unit_log)
+                primary_log_amp = unit_log + product_peak - input_log_scale
+                _, primary_residual = _cw_constraint_residual(unit_inv.carriers, primary_carrier)
+                if primary_residual > 1e-10 or not np.isfinite(primary_residual):
+                    raise RuntimeError("unit-curvature coherent ray failed closure validation")
+                monomial_degrees = _tensor_log_sum([
+                    np.asarray([a1 + a2 for _, a1, a2 in face_monomials(l)], dtype=float) for l in spin_tuple
+                ])
+                carrier_logs = _tensor_log_sum([
+                    _chiral_transport_logs(c_u, c_k) for c_u, c_k in zip(unit_inv.carriers, inv.carriers, strict=True)
+                ])
+                mono_ray, mono_log = _scaled_vector(primary_mono, log_rt * monomial_degrees)
+                carrier_ray, carrier_log = _scaled_vector(primary_carrier, carrier_logs)
+                mono_log += primary_log_amp
+                carrier_log += primary_log_amp
+                peak_log = max(mono_log, carrier_log)
+                if peak_log > _FLOAT_LOG_MAX - 4.0 or peak_log < -700.0:
+                    cart_scale = peak_log
+                coh_mono = _materialize_scaled(mono_ray, mono_log - cart_scale)
+                coh_carrier = _materialize_scaled(carrier_ray, carrier_log - cart_scale)
+                # This is diagnostic only: substituting an ill-conditioned
+                # Euclidean coordinate reconstruction here would corrupt the ray.
+                coords = inv.basis.conj().T @ coh_carrier
+                back, _ = _scaled_vector(coh_mono, -log_rt * monomial_degrees)
+                back_carrier, _ = _scaled_vector(coh_carrier, -carrier_logs)
+                roundtrip = max(subspace_residual(back[:, None], primary_mono[:, None]),
+                                subspace_residual(back_carrier[:, None], primary_carrier[:, None]))
+                cart_resolved = roundtrip <= 1e-10 and bool(np.any(coh_mono)) and bool(np.any(coh_carrier))
+                # The authoritative Gram norm and observables are calculated
+                # on the normalized primary ray, not via extreme Fischer weights.
+                metric_ray = _apply_tensor_metrics(unit_metrics, primary_carrier)
+                ray_norm = float(complex(np.vdot(primary_carrier, metric_ray)).real)
+                if ray_norm <= 0.0:
+                    raise RuntimeError("invariant ray failed positive Fischer/Krein norm validation")
+                proj_log = float(np.log(ray_norm)) + 2.0 * primary_log_amp
+                proj_norm = _real_from_log(proj_log)
+                pairwise = _pairwise_cw_expectations(unit_inv.carriers, unit_metrics, primary_carrier, sgn)
+        assert proj_log is not None
+        ratio = _real_from_log(proj_log - prod_log, prod_sign) if prod_sign != 0.0 and projection_status != "unresolved" else float("nan")
         proj_kind = "fischer-hilbert" if k_val > 0.0 else "krein-continuation"
         null_frac: float | None = None
     else:
@@ -608,6 +934,10 @@ def cw_coherent_intertwiner_from_fluxes(
         proj_kind = "euclidean-null-projection"
 
     abs_res, rel_res = _cw_constraint_residual(inv.carriers, coh_carrier)
+    if rel_res > 1e-10 or not np.isfinite(rel_res):
+        if k_val == 0.0:
+            raise RuntimeError("null coherent projection failed closure validation")
+        cart_resolved = False
     return CWCoherentIntertwiner(
         kappa=k_val,
         spins=spin_tuple,
@@ -626,6 +956,19 @@ def cw_coherent_intertwiner_from_fluxes(
         spectral_ceiling_applies=k_val < 0.0,
         null_limit_fraction=null_frac,
         projection_kind=proj_kind,
+        evidence=EvidenceTier.OPEN if projection_status == "unresolved" else EvidenceTier.EXACT,
+        unit_kappa=primary_k,
+        unit_monomial_vector=primary_mono,
+        unit_carrier_vector=primary_carrier,
+        unit_invariant_coordinates=primary_coords,
+        unit_log_amplitude=primary_log_amp,
+        product_metric_norm_logabs=prod_log,
+        projected_metric_norm_logabs=proj_log,
+        product_metric_norm_sign=prod_sign,
+        cartesian_log_scale=cart_scale,
+        transport_roundtrip_residual=roundtrip,
+        cartesian_resolved=cart_resolved,
+        projection_status=projection_status,
     )
 
 
@@ -667,15 +1010,12 @@ def scan_coherent_contraction(
 ) -> CoherentContractionReport:
     """Measure the ``O(c^{-2})`` contraction of ``cw_coherent_intertwiner`` into ``Inv_0^lim``."""
 
-    if sign not in (-1, 1):
+    if isinstance(sign, (bool, np.bool_)) or sign not in (-1, 1):
         raise ValueError("sign must be -1 (timelike -> null) or +1 (spacelike -> null)")
     speed_vals = [float(c) for c in speeds]
     if any(not np.isfinite(c) or c <= 0.0 for c in speed_vals) or len(set(speed_vals)) < 2:
         raise ValueError("speeds must contain at least two distinct finite positive values")
-    spin_list = [int(s) for s in spins]
-    if len(spin_list) != 4 or any(isinstance(s, bool) or s < 0 for s in spins):
-        raise ValueError("spins must be four nonnegative integers")
-    spin_tuple = (spin_list[0], spin_list[1], spin_list[2], spin_list[3])
+    spin_tuple = _four_spins(spins)
     coords = np.asarray(intrinsic_coordinates, dtype=float)
     inv0 = closure_invariant_space(0.0, spin_tuple).monomial_basis
     compact = closure_invariant_space(1.0, spin_tuple).monomial_basis
@@ -683,9 +1023,13 @@ def scan_coherent_contraction(
 
     pts: list[tuple[float, float, float]] = []
     for c_val in speed_vals:
-        k_val = float(sign) / (c_val * c_val)
+        k_val = (float(sign) / c_val) / c_val
+        if k_val == 0.0 or not np.isfinite(k_val):
+            raise ValueError("speed produces an unrepresentable nonzero kappa")
         tet = SpacetimeTetrahedron.from_intrinsic_coordinates(coords, kappa=k_val)
         coh = cw_coherent_intertwiner(tet, spin_tuple)
+        if not coh.cartesian_resolved or not np.any(coh.monomial_vector):
+            raise ValueError("contraction scan requires a nonzero, resolved Cartesian ray")
         ray = coh.monomial_vector[:, None]
         d_lim = subspace_residual(ray, limit_basis)
         d_null = subspace_residual(ray, inv0)
@@ -719,18 +1063,162 @@ class UnitaryCoherentIntertwinerReport:
     classical_chiral: dict[Pair, float] | None
     quadrature_metadata: dict[str, float]
     evidence: EvidenceTier
+    norm_status: str = "computed"
+    log_norm_squared: float | None = None
+    quadrature_converged: bool | None = None
+
+
+def _half_integer_labels(spins: Sequence[float], name: str) -> tuple[float, float, float, float]:
+    if len(spins) != 4 or any(isinstance(s, (bool, np.bool_)) or not isinstance(s, Real) for s in spins):
+        raise ValueError(f"exactly four numeric {name} labels are required")
+    vals = [float(s) for s in spins]
+    for s in vals:
+        if not np.isfinite(s) or s < 0.5 or not np.isfinite(2.0 * s) or 2.0 * s != round(2.0 * s):
+            raise ValueError(f"{name} labels must be positive half-integers >= 1/2")
+    return vals[0], vals[1], vals[2], vals[3]
 
 
 def _validate_half_integer_spins(spins: Sequence[float]) -> tuple[float, float, float, float]:
-    if len(spins) != 4 or any(isinstance(s, bool) for s in spins):
-        raise ValueError("exactly four numeric spins are required")
-    vals = [float(s) for s in spins]
-    for s in vals:
-        if not np.isfinite(s) or s < 0.5 or abs(2.0 * s - round(2.0 * s)) > 1e-12:
-            raise ValueError("SU(2) coherent spins must be positive half-integers >= 1/2")
+    vals = _half_integer_labels(spins, "SU(2)")
     if round(sum(2.0 * s for s in vals)) % 2 != 0:
         raise ValueError("sum of spins must be an integer for an SU(2) invariant to exist")
-    return (vals[0], vals[1], vals[2], vals[3])
+    return vals
+
+
+def _spinor_for_direction(direction: np.ndarray) -> np.ndarray:
+    n0, n1, n2 = (float(x) for x in direction)
+    if n0 >= 0.0:
+        u = sqrt(0.5 * (1.0 + n0))
+        return np.array([u, (n1 + 1j * n2) / (2.0 * u)], dtype=complex)
+    v = sqrt(0.5 * (1.0 - n0))
+    return np.array([(n1 - 1j * n2) / (2.0 * v), v], dtype=complex)
+
+
+def _spinor_packet_logs(spinor: np.ndarray, doubled: int) -> tuple[np.ndarray, np.ndarray]:
+    """Magnetic amplitudes in ascending m, as logarithmic magnitudes and phases."""
+    mag = np.abs(spinor)
+    phases = np.ones(2, dtype=complex)
+    active = mag > 0.0
+    phases[active] = spinor[active].real / mag[active] + 1j * (spinor[active].imag / mag[active])
+    logs = np.full(doubled + 1, -np.inf)
+    phase = np.ones(doubled + 1, dtype=complex)
+    for up in range(doubled + 1):
+        down = doubled - up
+        if (up and not active[0]) or (down and not active[1]):
+            continue
+        logs[up] = 0.5 * (lgamma(doubled + 1) - lgamma(up + 1) - lgamma(down + 1))
+        if up:
+            logs[up] += up * float(np.log(mag[0]))
+        if down:
+            logs[up] += down * float(np.log(mag[1]))
+        phase[up] = phases[0]**up * phases[1]**down
+    return logs, phase
+
+
+def _su2_recoupled_projection(
+    spinors: Sequence[np.ndarray], spins: tuple[float, float, float, float]
+) -> tuple[float | None, str, dict[Pair, float], float]:
+    """Positive norm via orthonormal recoupling, not a cancelling Haar integral."""
+    channels = admissible_intertwiners(spins)
+    if not channels:
+        return -float("inf"), "exact-zero", {}, float("nan")
+    doubled = tuple(round(2.0 * spin) for spin in spins)
+    # Rotate the first spinor exactly to the north pole. Small coherent
+    # overlaps near a parallel configuration then remain small * amplitudes,
+    # rather than a small difference of O(1) oscillatory integrals.
+    a, b = spinors[0]
+    rotated = [np.array([1.0, 0.0], dtype=complex)]
+    for u, v in spinors[1:]:
+        rotated.append(np.array([np.conj(a) * u + np.conj(b) * v, -b * u + a * v], dtype=complex))
+    packets = [_spinor_packet_logs(sp, j) for sp, j in zip(rotated, doubled, strict=True)]
+    weights = [(*prefix, -sum(prefix)) for prefix in product(*(range(-n, n + 1, 2) for n in doubled[:-1]))
+               if abs(sum(prefix)) <= doubled[-1] and (doubled[-1] - sum(prefix)) % 2 == 0]
+    if not weights:
+        return -float("inf"), "exact-zero", {}, float("nan")
+    log_product = np.zeros(len(weights))
+    phase = np.ones(len(weights), dtype=complex)
+    for i, weight in enumerate(weights):
+        for face, m2 in enumerate(weight):
+            idx = (m2 + doubled[face]) // 2
+            log_product[i] += packets[face][0][idx]
+            phase[i] *= packets[face][1][idx]
+    peak = float(np.max(log_product))
+    if peak == -float("inf"):
+        return -float("inf"), "exact-zero", {}, float("nan")
+    product_state = phase * np.exp(log_product - peak)
+
+    basis = np.zeros((len(weights), len(channels)), dtype=float)
+    j1, j2, j3, j4 = spins
+    for i, weight in enumerate(weights):
+        m1, m2, m3, m4 = (m / 2.0 for m in weight)
+        mm = m1 + m2
+        for col, channel in enumerate(channels):
+            if abs(mm) <= channel:
+                basis[i, col] = (
+                    (-1.0)**round(channel - mm) / sqrt(2.0 * channel + 1.0)
+                    * clebsch_gordan(j1, m1, j2, m2, channel, mm)
+                    * clebsch_gordan(j3, m3, j4, m4, channel, -mm)
+                )
+    gram_error = float(np.linalg.norm(basis.T @ basis - np.eye(len(channels))))
+    if not np.isfinite(gram_error) or gram_error > 1e-10:
+        raise RuntimeError("compact recoupling basis failed orthonormality validation")
+    coordinates = basis.T @ product_state
+    amplitude = float(np.linalg.norm(coordinates))
+    cancellation_scale = float(np.linalg.norm(np.abs(basis).T @ np.abs(product_state)))
+    if cancellation_scale == 0.0 and amplitude == 0.0:
+        return -float("inf"), "exact-zero", {}, float("nan")
+    if amplitude <= 32.0 * _EPS * max(1, len(weights)) * cancellation_scale:
+        # Not a proof of a zero vector: cancellation has reached numerical
+        # resolution. Do not erase it with an absolute probability threshold.
+        return None, "unresolved", {}, float("nan")
+    log_norm = 2.0 * (peak + float(np.log(amplitude)))
+    state = basis @ (coordinates / amplitude)
+    lookup = {w: i for i, w in enumerate(weights)}
+    raw_pairs: dict[Pair, float] = {}
+    for f, g in _PAIRS:
+        action = np.zeros_like(state)
+        for i, weight in enumerate(weights):
+            mf, mg = weight[f] / 2.0, weight[g] / 2.0
+            action[i] += mf * mg * state[i]
+            for direction in (-1, 1):
+                target = list(weight)
+                target[f] += 2 * direction
+                target[g] -= 2 * direction
+                row = lookup.get(tuple(target))
+                if row is not None:
+                    coefficient = sqrt((spins[f] - direction * mf) * (spins[f] + direction * mf + 1.0)
+                                       * (spins[g] + direction * mg) * (spins[g] - direction * mg + 1.0))
+                    action[row] += 0.5 * coefficient * state[i]
+        raw_pairs[(f, g)] = float(complex(np.vdot(state, action)).real)
+    closure_err = max(abs(sum(raw_pairs[(min(f, g), max(f, g))] for g in range(4) if g != f)
+                          + spins[f] * (spins[f] + 1.0)) for f in range(4))
+    if closure_err > 1e-10 * max(1.0, max(spins)**2):
+        raise RuntimeError("compact coherent projection failed closure validation")
+    return log_norm, "underflow" if log_norm < _FLOAT_LOG_MIN else "computed", {
+        pair: val / (spins[pair[0]] * spins[pair[1]]) for pair, val in raw_pairs.items()
+    }, closure_err
+
+
+def _su2_quadrature_norm(spinors: Sequence[np.ndarray], spins: Sequence[float], n_phi: int, n_theta: int) -> complex:
+    """Independent angular Haar check (only used when explicitly requested)."""
+    phi = np.linspace(0.0, 2.0 * pi, n_phi, endpoint=False)
+    p1, p2 = np.meshgrid(phi, phi, indexing="ij")
+    cos_t, weights = np.polynomial.legendre.leggauss(n_theta)
+    total = 0.0j
+    for c_t, weight in zip(cos_t, weights, strict=True):
+        ct = sqrt(0.5 * (1.0 + float(c_t)))
+        st = sqrt(0.5 * (1.0 - float(c_t)))
+        g00 = ct * np.exp(-0.5j * (p1 + p2))
+        g01 = -st * np.exp(-0.5j * (p1 - p2))
+        g10 = -g01.conj()
+        g11 = g00.conj()
+        integrand = np.ones_like(g00)
+        for sp, spin in zip(spinors, spins, strict=True):
+            s0, s1 = sp
+            ov = s0.conjugate() * (g00 * s0 + g01 * s1) + s1.conjugate() * (g10 * s0 + g11 * s1)
+            integrand *= ov**round(2.0 * spin)
+        total += complex(np.mean(integrand)) * 0.5 * float(weight)
+    return total
 
 
 def unitary_spacelike_coherent_intertwiner(
@@ -741,104 +1229,55 @@ def unitary_spacelike_coherent_intertwiner(
     n_phi: int | None = None,
     n_theta: int | None = None,
 ) -> UnitaryCoherentIntertwinerReport:
-    """Exact unitary ``SU(2)`` Livine-Speziale coherent intertwiner via exact Gauss-Legendre integration.
+    """Unitary SU(2) coherent intertwiner via positive recoupling projection.
 
     Accepts any positive integer or half-integer spins ``j_f >= 1/2`` with
     integer total spin. For integer spins, ``norm_squared`` and
     ``pairwise_expectations`` match ``cw_coherent_intertwiner`` in the Gaussian
-    ``L^2`` Fischer inner product to machine precision.
+    ``L^2`` Fischer inner product to machine precision. Optional angular
+    grids independently check the norm, and must satisfy the Haar exactness
+    degree bound. Tiny nonzero norms are retained in logarithmic form.
     """
 
     k_val, fluxes = _normalize_four_fluxes(tetrahedron_or_fluxes, kappa=kappa)
     if k_val <= 0.0:
         raise ValueError("unitary_spacelike_coherent_intertwiner requires kappa > 0")
     j_vals = _validate_half_integer_spins(spins)
-    rt_k = sqrt(k_val)
-
     # Unit vectors n_f = (F_0, sqrt(kappa) F_1, sqrt(kappa) F_2) / A_f and SU(2) spinors |n_f>
     unit_vecs: list[np.ndarray] = []
     spinors: list[np.ndarray] = []
     for flux in fluxes:
-        vec = np.array([flux[0], rt_k * flux[1], rt_k * flux[2]], dtype=float)
+        vec = _scaled_flux(k_val, flux)[0]
         area = float(np.linalg.norm(vec))
         if area == 0.0:
             raise ValueError("face flux vector must be nonzero")
         n_hat = vec / area
         unit_vecs.append(n_hat)
-        theta_n = float(np.arccos(np.clip(n_hat[0], -1.0, 1.0)))
-        phi_n = float(np.arctan2(n_hat[2], n_hat[1]))
-        spinors.append(np.array([np.cos(0.5 * theta_n), np.sin(0.5 * theta_n) * np.exp(1j * phi_n)], dtype=complex))
+        spinors.append(_spinor_for_direction(n_hat))
 
     classical = {
         (f_idx, g_idx): float(np.dot(unit_vecs[f_idx], unit_vecs[g_idx])) for f_idx, g_idx in _PAIRS
     }
 
-    total_2j = round(sum(2.0 * j for j in j_vals))
-    grid_phi = max(16, total_2j + 6) if n_phi is None else int(n_phi)
-    grid_theta = max(16, ceil(0.5 * total_2j) + 6) if n_theta is None else int(n_theta)
-    if grid_phi < 4 or grid_theta < 4:
-        raise ValueError("quadrature grid sizes must be at least 4")
-
-    phi1 = np.linspace(0.0, 2.0 * pi, grid_phi, endpoint=False)
-    phi2 = np.linspace(0.0, 2.0 * pi, grid_phi, endpoint=False)
-    cos_t, w_t = np.polynomial.legendre.leggauss(grid_theta)
-    theta = np.arccos(cos_t)
-    p1, th, p2 = np.meshgrid(phi1, theta, phi2, indexing="ij")
-    weights = (1.0 / (grid_phi * grid_phi)) * np.broadcast_to((0.5 * w_t)[None, :, None], p1.shape)
-
-    ct = np.cos(0.5 * th)
-    st = np.sin(0.5 * th)
-    g00 = ct * np.exp(-0.5j * (p1 + p2))
-    g01 = -st * np.exp(-0.5j * (p1 - p2))
-    g10 = st * np.exp(0.5j * (p1 - p2))
-    g11 = ct * np.exp(0.5j * (p1 + p2))
-
-    # Build overlaps (v^dag g v)^{2j} and operator ratios j (v^dag sigma_a g v) / (v^dag g v)
-    # Note: numerator (v^dag g v)^{2j - 1} * (v^dag sigma_a g v) avoids 0/0 at nodal points!
-    pow_ov: list[np.ndarray] = []
-    pow_ov_m1: list[np.ndarray] = []
-    j_num: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
-    for sp, j_val in zip(spinors, j_vals, strict=True):
-        s0, s1 = sp[0], sp[1]
-        c0, c1 = np.conj(s0), np.conj(s1)
-        gv0 = g00 * s0 + g01 * s1
-        gv1 = g10 * s0 + g11 * s1
-        ov1 = c0 * gv0 + c1 * gv1
-        two_j = round(2.0 * j_val)
-        pow_ov.append(ov1**two_j)
-        pow_ov_m1.append(ov1 ** (two_j - 1))
-        # sigma_3 -> n0, sigma_1 -> n1, sigma_2 -> n2
-        n0 = j_val * (c0 * gv0 - c1 * gv1)
-        n1 = j_val * (c0 * gv1 + c1 * gv0)
-        n2 = j_val * (-1j * c0 * gv1 + 1j * c1 * gv0)
-        j_num.append((n0, n1, n2))
-
-    integrand = pow_ov[0] * pow_ov[1] * pow_ov[2] * pow_ov[3]
-    raw_norm_sq = float(complex(np.sum(weights * integrand)).real)
-    norm_sq = 0.0 if abs(raw_norm_sq) <= 1e-14 else raw_norm_sq
-    pairs: dict[Pair, float] = {}
-    closure_err = 0.0
-    if norm_sq > 1e-14:
-        raw_pairs: dict[Pair, float] = {}
-        for f_idx, g_idx in _PAIRS:
-            others = [idx for idx in range(4) if idx not in (f_idx, g_idx)]
-            factor = pow_ov[others[0]] * pow_ov[others[1]] * pow_ov_m1[f_idx] * pow_ov_m1[g_idx]
-            dot_op = (
-                j_num[f_idx][0] * j_num[g_idx][0]
-                + j_num[f_idx][1] * j_num[g_idx][1]
-                + j_num[f_idx][2] * j_num[g_idx][2]
-            )
-            val = float(complex(np.sum(weights * factor * dot_op)).real) / norm_sq
-            raw_pairs[(f_idx, g_idx)] = val
-            pairs[(f_idx, g_idx)] = val / (j_vals[f_idx] * j_vals[g_idx])
-        for f_idx in range(4):
-            row_sum = sum(
-                raw_pairs[(min(f_idx, g_idx), max(f_idx, g_idx))] for g_idx in range(4) if g_idx != f_idx
-            )
-            closure_err = max(closure_err, abs(row_sum + j_vals[f_idx] * (j_vals[f_idx] + 1.0)))
-        max_err = max(abs(pairs[p] - classical[p]) for p in _PAIRS)
-    else:
-        max_err = float("nan")
+    total_j = round(sum(j_vals))
+    min_phi = max(4, total_j + 1)
+    min_theta = max(4, ceil((total_j + 1) / 2))
+    requested = n_phi is not None or n_theta is not None
+    grid_phi = min_phi if n_phi is None else _integer(n_phi, "n_phi", minimum=min_phi)
+    grid_theta = min_theta if n_theta is None else _integer(n_theta, "n_theta", minimum=min_theta)
+    log_norm, status, pairs, closure_err = _su2_recoupled_projection(spinors, j_vals)
+    norm_sq = _real_from_log(log_norm) if log_norm is not None else float("nan")
+    max_err = max((abs(pairs[p] - classical[p]) for p in pairs), default=float("nan"))
+    metadata = {"n_phi": float(grid_phi if requested else 0), "n_theta": float(grid_theta if requested else 0),
+                "min_n_phi": float(min_phi), "min_n_theta": float(min_theta), "recoupling_projection": 1.0}
+    quadrature_ok: bool | None = None
+    if requested:
+        check = _su2_quadrature_norm(spinors, j_vals, grid_phi, grid_theta)
+        error = abs(check - norm_sq)
+        metadata["quadrature_absolute_error"] = float(error)
+        # Relative resolution is impossible for tiny norms after subtractive
+        # angular cancellation; the independent positive projection remains valid.
+        quadrature_ok = bool(error <= 1e-10 * norm_sq) if norm_sq > 0.0 else None
 
     return UnitaryCoherentIntertwinerReport(
         regime="spacelike-su2",
@@ -852,9 +1291,82 @@ def unitary_spacelike_coherent_intertwiner(
         max_invariant_error=max_err,
         chiral_expectations=None,
         classical_chiral=None,
-        quadrature_metadata={"n_phi": float(grid_phi), "n_theta": float(grid_theta)},
-        evidence=EvidenceTier.EXACT,
+        quadrature_metadata=metadata,
+        evidence=EvidenceTier.OPEN if status == "unresolved" else EvidenceTier.EXACT,
+        norm_status=status,
+        log_norm_squared=log_norm,
+        quadrature_converged=quadrature_ok,
     )
+
+
+@dataclass(frozen=True)
+class _SU11Estimate:
+    log_norm: float | None
+    pairs: dict[Pair, float]
+    imaginary_relative_residual: float
+
+
+def _su11_integral(
+    zetas: Sequence[complex], sheets: Sequence[int], labels: Sequence[float],
+    eta_max: float, n_phi: int, n_eta: int,
+) -> _SU11Estimate:
+    """Cartan quadrature with per-slice log scaling and analytic weak insertions."""
+    phi = np.linspace(0.0, 2.0 * pi, n_phi, endpoint=False)
+    p1, p2 = np.meshgrid(phi, phi, indexing="ij")
+    a_phase = np.exp(0.5j * (p1 + p2))
+    b_phase = 1j * np.exp(-0.5j * (p1 - p2))
+    gl_x, gl_w = np.polynomial.legendre.leggauss(n_eta)
+    eta_g = 0.5 * eta_max * (gl_x + 1.0)
+    peaks: list[float] = []
+    partials: list[np.ndarray] = []
+    masses: list[float] = []
+    for eta, quadrature_weight in zip(eta_g, gl_w, strict=True):
+        # Strip the common exp(eta/2) before forming matrix entries.
+        decay = float(np.exp(-eta))
+        a_mat = 0.5 * (1.0 + decay) * a_phase
+        b_mat = -0.5 * float(np.expm1(-eta)) * b_phase
+        m00, m01, m10, m11 = a_mat, -b_mat.conj(), -b_mat, a_mat.conj()
+        log_overlap = np.zeros_like(a_mat)
+        weak_vectors: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+        for zeta, sheet, label in zip(zetas, sheets, labels, strict=True):
+            jmv0 = m00 + m01 * zeta
+            jmv1 = -(m10 + m11 * zeta)
+            den = jmv0 + zeta.conjugate() * jmv1
+            ov = np.log1p(-abs(zeta)**2) - np.log(den) - 0.5 * eta
+            # Weak insertions normalized by their own representation label.
+            k0 = (jmv0 - zeta.conjugate() * jmv1) / den
+            k1 = (-jmv1 + zeta.conjugate() * jmv0) / den
+            k2 = -1j * (jmv1 + zeta.conjugate() * jmv0) / den
+            if sheet > 0:
+                log_overlap += round(2.0 * label) * ov
+                weak_vectors.append((k0, k1, k2))
+            else:
+                log_overlap += round(2.0 * label) * ov.conj()
+                weak_vectors.append((-k0.conj(), -k1.conj(), -k2.conj()))
+        # 1/2 sinh(eta) d eta = GL_weight * eta_max/4 * sinh(eta).
+        log_sinh = float(eta + np.log(-np.expm1(-2.0 * eta)) - np.log(2.0))
+        log_weight = float(np.log(eta_max) + np.log(quadrature_weight) - np.log(4.0) + log_sinh)
+        peak = float(np.max(log_overlap.real)) + log_weight
+        integrand = np.exp(log_overlap.real + log_weight - peak + 1j * log_overlap.imag)
+        values = [complex(np.mean(integrand))]
+        for f, g in _PAIRS:
+            u, v = weak_vectors[f], weak_vectors[g]
+            values.append(complex(np.mean(integrand * (u[0] * v[0] - u[1] * v[1] - u[2] * v[2]))))
+        peaks.append(peak)
+        partials.append(np.asarray(values, dtype=complex))
+        masses.append(float(np.mean(np.abs(integrand))))
+    common_peak = max(peaks)
+    factors = np.exp(np.asarray(peaks) - common_peak)
+    sums = factors @ np.asarray(partials)
+    mass = float(factors @ np.asarray(masses))
+    denominator = float(sums[0].real)
+    imaginary = float(abs(sums[0].imag) / max(abs(denominator), np.finfo(float).tiny))
+    # A norm below the cancellation floor is not an exact selection zero.
+    if denominator <= 64.0 * _EPS * mass or not np.all(np.isfinite(sums)):
+        return _SU11Estimate(None, {}, imaginary)
+    return _SU11Estimate(common_peak + float(np.log(denominator)), {
+        pair: float(sums[i + 1].real / denominator) for i, pair in enumerate(_PAIRS)
+    }, imaginary)
 
 
 def unitary_timelike_coherent_intertwiner(
@@ -882,26 +1394,23 @@ def unitary_timelike_coherent_intertwiner(
     k_val, fluxes = _normalize_four_fluxes(tetrahedron_or_fluxes, kappa=kappa)
     if k_val >= 0.0:
         raise ValueError("unitary_timelike_coherent_intertwiner requires kappa < 0")
-    if len(k_labels) != 4 or any(isinstance(k, bool) for k in k_labels):
-        raise ValueError("k_labels must be four finite discrete-series labels >= 1/2")
-    k_list = [float(k) for k in k_labels]
-    if any(not np.isfinite(k) or k < 0.5 for k in k_list):
-        raise ValueError("k_labels must be four finite discrete-series labels >= 1/2")
-    k_tuple = (k_list[0], k_list[1], k_list[2], k_list[3])
+    k_tuple = _half_integer_labels(k_labels, "SU(1,1) discrete-series")
     sum_k = sum(k_tuple)
     if sum_k <= 1.0:
         raise ValueError("SU(1,1) coherent intertwiner integral requires sum(k_labels) > 1 for convergence")
 
-    abs_k = abs(k_val)
-    rt_k = sqrt(abs_k)
     zetas: list[complex] = []
     sheet_signs: list[int] = []
     face_rapidities: list[float] = []
     areas: list[float] = []
+    scaled_fluxes: list[np.ndarray] = []
     for flux in fluxes:
-        f0, f1, f2 = (float(flux[0]), float(flux[1]), float(flux[2]))
-        q_val = f0 * f0 - abs_k * (f1 * f1 + f2 * f2)
-        if q_val <= 1e-12 * max(1.0, f0 * f0 + abs_k * (f1 * f1 + f2 * f2)):
+        scaled = _scaled_flux(k_val, flux)[0]
+        scaled_fluxes.append(scaled)
+        f0, f1, f2 = (float(scaled[0]), float(scaled[1]), float(scaled[2]))
+        r = float(np.hypot(f1, f2))
+        q_val = (abs(f0) - r) * (abs(f0) + r)
+        if q_val <= 8.0 * _EPS * max(f0*f0, r*r):
             raise NotImplementedError(
                 "unitary_timelike_coherent_intertwiner supports spacelike faces (D_k^+/- discrete series); "
                 "timelike/null faces require distributional continuous-series coherent packets"
@@ -909,31 +1418,40 @@ def unitary_timelike_coherent_intertwiner(
         area = sqrt(q_val)
         areas.append(area)
         if f0 > 0.0:
-            zeta = rt_k * (f1 - 1j * f2) / (f0 + area)
+            zeta = (f1 - 1j * f2) / (f0 + area)
             sheet_signs.append(1)
         else:
-            zeta = rt_k * (-f1 + 1j * f2) / (-f0 + area)
+            zeta = (-f1 + 1j * f2) / (-f0 + area)
             sheet_signs.append(-1)
+        if abs(zeta) >= 1.0:
+            raise ValueError("Perelomov disk coordinate is numerically unresolved at the light cone")
         zetas.append(complex(zeta))
         face_rapidities.append(float(2.0 * np.arctanh(abs(zeta))))
 
     classical = {
         (f_idx, g_idx): float(
-            (fluxes[f_idx][0] * fluxes[g_idx][0] + k_val * (fluxes[f_idx][1] * fluxes[g_idx][1] + fluxes[f_idx][2] * fluxes[g_idx][2]))
+            (scaled_fluxes[f_idx][0] * scaled_fluxes[g_idx][0] - (scaled_fluxes[f_idx][1] * scaled_fluxes[g_idx][1] + scaled_fluxes[f_idx][2] * scaled_fluxes[g_idx][2]))
             / (areas[f_idx] * areas[g_idx])
         )
         for f_idx, g_idx in _PAIRS
     }
 
-    # Exact zero when all four faces share the same D+ or D- sheet (K_0^tot > 0 or < 0 strictly).
-    if abs(sum(sheet_signs)) == 4:
+    # Tensor products of same-sheet discrete series have labels sum(k)+N,
+    # N>=0. Opposite sheets can pair only at a common label. Central parity
+    # must agree, and an isolated face must be at least the multi-face minimum.
+    plus = [round(2.0 * k) for k, s in zip(k_tuple, sheet_signs, strict=True) if s > 0]
+    minus = [round(2.0 * k) for k, s in zip(k_tuple, sheet_signs, strict=True) if s < 0]
+    forbidden = (not plus or not minus or (sum(plus) - sum(minus)) % 2 != 0
+                 or (len(plus) == 1 and plus[0] < sum(minus))
+                 or (len(minus) == 1 and minus[0] < sum(plus)))
+    if forbidden:
         return UnitaryCoherentIntertwinerReport(
             regime="timelike-su11",
             kappa=k_val,
             labels=k_tuple,
             sharpness=None,
             norm_squared=0.0,
-            closure_identity_residual=0.0,
+            closure_identity_residual=float("nan"),
             pairwise_expectations={},
             classical_invariants=classical,
             max_invariant_error=float("nan"),
@@ -944,87 +1462,65 @@ def unitary_timelike_coherent_intertwiner(
                 "n_phi": 0.0,
                 "n_eta": 0.0,
                 "rapidity_tail_bound": 0.0,
+                "selection_rule_zero": 1.0,
             },
             evidence=EvidenceTier.EXACT,
+            norm_status="exact-zero",
+            log_norm_squared=-float("inf"),
         )
 
     # Choose rapidity cutoff eta_max so the analytic tail bound is tiny
-    min_eta = 2.0 * max(face_rapidities) + 18.0 / (sum_k - 1.0)
+    log_prefactor = ((2.0 * sum_k - 2.0) * np.log(2.0) - np.log(sum_k - 1.0)
+                     + sum(2.0 * k_f * eta_f for k_f, eta_f in zip(k_tuple, face_rapidities, strict=True)))
+    min_eta = max(2.0 * max(face_rapidities) + 1.0, float((log_prefactor + 40.0) / (sum_k - 1.0)))
     cut_eta = max(6.0, min_eta) if eta_max is None else float(eta_max)
     if not np.isfinite(cut_eta) or cut_eta <= 0.0:
         raise ValueError("eta_max must be finite and positive")
-    grid_phi = max(32, 2 * ceil(sum_k) + 12) if n_phi is None else int(n_phi)
-    if grid_phi < 8 or n_eta < 8:
-        raise ValueError("quadrature grid sizes must be at least 8")
+    grid_phi = max(32, 2 * ceil(sum_k) + 12) if n_phi is None else _integer(n_phi, "n_phi", minimum=8)
+    n_eta = _integer(n_eta, "n_eta", minimum=8)
 
     # Analytic upper bound for omitted tail eta > cut_eta when cut_eta > 2 max(eta_f)
     if cut_eta > 2.0 * max(face_rapidities):
-        log_tail = (
-            (2.0 * sum_k - 2.0) * np.log(2.0)
-            - np.log(sum_k - 1.0)
-            + sum(2.0 * k_f * eta_f for k_f, eta_f in zip(k_tuple, face_rapidities, strict=True))
-            - (sum_k - 1.0) * cut_eta
-        )
-        tail_bound = float(np.exp(min(log_tail, 700.0)))
+        log_tail = float(log_prefactor - (sum_k - 1.0) * cut_eta)
+        tail_bound = _real_from_log(log_tail)
     else:
+        log_tail = float("inf")
         tail_bound = float("inf")
-
-    phi1 = np.linspace(0.0, 2.0 * pi, grid_phi, endpoint=False)
-    phi2 = np.linspace(0.0, 2.0 * pi, grid_phi, endpoint=False)
-    gl_x, gl_w = np.polynomial.legendre.leggauss(n_eta)
-    eta_g = 0.5 * cut_eta * (gl_x + 1.0)
-    w_eta = 0.5 * cut_eta * gl_w * 0.5 * np.sinh(eta_g)
-    p1, e_grid, p2 = np.meshgrid(phi1, eta_g, phi2, indexing="ij")
-    weights = (1.0 / (grid_phi * grid_phi)) * np.broadcast_to(w_eta[None, :, None], p1.shape)
-
-    c_half = np.cosh(0.5 * e_grid)
-    s_half = np.sinh(0.5 * e_grid)
-    a_mat = c_half * np.exp(0.5j * (p1 + p2))
-    b_mat = 1j * s_half * np.exp(-0.5j * (p1 - p2))
-    m00, m01, m10, m11 = a_mat, -np.conj(b_mat), -b_mat, np.conj(a_mat)
-
-    log_ov = np.zeros_like(p1, dtype=complex)
-    k_vecs: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
-    for zeta, sgn, kf in zip(zetas, sheet_signs, k_tuple, strict=True):
-        jmv0 = m00 + m01 * zeta
-        jmv1 = -(m10 + m11 * zeta)
-        den = jmv0 + np.conj(zeta) * jmv1
-        ov_p = (1.0 - abs(zeta) ** 2) / den
-        k0_p = kf * (jmv0 - np.conj(zeta) * jmv1) / den
-        k1_p = kf * (-jmv1 + np.conj(zeta) * jmv0) / den
-        k2_p = -1j * kf * (jmv1 + np.conj(zeta) * jmv0) / den
-        if sgn > 0:
-            log_ov += 2.0 * kf * np.log(ov_p)
-            k_vecs.append((k0_p, k1_p, k2_p))
-        else:
-            log_ov += 2.0 * kf * np.log(np.conj(ov_p))
-            k_vecs.append((-np.conj(k0_p), -np.conj(k1_p), -np.conj(k2_p)))
-
-    integrand = np.exp(log_ov)
-    raw_norm_sq = float(complex(np.sum(weights * integrand)).real)
-    norm_sq = 0.0 if abs(raw_norm_sq) <= 1e-14 else raw_norm_sq
-    pairs: dict[Pair, float] = {}
-    closure_err = 0.0
-    if norm_sq > 1e-14:
-        raw_pairs: dict[Pair, float] = {}
-        for f_idx, g_idx in _PAIRS:
-            op = (
-                k_vecs[f_idx][0] * k_vecs[g_idx][0]
-                - k_vecs[f_idx][1] * k_vecs[g_idx][1]
-                - k_vecs[f_idx][2] * k_vecs[g_idx][2]
-            )
-            val = float(complex(np.sum(weights * integrand * op)).real) / norm_sq
-            raw_pairs[(f_idx, g_idx)] = val
-            pairs[(f_idx, g_idx)] = val / (k_tuple[f_idx] * k_tuple[g_idx])
-        for f_idx in range(4):
-            row_sum = sum(
-                raw_pairs[(min(f_idx, g_idx), max(f_idx, g_idx))] for g_idx in range(4) if g_idx != f_idx
-            )
-            # Exact SU(1,1) identity: sum_{g != f} <K_f . K_g> = -<K_f . K_f> = -k_f (k_f - 1)
-            closure_err = max(closure_err, abs(row_sum + k_tuple[f_idx] * (k_tuple[f_idx] - 1.0)))
-        max_err = max(abs(pairs[p] - classical[p]) for p in _PAIRS)
+    # |weak K_a/k| <= (1+|zeta|)/(1-|zeta|) = exp(eta_f).
+    log_insert_bound = float(np.log(3.0) + max(face_rapidities[f] + face_rapidities[g] for f, g in _PAIRS))
+    numerator_tail = _real_from_log(log_tail + log_insert_bound)
+    coarse = _su11_integral(zetas, sheet_signs, k_tuple, cut_eta, grid_phi, n_eta)
+    fine = _su11_integral(zetas, sheet_signs, k_tuple, cut_eta, 2 * grid_phi, 2 * n_eta)
+    log_norm = fine.log_norm
+    pairs = fine.pairs
+    closure_err = max((abs(sum(pairs[(min(f, g), max(f, g))] * k_tuple[f] * k_tuple[g]
+                               for g in range(4) if g != f) + k_tuple[f] * (k_tuple[f] - 1.0))
+                       for f in range(4)), default=float("nan")) if pairs else float("nan")
+    if log_norm is not None and coarse.log_norm is not None:
+        norm_delta = abs(_real_from_log(coarse.log_norm - log_norm) - 1.0)
+        pair_delta = max(abs(pairs[p] - coarse.pairs[p]) for p in _PAIRS)
+        tail_relative = _real_from_log(log_tail - log_norm)
+        numerator_relative = _real_from_log(log_tail + log_insert_bound - log_norm)
+        # Denominator and numerator tail propagation for normalized observables.
+        observable_tail = ((numerator_relative + max(abs(v) for v in pairs.values()) * tail_relative)
+                           / (1.0 - tail_relative)) if tail_relative < 1.0 else float("inf")
+        converged = bool(max(norm_delta, pair_delta, tail_relative, observable_tail, fine.imaginary_relative_residual,
+                             closure_err / max(1.0, max(k_tuple)**2)) <= 1e-7)
     else:
+        norm_delta = pair_delta = tail_relative = observable_tail = float("inf")
+        converged = False
+    if log_norm is None:
+        norm_sq = float("nan")
+        status = "unresolved"
+    else:
+        norm_sq = _real_from_log(log_norm)
+        status = ("underflow" if log_norm < _FLOAT_LOG_MIN else "computed") if converged else "unconverged"
+    if not converged:
+        # The estimate remains visible, but cannot be promoted to a validated
+        # norm/moment result or used as a physical probability.
         max_err = float("nan")
+    else:
+        max_err = max(abs(pairs[p] - classical[p]) for p in _PAIRS)
 
     return UnitaryCoherentIntertwinerReport(
         regime="timelike-su11",
@@ -1043,9 +1539,109 @@ def unitary_timelike_coherent_intertwiner(
             "n_phi": float(grid_phi),
             "n_eta": float(n_eta),
             "rapidity_tail_bound": tail_bound,
+            "rapidity_observable_numerator_tail_bound": numerator_tail,
+            "relative_norm_grid_error": norm_delta,
+            "max_observable_grid_error": pair_delta,
+            "relative_norm_tail_bound": tail_relative,
+            "observable_tail_error_bound": observable_tail,
+            "imaginary_relative_residual": fine.imaginary_relative_residual,
+            "refined_n_phi": float(2 * grid_phi),
+            "refined_n_eta": float(2 * n_eta),
         },
-        evidence=EvidenceTier.TRUNCATED,
+        evidence=EvidenceTier.TRUNCATED if converged else EvidenceTier.OPEN,
+        norm_status=status,
+        log_norm_squared=log_norm,
+        quadrature_converged=converged,
     )
+
+
+@dataclass(frozen=True)
+class _NullEstimate:
+    log_norm: float | None
+    p: dict[Pair, float]
+    x: dict[Pair, float]
+
+
+def _null_linkage_integral(
+    rhos: Sequence[float], alphas_star: Sequence[float], active: Sequence[int],
+    total_m: int, sigma: float, n_grid: int,
+) -> _NullEstimate:
+    """Regular-level-set coarea quadrature; radii are normalized to O(1)."""
+    angles: list[np.ndarray] = []
+    log_jacobians: list[np.ndarray] = []
+    if len(active) == 3:
+        i0, i1, i2 = active
+        r0, r1, r2 = rhos[i0], rhos[i1], rhos[i2]
+        d1 = float(np.arccos(np.clip((r2*r2-r0*r0-r1*r1)/(2*r0*r1), -1.0, 1.0)))
+        d2_angle = float(np.arccos(np.clip((r1*r1-r0*r0-r2*r2)/(2*r0*r2), -1.0, 1.0)))
+        sin_12 = abs(float(np.sin(d1 + d2_angle)))
+        if sin_12 == 0.0:
+            raise NotImplementedError("singular null triangle requires regulated group averaging")
+        for branch in (1.0, -1.0):
+            a = np.zeros((1, 4), dtype=float)
+            a[0, i1], a[0, i2] = branch * d1, -branch * d2_angle
+            angles.append(a)
+            log_jacobians.append(np.array([-np.log(r1) - np.log(r2) - np.log(sin_12)]))
+    else:
+        r0, r1, r2, r3 = rhos
+        d_min, d_max = abs(r2-r3), r2+r3
+        raw_c_lo = (d_min*d_min-r0*r0-r1*r1)/(2*r0*r1)
+        raw_c_hi = (d_max*d_max-r0*r0-r1*r1)/(2*r0*r1)
+        c_lo, c_hi = max(-1.0, raw_c_lo), min(1.0, raw_c_hi)
+        if c_lo >= c_hi:
+            raise RuntimeError("regular null linkage interval is numerically unresolved")
+        a_lo, a_hi = float(np.arccos(c_hi)), float(np.arccos(c_lo))
+        gl_t, gl_w = np.polynomial.legendre.leggauss(n_grid)
+        width = a_hi - a_lo
+        u = 0.5 * (a_lo + a_hi) + 0.5 * width * np.sin(0.5 * pi * gl_t)
+        du = 0.25 * width * pi * np.cos(0.5 * pi * gl_t) * gl_w
+        # 1/(r2 r3 |sin(a2-a3)|) = 2/sqrt((dmax^2-d^2)(d^2-dmin^2)).
+        # Compute vanishing endpoint differences with half-angle identities,
+        # rather than dropping near-zero Jacobians with an absolute cutoff.
+        upper = (4.0*r0*r1*np.sin(0.5*(u+a_lo))*np.sin(0.5*(u-a_lo))
+                 if raw_c_hi <= 1.0 else 2.0*r0*r1*(raw_c_hi-np.cos(u)))
+        lower = (4.0*r0*r1*np.sin(0.5*(a_hi+u))*np.sin(0.5*(a_hi-u))
+                 if raw_c_lo >= -1.0 else 2.0*r0*r1*(np.cos(u)-raw_c_lo))
+        if np.any(upper <= 0.0) or np.any(lower <= 0.0):
+            raise RuntimeError("null linkage Jacobian reached numerical resolution")
+        log_jac = np.log(2.0) - 0.5*(np.log(upper)+np.log(lower)) + np.log(du/(2.0*pi))
+        a1 = np.concatenate([u, -u])
+        d_vec = -(r0 + r1*np.exp(1j*a1))
+        d_mag = np.abs(d_vec)
+        if np.any(d_mag == 0.0):
+            raise NotImplementedError("singular null linkage requires regulated group averaging")
+        beta = np.angle(d_vec)
+        d2 = np.arccos(np.clip((r2*r2+d_mag*d_mag-r3*r3)/(2*r2*d_mag), -1.0, 1.0))
+        d3 = np.arccos(np.clip((r3*r3+d_mag*d_mag-r2*r2)/(2*r3*d_mag), -1.0, 1.0))
+        for branch in (1.0, -1.0):
+            angles.append(np.column_stack([np.zeros_like(a1), a1, beta+branch*d2, beta-branch*d3]))
+            log_jacobians.append(np.concatenate([log_jac, log_jac]))
+    angle_grid = np.concatenate(angles, axis=0)
+    jac_logs = np.concatenate(log_jacobians)
+    z = np.sum(np.exp(1j*(angle_grid[:, active]-np.asarray(alphas_star)[list(active)])), axis=1)
+    abs_z = np.minimum(np.abs(z), float(len(active)))
+    if sigma > np.finfo(float).max / 8.0:
+        return _NullEstimate(None, {}, {})
+    bessel0 = float(ive(0, 2.0*sigma))
+    bessel = np.asarray(ive(total_m, sigma*abs_z), dtype=float)
+    if bessel0 <= 0.0 or not np.isfinite(bessel0):
+        return _NullEstimate(None, {}, {})
+    valid = (bessel > 0.0) & np.isfinite(bessel)
+    logs = np.full(len(abs_z), -np.inf)
+    logs[valid] = (jac_logs[valid] + 2.0*sigma*(abs_z[valid]-len(active))
+                   + 2.0*np.log(bessel[valid])-len(active)*np.log(bessel0))
+    peak = float(np.max(logs))
+    if not np.isfinite(peak):
+        # Bessel underflow is unresolved, not a representation-theoretic zero.
+        return _NullEstimate(None, {}, {})
+    weights = np.exp(logs-peak)
+    weight_sum = float(np.sum(weights))
+    weights /= weight_sum
+    p = {pair: float(np.sum(weights * rhos[pair[0]] * rhos[pair[1]]
+                            * np.cos(angle_grid[:, pair[0]]-angle_grid[:, pair[1]]))) for pair in _PAIRS}
+    x = {pair: float(np.sum(weights * rhos[pair[0]] * rhos[pair[1]]
+                            * np.sin(angle_grid[:, pair[1]]-angle_grid[:, pair[0]]))) for pair in _PAIRS}
+    return _NullEstimate(peak+float(np.log(weight_sum)), p, x)
 
 
 def unitary_null_coherent_intertwiner(
@@ -1077,7 +1673,7 @@ def unitary_null_coherent_intertwiner(
       frame stabilizer ``SO(2)`` (``axis="12"``).
     - With ``gauge_fix_null_boost=True``, ``F_{f,perp}`` is shifted to the
       canonical center-of-flux Bargmann frame ``sum_f F_{f,0} F_{f,perp} = 0``
-      (preserving closure ``sum_f F_{f,perp} = 0``), making the coherent
+      (preserving transverse closure if ``sum_f F_{f,0} = 0``), making the coherent
       intertwiner strictly invariant under the full 3-parameter ``ISO(2)`` null
       stabilizer (``"01"``, ``"02"``, and ``"12"``).
 
@@ -1088,156 +1684,105 @@ def unitary_null_coherent_intertwiner(
     """
 
     k_val, raw_fluxes = _normalize_four_fluxes(tetrahedron_or_fluxes, kappa=0.0)
-    if abs(k_val) > 1e-12:
+    if k_val != 0.0:
         raise ValueError("unitary_null_coherent_intertwiner requires kappa = 0")
     sigma = float(sharpness)
     if not np.isfinite(sigma) or sigma <= 0.0:
         raise ValueError("sharpness must be finite and positive")
-    m_list = [int(m) for m in longitudinal_weights]
-    if len(m_list) != 4 or any(isinstance(m, bool) for m in longitudinal_weights):
+    if len(longitudinal_weights) != 4:
         raise ValueError("longitudinal_weights must be four integers")
-    if n_grid < 16:
-        raise ValueError("n_grid must be at least 16")
+    m_list = [_integer(m, "longitudinal_weight") for m in longitudinal_weights]
+    n_grid = _integer(n_grid, "n_grid", minimum=16)
 
-    flux_arr = np.array(raw_fluxes, dtype=float)
+    # Scale geometry first; the coarea measure is homogeneous of degree -2.
+    raw = np.asarray(raw_fluxes, dtype=float)
+    flux_scale = float(np.max(np.abs(raw)))
+    if flux_scale == 0.0:
+        raise ValueError("at least three faces must have nonzero transverse Bargmann flux")
+    flux_arr = raw / flux_scale
+    longitudinal_closure = abs(float(np.sum(flux_arr[:, 0])))
     if gauge_fix_null_boost:
         f0_col = flux_arr[:, 0]
-        denom_f0 = float(np.dot(f0_col, f0_col))
-        if denom_f0 > 1e-24:
-            t_star = (f0_col[:, None] * flux_arr[:, 1:]).sum(axis=0) / denom_f0
-            flux_arr[:, 1:] -= f0_col[:, None] * t_star[None, :]
+        peak_f0 = float(np.max(np.abs(f0_col)))
+        if peak_f0 != 0.0:
+            scaled_f0 = f0_col / peak_f0
+            t_star = (scaled_f0[:, None] * flux_arr[:, 1:]).sum(axis=0) / float(np.dot(scaled_f0, scaled_f0))
+            flux_arr[:, 1:] -= scaled_f0[:, None] * t_star[None, :]
     fluxes = tuple(flux_arr[idx] for idx in range(4))
 
-    rhos = [float(np.hypot(f[1], f[2])) for f in fluxes]
-    alphas_star = [float(np.arctan2(-f[1], f[2])) if rho > 0.0 else 0.0 for f, rho in zip(fluxes, rhos, strict=True)]
-    rho_scale = max(rhos)
+    scaled_rhos = [float(np.hypot(f[1], f[2])) for f in fluxes]
+    alphas_star = [float(np.arctan2(-f[1], f[2])) if rho > 0.0 else 0.0 for f, rho in zip(fluxes, scaled_rhos, strict=True)]
+    rho_scale = max(scaled_rhos)
     if rho_scale == 0.0:
         raise ValueError("at least three faces must have nonzero transverse Bargmann flux")
-    active = [idx for idx, rho in enumerate(rhos) if rho > 1e-13 * rho_scale]
+    rhos = [rho / rho_scale for rho in scaled_rhos]
+    active = [idx for idx, rho in enumerate(rhos) if rho > 0.0]
     if len(active) < 3:
         raise ValueError("unitary_null_coherent_intertwiner requires 3 or 4 faces with nonzero transverse flux")
+    log_radius_scale = float(np.log(flux_scale) + np.log(rho_scale))
+    physical_rhos = [_real_from_log(float(np.log(rho)) + log_radius_scale) if rho > 0.0 else 0.0 for rho in rhos]
+    if any(not np.isfinite(r) or (r == 0.0 and rho > 0.0) for r, rho in zip(physical_rhos, rhos, strict=True)):
+        raise ValueError("transverse representation labels exceed floating-point range")
+    perps = flux_arr[:, 1:] / rho_scale
+    p_scaled = {(f, g): float(np.dot(perps[f], perps[g])) for f, g in _PAIRS}
+    x_scaled = {(f, g): float(perps[f, 0]*perps[g, 1]-perps[f, 1]*perps[g, 0]) for f, g in _PAIRS}
 
-    classical_p = {
-        (f_idx, g_idx): float(fluxes[f_idx][1] * fluxes[g_idx][1] + fluxes[f_idx][2] * fluxes[g_idx][2])
-        for f_idx, g_idx in _PAIRS
-    }
-    classical_x = {
-        (f_idx, g_idx): float(fluxes[f_idx][1] * fluxes[g_idx][2] - fluxes[f_idx][2] * fluxes[g_idx][1])
-        for f_idx, g_idx in _PAIRS
-    }
+    def physical_moment(value: float) -> float:
+        return _real_from_log(float(np.log(abs(value))) + 2.0*log_radius_scale, float(np.sign(value))) if value else 0.0
+
+    classical_p = {pair: physical_moment(value) for pair, value in p_scaled.items()}
+    classical_x = {pair: physical_moment(value) for pair, value in x_scaled.items()}
     total_m = abs(sum(m_list))
-
-    total_norm = 0.0
-    p_acc = {pair: 0.0 for pair in _PAIRS}
-    x_acc = {pair: 0.0 for pair in _PAIRS}
-
-    if len(active) == 3:
-        # One face has rho == 0 (trivial-translation 1D rep); the 3 active faces form a rigid triangle!
-        i0, i1, i2 = active
-        r0, r1, r2 = rhos[i0], rhos[i1], rhos[i2]
-        if r0 + r1 > r2 and r0 + r2 > r1 and r1 + r2 > r0:
-            cos_1 = float(np.clip((r2 * r2 - r0 * r0 - r1 * r1) / (2.0 * r0 * r1), -1.0, 1.0))
-            cos_2 = float(np.clip((r1 * r1 - r0 * r0 - r2 * r2) / (2.0 * r0 * r2), -1.0, 1.0))
-            d1 = float(np.arccos(cos_1))
-            d2 = float(np.arccos(cos_2))
-            norm_den = float(ive(0, 2.0 * sigma)) ** 3
-            for branch in (1.0, -1.0):
-                ang = [0.0, 0.0, 0.0, 0.0]
-                ang[i0] = 0.0
-                ang[i1] = branch * d1
-                ang[i2] = -branch * d2
-                sin_12 = abs(float(np.sin(ang[i1] - ang[i2])))
-                if sin_12 <= 1e-13:
-                    continue
-                jac = 1.0 / (r1 * r2 * sin_12)
-                z_val = sum(np.exp(1j * (ang[idx] - alphas_star[idx])) for idx in active)
-                abs_z = float(abs(z_val))
-                prob = float(np.exp(2.0 * sigma * (abs_z - 3.0))) * (float(ive(total_m, sigma * abs_z)) ** 2) / norm_den
-                wt = jac * prob
-                total_norm += wt
-                for f_idx, g_idx in _PAIRS:
-                    p_acc[(f_idx, g_idx)] += wt * rhos[f_idx] * rhos[g_idx] * float(np.cos(ang[f_idx] - ang[g_idx]))
-                    x_acc[(f_idx, g_idx)] += wt * rhos[f_idx] * rhos[g_idx] * float(np.sin(ang[g_idx] - ang[f_idx]))
+    active_radii = [rhos[i] for i in active]
+    perimeter = sum(active_radii)
+    # Collinear configurations occur precisely when a signed radius sum is
+    # zero. The translation moment map is then not a submersion: the coarea
+    # measure is singular (log divergent for equal-radius quadrilaterals).
+    # Do not silently introduce an undocumented endpoint cutoff.
+    critical_tolerance = 64.0 * _EPS * perimeter
+    critical_gap = min(abs(sum(s*r for s, r in zip(signs, active_radii, strict=True)))
+                       for signs in product((-1.0, 1.0), repeat=len(active_radii)))
+    if critical_gap <= critical_tolerance:
+        raise NotImplementedError("singular/near-critical ISO(2) closure linkage: regulated group averaging is required")
+    no_polygon = 2.0 * max(active_radii) > perimeter
+    if no_polygon:
+        estimate = _NullEstimate(-float("inf"), {}, {})
+        norm_grid_error = moment_grid_error = 0.0
+        converged = True
+        status = "exact-zero"
     else:
-        # All 4 faces have rho > 0: 1D closed 4-bar linkage parameterized by alpha_1 (with alpha_0 = 0 mod SO(2)).
-        r0, r1, r2, r3 = rhos
-        d_min = abs(r2 - r3)
-        d_max = r2 + r3
-        c_lo = max(-1.0, (d_min * d_min - r0 * r0 - r1 * r1) / (2.0 * r0 * r1))
-        c_hi = min(1.0, (d_max * d_max - r0 * r0 - r1 * r1) / (2.0 * r0 * r1))
-        if c_lo < c_hi:
-            a_lo = float(np.arccos(c_hi))
-            a_hi = float(np.arccos(c_lo))
-            gl_t, gl_w = np.polynomial.legendre.leggauss(n_grid)
-            # Sin-substitution softens integrable 1/sqrt(x) endpoint singularities at linkage turning points.
-            u = 0.5 * (a_lo + a_hi) + 0.5 * (a_hi - a_lo) * np.sin(0.5 * pi * gl_t)
-            du = 0.5 * (a_hi - a_lo) * (0.5 * pi) * np.cos(0.5 * pi * gl_t) * gl_w
-            a1_all = np.concatenate([u, -u])
-            w1_all = np.concatenate([du, du]) / (2.0 * pi)
-
-            d_vec = -(r0 + r1 * np.exp(1j * a1_all))
-            d_mag = np.abs(d_vec)
-            beta = np.angle(d_vec)
-            cos_d2 = np.clip((r2 * r2 + d_mag * d_mag - r3 * r3) / (2.0 * r2 * d_mag), -1.0, 1.0)
-            cos_d3 = np.clip((r3 * r3 + d_mag * d_mag - r2 * r2) / (2.0 * r3 * d_mag), -1.0, 1.0)
-            d2_arr = np.arccos(cos_d2)
-            d3_arr = np.arccos(cos_d3)
-            norm_den = float(ive(0, 2.0 * sigma)) ** 4
-
-            for branch in (1.0, -1.0):
-                a0 = np.zeros_like(a1_all)
-                a1 = a1_all
-                a2 = beta + branch * d2_arr
-                a3 = beta - branch * d3_arr
-                alphas = (a0, a1, a2, a3)
-                sin_23 = np.abs(np.sin(a2 - a3))
-                mask = sin_23 > 1e-13
-                jac_arr = np.zeros_like(sin_23)
-                jac_arr[mask] = 1.0 / (r2 * r3 * sin_23[mask])
-
-                z_arr = np.zeros_like(a1_all, dtype=complex)
-                for a_f, a_s in zip(alphas, alphas_star, strict=True):
-                    z_arr += np.exp(1j * (a_f - a_s))
-                abs_z_arr = np.abs(z_arr)
-                ive_vals = np.asarray(ive(total_m, sigma * abs_z_arr), dtype=float)
-                prob_arr = np.exp(2.0 * sigma * (abs_z_arr - 4.0)) * (ive_vals * ive_vals) / norm_den
-                wt_arr = w1_all * jac_arr * prob_arr
-                total_norm += float(np.sum(wt_arr))
-                for f_idx, g_idx in _PAIRS:
-                    p_fg = rhos[f_idx] * rhos[g_idx] * np.cos(alphas[f_idx] - alphas[g_idx])
-                    x_fg = rhos[f_idx] * rhos[g_idx] * np.sin(alphas[g_idx] - alphas[f_idx])
-                    p_acc[(f_idx, g_idx)] += float(np.sum(wt_arr * p_fg))
-                    x_acc[(f_idx, g_idx)] += float(np.sum(wt_arr * x_fg))
-
-    p_exp: dict[Pair, float] = {}
-    x_exp: dict[Pair, float] = {}
-    closure_err = 0.0
-    if total_norm > 1e-300:
-        for pair in _PAIRS:
-            p_exp[pair] = p_acc[pair] / total_norm
-            x_exp[pair] = x_acc[pair] / total_norm
-        for f_idx in range(4):
-            row_p = sum(p_exp[(min(f_idx, g_idx), max(f_idx, g_idx))] for g_idx in range(4) if g_idx != f_idx)
-            row_x = sum(
-                x_exp[(f_idx, g_idx)] if f_idx < g_idx else -x_exp[(g_idx, f_idx)]
-                for g_idx in range(4)
-                if g_idx != f_idx
-            )
-            closure_err = max(closure_err, abs(row_p + rhos[f_idx] ** 2), abs(row_x))
-        max_err = max(
-            max(abs(p_exp[p] - classical_p[p]) for p in _PAIRS),
-            max(abs(x_exp[p] - classical_x[p]) for p in _PAIRS),
-        )
-    else:
-        max_err = float("nan")
+        coarse = _null_linkage_integral(rhos, alphas_star, active, total_m, sigma, n_grid)
+        estimate = coarse if len(active) == 3 else _null_linkage_integral(rhos, alphas_star, active, total_m, sigma, 2*n_grid)
+        if estimate.log_norm is not None and coarse.log_norm is not None:
+            norm_grid_error = abs(_real_from_log(coarse.log_norm-estimate.log_norm)-1.0)
+            moment_grid_error = max(max(abs(estimate.p[p]-coarse.p[p]), abs(estimate.x[p]-coarse.x[p])) for p in _PAIRS)
+            converged = max(norm_grid_error, moment_grid_error) <= 1e-7
+            status = "computed" if converged else "unconverged"
+        else:
+            norm_grid_error = moment_grid_error = float("inf")
+            converged = False
+            status = "unresolved"
+    log_norm = estimate.log_norm - 2.0*log_radius_scale if estimate.log_norm is not None else None
+    total_norm = _real_from_log(log_norm) if log_norm is not None else float("nan")
+    if status == "computed" and log_norm is not None and log_norm < _FLOAT_LOG_MIN:
+        status = "underflow"
+    p_exp = {pair: physical_moment(value) for pair, value in estimate.p.items()}
+    x_exp = {pair: physical_moment(value) for pair, value in estimate.x.items()}
+    closure_err = max((max(abs(sum(estimate.p[(min(f,g), max(f,g))] for g in range(4) if g != f)+rhos[f]**2),
+                           abs(sum(estimate.x[(f,g)] if f < g else -estimate.x[(g,f)] for g in range(4) if g != f)))
+                       for f in range(4)), default=float("nan")) if estimate.p else float("nan")
+    if estimate.p and (not np.isfinite(closure_err) or closure_err > 1e-10):
+        converged = False
+        status = "unconverged"
+    max_err = physical_moment(max(max(abs(estimate.p[p]-p_scaled[p]), abs(estimate.x[p]-x_scaled[p])) for p in _PAIRS)) if estimate.p and converged else float("nan")
 
     return UnitaryCoherentIntertwinerReport(
         regime="null-iso2",
         kappa=0.0,
-        labels=(rhos[0], rhos[1], rhos[2], rhos[3]),
+        labels=(physical_rhos[0], physical_rhos[1], physical_rhos[2], physical_rhos[3]),
         sharpness=sigma,
         norm_squared=total_norm,
-        closure_identity_residual=closure_err,
+        closure_identity_residual=physical_moment(closure_err) if np.isfinite(closure_err) else float("nan"),
         pairwise_expectations=p_exp,
         classical_invariants=classical_p,
         max_invariant_error=max_err,
@@ -1247,8 +1792,17 @@ def unitary_null_coherent_intertwiner(
             "n_grid": float(n_grid),
             "active_transverse_faces": float(len(active)),
             "gauge_fix_null_boost": 1.0 if gauge_fix_null_boost else 0.0,
+            "normalized_longitudinal_closure_residual": longitudinal_closure,
+            "critical_signed_radius_gap": critical_gap,
+            "relative_norm_grid_error": norm_grid_error,
+            "normalized_moment_grid_error": moment_grid_error,
+            "normalized_closure_identity_residual": closure_err,
+            "refined_n_grid": float(2*n_grid if len(active) == 4 and not no_polygon else 0),
         },
-        evidence=EvidenceTier.EXACT if len(active) == 3 else EvidenceTier.TRUNCATED,
+        evidence=(EvidenceTier.EXACT if len(active) == 3 or no_polygon else EvidenceTier.TRUNCATED) if converged else EvidenceTier.OPEN,
+        norm_status=status,
+        log_norm_squared=log_norm,
+        quadrature_converged=converged,
     )
 
 
@@ -1273,24 +1827,31 @@ def coherent_intertwiner_for_tetrahedron(
 ) -> TetrahedronCoherentReport:
     """Build both the CW harmonic intertwiner and the regime-matched unitary coherent intertwiner."""
 
-    cw_rep = cw_coherent_intertwiner(tetrahedron, spins)
+    spin_tuple = _four_spins(spins)
+    cw_rep = cw_coherent_intertwiner(tetrahedron, spin_tuple)
     causal = tetrahedron.causal_type
     unitary: UnitaryCoherentIntertwinerReport | None = None
     note: str | None = None
     if causal is TetrahedronCausalType.SPACELIKE:
-        unitary = unitary_spacelike_coherent_intertwiner(tetrahedron, [float(s) for s in spins])
+        if any(s == 0 for s in spin_tuple):
+            note = "unitary compact coherent packets currently require positive spin labels"
+        else:
+            unitary = unitary_spacelike_coherent_intertwiner(tetrahedron, [float(s) for s in spin_tuple])
     elif causal is TetrahedronCausalType.TIMELIKE:
-        k_use = [max(1.5, float(s)) for s in spins] if k_labels is None else [float(k) for k in k_labels]
+        k_use = [max(1.5, float(s)) for s in spin_tuple] if k_labels is None else k_labels
         try:
             unitary = unitary_timelike_coherent_intertwiner(tetrahedron, k_use)
         except NotImplementedError as exc:
             note = str(exc)
     else:
-        unitary = unitary_null_coherent_intertwiner(
-            tetrahedron,
-            sharpness=null_sharpness,
-            gauge_fix_null_boost=null_gauge_fix,
-        )
+        try:
+            unitary = unitary_null_coherent_intertwiner(
+                tetrahedron,
+                sharpness=null_sharpness,
+                gauge_fix_null_boost=null_gauge_fix,
+            )
+        except NotImplementedError as exc:
+            note = str(exc)
     return TetrahedronCoherentReport(
         causal_type=causal,
         kappa=tetrahedron.frame.kappa,

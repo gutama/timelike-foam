@@ -14,7 +14,7 @@ The module separates two layers with explicit evidence boundaries:
    representations of `SU(2)` (Tier A), `SU(1,1)` discrete series `D_k^+/-`
    (Tier B), and `ISO(2)` Bargmann induced representations `L^2(S^1)` (Tier A
    for 3-active-face rigid triangles; Tier B quadrature for 4-active-face
-   linkages).
+   regular linkages; singular closure levels require a regulator).
 
 ## 1. Per-face harmonic coherent states and the Fischer/Krein metric
 
@@ -65,11 +65,26 @@ making `L_1, L_2, L_3` Hermitian (`L_a^dag G_{F,kappa} = G_{F,kappa} L_a`):
   the tensor-product metric `tensor_f G_{F,kappa}` restricts to a **strictly
   positive-definite** inner product on all of `Inv_kappa`.
 
-To keep condition numbers `O(1)` at arbitrarily small `|kappa| > 0`,
-`cw_coherent_intertwiner_from_fluxes` solves the `G_{F,kappa}` projection in
-unit curvature `sgn(kappa) = +/- 1` via the exact monomial rescaling
-`tilde_c_a = |kappa|^{-(a_1+a_2)/2} c_a` and maps the projected state back
-through the per-face `(2l_f + 1) x (2l_f + 1)` isomorphism `T_f`.
+For nonzero curvature, `cw_coherent_intertwiner_from_fluxes` solves the
+Fischer/Krein projection in unit curvature `sgn(kappa) = +/- 1`, using
+analytic chiral weight coefficients and log-scaled weight-zero amplitudes.
+The state is transported back componentwise via the exact monomial rescaling
+`c_a = |kappa|^{(a_1+a_2)/2} tilde_c_a` and its diagonal chiral analogue.
+It is never reprojected in the ill-conditioned Cartesian coordinates.
+
+- The authoritative ray is `unit_monomial_vector` (unit Euclidean norm),
+  `unit_carrier_vector`, and `unit_log_amplitude`. Together they specify the
+  physical projected state even when raw coefficients underflow.
+- `monomial_vector` and `carrier_vector` are transported coordinates with the
+  common factor `exp(cartesian_log_scale)` omitted. `invariant_coordinates`
+  are diagnostic coordinates, not a stable reconstruction. Check
+  `cartesian_resolved` and `transport_roundtrip_residual` before use.
+- The metric norms have logarithmic representations; `carrier_fischer_metric`
+  rejects raw weights outside floating-point range. The Krein projection
+  ratio is not a probability, and is undefined for Krein-null products.
+- Exact selection zeros and unresolved cancellation are distinct
+  `projection_status` values. Curvature matching is exact, spin labels must
+  be integers, and face classification is homogeneous in flux scale.
 
 ## 2. Finite-dimensional CW no-go findings (timelike ceiling and null pole collapse)
 
@@ -92,25 +107,31 @@ open question noted at the end of `CLOSURE_INVARIANTS.md`:
   `+1.2792` and `-1.1396` on `equal_area_timelike_disphenoid(0.35)`). True
   hyperbolic peaking requires infinite-dimensional unitary representations.
 - **Null (`kappa = 0`, contraction vs pole collapse):** `scan_coherent_contraction`
-  confirms `O(c^{-2}) = O(|kappa|)` convergence (slope `-2.0`) of the CW
-  coherent ray into `Inv_0^lim subset Inv_0` from both `sign = +1` and
+  measures `O(c^{-2}) = O(|kappa|)` distance (slope `-2.0`) of the reference CW
+  coherent ray to `Inv_0^lim subset Inv_0` from both `sign = +1` and
   `sign = -1`. At fixed spin `l_f`, however, `tilde_F_f = (F_{f,0}, sqrt(|kappa|) F_{f,perp})`
   collapses onto the `x_0` poles, discarding transverse shape data; preserving
-  transverse geometry at `kappa = 0` requires the Inonu-Wigner contracted
-  unitary `ISO(2)` representations `H_{rho_f} = L^2(S^1)`.
+  transverse geometry at `kappa = 0` uses the unitary `ISO(2)`
+  representations `H_{rho_f} = L^2(S^1)`. The scan establishes subspace
+  distance, not a unique limiting ray or a unitary representation contraction
+  in the double-scaling limit.
 
 ## 3. Unitary group-averaged coherent intertwiners across all three regimes
 
 ### Spacelike (`unitary_spacelike_coherent_intertwiner`, Tier A)
 
-Exact `SU(2)` Gauss-Legendre integration over Livine-Speziale coherent spinors
-`|n_f>^{otimes 2 j_f}` for any positive half-integer or integer spins
-`j_f >= 1/2` with integer total spin. Because the integrand is a trigonometric
-polynomial of bounded degree, the quadrature is exact to machine precision:
+Exact `SU(2)` invariant projection of Livine-Speziale coherent spinors
+`|n_f>^{otimes 2 j_f}` via orthonormal Clebsch-Gordan recoupling, for positive
+half-integer or integer spins `j_f >= 1/2` with integer total spin:
+- Nonnegative norm from squared recoupling amplitudes, with logarithmic
+  magnitudes rather than an absolute probability floor. Cancellation below
+  numerical resolution is reported as unresolved, not as zero.
+- Optional independent Haar quadrature requires `n_phi >= max(4, sum(j)+1)`
+  and `n_theta >= max(4, ceil((sum(j)+1)/2))`; smaller grids are rejected.
 - Obeys the exact `SU(2)` closure identity
   `sum_{g != f} <J_f . J_g> = -j_f (j_f + 1)` (`< 1e-13`).
-- Matches `cw_coherent_intertwiner` at every integer spin and every `kappa > 0`
-  to `~1e-15` on both `norm_squared` and all six pairwise expectations.
+- Matches `cw_coherent_intertwiner` in tested integer-spin and nonzero positive
+  curvature cases on both `norm_squared` and all six pairwise expectations.
 
 ### Timelike (`unitary_timelike_coherent_intertwiner`, Tier B)
 
@@ -126,8 +147,14 @@ and `D_{k_f}^-` (`F_{f,0} < 0`) with **zero Hilbert-space cutoff truncation**:
 - Absolutely convergent whenever `sum_f k_f > 1`, with an explicit analytic
   upper bound `rapidity_tail_bound` for the omitted Cartan rapidity tail
   `eta > eta_max`.
-- Short-circuits to exact `0.0` (Tier A) whenever all four faces lie on the
-  same `D+` or `D-` sheet (`K_0^tot` strictly definite).
+- Labels must be positive half-integers. Short-circuits to exact `0.0` (Tier A)
+  for same-sheet, central-character-incompatible, and forbidden one-vs-three
+  discrete-series couplings (the single label must be at least the sum on
+  the other sheet).
+- Reports refined-grid differences for the norm and six weak observables,
+  relative norm tail and observable error bounds, imaginary residual and
+  closure residual. Unresolved or unconverged estimates are Tier Open with
+  `quadrature_converged=False`, not validated nonnegative norms/moments.
 - On `equal_area_timelike_disphenoid(0.35)`, obeys the exact `SU(1,1)` closure
   identity `sum_{g != f} <K_f . K_g> = -k_f (k_f - 1)` (`< 1e-12`), surpasses
   the compact `|cos theta| <= 1` ceiling, and converges monotonically to the
@@ -152,10 +179,16 @@ when `rho_f = 0`):
 - Integrating `R^2` analytically imposes the exact transverse closure delta
   function `delta^(2)(sum_f p_f)`, reducing the integral to a 1D 4-bar linkage
   when all four `rho_f > 0` (Tier B quadrature with sin-softened turning points)
-  or a closed-form 2-branch rigid triangle when one face has `rho_f = 0` (Tier A).
+  or a closed-form 2-branch rigid triangle when one face has `rho_f = 0` (Tier A),
+  provided the closure level is regular. An empty polygon yields exact zero.
+- A zero signed radius sum (including equal-radius quadrilaterals) is a
+  collinear critical closure level. Its coarea measure can diverge; near-critical
+  and singular cases raise `NotImplementedError` instead of using a Jacobian
+  cutoff. Two-grid refinement checks regular 4-bar results.
 - Averaging over `SO(2)` evaluates in closed form via exponentially scaled
   modified Bessel functions `I_{|M|}` (`scipy.special.ive`), avoiding overflow
-  at large `sharpness`.
+  at large `sharpness`. The log norm is retained; global flux rescaling by
+  `s > 0` gives a norm factor `s^{-2}` and moment factor `s^2`.
 - Obeys exact transverse closure `sum_{g != f} <P_{fg}> = -rho_f^2` and
   `sum_{g != f} <X_{fg}> = 0` (`< 1e-13`), recovers all six Bargmann dot
   products `P_{fg} = F_{f,perp} . F_{g,perp}` and chiral cross products
@@ -169,7 +202,7 @@ when `rho_f = 0`):
   strictly invariant under `SO(2)` (`axis="12"`). With
   `gauge_fix_null_boost=True`, `F_{f,perp}` is shifted to the canonical
   center-of-flux Bargmann frame `sum_f F_{f,0} F_{f,perp} = 0` (preserving
-  closure), making the intertwiner strictly invariant under all three `ISO(2)`
+  transverse closure when `sum_f F_{f,0} = 0`), making the intertwiner invariant under all three `ISO(2)`
   stabilizer planes (`"01"`, `"02"`, and `"12"`).
 
 ## 4. Evidence summary
@@ -178,9 +211,10 @@ when `rho_f = 0`):
 | --- | --- | --- | --- |
 | `face_coherent_state`, `carrier_fischer_metric` | `kappa > 0, = 0, < 0` | A | Harmonic & eigenvalue residuals `< 1e-14`, `G_{F,kappa}` Hermiticity, exact stabilizer covariance |
 | `cw_coherent_intertwiner` | `kappa > 0, = 0, < 0` | A | Exact `SU(2)` match at `kappa > 0`, Krein positivity & spectral ceiling at `kappa < 0`, `O(c^{-2})` contraction into `Inv_0^lim` |
-| `unitary_spacelike_coherent_intertwiner` | `kappa > 0` | A | Exact Gauss-Legendre `SU(2)` integration, integer & half-integer spins, `4^{-l}` broken-closure suppression |
-| `unitary_timelike_coherent_intertwiner` | `kappa < 0` (spacelike faces) | B (A for same-sheet 0) | Exact analytic `D_k^+/-` Perelomov overlaps, rapidity tail bound, `SU(1,1)` closure identity, `|cosh eta| > 1` recovery |
-| `unitary_null_coherent_intertwiner` | `kappa = 0` | A (3-active) / B (4-active) | Analytic `R^2` delta + Bessel `SO(2)` average, exact closure, `O(1/sigma)` recovery of `P_{fg}, X_{fg}`, canonical `ISO(2)` invariance |
+| `unitary_spacelike_coherent_intertwiner` | `kappa > 0` | A | Positive orthonormal `SU(2)` recoupling, optional exact-degree Haar check, integer & half-integer spins, `4^{-l}` broken-closure suppression |
+| `unitary_timelike_coherent_intertwiner` | `kappa < 0` (spacelike faces) | B when converged (A for selection zeros) | Analytic `D_k^+/-` overlaps, norm/observable tail bounds, refined-grid and closure checks, `|cosh eta| > 1` recovery |
+| `unitary_null_coherent_intertwiner` | `kappa = 0`, regular closure level | A (3-active) / B (4-active, converged) | Analytic `R^2` delta + Bessel `SO(2)` average, closure and refinement checks, `O(1/sigma)` recovery of `P_{fg}, X_{fg}`, canonical `ISO(2)` invariance |
+| Singular `ISO(2)` linkages | `kappa = 0` | open | Regulated group averaging required |
 | Timelike/null faces in unitary `SU(1,1)` | `kappa < 0`, `Q_kappa(F_f) <= 0` | open | Requires distributional continuous-series `C_s^epsilon` coherent packets; raises `NotImplementedError` |
 
 Runnable script: `examples/coherent_intertwiners_three_regimes.py`.

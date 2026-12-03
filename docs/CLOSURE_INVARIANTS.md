@@ -173,5 +173,7 @@ metric `G_{F,kappa}` reproduces exact `SU(2)` Livine-Speziale intertwiners at
 `kappa > 0`, exposes the Wick-isospectral dihedral ceiling `<= 1 + 1/l` on
 finite-dimensional `Inv_{kappa < 0}` (confirming why unitary infinite-
 dimensional `SU(1,1)` and `ISO(2)` representations are required for hyperbolic
-dihedral and transverse null peaking), and contracts at `O(c^{-2})` into
-`Inv_0^lim`.
+dihedral and transverse null peaking), and measures `O(c^{-2})` distance to
+`Inv_0^lim` for the reference contraction scan. The nondegenerate primary
+ray is represented in unit curvature with log-scaled analytic transport;
+the scan is not a proof of a unique unitary contracted state.

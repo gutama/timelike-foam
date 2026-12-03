@@ -428,6 +428,130 @@ class TestNullCoherentIntertwinersAndContraction(unittest.TestCase):
             self.assertIsNone(bundle.unitary_limitation)
 
 
+class TestReviewRegressions(unittest.TestCase):
+    def test_near_null_cw_returned_ray_and_metric(self) -> None:
+        spins = (2,) * 4
+        unit_fluxes = [f.intrinsic_flux for f in regular_spacelike_tetrahedron(1.0).faces]
+        unit = cw_coherent_intertwiner_from_fluxes(1.0, unit_fluxes, spins)
+        for kappa in (1e-8, 1e-12, 1e-100):
+            fluxes = [f / np.array([1.0, math.sqrt(kappa), math.sqrt(kappa)]) for f in unit_fluxes]
+            report = cw_coherent_intertwiner_from_fluxes(kappa, fluxes, spins)
+            self.assertEqual(report.projection_status, "computed")
+            self.assertAlmostEqual(report.projection_ratio, unit.projection_ratio, places=12)
+            assert report.unit_monomial_vector is not None and unit.unit_monomial_vector is not None
+            self.assertAlmostEqual(abs(np.vdot(report.unit_monomial_vector, unit.unit_monomial_vector)), 1.0, places=12)
+            self.assertTrue(math.isfinite(report.projected_metric_norm_logabs or 0.0))
+            if kappa >= 1e-12:
+                self.assertTrue(report.cartesian_resolved)
+                assert report.transport_roundtrip_residual is not None
+                self.assertLess(report.transport_roundtrip_residual, 1e-10)
+                metric = np.array([[1.0]])
+                for st in report.face_states:
+                    metric = np.kron(metric, carrier_fischer_metric(kappa, face_spin_carrier(kappa, st.spin)))
+                actual = np.vdot(report.carrier_vector, metric @ report.carrier_vector).real
+                self.assertAlmostEqual(actual / report.projected_metric_norm, 1.0, places=10)
+            else:
+                self.assertFalse(report.cartesian_resolved)
+
+        # The original reproducer keeps the intrinsic coordinates fixed, so
+        # the unit-curvature packet itself approaches a pole as kappa -> 0.
+        for sign in (1.0, -1.0):
+            for kappa in (sign * 1e-8, sign * 1e-12):
+                tet = reference_spacetime_tetrahedron(kappa)
+                report = cw_coherent_intertwiner(tet, spins)
+                self.assertTrue(report.cartesian_resolved)
+                metric = np.array([[1.0]])
+                for l in spins:
+                    metric = np.kron(metric, carrier_fischer_metric(kappa, face_spin_carrier(kappa, l)))
+                actual = np.vdot(report.carrier_vector, metric @ report.carrier_vector).real
+                self.assertAlmostEqual(actual / report.projected_metric_norm, 1.0, places=10)
+
+    def test_scale_and_strict_curvature(self) -> None:
+        state = face_coherent_state(1.0, np.array([1.0, 1.0, 1.0]) * 1e-22, 2)
+        self.assertEqual(state.face_causal_kind, "spacelike")
+        self.assertLess(state.harmonic_residual, 1e-12)
+        extreme = face_coherent_state(1e-100, [1.0, 1.0, 1.0], 4)
+        self.assertLess(extreme.harmonic_residual, 1e-12)
+        assert extreme.fischer_norm_logabs is not None
+        self.assertTrue(math.isfinite(extreme.fischer_norm_logabs))
+        with self.assertRaises(ValueError):
+            carrier_fischer_metric(1e-100, face_spin_carrier(1e-100, 4))
+        with self.assertRaises(ValueError):
+            face_coherent_state(1e-13, [1, 1, 1], 1, carrier=face_spin_carrier(0.0, 1))
+        for kappa in (1e-13, -1e-13):
+            tet = reference_spacetime_tetrahedron(kappa)
+            with self.assertRaises(ValueError):
+                unitary_null_coherent_intertwiner(tet)
+            with self.assertRaises(ValueError):
+                cw_coherent_intertwiner(tet, (1,) * 4, invariant_space=closure_invariant_space(0.0, (1,) * 4))
+
+    def test_su2_small_norm_and_grid_resolution(self) -> None:
+        tet = regular_spacelike_tetrahedron(1.0)
+        with self.assertRaises(ValueError):
+            unitary_spacelike_coherent_intertwiner(tet, (2.0,) * 4, n_phi=4, n_theta=4)
+        report = unitary_spacelike_coherent_intertwiner(tet, (2.0,) * 4, n_phi=16, n_theta=16)
+        self.assertTrue(report.quadrature_converged)
+        angle = 1e-4
+        tiny = unitary_spacelike_coherent_intertwiner(
+            [(1., 0., 0.), (1., 0., 0.), (math.cos(angle), math.sin(angle), 0.),
+             (math.cos(angle), math.sin(angle), 0.)], (0.5,) * 4, kappa=1.0,
+        )
+        self.assertEqual(tiny.norm_status, "computed")
+        self.assertAlmostEqual(tiny.norm_squared / (math.sin(angle / 2) ** 4 / 3), 1.0, places=10)
+        self.assertLess(tiny.closure_identity_residual, 1e-12)
+
+    def test_su11_selection_rules_and_convergence(self) -> None:
+        tet = equal_area_timelike_disphenoid()
+        forbidden = unitary_timelike_coherent_intertwiner(tet, (2., 2., 2., 2.5))
+        self.assertEqual(forbidden.norm_status, "exact-zero")
+        self.assertEqual(forbidden.norm_squared, 0.)
+        self.assertIs(forbidden.evidence, EvidenceTier.EXACT)
+        with self.assertRaises(ValueError):
+            unitary_timelike_coherent_intertwiner(tet, (2., 2., 2., 2.3))
+        one_three = unitary_timelike_coherent_intertwiner([(1., .1, 0.)] * 3 + [(-1., 0., .1)], (2.,) * 4, kappa=-1.)
+        self.assertEqual(one_three.norm_status, "exact-zero")
+        good = unitary_timelike_coherent_intertwiner(tet, (2.,) * 4)
+        self.assertTrue(good.quadrature_converged)
+        scaled = unitary_timelike_coherent_intertwiner([f.intrinsic_flux * 1e-8 for f in tet.faces], (2.,) * 4, kappa=-1.)
+        self.assertAlmostEqual(scaled.norm_squared / good.norm_squared, 1.0, places=11)
+        for kwargs in ({"eta_max": .1}, {"n_phi": 8, "n_eta": 8}):
+            poor = unitary_timelike_coherent_intertwiner(tet, (2.,) * 4, **kwargs)
+            self.assertIs(poor.evidence, EvidenceTier.OPEN)
+            self.assertFalse(poor.quadrature_converged)
+
+    def test_null_singular_linkage_and_scale(self) -> None:
+        singular = SpacetimeTetrahedron.from_intrinsic_coordinates(equal_area_timelike_disphenoid().intrinsic_coordinates, kappa=0.)
+        for grid in (32, 128):
+            with self.assertRaisesRegex(NotImplementedError, "regulated"):
+                unitary_null_coherent_intertwiner(singular, n_grid=grid)
+        bundle = coherent_intertwiner_for_tetrahedron(singular, spins=(1,) * 4)
+        self.assertIsNone(bundle.unitary_intertwiner)
+        self.assertIn("regulated", bundle.unitary_limitation or "")
+        with self.assertRaisesRegex(NotImplementedError, "regulated"):
+            unitary_null_coherent_intertwiner([(0., 1., 0.), (0., 1., 0.), (0., -2., 0.), (1., 0., 0.)])
+        empty = unitary_null_coherent_intertwiner([(0., 1., 0.), (0., 1., 0.), (0., -3., 0.), (1., 0., 0.)])
+        self.assertEqual(empty.norm_status, "exact-zero")
+        tet = reference_spacetime_tetrahedron(0.)
+        base = unitary_null_coherent_intertwiner(tet, gauge_fix_null_boost=True)
+        rotated = tet.apply_stabilizer_rotor("01", .35)
+        small = unitary_null_coherent_intertwiner([f.intrinsic_flux * 1e-14 for f in rotated.faces], gauge_fix_null_boost=True)
+        self.assertAlmostEqual(small.norm_squared * 1e-28 / base.norm_squared, 1.0, places=10)
+        self.assertTrue(small.quadrature_converged)
+
+    def test_noninteger_labels_are_not_truncated(self) -> None:
+        tet = regular_spacelike_tetrahedron(1.)
+        with self.assertRaises(ValueError):
+            coherent_intertwiner_for_tetrahedron(tet, spins=(1, 1, 1, 1.5))  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            area_matched_spins(tet, 2., minimum_spin=1.5)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            unitary_null_coherent_intertwiner(reference_spacetime_tetrahedron(0.), longitudinal_weights=(0, 0, 0, np.bool_(True)))  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            scan_coherent_contraction(tet.intrinsic_coordinates, (1, 1, 1, 1.5))  # type: ignore[arg-type]
+        with self.assertRaisesRegex(ValueError, "nonzero, resolved"):
+            scan_coherent_contraction(tet.intrinsic_coordinates, (2, 0, 0, 0))
+
+
 class TestValidationAndPublicExports(unittest.TestCase):
     def test_validation_guards(self) -> None:
         reg = regular_spacelike_tetrahedron(1.0)
