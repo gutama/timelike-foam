@@ -42,6 +42,7 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
+from itertools import pairwise
 from types import MappingProxyType
 
 import numpy as np
@@ -384,7 +385,7 @@ class CWElement:
         for word, coeff in cleaned.items():
             if any(not isinstance(i, (int, np.integer)) or not 0 <= i < self.algebra.data.dimension for i in word):
                 raise ValueError("PBW word contains an invalid generator index")
-            if any(a > b or (a == b and self.algebra.data.parities[a]) for a, b in zip(word, word[1:])):
+            if any(a > b or (a == b and self.algebra.data.parities[a]) for a, b in pairwise(word)):
                 raise ValueError("PBW words must be ordered with no repeated odd generator")
             if not cmath.isfinite(coeff):
                 raise ValueError("PBW coefficients must be finite")
@@ -661,7 +662,7 @@ class CliffordWeylAlgebra:
         parities = tuple(self.data.parities[index] for index in word)
         order = sorted(range(degree), key=word.__getitem__)
         ordered = tuple(word[i] for i in order)
-        if any(a == b and self.data.parities[a] for a, b in zip(ordered, ordered[1:])):
+        if any(a == b and self.data.parities[a] for a, b in pairwise(ordered)):
             return self.zero()
         if ordered != word:
             return _koszul_sign(order, parities) * self.quantize_word(ordered)

@@ -11,7 +11,11 @@ from timelike_foam.curvature import (
 )
 from timelike_foam.intertwiners import TimelikeIntertwinerBasis
 from timelike_foam.lorentz import (
-    bivector_invariants, geometric_product, lorentz_from_sl2c, lorentz_from_versor, random_sl2c,
+    bivector_invariants,
+    geometric_product,
+    lorentz_from_sl2c,
+    lorentz_from_versor,
+    random_sl2c,
 )
 from timelike_foam.reconstruction import LorentzianSimplex
 from timelike_foam.spacetime_tetrahedron import (

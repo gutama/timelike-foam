@@ -141,7 +141,7 @@ class CliffordWeylCoreTests(unittest.TestCase):
 
     def test_small_residuals_and_cached_algebra_integrity(self):
         alg = CliffordWeylAlgebra(OrthosymplecticData.canonical(boson_modes=1))
-        q, p = alg.generators
+        q, _p = alg.generators
         eps = 1e-14
         # The old cancellation threshold deleted this representable remainder.
         residual = (q + eps * q) - q
