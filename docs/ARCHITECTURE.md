@@ -21,7 +21,8 @@ SimplicialTwoVertexComplex
 - `clifford_weyl.py`: exact PBW Clifford-Weyl algebra `CW(E,B)`, `osp(E,B)`
   quadratics, graded Gaussian positivity, three-geometries `Cl_kappa` rotors and
   Wick rotation, Bargmann null Witt pairs, Krein symmetry, `PhaseSpaceKappa`,
-  and finite Fock-space graded reflections.
+  and finite Fock-space graded reflections. It imports only `conventions` at
+  load time; its two `(+---)` Dirac bridge methods import `curvature` lazily.
 - `spacetime_tetrahedron.py`: unified spacetime tetrahedron across all three
   geometries (spacelike `kappa>0`, null `kappa=0` with Bargmann partner,
   timelike `kappa<0`), signed-length reconstruction in all three inertias,

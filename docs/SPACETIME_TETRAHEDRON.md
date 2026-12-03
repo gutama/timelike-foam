@@ -54,7 +54,10 @@ boundary faces with simple `Cl(1,3)` area bivectors
   all six edge squares and face invariants. Analytic continuation `t -> i t`
   sends `kappa -> -kappa` (exchanging spacelike and timelike tetrahedra while
   fixing `kappa = 0`), and `kappa = +/- 1/c^2 -> 0` contracts to the null
-  tetrahedron at rate `O(c^{-2})`.
+  tetrahedron at rate `O(c^{-2})`. `wick_partner` checks the tetrahedron
+  itself: the partner's edge squares and face invariants must equal the
+  `kappa` forms continued to `c_0 -> i c_0` (`wick_continuation_residuals`).
+  A tetrahedron fails this against itself unless `kappa = 0`.
 
 ## Signed-length reconstruction and simplex-facet extraction
 
@@ -115,8 +118,13 @@ On a spacetime tetrahedron of geometry `kappa`:
   obey `g_kappa` identically across all three geometries.
 - `BargmannNullSystem.lorentzian_plus_minus()` identifies the Krein symmetry
   `J = gamma_0` and CAR null fermion `f = (gamma_0 + gamma_3)/2` in
-  `timelike-foam`'s `(+---)` Dirac matrices, proving that
-  `f^dagger f = J f = lim_{N -> n_+/sqrt(2)} dirac_fiber_metric(N)`.
+  `timelike-foam`'s `(+---)` Dirac matrices. `f^dagger f = J f` is the
+  linear map `H(N) = gamma_0 N-slash` evaluated at the null endpoint
+  `N = n_+/sqrt(2)`, where it is a rank-2 projector rather than a positive
+  metric. `dirac_fiber_metric(N)` rejects that endpoint and approaches it
+  linearly: at `N = n_+/sqrt(2) + eps e_0` the distance is exactly `2 eps`.
+  The bridge methods import `curvature` lazily, so `clifford_weyl.py` loads
+  as pure algebra.
 - `tetrahedron_gaussian_state` builds a graded Gaussian functional from a
   realified focusing operator `F` and four-vertex Majoranas, and checks it
   against Theorem 3.5 of `ai.viXra:2611.0071`. It is a positive state if and

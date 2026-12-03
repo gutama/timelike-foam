@@ -23,6 +23,7 @@ from timelike_foam.spacetime_tetrahedron import (
     tetrahedron_bipartite_reflection,
     tetrahedron_gaussian_state,
     tetrahedron_matter_probe,
+    wick_continuation_residuals,
 )
 from timelike_foam.stack import reference_two_vertex_geometry
 
@@ -199,6 +200,20 @@ class SpacetimeTetrahedronGeometryTests(unittest.TestCase):
         self.assertIs(null_partner.causal_type, TetrahedronCausalType.NULL)
         self.assertTrue(null_report.fixed_point_at_zero)
         self.assertLess(null_report.plane_wick_residual, 1e-13)
+
+        # The report checks the tetrahedron itself: the partner's edge squares and
+        # face invariants are the kappa forms continued to c_0 -> i c_0.
+        for kappa in (1.0, 0.3, 0.0, -1.0):
+            tet = reference_spacetime_tetrahedron(kappa)
+            _, wick = tet.wick_partner()
+            self.assertLess(wick.edge_wick_residual, 1e-13)
+            self.assertLess(wick.face_wick_residual, 1e-13)
+            # Negative control: a tetrahedron is not its own Wick partner unless kappa = 0.
+            edge_self, face_self = wick_continuation_residuals(tet, tet)
+            if kappa == 0.0:
+                self.assertLess(max(edge_self, face_self), 1e-13)
+            else:
+                self.assertGreater(min(edge_self, face_self), 0.1)
 
         for sign in (-1, 1):
             scan = scan_tetrahedron_contraction(sign=sign)

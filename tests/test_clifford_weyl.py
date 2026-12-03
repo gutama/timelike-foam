@@ -1,9 +1,12 @@
+import ast
 import unittest
 from itertools import combinations_with_replacement
+from pathlib import Path
 
 import numpy as np
 from scipy.linalg import expm
 
+from timelike_foam import clifford_weyl
 from timelike_foam.clifford_weyl import (
     BargmannNullSystem,
     CliffordWeylAlgebra,
@@ -22,10 +25,19 @@ from timelike_foam.clifford_weyl import (
     wick_rotation_residual,
 )
 from timelike_foam.conventions import EvidenceTier
-from timelike_foam.curvature import spin_plane_generator
+from timelike_foam.curvature import dirac_fiber_metric, spin_plane_generator
 
 
 class CliffordWeylCoreTests(unittest.TestCase):
+    def test_algebra_module_does_not_import_the_physics_layer(self):
+        tree = ast.parse(Path(clifford_weyl.__file__).read_text())
+        relative = {
+            node.module
+            for node in tree.body
+            if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module
+        }
+        self.assertEqual(relative, {"conventions"})
+
     def test_graded_pbw_and_bergman_diamond_associativity(self):
         # Mixed bosonic + fermionic algebra, plus a degenerate (kappa=0) odd generator
         data = OrthosymplecticData.from_blocks(
@@ -254,7 +266,16 @@ class ThreeGeometriesTests(unittest.TestCase):
         lorentz_null = BargmannNullSystem.lorentzian_plus_minus()
         for name, residual in lorentz_null.car_residuals().items():
             self.assertLess(residual, 1e-14, msg=f"(+---) CAR check {name} failed")
-        self.assertLess(lorentz_null.null_fiber_metric_limit_residual(), 1e-13)
+        # H(N) is linear in N: the distance to f^dagger f is exactly 2 eps, a genuine limit.
+        for eps in (1e-1, 1e-4, 1e-7):
+            self.assertAlmostEqual(lorentz_null.null_fiber_metric_limit_residual(eps) / (2.0 * eps), 1.0, places=8)
+        self.assertLess(lorentz_null.null_fiber_metric_endpoint_residual(), 1e-15)
+        with self.assertRaises(ValueError):
+            lorentz_null.null_fiber_metric_limit_residual(0.0)
+        with self.assertRaises(ValueError):
+            dirac_fiber_metric((0.5, 0.0, 0.0, 0.5))  # the endpoint is not a positive metric
+        projector_eigs = np.sort(np.linalg.eigvalsh(lorentz_null.null_density_operator))
+        self.assertLess(np.abs(projector_eigs - np.array([0.0, 0.0, 1.0, 1.0])).max(), 1e-15)
         # Krein symmetry J = gamma_0 preserves every Lorentz spin generator: S^dagger J S = J
         boost = expm(0.7 * spin_plane_generator((1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)))
         self.assertLess(
@@ -275,6 +296,18 @@ class ThreeGeometriesTests(unittest.TestCase):
                 1e-14,
             )
             self.assertLess(ps.heisenberg_flow_residual(0.55), 1e-13)
+
+        # Width convention: psi ~ exp(-q^2 / (2 sigma^2)); check <H_kappa> by quadrature.
+        grid = np.linspace(-40.0, 40.0, 400_001)
+        step = grid[1] - grid[0]
+        for kappa, sigma in ((1.3, 0.7), (-1.3, 2.0), (0.0, 1.1)):
+            psi = np.exp(-(grid**2) / (2.0 * sigma**2))
+            psi /= np.sqrt(np.sum(psi**2) * step)
+            kinetic = 0.5 * np.sum(np.gradient(psi, step) ** 2) * step
+            potential = 0.5 * kappa * np.sum(grid**2 * psi**2) * step
+            self.assertAlmostEqual(
+                PhaseSpaceKappa.create(kappa).gaussian_energy_expectation(sigma), kinetic + potential, places=6
+            )
 
         # Jensen witness at kappa = -1, s = 0.5, sigma = 10 exceeds 1e5 (check G3.4)
         hyp = PhaseSpaceKappa.create(-1.0)

@@ -84,6 +84,7 @@ from .clifford_weyl import (
     graded_reflection_gram,
     jordan_wigner_fermions,
     kappa_plane_matrix,
+    wick_rotation_residual,
 )
 from .conventions import CHSeries, EvidenceTier, FaceCausalType
 from .curvature import (
@@ -373,15 +374,60 @@ class TetrahedronFace:
 
 @dataclass(frozen=True)
 class WickDualityReport:
-    """Comparison of a ``kappa``-tetrahedron with its Wick-rotated ``(-kappa)`` partner."""
+    """Comparison of a ``kappa``-tetrahedron with its Wick-rotated ``(-kappa)`` partner.
+
+    ``edge_wick_residual`` and ``face_wick_residual`` depend on the tetrahedron:
+    they compare the partner's six edge squares and four face invariants
+    ``-B_f^2`` with the original ``kappa`` forms continued to ``c_0 -> i c_0``.
+    ``plane_wick_residual`` is the tetrahedron-independent plane identity
+    ``D^{-1} M_kappa(theta) D = M_{-kappa}(i theta)`` at ``theta = 0.7``.
+    """
 
     kappa: float
     partner_kappa: float
     original_causal_type: TetrahedronCausalType
     partner_causal_type: TetrahedronCausalType
     plane_wick_residual: float
+    edge_wick_residual: float
+    face_wick_residual: float
     fixed_point_at_zero: bool
     evidence: EvidenceTier = EvidenceTier.EXACT
+
+
+def wick_continuation_residuals(
+    original: SpacetimeTetrahedron,
+    partner: SpacetimeTetrahedron,
+) -> tuple[float, float]:
+    """Edge and face residuals of ``partner`` against ``original`` continued by ``c_0 -> i c_0``.
+
+    The ``kappa`` edge form ``-kappa dc_0^2 - dc_1^2 - dc_2^2`` and face form
+    ``F_0^2 + kappa (F_1^2 + F_2^2)`` evaluated on Wick-continued coordinates
+    must equal the partner's ``(-kappa)`` edge squares and ``-B_f^2``. Both
+    residuals vanish only for a genuine Wick partner.
+    """
+
+    continued = original.intrinsic_coordinates.astype(complex)
+    continued[:, 0] *= 1j
+    metric = original.frame.intrinsic_metric
+    index = {label: position for position, label in enumerate(original.labels)}
+    edge_residual = max(
+        abs(
+            (continued[index[b]] - continued[index[a]])
+            @ metric
+            @ (continued[index[b]] - continued[index[a]])
+            - value
+        )
+        for (a, b), value in partner.edge_squares.items()
+    )
+    face_residual = 0.0
+    for face, partner_face in zip(original.faces, partner.faces, strict=True):
+        i0, i1, i2 = (index[label] for label in face.vertices)
+        flux = 0.5 * face.orientation_sign * np.cross(
+            continued[i1] - continued[i0], continued[i2] - continued[i0]
+        )
+        law = flux[0] ** 2 + original.kappa * (flux[1] ** 2 + flux[2] ** 2)
+        face_residual = max(face_residual, abs(law + partner_face.bivector_square))
+    return float(edge_residual), float(face_residual)
 
 
 def _matrix_inertia(matrix: np.ndarray, tolerance: float) -> tuple[int, int, int]:
@@ -816,17 +862,15 @@ class SpacetimeTetrahedron:
             kappa=-self.kappa,
             labels=self.labels,
         )
-        d_mat = np.diag([1j, 1.0])
-        d_inv = np.diag([-1j, 1.0])
-        theta = 0.7
-        lhs = d_inv @ kappa_plane_matrix(self.kappa, theta).astype(complex) @ d_mat
-        rhs = kappa_plane_matrix(-self.kappa, 1j * theta).astype(complex)
+        edge_residual, face_residual = wick_continuation_residuals(self, partner)
         report = WickDualityReport(
             kappa=self.kappa,
             partner_kappa=partner.kappa,
             original_causal_type=self.causal_type,
             partner_causal_type=partner.causal_type,
-            plane_wick_residual=float(np.linalg.norm(lhs - rhs)),
+            plane_wick_residual=wick_rotation_residual(self.kappa, 0.7),
+            edge_wick_residual=edge_residual,
+            face_wick_residual=face_residual,
             fixed_point_at_zero=bool(self.causal_type is TetrahedronCausalType.NULL),
         )
         return partner, report

@@ -34,7 +34,11 @@ scan = scan_tetrahedron_contraction(sign=-1)
 rp_pi = tetrahedron_bipartite_reflection(t_cross_02=1.0, t_cross_13=-1.0)
 rp_0 = tetrahedron_bipartite_reflection(t_cross_02=1.0, t_cross_13=1.0)
 
-print(f"Bargmann (+---) null fiber-metric limit residual: {bargmann.null_fiber_metric_limit_residual():.2e}")
+print(
+    "Bargmann (+---) null fiber metric: endpoint residual "
+    f"{bargmann.null_fiber_metric_endpoint_residual():.2e}, distance at eps=1e-3 "
+    f"{bargmann.null_fiber_metric_limit_residual(1e-3):.2e} (= 2 eps)"
+)
 print(f"Lorentzian -> null contraction slopes: rotor={scan.fitted_rotor_slope:.3f}, bivector={scan.fitted_bivector_slope:.3f}")
 print(f"Tetrahedral 4-cycle RP: pi-flux={rp_pi.reflection_positive} (min={rp_pi.minimum_eigenvalue:+.3f}), "
       f"0-flux={rp_0.reflection_positive} (min={rp_0.minimum_eigenvalue:+.3f})")

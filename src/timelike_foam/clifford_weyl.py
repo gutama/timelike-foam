@@ -47,7 +47,10 @@ import numpy as np
 from scipy.linalg import expm
 
 from .conventions import EvidenceTier
-from .curvature import dirac_fiber_metric, lorentzian_gamma_matrices
+
+# This module is pure algebra: it imports nothing from the physics modules at
+# load time. Only the two ``(+---)`` Dirac bridge methods of
+# ``BargmannNullSystem`` import ``curvature``, lazily, where they are used.
 
 Word = tuple[int, ...]
 # Coefficients are never pruned against an absolute threshold, so the algebra is
@@ -953,6 +956,8 @@ class BargmannNullSystem:
     def lorentzian_plus_minus(cls) -> BargmannNullSystem:
         """``timelike-foam``'s ``(+---)`` Dirac realization of the null Witt pair."""
 
+        from .curvature import lorentzian_gamma_matrices
+
         g0, g1, g2, g3 = lorentzian_gamma_matrices()
         n_plus = (g0 + g3) / np.sqrt(2.0)
         n_minus = (g0 - g3) / np.sqrt(2.0)
@@ -1004,16 +1009,34 @@ class BargmannNullSystem:
         return p_slash + float(energy) * self.n_plus - float(mass) * self.n_minus
 
     def null_fiber_metric_limit_residual(self, eps: float = 1e-7) -> float:
-        """Verify ``lim_{N -> n_+/sqrt(2)} dirac_fiber_metric(N) = f^dagger f`` in ``(+---)``."""
+        """``||dirac_fiber_metric(N_eps) - f^dagger f||_F`` for ``N_eps = n_+/sqrt(2) + eps e_0``.
+
+        ``N_eps`` is future timelike for ``eps > 0``. ``H(N) = gamma_0 N-slash``
+        is linear in ``N``, so the distance is exactly ``eps ||I_4||_F = 2 eps``:
+        the null limit is approached linearly. ``dirac_fiber_metric`` itself
+        rejects the endpoint, where ``f^dagger f`` is a rank-2 projector rather
+        than a positive metric; ``null_fiber_metric_endpoint_residual`` checks
+        the endpoint identity directly.
+        """
 
         if self.convention != "timelike-foam-(+---)":
             raise ValueError("dirac_fiber_metric bridge is defined in timelike-foam-(+---)")
-        # Future-timelike observer approaching (1/2, 0, 0, 1/2) = n_+ / sqrt(2)
+        if eps <= 0.0:
+            raise ValueError("eps must be positive so that the observer is timelike")
+        from .curvature import dirac_fiber_metric
+
         observer = (0.5 + eps, 0.0, 0.0, 0.5)
-        metric_eps = dirac_fiber_metric(observer)
-        # Linear correction in eps is eps * I
-        limit_estimate = metric_eps - eps * np.eye(4, dtype=complex)
-        return float(np.linalg.norm(limit_estimate - self.null_density_operator))
+        return float(np.linalg.norm(dirac_fiber_metric(observer) - self.null_density_operator))
+
+    def null_fiber_metric_endpoint_residual(self) -> float:
+        """``||gamma_0 (n_+/sqrt(2))-slash - f^dagger f||_F``: the linear map evaluated at the null endpoint."""
+
+        if self.convention != "timelike-foam-(+---)":
+            raise ValueError("dirac_fiber_metric bridge is defined in timelike-foam-(+---)")
+        from .curvature import clifford_slash, lorentzian_gamma_matrices
+
+        endpoint = lorentzian_gamma_matrices()[0] @ clifford_slash((0.5, 0.0, 0.0, 0.5))
+        return float(np.linalg.norm(endpoint - self.null_density_operator))
 
 
 # ---------------------------------------------------------------------------
@@ -1078,14 +1101,25 @@ class PhaseSpaceKappa:
         return float(max(np.linalg.norm(flow_x - m_t), np.linalg.norm(flow_b - m_t)))
 
     def gaussian_energy_expectation(self, width: float) -> float:
-        """``<psi_sigma, H_kappa psi_sigma> = (1 / (4 sigma^2)) + kappa sigma^2 / 4``."""
+        """``<psi_sigma, H_kappa psi_sigma> = 1/(4 sigma^2) + kappa sigma^2 / 4``.
+
+        ``psi_sigma(q) ~ exp(-q^2 / (2 sigma^2))``, normalized, with ``hbar = 1``.
+        Then ``<q^2> = sigma^2 / 2`` and ``<p^2> = 1 / (2 sigma^2)``. Note that
+        ``sigma`` is not the standard deviation of ``|psi|^2``, which is
+        ``sigma / sqrt(2)``.
+        """
 
         if width <= 0.0:
             raise ValueError("Gaussian width sigma must be positive")
         return float(0.25 * (width ** -2 + self.kappa * width * width))
 
     def jensen_semigroup_lower_bound(self, euclidean_time: float, width: float) -> float:
-        """Lower bound ``exp(-s <psi_sigma, H_kappa psi_sigma>)`` witnessing unboundedness for ``kappa < 0``."""
+        """Jensen bound ``<psi_sigma, exp(-s H_kappa) psi_sigma> >= exp(-s <H_kappa>)``.
+
+        Uses the width convention of ``gaussian_energy_expectation``. For
+        ``kappa < 0`` the bound grows without limit as ``sigma`` grows, which
+        witnesses that ``exp(-s H_kappa)`` is unbounded.
+        """
 
         if euclidean_time < 0.0:
             raise ValueError("Euclidean time s must be nonnegative")

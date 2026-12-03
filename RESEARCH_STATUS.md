@@ -26,7 +26,7 @@
   `det(I-U_spin)=16 sin(deficit/4)^4` in the stated Dirac convention.
 - `CW(E,B)` graded PBW multiplication, `osp(E,B)` quadratics, Theorem 3.5
   Gaussian positivity, `Cl_kappa` three-geometry rotors/Wick duality, Bargmann
-  Witt pairs (including `lim_{N->n_+/sqrt(2)} H(N) = f^dagger f = J f`), and the
+  Witt pairs (including `H(n_+/sqrt(2)) = f^dagger f = J f`, approached linearly by `dirac_fiber_metric`), and the
   unified spacetime tetrahedron across spacelike (`kappa>0`), null (`kappa=0`),
   and timelike (`kappa<0`) geometries (closure, `-B_f^2 = Q_kappa`, all-three
   signed-length reconstruction, `O(c^-2)` contraction, `g_kappa` and 4-face CW
