@@ -134,11 +134,14 @@ On a spacetime tetrahedron of geometry `kappa`:
   criterion, not independent evidence about focusing.
 - `tetrahedron_bipartite_reflection` realizes the particle-hole reflection
   across the tetrahedral bipartition `{0, 1} <-> {2, 3}` on the 4-cycle
-  `0-1-3-2-0`, confirming Lieb's `pi`-flux rule (`ai.viXra:2611.0071`,
-  Proposition 5.6). This is a square plaquette inside the tetrahedral
-  1-skeleton. The other two edges, `(0, 3)` and `(1, 2)`, also cross the
-  reflection plane but are not reflection pairs, so they are omitted;
-  hopping on all six edges is not covered.
+  `0-1-3-2-0`, confirming twisted reflection positivity on full `A_+` for
+  `t_cross_02 >= 0`, `t_cross_13 <= 0` (`ai.viXra:2611.0071`,
+  Proposition 5.5(iii)), even-subalgebra `A_+^{0}` positivity (`even_only=True`)
+  under both `pi`-flux sign patterns (Corollary 5.3), and failure already on
+  `A_+^{0}` at zero flux `t_cross_02 * t_cross_13 > 0` (Proposition 5.6). This
+  is a square plaquette inside the tetrahedral 1-skeleton. The other two edges,
+  `(0, 3)` and `(1, 2)`, also cross the reflection plane but are not reflection
+  pairs, so they are omitted; hopping on all six edges is not covered.
 
 ## Evidence boundary
 

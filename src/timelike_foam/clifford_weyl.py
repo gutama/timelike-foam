@@ -120,7 +120,7 @@ def kappa_plane_matrix(kappa: float, parameter: complex) -> np.ndarray:
     c = generalized_cos(kappa, parameter)
     s = generalized_sin(kappa, parameter)
     matrix = np.array([[c, -kappa * s], [s, c]], dtype=complex)
-    if isinstance(parameter, (int, float)) and abs(matrix.imag).max() < 1e-14:
+    if isinstance(parameter, (int, float, np.integer, np.floating)) and abs(matrix.imag).max() < 1e-14:
         return matrix.real.astype(float)
     return matrix
 
@@ -248,9 +248,15 @@ class OrthosymplecticData:
         else:
             star = np.eye(dim, dtype=complex)
             if boson_star is not None:
-                star[:n_bos, :n_bos] = np.asarray(boson_star, dtype=complex)
+                b_star = np.asarray(boson_star, dtype=complex)
+                if b_star.shape != (n_bos, n_bos):
+                    raise ValueError("boson_star has incompatible shape")
+                star[:n_bos, :n_bos] = b_star
             if fermion_star is not None:
-                star[n_bos:, n_bos:] = np.asarray(fermion_star, dtype=complex)
+                f_star = np.asarray(fermion_star, dtype=complex)
+                if f_star.shape != (n_fer, n_fer):
+                    raise ValueError("fermion_star has incompatible shape")
+                star[n_bos:, n_bos:] = f_star
         return cls(
             names=(*boson_names, *fermion_names),
             parities=(0,) * n_bos + (1,) * n_fer,
@@ -262,6 +268,8 @@ class OrthosymplecticData:
     def canonical(cls, boson_modes: int = 0, majorana_modes: int = 0) -> OrthosymplecticData:
         """Canonical self-adjoint ``(q_j, p_j)`` bosons and Majorana ``c_a`` fermions."""
 
+        if boson_modes < 0 or majorana_modes < 0:
+            raise ValueError("mode counts must be nonnegative")
         boson_names: list[str] = []
         sigma = np.zeros((2 * boson_modes, 2 * boson_modes), dtype=float)
         for mode in range(boson_modes):
@@ -281,6 +289,8 @@ class OrthosymplecticData:
     def witt(cls, boson_modes: int = 0, fermion_modes: int = 0) -> OrthosymplecticData:
         """Witt basis ``(b_j, b_j^+)`` and ``(f_k, f_k^+)`` with canonical pairing."""
 
+        if boson_modes < 0 or fermion_modes < 0:
+            raise ValueError("mode counts must be nonnegative")
         names: list[str] = []
         parities: list[int] = []
         dim = 2 * (boson_modes + fermion_modes)
@@ -417,46 +427,60 @@ class CWElement:
     def __neg__(self) -> CWElement:
         return CWElement(self.algebra, {word: -coeff for word, coeff in self.terms.items()})
 
-    def __add__(self, other: CWElement | complex) -> CWElement:
+    def __add__(self, other: CWElement | complex | np.number) -> CWElement:
         if isinstance(other, (int, float, complex, np.number)):
-            other = self.algebra.scalar(other)
-        if other.algebra is not self.algebra:
+            other_elem = self.algebra.scalar(complex(other))
+        elif isinstance(other, CWElement):
+            other_elem = other
+        else:
+            return NotImplemented
+        if other_elem.algebra is not self.algebra:
             raise ValueError("cannot add elements from distinct Clifford-Weyl algebras")
         combined = _Accumulator()
-        for terms in (self.terms, other.terms):
+        for terms in (self.terms, other_elem.terms):
             for word, coeff in terms.items():
                 combined.add(word, coeff)
         return CWElement(self.algebra, combined.terms())
 
-    def __radd__(self, other: complex) -> CWElement:
+    def __radd__(self, other: complex | np.number) -> CWElement:
         return self.__add__(other)
 
-    def __sub__(self, other: CWElement | complex) -> CWElement:
+    def __sub__(self, other: CWElement | complex | np.number) -> CWElement:
         if isinstance(other, (int, float, complex, np.number)):
-            other = self.algebra.scalar(other)
-        return self.__add__(-other)
+            other_elem = self.algebra.scalar(complex(other))
+        elif isinstance(other, CWElement):
+            other_elem = other
+        else:
+            return NotImplemented
+        return self.__add__(-other_elem)
 
-    def __rsub__(self, other: complex) -> CWElement:
-        return self.algebra.scalar(other).__sub__(self)
+    def __rsub__(self, other: complex | np.number) -> CWElement:
+        if isinstance(other, (int, float, complex, np.number)):
+            return self.algebra.scalar(complex(other)).__sub__(self)
+        return NotImplemented
 
-    def __mul__(self, other: CWElement | complex) -> CWElement:
+    def __mul__(self, other: CWElement | complex | np.number) -> CWElement:
         if isinstance(other, (int, float, complex, np.number)):
             scale = complex(other)
             if scale == 0:
                 return self.algebra.zero()
             return CWElement(self.algebra, {word: scale * coeff for word, coeff in self.terms.items()})
+        if not isinstance(other, CWElement):
+            return NotImplemented
         if other.algebra is not self.algebra:
             raise ValueError("cannot multiply elements from distinct Clifford-Weyl algebras")
         return self.algebra.multiply(self, other)
 
-    def __rmul__(self, other: complex) -> CWElement:
+    def __rmul__(self, other: complex | np.number) -> CWElement:
+        if not isinstance(other, (int, float, complex, np.number)):
+            return NotImplemented
         scale = complex(other)
         if scale == 0:
             return self.algebra.zero()
         return CWElement(self.algebra, {word: scale * coeff for word, coeff in self.terms.items()})
 
     def __pow__(self, exponent: int) -> CWElement:
-        if not isinstance(exponent, int) or exponent < 0:
+        if not isinstance(exponent, int) or isinstance(exponent, bool) or exponent < 0:
             raise ValueError("only nonnegative integer powers are supported")
         result = self.algebra.one()
         base = self
@@ -1211,8 +1235,18 @@ def majorana_reflection_map(
     *,
     swap_unitary: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Canonical antilinear reflection ``Theta(X) = U conj(X) U^dagger`` swapping halves."""
+    """Antilinear half-swap reflection ``Theta(X) = U conj(X) U^dagger`` in Jordan-Wigner basis.
 
+    Satisfies Definition 4.1 of ai.viXra:2611.0071 on ``2 * half_modes``
+    fermionic modes. Because ``f_j`` is real in ``jordan_wigner_fermions``,
+    this map acts as ``Theta(f_j) = f_{theta(j)}``,
+    ``Theta(a_j) = +a_{theta(j)}`` for ``a_j = f_j + f_j^dagger``, and
+    ``Theta(b_j) = -b_{theta(j)}`` for the purely imaginary Majorana
+    ``b_j = -i (f_j - f_j^dagger)``.
+    """
+
+    if half_modes < 1:
+        raise ValueError("half_modes must be at least 1")
     n_modes = 2 * half_modes
     if swap_unitary is None:
         swap_unitary = _bit_swap_unitary(half_modes)

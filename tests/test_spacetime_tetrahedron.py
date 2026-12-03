@@ -370,15 +370,135 @@ class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
         self.assertFalse(report_fer.is_positive_state)
 
     def test_tetrahedron_bipartite_reflection_and_liebs_pi_flux_rule(self):
-        # Tetrahedral 4-cycle 0-1-3-2-0 has length 4 = 0 mod 4 => pi flux is reflection positive
-        pi_flux = tetrahedron_bipartite_reflection(t_cross_02=1.0, t_cross_13=-1.0, density_coupling=0.25)
-        self.assertTrue(pi_flux.reflection_positive)
-        self.assertGreater(pi_flux.minimum_eigenvalue, 0.0)
+        # Tetrahedral 4-cycle 0-1-3-2-0 has length 4 = 0 mod 4:
+        # 1) Canonical pi-flux sign (+, -) satisfies full A_+ (Prop 5.5(iii)) and even A_+^{0}
+        pi_pos_neg_full = tetrahedron_bipartite_reflection(
+            t_cross_02=1.0, t_cross_13=-1.0, density_coupling=0.25
+        )
+        pi_pos_neg_even = tetrahedron_bipartite_reflection(
+            t_cross_02=1.0, t_cross_13=-1.0, density_coupling=0.25, even_only=True
+        )
+        self.assertEqual(pi_pos_neg_full.gram_matrix.shape, (16, 16))
+        self.assertEqual(pi_pos_neg_even.gram_matrix.shape, (8, 8))
+        self.assertTrue(pi_pos_neg_full.reflection_positive)
+        self.assertTrue(pi_pos_neg_even.reflection_positive)
+        self.assertGreater(pi_pos_neg_full.minimum_eigenvalue, 0.0)
 
-        # Negative control: zero flux violates graded reflection positivity
-        zero_flux = tetrahedron_bipartite_reflection(t_cross_02=1.0, t_cross_13=1.0, density_coupling=0.25)
-        self.assertFalse(zero_flux.reflection_positive)
-        self.assertLess(zero_flux.minimum_eigenvalue, -1.0)
+        # 2) Flipped pi-flux sign (-, +) reverses the odd sector (Cor 5.3): fails full A_+, passes A_+^{0}
+        pi_neg_pos_full = tetrahedron_bipartite_reflection(
+            t_cross_02=-1.0, t_cross_13=1.0, density_coupling=0.25
+        )
+        pi_neg_pos_even = tetrahedron_bipartite_reflection(
+            t_cross_02=-1.0, t_cross_13=1.0, density_coupling=0.25, even_only=True
+        )
+        self.assertFalse(pi_neg_pos_full.reflection_positive)
+        self.assertLess(pi_neg_pos_full.minimum_eigenvalue, -1.0)
+        self.assertTrue(pi_neg_pos_even.reflection_positive)
+        self.assertAlmostEqual(
+            pi_neg_pos_even.minimum_eigenvalue, pi_pos_neg_even.minimum_eigenvalue, places=12
+        )
+
+        # 3) Zero flux (+, +) fails already on the even subalgebra A_+^{0} (Prop 5.6)
+        zero_flux_full = tetrahedron_bipartite_reflection(
+            t_cross_02=1.0, t_cross_13=1.0, density_coupling=0.25
+        )
+        zero_flux_even = tetrahedron_bipartite_reflection(
+            t_cross_02=1.0, t_cross_13=1.0, density_coupling=0.25, even_only=True
+        )
+        self.assertFalse(zero_flux_full.reflection_positive)
+        self.assertFalse(zero_flux_even.reflection_positive)
+        self.assertLess(zero_flux_even.minimum_eigenvalue, -1.0)
+
+    def test_gaussian_state_input_validation(self):
+        # Negative/zero/non-finite thermal_scale must raise (including double-negative (-F, -scale))
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(-np.eye(2), thermal_scale=-1.0)
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.eye(2), thermal_scale=0.0)
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.eye(2), thermal_scale=float("nan"))
+
+        # Non-Hermitian, singular, and non-square focusing operators must raise
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.array([[1.0, 1.0], [0.0, 1.0]]))
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.diag([1.0, 0.0]))
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.zeros((2, 2)))
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.ones((2, 3)))
+
+    def test_scale_invariance_and_geometry_input_validation(self):
+        # 1e-4-scaled tetrahedra must construct cleanly across all three geometries and constructors
+        scale = 1e-4
+        for kappa, want_type in (
+            (1.0, TetrahedronCausalType.SPACELIKE),
+            (-1.0, TetrahedronCausalType.TIMELIKE),
+            (0.0, TetrahedronCausalType.NULL),
+        ):
+            ref = reference_spacetime_tetrahedron(kappa)
+            tiny = SpacetimeTetrahedron.from_intrinsic_coordinates(
+                scale * ref.intrinsic_coordinates, kappa=kappa
+            )
+            self.assertIs(tiny.causal_type, want_type)
+            self.assertEqual(tiny.edge_gram_inertia, ref.edge_gram_inertia)
+            self.assertEqual(
+                tuple(face.causal_type for face in tiny.faces),
+                tuple(face.causal_type for face in ref.faces),
+            )
+            self.assertLess(tiny.closure_residual, 1e-13 * (scale**2))
+
+            rebuilt = SpacetimeTetrahedron.from_edge_squares(
+                tiny.labels,
+                tiny.edge_squares,
+                null_heights=tiny.intrinsic_coordinates[:, 0] if kappa == 0.0 else None,
+            )
+            self.assertIs(rebuilt.causal_type, want_type)
+            self.assertEqual(rebuilt.edge_gram_inertia, tiny.edge_gram_inertia)
+            for edge, val in tiny.edge_squares.items():
+                self.assertAlmostEqual(rebuilt.edge_squares[edge], val, delta=1e-12 * (scale**2))
+
+        # Scaled simplex facet extraction (including null facet)
+        inv_s2 = 1.0 / np.sqrt(2.0)
+        tiny_simplex = LorentzianSimplex(
+            (0, 1, 2, 3, 4),
+            scale
+            * np.array(
+                [
+                    [0.0, 0.0, 0.0, 0.0],
+                    [inv_s2, 0.0, 0.0, inv_s2],
+                    [0.3 * inv_s2, 1.1, 0.2, 0.3 * inv_s2],
+                    [-0.2 * inv_s2, 0.1, 1.2, -0.2 * inv_s2],
+                    [inv_s2, 0.2, -0.3, -inv_s2],
+                ]
+            ),
+        )
+        tiny_null_facet = SpacetimeTetrahedron.from_simplex_facet(tiny_simplex, (0, 1, 2, 3))
+        self.assertIs(tiny_null_facet.causal_type, TetrahedronCausalType.NULL)
+        self.assertEqual(tiny_null_facet.edge_gram_inertia, (0, 2, 1))
+        self.assertLess(tiny_null_facet.closure_residual, 1e-13 * (scale**2))
+
+        # Frame transform, Barbero-Immirzi gamma, and contraction scan validation
+        frame = TetrahedronFrame.canonical(-1.0)
+        with self.assertRaises(ValueError):
+            frame.transform(2.0 * np.eye(4))
+        with self.assertRaises(ValueError):
+            frame.transform(np.eye(3))
+        with self.assertRaises(ValueError):
+            frame.transform(np.eye(4), translation=(0.0, 0.0, 0.0))
+
+        paired = paired_spacelike_face_timelike_tetrahedron()
+        with self.assertRaises(ValueError):
+            paired.to_shared_timelike_tetrahedron(gamma=0.0, k_override=1.5)
+        with self.assertRaises(ValueError):
+            paired.to_shared_timelike_tetrahedron(gamma=-1.0, k_override=1.5)
+
+        with self.assertRaises(ValueError):
+            scan_tetrahedron_contraction(velocity=0.0)
+        with self.assertRaises(ValueError):
+            scan_tetrahedron_contraction(speeds=(4.0, 4.0))
+        with self.assertRaises(ValueError):
+            scan_tetrahedron_contraction(speeds=(4.0,))
 
 
 if __name__ == "__main__":

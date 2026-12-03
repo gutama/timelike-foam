@@ -337,7 +337,14 @@ class TetrahedronFrame:
         """Apply a 4D Poincare transformation ``(Lambda, b)`` to this frame."""
 
         lam = np.asarray(lorentz_matrix, dtype=float)
+        if lam.shape != (4, 4):
+            raise ValueError("lorentz_matrix must have shape (4, 4)")
+        metric_err = float(np.linalg.norm(lam.T @ MINKOWSKI_METRIC @ lam - MINKOWSKI_METRIC))
+        if metric_err > 1e-8:
+            raise ValueError("lorentz_matrix does not preserve the (+---) Minkowski metric")
         shift = np.asarray(translation, dtype=float)
+        if shift.shape != (4,):
+            raise ValueError("translation must have shape (4,)")
         return TetrahedronFrame(
             kappa=self.kappa,
             tangent_basis=(lam @ self.tangent_basis.T).T,
@@ -505,7 +512,8 @@ class SpacetimeTetrahedron:
             raise ValueError("a tetrahedron requires four distinct vertex labels")
         coord_edges = coords[1:] - coords[0]
         coord_vol = float(np.linalg.det(coord_edges) / 6.0)
-        if abs(coord_vol) <= tolerance * max(1.0, float(np.linalg.norm(coord_edges)) ** 3):
+        edge_scale = float(np.linalg.norm(coord_edges))
+        if edge_scale == 0.0 or abs(coord_vol) <= tolerance * (edge_scale**3):
             raise ValueError("the four intrinsic vertices are affinely degenerate")
 
         active_frame = TetrahedronFrame.canonical(kappa) if frame is None else frame
@@ -550,11 +558,13 @@ class SpacetimeTetrahedron:
             flux_sum += flux
 
             biv_sq, biv_pseudo = bivector_invariants(biv)
-            biv_kind, _, _ = classify_bivector(biv, tolerance=tolerance)
+            biv_scale = max(float(np.dot(biv, biv)), abs(biv_sq))
+            biv_tol = tolerance * biv_scale if biv_scale > 0.0 else tolerance
+            biv_kind, _, _ = classify_bivector(biv, tolerance=biv_tol)
             # In (+---): spacelike triangle has B^2 < 0 (elliptic), timelike has B^2 > 0 (hyperbolic)
-            if biv_sq < -tolerance:
+            if biv_sq < -biv_tol:
                 face_causal: FaceCausalType | None = FaceCausalType.SPACELIKE
-            elif biv_sq > tolerance:
+            elif biv_sq > biv_tol:
                 face_causal = FaceCausalType.TIMELIKE
             else:
                 face_causal = None
@@ -683,7 +693,9 @@ class SpacetimeTetrahedron:
             coords_3d = np.vstack([np.zeros(3), edge_mat])
         elif inertia == (0, 2, 1):
             kappa = 0.0
-            scale = max(1.0, float(np.max(np.abs(eigenvalues))))
+            scale = float(np.max(np.abs(eigenvalues)))
+            if scale == 0.0:
+                scale = 1.0
             neg_indices = [int(idx) for idx in np.flatnonzero(eigenvalues < -tolerance * scale)]
             zero_indices = [int(idx) for idx in range(3) if idx not in neg_indices]
             if len(neg_indices) != 2 or len(zero_indices) != 1:
@@ -708,7 +720,9 @@ class SpacetimeTetrahedron:
             )
 
         tet = cls.from_intrinsic_coordinates(coords_3d, kappa=kappa, labels=labels, tolerance=tolerance)
-        edge_scale = max(1.0, max(abs(v) for v in normalized.values()))
+        edge_scale = max(abs(v) for v in normalized.values())
+        if edge_scale == 0.0:
+            edge_scale = 1.0
         max_err = max(abs(tet.edge_squares[e] - v) for e, v in normalized.items())
         if max_err > 50.0 * tolerance * edge_scale:
             raise RuntimeError(f"tetrahedron reconstruction violated edge lengths (err={max_err:.3e})")
@@ -772,11 +786,14 @@ class SpacetimeTetrahedron:
             )
         elif inertia == (0, 2, 1):
             kappa = 0.0
-            scale = max(1.0, float(np.max(np.abs(eigenvalues))))
+            scale = float(np.max(np.abs(eigenvalues)))
+            if scale == 0.0:
+                scale = 1.0
             neg_indices = [int(idx) for idx in np.flatnonzero(eigenvalues < -tolerance * scale)]
             zero_idx = next(idx for idx in range(3) if idx not in neg_indices)
             null_raw = eigenvectors[:, zero_idx] @ edges
-            if abs(null_raw[0]) < 1e-14:
+            null_norm = float(np.linalg.norm(null_raw))
+            if null_norm == 0.0 or abs(null_raw[0]) < 1e-14 * null_norm:
                 raise ValueError("degenerate zero-time null direction")
             if null_raw[0] < 0.0:
                 null_raw = -null_raw
@@ -902,6 +919,8 @@ class SpacetimeTetrahedron:
 
         if self.causal_type is not TetrahedronCausalType.TIMELIKE:
             raise ValueError("SharedTimelikeTetrahedron requires a timelike (kappa < 0) tetrahedron")
+        if gamma <= 0.0:
+            raise ValueError("the Barbero-Immirzi parameter gamma must be positive")
         normal_norm = sqrt(-_dot(self.frame.normal, self.frame.normal))
         unit_normal = self.frame.normal / normal_norm
         face_labels: list[CHFaceLabel] = []
@@ -1034,15 +1053,19 @@ def scan_tetrahedron_contraction(
 
     if sign not in (-1, 1):
         raise ValueError("sign must be -1 (Lorentzian -> null) or +1 (Euclidean -> null)")
+    if float(velocity) == 0.0:
+        raise ValueError("velocity must be nonzero to fit a rotor contraction slope")
+    speed_values = [float(c_val) for c_val in speeds]
+    if any(c_val <= 0.0 for c_val in speed_values):
+        raise ValueError("speed_of_light must be positive")
+    if len(set(speed_values)) < 2:
+        raise ValueError("at least two distinct positive speeds are required to fit a slope")
     null_tet = reference_spacetime_tetrahedron(0.0)
     null_rotated = null_tet.apply_stabilizer_rotor("01", velocity)
     null_biv_sq = np.array([f.bivector_square for f in null_tet.faces])
 
     points: list[ContractionPoint] = []
-    for c_val in speeds:
-        c_float = float(c_val)
-        if c_float <= 0.0:
-            raise ValueError("speed_of_light must be positive")
+    for c_float in speed_values:
         kappa = float(sign) / (c_float * c_float)
         tet = reference_spacetime_tetrahedron(kappa)
         rotated = tet.apply_stabilizer_rotor("01", velocity)
@@ -1416,16 +1439,29 @@ def tetrahedron_bipartite_reflection(
     t_cross_13: float = -1.0,
     density_coupling: float = 0.25,
     beta: float = 1.0,
+    even_only: bool = False,
 ) -> GradedReflectionReport:
     """Test graded reflection positivity and Lieb's flux rule on the tetrahedral 4-cycle.
 
     The tetrahedral 1-skeleton ``K_4`` contains the reflection-symmetric 4-cycle
     ``0 - 1 - 3 - 2 - 0`` across the bipartition ``Lambda_- = {0, 1}`` and
-    ``Lambda_+ = {2, 3}`` (with crossing edges ``(0, 2)`` and ``(1, 3)``).
-    By ai.viXra:2611.0071 Proposition 5.6 (Lieb's flux rule for a 4-cycle,
-    length ``4 = 0 mod 4``), graded reflection positivity on ``A_+`` holds when
-    ``t_cross_02 * t_cross_13 < 0`` (pi flux) and ``density_coupling >= 0``,
-    and fails at zero flux (``t_cross_02 = t_cross_13 = 1``).
+    ``Lambda_+ = {2, 3}`` (with crossing edges ``(0, 2)`` and ``(1, 3)``; the
+    non-reflection-paired edges ``(0, 3)`` and ``(1, 2)`` are omitted). Under
+    the particle-hole reflection ``Theta(f_2) = f_0^dagger``,
+    ``Theta(f_3) = -f_1^dagger``, the crossing-bond couplings in the canonical
+    twisted form ``-i sum_alpha kappa_alpha Theta(B_alpha) B_alpha`` carry the
+    signs ``(+t_cross_02, -t_cross_13)``:
+
+    - Full ``A_+`` twisted reflection positivity (ai.viXra:2611.0071
+      Proposition 5.5(iii)) requires ``t_cross_02 >= 0``, ``t_cross_13 <= 0``,
+      and ``density_coupling >= 0``.
+    - Flipping both crossing signs (``t_cross_02 <= 0``, ``t_cross_13 >= 0``,
+      still ``pi`` flux) multiplies every odd sector entry by ``-1``: full
+      ``A_+`` loses positivity, whereas the even subalgebra ``A_+^{0}``
+      (``even_only=True``) remains reflection positive (Corollary 5.3).
+    - Zero flux (``t_cross_02 * t_cross_13 > 0``) mixes the two crossing signs
+      and violates reflection positivity already on the even subalgebra
+      ``A_+^{0}`` (Proposition 5.6, Lieb's ``pi``-flux rule for a 4-cycle).
     """
 
     f_ops, fdag_ops = jordan_wigner_fermions(4)
@@ -1442,7 +1478,7 @@ def tetrahedron_bipartite_reflection(
         + hop(1, 3, t_cross_13)
         + float(density_coupling) * (densities[0] @ densities[2] + densities[1] @ densities[3])
     )
-    # Full 16-element monomial basis of A_+ generated by Majoranas of sites 2 and 3
+    # Monomial basis of A_+ (or A_+^{0} when even_only=True) from Majoranas of sites 2 and 3
     m_ops = [
         f_ops[2] + fdag_ops[2],
         -1j * (f_ops[2] - fdag_ops[2]),
@@ -1458,6 +1494,8 @@ def tetrahedron_bipartite_reflection(
             if (mask >> bit) & 1:
                 op = op @ m_ops[bit]
                 parity ^= 1
+        if even_only and parity == 1:
+            continue
         right_basis.append((op, parity))
         reflected_basis.append((_particle_hole_reflection(op, f_ops=f_ops, fdag_ops=fdag_ops), parity))
     return graded_reflection_gram(hamiltonian, right_basis, reflected_basis, beta=beta)
@@ -1472,20 +1510,44 @@ def tetrahedron_gaussian_state(
 ) -> GaussianPositivityReport:
     """Bridge a focusing operator ``F`` and four-vertex Majoranas to ``CW(E, B)`` Theorem 3.5.
 
-    Realifies ``F`` into a real symmetric ``2m x 2m`` matrix ``F_R``, forms the
-    bosonic covariance ``V = thermal_scale * block_diag(F_R^{-1}, F_R)`` in
-    ``(q, p)`` canonical order, and pairs it with a four-vertex Majorana block
-    ``Gamma_F = I + i M``. By Theorem 3.5 of ai.viXra:2611.0071, the resulting
-    graded Wick functional is a positive state if and only if ``F > 0``,
-    ``thermal_scale >= 1/2``, and ``||M|| <= 1``.
+    Realifies a Hermitian nonsingular focusing operator ``F`` into a real
+    symmetric ``2m x 2m`` matrix ``F_R``, forms the bosonic covariance
+    ``V = thermal_scale * block_diag(F_R^{-1}, F_R)`` (with ``thermal_scale > 0``)
+    in ``(q, p)`` canonical order, and pairs it with a four-vertex Majorana
+    block ``Gamma_F = I + i M``. By Theorem 3.5 of ai.viXra:2611.0071, the
+    resulting graded Wick functional is a positive state if and only if
+    ``F > 0``, ``thermal_scale >= 1/2``, and ``||M|| <= 1``.
 
     The ``F > 0`` condition holds by construction, since ``F`` enters the
     covariance directly. This is a consistency demonstration of the graded
     Gaussian criterion, not independent evidence about focusing.
     """
 
-    f_real = realified(np.asarray(focusing_operator, dtype=complex))
+    if not np.isfinite(thermal_scale) or thermal_scale <= 0.0:
+        raise ValueError("thermal_scale must be a finite positive scalar")
+    if not np.isfinite(tolerance) or tolerance < 0.0:
+        raise ValueError("tolerance must be a finite non-negative scalar")
+
+    f_mat = np.asarray(focusing_operator, dtype=complex)
+    if f_mat.ndim != 2 or f_mat.shape[0] != f_mat.shape[1] or f_mat.shape[0] == 0:
+        raise ValueError("focusing_operator must be a non-empty square matrix")
+    if not np.all(np.isfinite(f_mat)):
+        raise ValueError("focusing_operator must contain only finite entries")
+    herm_err = float(np.linalg.norm(f_mat - f_mat.conj().T))
+    if herm_err > max(tolerance, 1e-12) * max(1.0, float(np.linalg.norm(f_mat))):
+        raise ValueError(f"focusing_operator must be Hermitian (residual={herm_err:.3e})")
+
+    f_real = realified(f_mat)
     f_sym = 0.5 * (f_real + f_real.T)
+    eigs = np.linalg.eigvalsh(f_sym)
+    max_abs = float(np.max(np.abs(eigs)))
+    min_abs = float(np.min(np.abs(eigs)))
+    if max_abs == 0.0 or min_abs <= max(tolerance, 1e-12) * max_abs:
+        raise ValueError(
+            "focusing_operator is singular (zero mode at critical coupling); "
+            "covariance F^{-1} is undefined"
+        )
+
     n_modes = f_sym.shape[0]
     f_inv = np.linalg.inv(f_sym)
 
@@ -1508,7 +1570,9 @@ def tetrahedron_gaussian_state(
         m_skew = np.asarray(fermionic_skew, dtype=float)
         if m_skew.ndim != 2 or m_skew.shape[0] != m_skew.shape[1]:
             raise ValueError("fermionic_skew must be a square matrix")
-        if float(np.linalg.norm(m_skew + m_skew.T)) > 1e-12:
+        if not np.all(np.isfinite(m_skew)):
+            raise ValueError("fermionic_skew must contain only finite entries")
+        if float(np.linalg.norm(m_skew + m_skew.T)) > 1e-12 * max(1.0, float(np.linalg.norm(m_skew))):
             raise ValueError("fermionic_skew M must be real antisymmetric")
     n_maj = m_skew.shape[0]
     fermion_names = tuple(f"c{i}" for i in range(n_maj))

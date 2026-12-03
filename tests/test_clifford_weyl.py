@@ -331,6 +331,67 @@ class ThreeGeometriesTests(unittest.TestCase):
         # In 4D (2 complex fermions), Tr(i c_left c_right e^{i c_left c_right}) = 4 sinh(1)
         self.assertAlmostEqual(report.gram_matrix[1, 1].real, 4.0 * np.sinh(1.0), places=12)
 
+        # Documented Jordan-Wigner action: Theta(a_1) = +a_0, Theta(b_1) = -b_0
+        b_left = -1j * (f_ops[0] - fdag_ops[0])
+        b_right = -1j * (f_ops[1] - fdag_ops[1])
+        theta_b_right = majorana_reflection_map(b_right, half_modes=1)
+        self.assertLess(float(np.linalg.norm(theta_b_right + b_left)), 1e-14)
+        with self.assertRaises(ValueError):
+            majorana_reflection_map(np.eye(4, dtype=complex), half_modes=0)
+
+    def test_dunder_guards_numpy_real_plane_and_data_validation(self):
+        # NumPy real scalars keep kappa_plane_matrix real-valued
+        mat_np = kappa_plane_matrix(np.float64(1.0), np.int64(0))
+        self.assertTrue(np.isrealobj(mat_np))
+        self.assertLess(float(np.linalg.norm(mat_np - np.eye(2))), 1e-14)
+
+        alg = CliffordWeylAlgebra(OrthosymplecticData.canonical(boson_modes=1, majorana_modes=0))
+        q, _p = alg.generators
+        # NumPy scalars across forward/reverse dunders, NotImplemented -> TypeError, and bool pow guard
+        self.assertLess(((q + np.int64(2)) - (q + 2)).norm(), 1e-14)
+        self.assertLess(((np.int64(2) + q) - (2 + q)).norm(), 1e-14)
+        self.assertLess(((q - np.int32(1)) - (q - 1)).norm(), 1e-14)
+        self.assertLess(((np.float64(3.0) - q) - (3.0 - q)).norm(), 1e-14)
+        self.assertLess(((np.float32(0.5) * q) - (0.5 * q)).norm(), 1e-14)
+        self.assertLess(((q * np.complex128(1j)) - (1j * q)).norm(), 1e-14)
+        for bad_op in (
+            lambda: q + "bad",  # type: ignore[operator]
+            lambda: q - "bad",  # type: ignore[operator]
+            lambda: "bad" - q,  # type: ignore[operator]
+            lambda: q * "bad",  # type: ignore[operator]
+            lambda: "bad" * q,  # type: ignore[operator]
+        ):
+            with self.assertRaises(TypeError):
+                bad_op()
+        with self.assertRaises(ValueError):
+            _ = q**True
+        with self.assertRaises(ValueError):
+            _ = q**False
+        with self.assertRaises(ValueError):
+            _ = q**-1
+
+        # Negative mode counts and mismatched star shapes must raise
+        with self.assertRaises(ValueError):
+            OrthosymplecticData.canonical(-1, 0)
+        with self.assertRaises(ValueError):
+            OrthosymplecticData.canonical(0, -1)
+        with self.assertRaises(ValueError):
+            OrthosymplecticData.witt(-1, 0)
+        with self.assertRaises(ValueError):
+            OrthosymplecticData.witt(0, -1)
+        with self.assertRaises(ValueError):
+            OrthosymplecticData.from_blocks(
+                boson_names=("q", "p"),
+                symplectic=np.array([[0.0, 1.0], [-1.0, 0.0]]),
+                boson_star=np.eye(3, dtype=complex),
+            )
+        with self.assertRaises(ValueError):
+            OrthosymplecticData.from_blocks(
+                fermion_names=("c0", "c1"),
+                metric=np.eye(2),
+                fermion_star=np.eye(3, dtype=complex),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
