@@ -1,6 +1,6 @@
 """Plot exact ranks from the verification ledger (requires Matplotlib)."""
-from pathlib import Path
 import json
+from pathlib import Path
 
 import matplotlib
 

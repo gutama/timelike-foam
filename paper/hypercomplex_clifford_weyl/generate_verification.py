@@ -214,7 +214,7 @@ def closure_checks(spins):
             break
     assert jet_orders[-1]['leading_dim'] == dims['1']
     elementary_divisors = {str(a['order']): a['leading_dim'] - b['leading_dim']
-                           for a, b in zip(jet_orders[:-1], jet_orders[1:], strict=True)
+                           for a, b in itertools.pairwise(jet_orders)
                            if a['leading_dim'] != b['leading_dim']}
     return {"spins": list(spins), "full_real_carrier_dim": n, "weight_zero_dim": w,
             "ladder_rows": d0.rows, "ladder_ranks": ranks, "invariant_dim": dims,
