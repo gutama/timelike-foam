@@ -10,6 +10,7 @@ import platform
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,16 +19,25 @@ from scipy.integrate import quad
 from scipy.special import iv
 
 from timelike_foam.closure_invariants import (
-    compact_coupling_count, face_spin_carrier, null_chiral_invariant_space,
+    compact_coupling_count,
+    face_spin_carrier,
+    null_chiral_invariant_space,
 )
 from timelike_foam.coherent_intertwiners import (
-    carrier_fischer_metric, compare_paired_ch_coherent_projection,
-    cw_coherent_intertwiner, equal_area_timelike_disphenoid,
-    regular_spacelike_tetrahedron, scan_coherent_contraction,
-    unitary_null_coherent_intertwiner, unitary_spacelike_coherent_intertwiner,
+    carrier_fischer_metric,
+    compare_paired_ch_coherent_projection,
+    cw_coherent_intertwiner,
+    equal_area_timelike_disphenoid,
+    regular_spacelike_tetrahedron,
+    scan_coherent_contraction,
+    unitary_null_coherent_intertwiner,
+    unitary_spacelike_coherent_intertwiner,
     unitary_timelike_coherent_intertwiner,
 )
-from timelike_foam.spacetime_tetrahedron import SpacetimeTetrahedron, reference_spacetime_tetrahedron
+from timelike_foam.spacetime_tetrahedron import (
+    SpacetimeTetrahedron,
+    reference_spacetime_tetrahedron,
+)
 
 ROOT = Path(__file__).resolve().parent
 COMMIT = "12594b4d7e6781be27e20f137d96352b4257294a"
