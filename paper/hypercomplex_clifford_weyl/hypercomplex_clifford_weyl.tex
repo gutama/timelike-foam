@@ -1,0 +1,1030 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Hypercomplex Clifford-Weyl Quantization},
+  pdfauthor={Ginanjar Utama}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\A}{\mathbb A}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\CW}{\mathrm{CW}}
+\newcommand{\Id}{\mathbf 1}
+\newcommand{\radform}{\operatorname{rad}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ipair}[2]{\langle #1,#2\rangle_{\C}}
+\newcommand{\SUtwo}{\mathrm{SU}(2)}
+\newcommand{\SUoneone}{\mathrm{SU}(1,1)}
+\newcommand{\ISOtwo}{\mathrm{ISO}(2)}
+
+\title{\textbf{Hypercomplex Clifford--Weyl Quantization}\\
+\large Parity, positivity, and the null closure obstruction}
+\author{Ginanjar Utama\\\texttt{ginanjar.utama@gmail.com}}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The complex, split-complex and dual numbers all support an anti-invariant
+central scalar with which a bosonic commutator can be deformed. We construct
+the corresponding real family of graded Clifford--Weyl algebras using a
+fixed positive Planck scale $\hbar$ and a central even element
+$J^2=-\tau$. Parity separates the anti-self-adjoint bosonic pairing
+$\hbar J\omega$ from the self-adjoint odd pairing $\hbar g$. We prove a
+Poincar\'e--Birkhoff--Witt basis over all three scalar rings and show that
+positive $*$-representations with nonzero bosonic central action require
+$\tau>0$ and $g\succeq0$. At $\tau=0$ positivity kills $J$, but the
+algebraic deformation with $J=\varepsilon\ne0$ retains a nontrivial first
+Poisson coefficient. A separate obstruction occurs for four-face Gauss
+constraints: replacing their differential generators $D$ by
+$\hbar\varepsilon D$ enlarges the real kernel from $2d$ to $N+d$, where
+$N$ is the carrier dimension and $d$ the original invariant dimension.
+The extra $N-d$ directions are unconstrained nilpotent components, not
+new intertwiners. We distinguish this coefficient-ring artifact from
+genuine geometric null excess and derive an independent jet-lifting
+criterion. Exact rational calculations on four harmonic face carriers
+give the hierarchy of null modes that extend through successive orders
+of the causal parameter. At spin two, for example, the nondegenerate
+invariant dimension is five, the null dimension twelve, and the dimensions
+of leading modes that lift through orders one and two are eight and five.
+The construction separates the geometry of the quantization scalar from
+the geometry of the spacetime stabilizer; it neither derives the value of
+$\hbar$ nor identifies an indefinite representation with physical quantum
+mechanics.
+\end{abstract}
+
+\section{Introduction}
+
+The canonical commutator $[p,q]=-i\hbar\Id$ and the canonical
+anticommutator $\{c,c^\dagger\}=\Id$ encode different symmetry properties
+of bosonic and fermionic generators. The Clifford--Weyl algebra collects
+both in an associative graded product \cite{musson2009,utama2026graded}.
+In the usual construction the bosonic bilinear form is skew, whereas the
+odd-sector form is symmetric. The factor $i$ in the commutator is often
+introduced as a scalar-field convention. It is natural to ask which
+consequences follow from that choice and which follow from the involution
+and the state space.
+
+There is substantial precedent for changing the central scalar in the
+Heisenberg group. Kisil developed elliptic, hyperbolic and parabolic
+representations using complex, double and dual numbers, respectively
+\cite{kisil2012}. The emergence of a complex structure in real Hilbert
+space has a distinct history, including St\"uckelberg's real formulation
+\cite{stueckelberg1960} and the Poincar\'e-symmetry result of Moretti and
+Oppio \cite{morettioppio2017}. The latter derives a compatible complex
+structure under nontrivial relativistic representation hypotheses. We
+assume a central generator and its square from the beginning; the
+positivity argument below is a conditional selection lemma, not a
+replacement of that symmetry theorem. Positivity difficulties in
+split-complex quantum mechanics have also been analyzed in
+Ref.~\cite{moldoveanu2013}.
+
+The present question arises from a different direction. The companion
+work on three causal geometries and the four-face harmonic closure
+algebra \cite{utama2026three,utama2026tetrahedra} shows how a single
+Lie-algebraic family can represent spacelike, timelike and null
+tetrahedra. It uses the ordinary imaginary unit even for the noncompact
+stabilizers. A second deformation, in the quantization scalar itself,
+therefore requires a careful separation of two parameters. In what
+follows, $\kappa$ denotes the intrinsic causal signature parameter and
+$\tau$ denotes the scalar quantization parameter. They are independent.
+
+The paper has three main contributions.
+\begin{enumerate}[leftmargin=2.1em]
+\item We formulate the parity-compatible Clifford--Weyl relations over a
+  real two-dimensional scalar ring, including the singular dual ring,
+  and establish their algebraic basis and adjoint conditions.
+\item We give the joint bosonic and fermionic positivity selection
+  criterion with explicit domain assumptions, including the distinction
+  between the two split-complex involutions.
+\item We show that specialization of a nilpotent-scaled constraint does
+  not commute with taking its kernel. In the four-face harmonic carrier
+  we separate this universal defect from the genuine causal rank change
+  and resolve the successive geometric lifting obstructions with exact
+  rational computations.
+\end{enumerate}
+
+All three scalar regimes are legitimate algebraic objects. The distinction
+between their positive, indefinite and nilpotent realizations is the
+central subject of this paper. No modification of the physical LQG
+scalar field, area spectrum, simplicity constraints, or spin-foam
+dynamics is assumed.
+
+\section{The graded algebra and its scalar parameter}
+\label{sec:algebra}
+
+\subsection{Real form and parity}
+
+Let $V=V_{\bar0}\oplus V_{\bar1}$ be a finite-dimensional real
+$\mathbb Z_2$-graded vector space. The even space $V_{\bar0}$ has a
+nondegenerate alternating form $\omega$ and dimension $2n$. We assume
+$n\geq1$. The odd space $V_{\bar1}$ has a real symmetric form $g$, not
+initially required to be positive or nondegenerate. Use the real
+self-adjoint generators as the distinguished real form. The Planck
+scale is $\hbar=h/(2\pi)>0$ in physical units. The algebraic argument
+would work for any fixed positive real scale; it does not predict its
+numerical value.
+
+\begin{definition}[Hypercomplex scalar ring]
+For real $\tau$, let
+\begin{equation}
+ \A_\tau=\R[J]/(J^2+\tau),\qquad
+ (a+bJ)^*=a-bJ,\qquad |J|=0.
+ \label{eq:scalar}
+\end{equation}
+The coefficient ring is commutative and all its elements are central.
+\end{definition}
+
+The involution is well defined since the defining ideal is fixed by
+$J\mapsto-J$. Every element has the unique form $a+bJ$, and
+\begin{equation}
+ (a+bJ)^*(a+bJ)=a^2+\tau b^2.
+ \label{eq:scalar_norm}
+\end{equation}
+For the three representative parameters $\tau=1,0,-1$, the distinguished
+units are denoted by $i,\varepsilon,j$, respectively. The rings are
+$\C$, the dual numbers, and the split-complex numbers. Except for the
+dual case the distinguished unit is invertible. The exponential is
+$e^{tJ}=C_\tau(t)+J S_\tau(t)$, where
+$C_\tau(t)=\sum_{r\geq0}(-\tau)^rt^{2r}/(2r)!$ and
+$S_\tau(t)=\sum_{r\geq0}(-\tau)^rt^{2r+1}/(2r+1)!$ satisfy
+$C_\tau^2+\tau S_\tau^2=1$. These are rotation, shear and boost functions
+of the real coefficient pair; they are not automatically unitary
+quantum time evolutions. The scale $\hbar$ is distinct from this
+dimensionless structural unit.
+
+Write $V_\tau=\A_\tau\otimes_\R V$ and introduce the $\A_\tau$-bilinear
+even form
+\begin{equation}
+ \boxed{\quad
+ \cB_\tau(x,y)=\begin{cases}
+ \hbar J\omega(x,y), & |x|=|y|=0,\\
+ \hbar g(x,y), & |x|=|y|=1,\\
+ 0,& |x|\ne|y|.
+ \end{cases}\quad}
+ \label{eq:B}
+\end{equation}
+This is super-skew: $\cB_\tau(y,x)=-(-1)^{|x||y|}\cB_\tau(x,y)$.
+The Clifford--Weyl algebra is the tensor algebra over $\A_\tau$ modulo
+\begin{equation}
+ [x,y]_{\rm s}:=xy-(-1)^{|x||y|}yx=\cB_\tau(x,y)\Id.
+ \label{eq:relation}
+\end{equation}
+There is no graded sign in ordinary adjoint reversal:
+$(xy)^\dagger=y^\dagger x^\dagger$. On the real generators set
+$x^\dagger=x$ and extend by the scalar involution. Compatibility of the
+relations is precisely
+\begin{equation}
+ \cB_\tau(x,y)^*=\cB_\tau(y^\dagger,x^\dagger).
+ \label{eq:compat}
+\end{equation}
+For a pair of real self-adjoint generators this reduces to
+$\cB_\tau(x,y)^*=-(-1)^{|x||y|}\cB_\tau(x,y)$, forcing the even block
+to be anti-self-adjoint and the odd block to be self-adjoint. A nonzero
+mixed-parity scalar relation would contradict homogeneity of the even
+coefficient ring. Thus a common anti-self-adjoint deformation factor
+cannot multiply both the bosonic and the self-adjoint Majorana blocks
+without changing the involution or the chosen real generators.
+
+\subsection{Canonical constraints and their logical order}
+
+In a Darboux basis choose $\omega(q_a,p_b)=\delta_{ab}$,
+$\omega(p_a,q_b)=-\delta_{ab}$ and same-type pairings zero. Then
+\begin{equation}
+ [q_a,p_b]=\hbar J\delta_{ab}\Id,
+ \qquad \{\xi_a,\xi_b\}=\hbar g_{ab}\Id.
+ \label{eq:ccr}
+\end{equation}
+The parity constraint is what produces a commutator rather than an
+anticommutator. Nondegeneracy of $\omega$ is a choice of full symplectic
+phase space, not a necessary property of every graded algebra with a
+single canonical pair. It guarantees that a nonzero $q$ has some
+conjugate $p$, never that this choice is unique: $p+\alpha q$ has the
+same pairing. Fixing the canonical splitting requires choosing a
+polarization and complementary dual basis. The underlying classical
+phase space is real; its complexification, when used, does not add
+physical configuration coordinates. The normalized Darboux form fixes
+the relative coefficient convention, not the measured value of $\hbar$.
+
+The sign relation $[p_a,q_b]=-\hbar J\delta_{ab}\Id$ holds in all
+three scalar cases. The assumption of an even central scalar is
+important: a bivector of square $-\tau$ in a geometric algebra is not
+in general central in that algebra. One may use an independent scalar
+extension or commuting auxiliary factor; one may not replace the scalar
+with an arbitrary spacetime blade and keep the central relations
+unchanged. Fermionic parity here is the algebra grading. Observable
+superselection to even products, when imposed, is a separate state-space
+condition. The norm arguments below concern an extension retaining
+the self-adjoint odd generators.
+
+\section{PBW basis and nondegeneracy}
+\label{sec:pbw}
+
+\begin{theorem}[PBW over the scalar family]\label{thm:pbw}
+For every real $\tau$ the algebra defined by Eqs.~\eqref{eq:B}--\eqref{eq:relation}
+is a free module over $\A_\tau$ on ordered monomials in any homogeneous
+basis: even generators occur to arbitrary nonnegative powers and odd
+generators to powers zero or one. Its degree-associated graded algebra
+is $S_{\A_\tau}(V_{\tau,\bar0})\otimes\Lambda_{\A_\tau}(V_{\tau,\bar1})$.
+This holds for degenerate $g$ and at $\tau=0$.
+\end{theorem}
+\begin{proof}
+Let $S$ be the supercommutative polynomial algebra on $V_\tau$.
+For a homogeneous generator $x$, denote multiplication by $x$ on $S$
+by $M_x$ and introduce the graded derivation $\iota_x$ of parity $|x|$
+specified by $\iota_x(y)=\cB_\tau(x,y)$ on generators. The evenness of
+$\cB_\tau$ makes this a well-defined superderivation. Constancy of its
+coefficients gives $[\iota_x,\iota_y]_{\rm s}=0$, while
+$[\iota_x,M_y]_{\rm s}=\cB_\tau(x,y)\Id$. Hence
+\begin{equation}
+ T_x=M_x+\tfrac12\iota_x,\qquad
+ [T_x,T_y]_{\rm s}=\cB_\tau(x,y)\Id,
+\end{equation}
+using super-skew symmetry. This defines a representation of the quotient
+algebra on $S$. Reordering adjacent generators in Eq.~\eqref{eq:relation}
+and replacing each repeated odd factor by $x^2=\cB_\tau(x,x)/2$
+shows that normal-ordered monomials span. Acting with an ordered monomial
+of total degree $r$ on $1\in S$ gives its supercommutative monomial of
+degree $r$ plus lower-degree terms. The highest-degree terms of any
+finite linear relation must vanish in the free monomial basis of $S$;
+descending induction proves independence. This proof uses only centrality
+and the invertibility of $2$, never an inverse of $J$ or of $g$.
+\end{proof}
+
+In particular $\CW$ does not disappear at a degenerate pairing. The
+quantization of the even block is a deformation over a coefficient
+ring, while the odd block remains a Clifford deformation of an exterior
+algebra. The construction is closely related to the usual Clifford--Weyl
+algebra of Ref.~\cite{musson2009}; extending the coefficient ring and
+examining its degeneration is the additional step here. All these
+arguments can be made over the universal base
+$\R[u,J]/(J^2+u)$, with specialization $u\mapsto\tau$; its PBW basis
+specializes without losing normal-ordered monomials.
+
+\begin{proposition}[Even pairing and its dual radical]\label{prop:rad}
+Assume $\omega$ nondegenerate on the real space $V_{\bar0}$ of dimension
+$2n$. Then the determinant of the even matrix in a Darboux basis is
+\begin{equation}
+ \det[\cB_\tau]_{\bar0\bar0}=(-\tau)^n\hbar^{2n}.
+ \label{eq:det}
+\end{equation}
+For $\tau\ne0$ the induced map to the dual module is invertible. At
+$\tau=0$, with $J=\varepsilon$, its radical is
+\begin{equation}
+ \radform\cB_0\big|_{V_{0,\bar0}}=\varepsilon V_{\bar0}
+ \quad\text{as a real subspace of }\A_0\otimes V_{\bar0}.
+ \label{eq:rad}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The standard alternating matrix has determinant one. Multiplication by
+$\hbar J$ gives Eq.~\eqref{eq:det}; over a commutative ring, an invertible
+determinant is the correct nondegeneracy criterion. At zero, pair
+$x=x_0+\varepsilon x_1$ with $y=y_0+\varepsilon y_1$. The result is
+$\hbar\varepsilon\omega(x_0,y_0)$. For all $y_0$ it vanishes precisely
+if $x_0=0$, proving Eq.~\eqref{eq:rad}.
+\end{proof}
+
+The elements $\varepsilon x$ with $x\in V_{\bar0}$ commute with all
+generators, even though they are not zero algebra elements (by
+Theorem~\ref{thm:pbw}). The underlying real symplectic form is still
+nondegenerate. Thus degeneracy of the \emph{quantization form} is not
+degeneracy of the original symplectic phase space. The nilpotent central
+directions are an immediate warning against cancelling the coefficient
+$J$ after specialization.
+
+\section{The joint positivity criterion}
+\label{sec:positive}
+
+\subsection{The involution is fixed before positivity}
+
+For the split ring $j^2=1$ there are two natural involutions:
+$j^*=j$ and $j^*=-j$. The first is not intrinsically inconsistent with
+a positive Hilbert-space representation. For example, the self-adjoint
+matrix $\mathrm{diag}(1,-1)$ represents a split scalar faithfully on a
+two-component positive real Hilbert space with the first involution.
+It cannot, however, be the nonzero central coefficient of Eq.~\eqref{eq:ccr}
+when $p,q$ are both symmetric. This follows by taking the adjoint of the
+ordinary commutator: $[p,q]^\dagger=-[p,q]$ enforces $J^*=-J$ already
+at the algebraic level for a pair of nonzero pairing. With a self-adjoint
+split scalar the nonzero relation and its adjoint would require
+$j=-j$. The obstruction below is thus the joint effect of
+bosonic Hermiticity and positivity, not a claim that split numbers
+cannot occur in any positive representation.
+
+An algebraic sign twist in the odd sector gives a related restriction.
+Suppose a normalized Majorana element $\gamma^2=1$ has a reflected
+partner $\gamma'^2=1$ and a unital graded-multiplicative reflection is
+required to send $\gamma\mapsto u\gamma'$ with a central scalar $u$.
+If it obeys $\Theta_g(ab)=(-1)^{|a||b|}\Theta_g(a)\Theta_g(b)$, then
+$1=\Theta_g(\gamma^2)=-u^2$. Thus $u^2=-1$. Neither the real split
+nor the real dual ring admits a square root of $-1$: writing
+$u=a+bJ$ gives real component $a^2-\tau b^2\geq0$ for $\tau\leq0$.
+This is a restriction of this particular normalized reflection ansatz,
+not a classification of all possible reflections or alternative real
+forms. It complements the adjoint constraint for fermions considered
+in Ref.~\cite{utama2026graded}.
+
+\subsection{Selection lemma and converse}
+
+We allow a real positive Hilbert space to avoid assuming complex scalars
+in advance; the same norm argument works on a complex positive Hilbert
+space regarded as real. A representation is a unital real-linear
+$*$-representation on a common dense invariant domain $\cD$ in
+a nonzero Hilbert space $\cH$, with
+$(\pi(a)u,v)=(u,\pi(a^\dagger)v)$ for $u,v\in\cD$. In particular,
+the distinguished real generators are symmetric on $\cD$.
+We do not assume boundedness of positions or momenta.
+
+\begin{theorem}[Positivity selection in the parity-compatible family]\label{thm:positive}
+If the algebra of Eq.~\eqref{eq:relation} with the involution of
+Eq.~\eqref{eq:compat} has such a representation, then
+\begin{equation}
+ \tau\geq0,\qquad g\succeq0.
+ \label{eq:necessary}
+\end{equation}
+If, in addition, the bosonic central commutator is required to be nonzero
+in the representation, then $\tau>0$. Every represented odd vector in
+$\radform g$ vanishes. Conversely, for $\tau>0$ and $g\succeq0$ a
+positive representation with nonzero central action exists after the
+null odd directions are represented by zero. For $\tau=0$ positive
+representations can exist but all of them kill $J$.
+\end{theorem}
+\begin{proof}
+Since $J^*J=-J^2=\tau\Id$, for $\psi\in\cD$ one obtains
+\begin{equation}
+ \|\pi(J)\psi\|^2=\tau\|\psi\|^2.
+ \label{eq:jpos}
+\end{equation}
+Nonzero vectors exist, so $\tau\geq0$. If $\tau=0$, $\pi(J)$ vanishes
+on $\cD$ and the bosonic commutator is zero. For any real odd
+generator $\xi$, Eq.~\eqref{eq:ccr} similarly gives
+\begin{equation}
+ \|\pi(\xi)\psi\|^2=\tfrac12\hbar g(\xi,\xi)\|\psi\|^2.
+ \label{eq:oddpos}
+\end{equation}
+Thus $g\succeq0$, and its radical is killed in the representation.
+For sufficiency at $\tau>0$, diagonalize the real $g$, drop its null
+directions, and take a tensor product of the Schr\"odinger carrier with
+a finite positive fermionic Fock carrier. In the bosonic factor choose
+$\pi(J)=i\sqrt\tau\Id$, $q_a=x_a$ and
+$p_a=-i\hbar\sqrt\tau\,\partial_{x_a}$ on the Schwartz domain.
+In the fermionic factor for each positive eigenvalue $g_a$ choose
+$\xi_a=\sqrt{\hbar g_a/2}(c_a+c_a^\dagger)$ with the ordinary CAR.
+These realize all relations, including the mixed commutators. Taking
+the real Hilbert form of this complex representation gives the
+required real-linear realization. When $\tau=0$, a positive representation
+of the quotient by $J$ can be constructed with commuting bosonic
+multiplication operators and the same positive fermionic factor.
+\end{proof}
+
+Both norm calculations hold on a common domain and force bounded
+extensions for $J$ and the real odd generators: in particular
+$\|\overline{\pi(J)}\|=\sqrt\tau$ for $\tau\geq0$. When $\tau>0$,
+$I=\overline{\pi(J)}/\sqrt\tau$ is a skew-adjoint isometry and
+$I^2=-\Id$ on the whole Hilbert space. The usual Wintner--Wielandt
+obstruction forbids a pair of bounded operators with a nonzero scalar
+commutator \cite{wintner1947}; it is not a theorem that each individual
+member of every densely-defined CCR pair must be unbounded without
+further regularity assumptions. The central norm argument does not rely
+on either member being bounded. It is stronger with respect to the
+central operator: it determines a global bounded extension independently
+of that domain issue.
+
+On the real Hilbert space $I$ defines complex scalar multiplication,
+and the inner product, chosen linear in its second argument, is
+\begin{equation}
+ \ipair{u}{v}=(u,v)_\R-i(u,Iv)_\R,
+ \label{eq:complexinner}
+\end{equation}
+where $i$ acts through $I$ on vectors. This positive Hermitian product
+has the same real norm. Centrality makes the represented algebra
+complex-linear on its invariant domain. On a complex Hilbert space
+already equipped with an external $i$, the central unit can have
+opposite sign on different invariant sectors. No uniqueness claim is
+made in a reducible representation. For arbitrary positive $\tau$ the
+normalized commutator is $i\hbar\sqrt\tau$ in one sign sector; fixing
+the physical scale to $\hbar$ chooses $\tau=1$ in this parametrization.
+
+The odd restriction is equally important: a negative direction of
+$g$ cannot be represented by a symmetric Majorana operator on a
+positive Hilbert space. This does not require the ambient Lorentzian
+Clifford metric to be Euclidean. A Lorentzian Clifford representation,
+for example, generally uses different adjoint properties for time and
+space generators. The $g$ here is the form on the real self-adjoint
+odd generator subspace, not the spacetime metric.
+
+\subsection{What survives in the split and dual cases}
+
+The hyperbolic algebra with $j^*=-j$ has a faithful scalar realization
+on an indefinite two-component space. Let
+\begin{equation}
+ S=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ j=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ A^\sharp=S A^\dagger S.
+ \label{eq:krein}
+\end{equation}
+Then $j^2=\Id$ and $j^\sharp=-j$. On Schwartz functions with two
+components, $q=x\Id$ and $p=-\hbar j\partial_x$ are symmetric with
+respect to the indefinite form and satisfy Eq.~\eqref{eq:ccr}.
+This is an algebraic indefinite realization, not a positive physical
+Hilbert representation. Likewise a faithful dual scalar is
+$\varepsilon=\begin{pmatrix}0&i\\0&0\end{pmatrix}$ with the same
+$S$, so $\varepsilon^2=0$ and $\varepsilon^\sharp=-\varepsilon$.
+It can be used as a bookkeeping module for first-order jets; ordinary
+positive representations reduce it to zero. No conclusion about
+positive probabilities in these indefinite models is drawn. The
+separate question of physical hyperbolic quantum mechanics has
+stronger positivity difficulties \cite{moldoveanu2013}.
+
+\begin{table}[t]
+\centering
+\caption{The three scalar cases for fixed $\hbar>0$, imposing the
+anti-involution fixed by bosonic Hermiticity. Positivity here means
+ordinary positive Hilbert-space norms on the chosen real generators.}
+\label{tab:scalar}
+\begin{tabularx}{\textwidth}{@{}p{0.13\textwidth}p{0.16\textwidth}p{0.16\textwidth}X@{}}
+\toprule
+$\tau$ & $J^2$ & $J^*J$ & Representation boundary \\
+\midrule
+$+1$ & $-1$ & $+1$ & Nonzero positive CCR possible, with $g\succeq0$. \\
+$0$ & $0$ & $0$ & PBW and nilpotent deformation survive; positive representations kill $J$. \\
+$-1$ & $+1$ & $-1$ & Faithful indefinite scalar realization; no unital ordinary positive $*$-representation.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The selection result is deliberately limited to the assumed central
+quadratic family. It is not an axiomatic derivation of the Born rule,
+a uniqueness result for complex quantum mechanics, or a derivation of
+the central structure from Poincar\'e symmetry. The latter issue is
+treated with independent assumptions in Ref.~\cite{morettioppio2017}.
+
+\section{Deformation quantization and the parabolic endpoint}
+\label{sec:deform}
+
+In the even sector the symmetric symbol map transports the Weyl product
+to the constant-coefficient polynomial star product. For a single
+canonical pair it has the explicit form
+\begin{equation}
+ f\star_\tau g = \mu\exp\left[\frac{\hbar J}{2}
+ (\partial_q\otimes\partial_p-\partial_p\otimes\partial_q)\right]
+ (f\otimes g),
+ \label{eq:star}
+\end{equation}
+where $\mu$ is ordinary multiplication. For more pairs sum the
+bidifferential operator over the canonical labels. The exponent
+terminates on polynomial symbols and its constant commuting
+derivatives give associativity. This is a polynomial identity over
+$\A_\tau$; it imposes no convergence assumptions on arbitrary analytic
+symbols. In the full graded product the Clifford part acts by the
+usual symmetric contractions of the odd generators with the graded
+signs. The PBW argument did not require a star-product series or an
+analytic extension of it.
+
+For example, a calculation independent of any Hilbert-space
+representation gives
+\begin{equation}
+ q^2\star_\tau p^2=q^2p^2+2\hbar Jqp-\frac{\tau\hbar^2}{2}.
+ \label{eq:moyalexample}
+\end{equation}
+The quadratic term changes sign between the elliptic and hyperbolic
+cases. In the parabolic algebra $J=\varepsilon$ one has the exact
+first-order formula
+\begin{equation}
+ f\star_0 g=fg+\frac{\hbar\varepsilon}{2}\{f,g\}_{\rm P},\qquad
+ [f,g]_{\star_0}=\hbar\varepsilon\{f,g\}_{\rm P}
+ \label{eq:poisson}
+\end{equation}
+for real even symbols, where $\{q,p\}_{\rm P}=1$. With $\varepsilon^2=0$,
+the coefficient of $\varepsilon$ retains the classical Poisson bracket
+at fixed $\hbar$, as anticipated by hypercomplex Heisenberg mechanics
+\cite{kisil2012}. The coefficient extraction in Eq.~\eqref{eq:poisson}
+is not division by $\varepsilon$ within the specialized ring. If one
+allows dual-valued inputs, the displayed correction depends only on
+their real parts. The odd Clifford block still has its real nonzero
+pairing; thus the full mixed algebra is not an ordinary classical
+super-Poisson algebra. A complete mixed Hamiltonian evolution would
+need a separately specified prescription and state space.
+
+More generally, for real degree-one even generators $x,y$ the central
+commutator gives the formal Baker--Campbell--Hausdorff identity
+\begin{equation}
+ e^{x}e^{y}=e^{\hbar J\omega(x,y)/2}e^{x+y},
+ \label{eq:bch}
+\end{equation}
+as a formal series in scaling parameters multiplying $x,y$. Measured
+physical units can be restored using those parameters. This identity
+interpolates the central group factors without asserting the operators
+$e^{x}$ are bounded or unitary. The positive representation result
+selects the central complex structure, while the other scalar algebras
+remain useful algebraic forms of the same central extension.
+
+\section{Two independent signatures at a tetrahedron}
+\label{sec:tetrahedron}
+
+\subsection{The normalized closure generators}
+
+We now use the finite harmonic boundary carrier of Ref.~\cite{utama2026tetrahedra}.
+This is a particular algebraic realization of intrinsic stabilizer
+constraints, not the entire simplicity-constrained Lorentzian spin-foam
+boundary Hilbert space. In ambient signature $(+---)$, an intrinsic
+tangent frame has Gram matrix $\operatorname{diag}(-\kappa,-1,-1)$.
+Positive $\kappa$ labels a spacelike tetrahedron, negative $\kappa$ a
+timelike tetrahedron, and zero a null one. The bivector pairing of
+face fluxes uses $Q_\kappa(x)=x_0^2+\kappa(x_1^2+x_2^2)$.
+This causal parameter is not the quantization parameter $\tau$.
+
+On each of four faces take three canonical even coordinates with
+$[q_a,p_b]=\lambda\delta_{ab}$, $\lambda=\hbar J$, and define
+\begin{align}
+ L_1 &= q_0p_1-\kappa q_1p_0, &
+ L_2 &= q_0p_2-\kappa q_2p_0, &
+ L_3 &= q_1p_2-q_2p_1.
+ \label{eq:Ls}
+\end{align}
+The summed generators over the four mutually commuting face algebras
+obey the same brackets as one face, namely
+\begin{equation}
+ [L_3,L_1]=\lambda L_2,\qquad [L_3,L_2]=-\lambda L_1,
+ \qquad [L_1,L_2]=\lambda\kappa L_3.
+ \label{eq:deformedclosure}
+\end{equation}
+They follow directly by commuting $q_a p_b$ using the central CCR.
+This equation is algebraically meaningful even when $\lambda$ is
+nilpotent. To see its action, use the scalar-ring polynomial
+representation $q_a=x_a$, $p_a=-\lambda\partial_a$. Then
+$L_a=-\lambda X_a$, where the real differential operators are
+\begin{equation}
+ X_1=x_0\partial_1-\kappa x_1\partial_0,\quad
+ X_2=x_0\partial_2-\kappa x_2\partial_0,\quad
+ X_3=x_1\partial_2-x_2\partial_1.
+ \label{eq:realX}
+\end{equation}
+Their brackets include $[X_1,X_2]=-\kappa X_3$; these are the normalized
+stabilizer vector fields. They preserve homogeneous degree and commute
+with $\Delta_\kappa=\kappa\partial_0^2+\partial_1^2+\partial_2^2$.
+
+For integer labels $l_f\geq0$, use real harmonic spaces
+$V_l(\kappa)=\ker\Delta_\kappa$ in degree $l$; their real dimensions
+are $2l+1$, including at zero. Let
+\begin{equation}
+ W_\kappa=\bigotimes_{f=0}^3 V_{l_f}(\kappa),\quad
+ N=\prod_{f=0}^3(2l_f+1),\quad
+ \cD_\kappa w=\left(\sum_f X^{(f)}_a w\right)_{a=1,2,3}.
+ \label{eq:D}
+\end{equation}
+Write $\cI_\kappa=\ker\cD_\kappa$ and $d_\kappa=\dim_\R\cI_\kappa$.
+The compact harmonics are the integer-spin representations, not
+half-integer spinors. For either nonzero $\kappa$, a rescaling of the
+transverse coordinates to unit magnitude and an auxiliary ordinary
+complex Wick map gives the common compact coupling count
+\begin{equation}
+ d_{\kappa\ne0}=\#\bigl(\{|l_0-l_1|,\ldots,l_0+l_1\}\cap
+   \{|l_2-l_3|,\ldots,l_2+l_3\}\bigr).
+ \label{eq:compactcount}
+\end{equation}
+For four equal labels $l$ it equals $2l+1$. This is a complexified
+similarity of finite harmonics, with the same real rank because the
+operators in Eq.~\eqref{eq:realX} are real. It is not an isomorphism of
+physical noncompact unitary representations. The finite-dimensional
+harmonic timelike spectrum remains compact after Wick continuation
+\cite{utama2026tetrahedra}; merely changing the quantization scalar
+does not solve that spectral obstruction.
+
+\subsection{Constraint normalization before specialization}
+
+For $\tau\ne0$, $\lambda$ is invertible in $\A_\tau$, hence the naive
+equation $\lambda\cD_\kappa\Psi=0$ is equivalent to
+$\cD_\kappa\Psi=0$. At $\tau=0$ the equivalence fails. There is a
+canonical algebraic way to retain the normalized action: over the
+universal scalar family, the commutators $[L_a,b]$ with the bosonic
+generators have a common factor $\lambda$. Since the universal ring
+$\R[u,J]/(J^2+u)\simeq\R[J]$ is a domain and the PBW module is free,
+one can remove that factor before specialization. Equivalently, define
+the normalized linear derivation on the generators by its action
+independent of $\lambda$ and extend by Leibniz. (It acts trivially on
+the independent odd generators.) Its polynomial action is the vector
+field in Eq.~\eqref{eq:realX} up to the chosen overall sign. This
+preserves the gauge derivation at all scalar parameters, without
+inverting a nilpotent element. It does not amount to dividing generic
+fermionic commutators by $\lambda$.
+
+\begin{theorem}[Nilpotent constraint-kernel defect]\label{thm:nilclosure}
+Let $D:W\to Y$ be a real linear map of finite-dimensional real spaces,
+let $\dim W=N$ and $I=\ker D$ have dimension $d$. Put
+$W_{\rm d}=\A_0\otimes_\R W$ and extend $D$ by scalar linearity.
+If $\hbar\ne0$, then
+\begin{align}
+ \ker(\hbar\varepsilon D)
+     &=\{u+\varepsilon v:u\in I,\ v\in W\},\\
+ \ker D&=I\otimes\A_0\quad\text{on }W_{\rm d},\\
+ \dim_\R\ker(\hbar\varepsilon D)&=N+d,\qquad
+ \dim_\R\ker D=2d.
+ \label{eq:dual_kernel}
+\end{align}
+The quotient of the first kernel by the second is canonically
+$\varepsilon(W/I)$, a nilpotent-module defect of real dimension $N-d$.
+\end{theorem}
+\begin{proof}
+Every vector in $W_{\rm d}$ is uniquely $u+\varepsilon v$ with real
+components. Since $\varepsilon^2=0$,
+$\hbar\varepsilon D(u+\varepsilon v)=\hbar\varepsilon Du$, which is zero
+precisely when $Du=0$. By contrast $D(u+\varepsilon v)=0$ imposes both
+$Du=0$ and $Dv=0$. The quotient has the indicated canonical map
+$u+\varepsilon v\mapsto\varepsilon[v]$ and real dimension.
+\end{proof}
+
+The normalized equation is an exact lift to the coefficient ring.
+At fixed $\kappa$, its kernel commutes with extension of scalars
+(the real short exact sequences split). The unnormalized equation
+instead introduces nilpotent torsion directions. Its kernel does not
+commute with specialization of the universal scalar family. For the
+four-face carrier, $D=\cD_\kappa$. The point is independent of how
+large the geometric null excess $d_0-d_{\kappa\ne0}$ is: the defect
+already exists in the spacelike and timelike cases. It is produced by
+the scalar annihilator, not by a change in geometric stabilizer.
+
+\begin{table}[t]
+\centering
+\caption{Four equal-spin carriers at fixed causal signature. Exact
+nonzero-parameter and null dimensions are from rational ladder ranks.
+The dual columns are real dimensions. The nilpotent excess is the number
+of spurious directions in the naive dual kernel at the null geometry.}
+\label{tab:dual}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$l$ & $N=(2l+1)^4$ & $d_{\ne0}$ & $d_0$ & $N+d_0$ (naive) & $2d_0$ (lift) & excess\\
+\midrule
+1 & 81 & 3 & 6 & 87 & 12 & 75\\
+2 & 625 & 5 & 12 & 637 & 24 & 613\\
+3 & 2401 & 7 & 18 & 2419 & 36 & 2383\\
+4 & 6561 & 9 & 24 & 6585 & 48 & 6537\\
+5 & 14641 & 11 & 30 & 14671 & 60 & 14611\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For four spin-one faces the full real linear carrier has dimension
+$81$. The compact and timelike joint ranks are both $78$, whereas
+the null joint rank is $75$. Applying Theorem~\ref{thm:nilclosure}
+gives the complete two-parameter comparison in Table~\ref{tab:twoaxis}.
+For $\tau=\pm1$ both scalar rings have real dimension two and the
+central coefficient is invertible, so the real kernel dimensions
+are $2d_\kappa$ for both signs. Only the ordinary complex scalar
+permits positive nonzero CCR by Theorem~\ref{thm:positive}.
+
+\begin{table}[t]
+\centering
+\caption{Independent signatures at four spin-one faces. Entries are
+real dimensions of the scalar-extended algebraic joint kernel.
+The final column states the kernel obtained by imposing the normalized
+constraint; these are not dimensions of physical noncompact unitary
+intertwiner spaces.}
+\label{tab:twoaxis}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Causal $\kappa$ & $\tau=+1$ & $\tau=-1$ & $\tau=0$ (naive) & $\tau=0$ (normalized)\\
+\midrule
+$+1$ (spacelike) & 6 & 6 & 84 & 6\\
+$-1$ (timelike) & 6 & 6 & 84 & 6\\
+$0$ (null) & 12 & 12 & 87 & 12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Genuine geometric lifting obstructions}
+\label{sec:jets}
+
+The preceding defect arose from multiplying an otherwise fixed
+constraint by a nilpotent scalar. A different question is what happens
+when the geometry itself is deformed through the null locus. Here we
+keep the normalized constraints and introduce an independent formal
+geometric parameter $t$ in place of $\kappa$. We ask which exact
+null modes lift to solutions modulo $t^r$. The first-order case is
+again a dual-number module, but the nilpotent parameter now changes
+the \emph{geometry}, not the CCR. Conflating these two uses of dual
+numbers would obscure the genuine lifting obstruction.
+
+\subsection{Exact chiral family}
+
+Use an auxiliary ordinary complex coordinate $z=x_1+ix_2$,
+$\bar z=x_1-ix_2$, and $w=x_0$. This temporary complexification is
+for representing rotation weights in the real harmonic carrier; its
+$i$ is not the central quantization unit $J$. In degree $l$ the
+unnormalized harmonic basis of weight $m$ for
+$L_3^{\rm aux}=-iX_3$ is
+\begin{align}
+ H_m(t) &=\sum_{j=0}^{\lfloor n/2\rfloor}c_j t^j
+          w^{n-2j} z_m^{|m|}(z\bar z)^j,
+ & n&=l-|m|,\\
+ c_0&=1,\qquad
+ c_{j+1}=-\frac{(n-2j)(n-2j-1)}{4(j+1)(|m|+j+1)}c_j,
+ &z_m&=\begin{cases}z&m\ge0,\\ \bar z&m<0.\end{cases}
+ \label{eq:chiral}
+\end{align}
+The recurrence follows by applying $t\partial_w^2+4\partial_z\partial_{\bar z}$.
+Its leading coefficient is one, so these columns are a free polynomial
+harmonic basis and also provide valid bases for each truncated geometric
+jet. In these coordinates the ladder $L_\pm^{\rm aux}=-i(X_1\pm iX_2)$
+changes $m$ by $\pm1$. Its coefficient on an inward step toward zero is
+$-2i|m|$, and on an outward step is
+\begin{equation}
+ i t\frac{(l-|m|)(l+|m|+1)}{2(|m|+1)}.
+ \label{eq:ladder}
+\end{equation}
+These coefficients follow by comparing the leading powers in
+Eq.~\eqref{eq:chiral} under the ladder differential operators. All
+coefficients are rational after removing the common factor $i$.
+The rotation constraint restricts the four-face carrier to weight
+tuples with $\sum_f m_f=0$. Let this coefficient space have dimension
+$w_0$. Stack the summed raising and lowering constraints in their
+respective target spaces; the resulting matrix is
+\begin{equation}
+ D(t)=D_0+tD_1,\qquad D_0,D_1\text{ rational matrices}.
+ \label{eq:linear_t}
+\end{equation}
+Here $D_0$ moves a nonzero face weight inward and $D_1$ moves it outward.
+The complexified rank equals the real rank of the initial constraints.
+
+\subsection{Jet-lifting criterion}
+
+An exact null coefficient $v_0\in\ker D_0$ admits a first-order lift
+if a $v_1$ exists with
+\begin{equation}
+ D(t)(v_0+t v_1)=0\pmod{t^2}
+ \quad\Longleftrightarrow\quad D_0v_0=0,\quad D_0v_1=-D_1v_0.
+ \label{eq:jetfirst}
+\end{equation}
+Thus the obstruction is the class of $D_1v_0$ in $\coker D_0$.
+This is an actual constraint on the leading null vector. It is not the
+unconstrained nilpotent component of Theorem~\ref{thm:nilclosure}.
+
+\begin{proposition}[Successive geometric lifting dimensions]\label{prop:jet}
+Let $K_r=\ker(D_0+tD_1\bmod t^r)$, with $k_r=\dim_\Q K_r$ and
+$k_0=0$, and let $A_r\subset\ker D_0$ be the image of evaluation at
+$t=0$ on $K_r$. Then
+\begin{equation}
+ a_r:=\dim_\Q A_r=k_r-k_{r-1}.
+ \label{eq:lead}
+\end{equation}
+The subspaces $A_r$ form a descending chain. If the nonunit nonzero
+local Smith factors of $D(t)$ over $\Q[[t]]$ have orders $s_i>0$,
+and its generic kernel dimension is $d_*$, then
+\begin{equation}
+ k_r=r d_*+\sum_i\min(r,s_i),\qquad
+ a_r=d_*+\#\{i:s_i\geq r\}.
+ \label{eq:smith}
+\end{equation}
+Once $a_r=d_*$, all higher orders have the same leading dimension.
+\end{proposition}
+\begin{proof}
+A vector in the kernel of evaluation on $K_r$ is divisible by $t$,
+and multiplication by $t$ identifies that subspace with $K_{r-1}$.
+This gives Eq.~\eqref{eq:lead}. Truncating a lift proves the chain
+is descending. Over the discrete valuation ring $\Q[[t]]$, invertible
+row and column operations give a diagonal matrix with powers of $t$
+times units and zero columns. These operations remain invertible modulo
+$t^r$. A diagonal factor $t^{s_i}$ leaves $\min(r,s_i)$ free coefficients
+in that quotient; each identically zero column contributes $r$.
+Unit diagonal factors contribute zero. Summation gives Eq.~\eqref{eq:smith}.
+Taking the first difference establishes the final assertion.
+\end{proof}
+
+In particular, the dimension of the first-order obstruction map
+$\ker D_0\to\coker D_0$ is $a_1-a_2$. The order-$r$ decrement
+$a_r-a_{r+1}$ counts precisely the nonzero Smith factors of order $r$.
+The stable leading space is the reduction of the kernel over the formal
+power series ring. It is the same generic-limit subspace obtained from
+the finite harmonic family by filtration-adapted diagonal transport.
+Indeed, because $D(t)$ is polynomial, one may first perform the Smith
+operations over the localized principal ideal domain $\Q[t]_{(t)}$.
+The zero-column kernel basis thereby has regular rational coefficients
+and independent reductions at $t=0$. The polynomial chiral carrier
+frame itself has full rank there. Thus these kernel columns have a
+well-defined limit from either nonzero real sign, and their leading
+span has dimension $d_*$. The jet hierarchy quantifies how additional
+null directions fail to extend, without applying a numerical
+singular-value cutoff.
+
+\subsection{Exact rank calculation}
+
+The order-$r$ constraint is a block lower-bidiagonal matrix with $D_0$
+on the diagonal and $D_1$ on the first subdiagonal. The exact ranks are
+computed with rational arithmetic after grouping columns and rows by
+the integer grading
+$\sum_f |m_f|-2j$ for a coefficient multiplying $t^j$. Each inward step
+decreases the grade by one and each outward step, accompanied by a
+factor of $t$, also decreases it by one. The target grade differs
+by a fixed shift, so independent blocks suffice. No finite-dimensional
+Hilbert metric is assumed in computing these kernels.
+
+\begin{table}[t]
+\centering
+\caption{Dimensions $a_r$ of leading null vectors that admit a lift
+modulo $t^r$ for equal spins, obtained by exact rational elimination.
+$a_1$ is the genuine null dimension. The last value in each row is
+the generic dimension, after which it remains constant. A dash indicates
+that stabilization has already been established by Eq.~\eqref{eq:smith}.}
+\label{tab:jet}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$l$&$a_1$&$a_2$&$a_3$&$a_4$&$a_5$&$a_6$\\
+\midrule
+1&6&3&--&--&--&--\\
+2&12&8&5&--&--&--\\
+3&18&13&10&7&--&--\\
+4&24&18&15&12&9&--\\
+5&30&24&20&17&14&11\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:exact} displays the distinction between the large
+nilpotent kernel defect and the much smaller genuine geometric chain.
+Table~\ref{tab:jet} resolves the latter through the first stabilizing
+order for $l=1,\ldots,5$. At $l=2$, there are $12$ exact null modes,
+of which $8$ lift through first order and $5$ through second order.
+In particular, checking just the first-order jet is insufficient to
+identify the generic-limit subspace for this tuple. At $l=5$, the
+positive Smith orders have multiplicities $6,4,3,3,3$ for orders
+$1,2,3,4,5$; the simple low-spin pattern of three for every order
+above one breaks at this label. We make no all-spin formula claim.
+
+For comparison, mixed labels $(1,1,1,2)$ give the sequence $(6,3,2)$
+and $(0,1,1,1)$ gives $(2,2,1)$: in the latter example the first-order
+obstruction is zero, but the second-order one is nonzero. The tuple
+$(2,0,0,0)$ has sequence $(1,0)$, a genuinely null-only vector with
+no nonzero regular counterpart. These controls show that the chain
+is not an artifact of all four labels being identical.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/hypercomplex_closure.pdf}
+\caption{Two different kernel effects. (a) Logarithmic scale: at the
+null geometry, the naive dual-scaled constraint acquires $N-d_0$
+extra real dimensions, which grow with the full carrier size rather
+than with the true invariant space. (b) The genuine geometric leading
+dimension $a_r$ decreases with the jet order $r$ until reaching
+$d_*$. Integer dimensions are exact rational results. Lines only
+guide the eye; there is no fitted asymptotic law.}
+\label{fig:exact}
+\end{figure}
+
+\section{Verification and evidence boundary}
+
+The numerical ledger accompanying the paper uses exact integer or
+rational arithmetic, not floating-point SVD. Two independent calculations
+confirm the spin-one result: a direct Cartesian tensor calculation on
+the $81$ monomials of the full carrier, and the smaller weight-zero
+chiral calculation. In the Cartesian computation the real dual block
+matrices for the naive and normalized constraints have ranks $r$ and
+$2r$ respectively, with $r=78$ at either nonzero sign and $r=75$
+at the null sign. These reproduce Table~\ref{tab:twoaxis}.
+
+The scalar-algebra demonstration also tests a finite normal-order
+implementation for one canonical pair and two odd generators at
+$\hbar=2$ with $g=\Id$, so $\xi^2=\eta^2=1$. The even multiplication
+of $q^a p^b$ by $q^c p^d$ sums the terms
+\begin{equation}
+ (-\lambda)^k\binom{b}{k}\frac{c!}{(c-k)!}\,
+ q^{a+c-k}p^{b+d-k},\qquad 0\leq k\leq\min(b,c).
+\end{equation}
+The odd product uses the anticommutation sign and square reduction.
+For each of $\tau=1,0,-1$, we check all ordered triples from the
+fourteen test elements (ordered monomials of total degree at most two
+and the central element $J$): $2,744$ associativity identities per
+scalar type, and $196$ adjoint-product identities per scalar type.
+The tests also check the generator commutation, anticommutation and
+mixed-parity relations. All checks passed. They complement, rather
+than substitute for, the module-level proof of Theorem~\ref{thm:pbw}.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Evidence ledger. A denotes exact identities or theorem proofs
+under stated assumptions; the finite exact computations are not general
+all-spin formulas. Open denotes an unestablished transfer or physical
+interpretation.}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}p{0.10\textwidth}X@{}}
+\toprule
+Claim & Evidence & Scope or missing condition \\
+\midrule
+Hypercomplex PBW and adjoint & A & Free module proof over scalar ring;
+  exact normal-order associativity controls.\\
+Joint even/odd positivity & A & Positive unital $*$-representation,
+  canonical commutator with nonzero central action; $g$ on self-adjoint odd generators.\\
+Dual radical and naive kernel defect & A & Nondegenerate real $\omega$;
+  exact linear-map theorem for finite carriers.\\
+Geometric jet obstruction & A & General local Smith/jet identities;
+  exact finite ranks for listed labels only.\\
+Parabolic Poisson coefficient & A & Polynomial symbols;
+  no general interacting mixed-sector Hamiltonian asserted.\\
+Physical noncompact or dual scalar theory & open & Positive representation
+  excluded for nonzero hyperbolic or nilpotent scalar under the stated assumptions.\\
+Full boundary simplicity and vertex dynamics & open & Requires a separate
+  unitary construction, simplicity map, and noncompact regularization.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion and conclusion}
+
+The generalized Clifford--Weyl product separates three assumptions
+that are easily conflated: graded generator symmetry, scalar
+involution, and positivity of the state space. The imaginary unit is
+not required merely by parity or abstract associativity. The joint
+Hermiticity and positive-norm conditions select an elliptic central
+structure for nontrivial bosonic canonical action in the quadratic
+scalar family; the fermionic form must, independently, be positive
+semidefinite on real self-adjoint generators. This is a conditional
+structural result under the assumed algebra, not an independent
+derivation of quantum mechanics or of Planck's constant. The other
+scalar regimes are perfectly meaningful algebras, with different
+representation boundaries.
+
+At the geometric application, these distinctions are operational.
+The nilpotent central parameter changes the algebraic rank of the
+quantization pairing, and a naive scaled Gauss condition loses its
+constraints on one whole component. The correct normalized lift
+preserves the intended real invariant space. The true geometric null
+rank change instead comes from the degenerating tangent signature.
+The successive lifting obstruction on the normalized geometric family
+distinguishes null modes that belong to a regular family from modes
+that survive only to finite jet order. This yields a reproducible
+criterion for comparing null and nondegenerate harmonic closures.
+
+It also clarifies what the three geometries do and do not unify.
+Ordinary complex quantum mechanics already supports noncompact
+unitary representations of $\SUoneone$ and $\ISOtwo$; hyperbolic and
+parabolic \emph{spacetime} geometry do not require replacing $i$.
+The present algebraic coefficient extension does not bypass the
+compact spectral obstruction or singular coarea integrals in the
+earlier coherent tetrahedron construction. A physical theory would
+need additional input: proper unitary induced representations,
+simplicity-compatible gluing, and a state space with controlled
+noncompact averaging. For the present purpose the two-parameter
+construction and the null lifting criteria are precise kinematic
+tools, not a proposal to change measured quantum mechanics in one
+causal region of spacetime.
+
+\appendix
+\section{Reproduction}
+
+The four-face generators in Eqs.~\eqref{eq:Ls}--\eqref{eq:chiral}
+correspond to the reference repository \texttt{timelike-foam} at
+commit \texttt{f2cf622} \cite{utama2026repo}. The accompanying script
+implements its own unnormalized rational ladder matrices and a
+normal-ordered polynomial multiplication; it does not import the
+repository implementation. The exact ledger is
+\path{data/exact_verification.json} and the source archive includes
+the vector figure and its plotting script. The run used Python 3.12.16
+and SymPy 1.14.0. From the source directory execute
+\begin{verbatim}
+python generate_verification.py --max-l 5
+python plot_verification.py
+latexmk -pdf hypercomplex_clifford_weyl.tex
+\end{verbatim}
+The first command requires SymPy and no numerical rank tolerance is
+set. The plotting command uses Matplotlib; the existing figure and
+ledger are sufficient for rebuilding the manuscript without rerunning
+the calculations. The tested case counts, all intermediate jet ranks,
+and the extracted multiplicities of positive Smith orders are in
+the JSON. No code in the repository is changed by this standalone
+verification package.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

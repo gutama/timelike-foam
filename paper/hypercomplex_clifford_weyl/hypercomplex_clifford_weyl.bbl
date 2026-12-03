@@ -1,0 +1,75 @@
+\begin{thebibliography}{10}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Musson et~al.(2009)Musson, Pinczon, and Ushirobira]{musson2009}
+Ian~M. Musson, Georges Pinczon, and Rosane Ushirobira.
+\newblock Hochschild cohomology and deformations of clifford--weyl algebras.
+\newblock \emph{Symmetry, Integrability and Geometry: Methods and
+  Applications}, 5:\penalty0 028, 2009.
+\newblock \doi{10.3842/SIGMA.2009.028}.
+
+\bibitem[Utama(2026{\natexlab{a}})]{utama2026graded}
+Ginanjar Utama.
+\newblock One graded geometric product for bosons and fermions.
+\newblock ai.viXra:2611.0071, 2026{\natexlab{a}}.
+\newblock URL \url{https://ai.vixra.org/abs/2611.0071}.
+
+\bibitem[Kisil(2012)]{kisil2012}
+Vladimir~V. Kisil.
+\newblock Hypercomplex representations of the heisenberg group and mechanics.
+\newblock \emph{International Journal of Theoretical Physics}, 51\penalty0
+  (3):\penalty0 964--984, 2012.
+\newblock \doi{10.1007/s10773-011-0970-0}.
+
+\bibitem[St\"uckelberg(1960)]{stueckelberg1960}
+E.~C.~G. St\"uckelberg.
+\newblock Quantum theory in real hilbert space.
+\newblock \emph{Helvetica Physica Acta}, 33\penalty0 (8):\penalty0 727--752,
+  1960.
+\newblock \doi{10.5169/seals-113093}.
+
+\bibitem[Moretti and Oppio(2017)]{morettioppio2017}
+Valter Moretti and Marco Oppio.
+\newblock Quantum theory in real hilbert space: How the complex hilbert space
+  structure emerges from {Poincar\'e} symmetry.
+\newblock arXiv:1611.09029, revised version, 2017.
+\newblock URL \url{https://arxiv.org/abs/1611.09029}.
+
+\bibitem[Moldoveanu(2013)]{moldoveanu2013}
+Florin Moldoveanu.
+\newblock Non viability of hyperbolic quantum mechanics as a theory of nature.
+\newblock arXiv:1311.6461, 2013.
+\newblock URL \url{https://arxiv.org/abs/1311.6461}.
+
+\bibitem[Utama(2026{\natexlab{b}})]{utama2026three}
+Ginanjar Utama.
+\newblock Quantum reconstruction across three geometries.
+\newblock ai.viXra:2611.0066, 2026{\natexlab{b}}.
+\newblock URL \url{https://ai.vixra.org/abs/2611.0066}.
+
+\bibitem[Utama(2026{\natexlab{c}})]{utama2026tetrahedra}
+Ginanjar Utama.
+\newblock Coherent quantum tetrahedra across three geometries: Clifford--weyl
+  closure, a compact spectral obstruction, and noncompact group averaging.
+\newblock
+  \href{https://github.com/gutama/timelike-foam/blob/f2cf62227bd83b9a0355e68b81e87eefcaaca8ca/output/pdf/coherent_quantum_tetrahedra.pdf}{Repository
+  manuscript}, 2026{\natexlab{c}}.
+
+\bibitem[Wintner(1947)]{wintner1947}
+Aurel Wintner.
+\newblock The unboundedness of quantum-mechanical matrices.
+\newblock \emph{Physical Review}, 71:\penalty0 738, 1947.
+\newblock \doi{10.1103/PhysRev.71.738.2}.
+
+\bibitem[Utama(2026{\natexlab{d}})]{utama2026repo}
+Ginanjar Utama.
+\newblock timelike-foam: finite-complex lorentzian spin-foam research stack.
+\newblock
+  \href{https://github.com/gutama/timelike-foam/tree/f2cf62227bd83b9a0355e68b81e87eefcaaca8ca}{Commit
+  \texttt{f2cf622}}, 2026{\natexlab{d}}.
+
+\end{thebibliography}
