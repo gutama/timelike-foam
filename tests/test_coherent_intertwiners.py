@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import math
 import unittest
 
@@ -27,6 +28,7 @@ from timelike_foam.coherent_intertwiners import (
     unitary_timelike_coherent_intertwiner,
 )
 from timelike_foam.conventions import CHSeries, EvidenceTier
+from timelike_foam.lorentz import geometric_product, reverse
 from timelike_foam.spacetime_tetrahedron import (
     SpacetimeTetrahedron,
     TetrahedronCausalType,
@@ -53,6 +55,7 @@ class TestReferenceGeometriesAndFaceCoherentStates(unittest.TestCase):
     def test_equal_area_timelike_disphenoid_invariants(self) -> None:
         disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
         self.assertIs(disp.causal_type, TetrahedronCausalType.TIMELIKE)
+        self.assertGreater(disp.coordinate_volume, 0.0)
         self.assertLess(disp.intrinsic_flux_closure_residual, 1e-14)
         areas = [f.metric_area for f in disp.faces]
         for area in areas[1:]:
@@ -60,10 +63,68 @@ class TestReferenceGeometriesAndFaceCoherentStates(unittest.TestCase):
         hints = [f.ch_series_hint for f in disp.faces]
         self.assertEqual(hints.count(CHSeries.DISCRETE_PLUS), 2)
         self.assertEqual(hints.count(CHSeries.DISCRETE_MINUS), 2)
+        for face in disp.faces:
+            self.assertEqual(face.intrinsic_flux[0] > 0.0, face.ch_series_hint is CHSeries.DISCRETE_PLUS)
         dihedrals = classical_dihedral_invariants(-1.0, [f.intrinsic_flux for f in disp.faces])
         for val in dihedrals.values():
             self.assertGreater(abs(val.real), 1.05)
             self.assertAlmostEqual(val.imag, 0.0, places=13)
+
+    def test_simple_bivector_reversion_pairing_and_ftgc_identities(self) -> None:
+        grade_idx = {g: [i for i in range(16) if i.bit_count() == g] for g in range(5)}
+
+        def grade_part(mv: np.ndarray, grade: int) -> np.ndarray:
+            out = np.zeros(16, dtype=float)
+            out[grade_idx[grade]] = mv[grade_idx[grade]]
+            return out
+
+        def vec_mv(vec: np.ndarray) -> np.ndarray:
+            out = np.zeros(16, dtype=float)
+            for idx, bit in enumerate((1, 2, 4, 8)):
+                out[bit] = float(vec[idx])
+            return out
+
+        for tet in (
+            regular_spacelike_tetrahedron(0.4),
+            equal_area_timelike_disphenoid(0.35, kappa=-1.0),
+            reference_spacetime_tetrahedron(-1.0),
+            reference_spacetime_tetrahedron(0.0),
+        ):
+            kap = tet.frame.kappa
+            dihed = classical_dihedral_invariants(kap, [f.intrinsic_flux for f in tet.faces])
+            for face in tet.faces:
+                # Simplicity: B_f ^ B_f == 0
+                self.assertLess(float(np.linalg.norm(grade_part(geometric_product(face.bivector, face.bivector), 4))), 1e-14)
+            for (f_idx, g_idx), c_val in dihed.items():
+                bf, bg = tet.faces[f_idx].bivector, tet.faces[g_idx].bivector
+                # Khosravi-Taylor reversion pairing for k = 2: <B_f ~B_g>_0 = B_kappa(F_f, F_g)
+                rev_pair = float(geometric_product(bf, reverse(bg))[0])
+                ff, fg = tet.faces[f_idx].intrinsic_flux, tet.faces[g_idx].intrinsic_flux
+                b_fg = float(ff[0] * fg[0] + kap * (ff[1] * fg[1] + ff[2] * fg[2]))
+                self.assertAlmostEqual(rev_pair, b_fg, places=13)
+                nf = float(geometric_product(bf, reverse(bf))[0])
+                ng = float(geometric_product(bg, reverse(bg))[0])
+                denom = np.sqrt(complex(nf)) * np.sqrt(complex(ng))
+                if abs(denom) > 1e-12:
+                    self.assertAlmostEqual(c_val, complex(rev_pair / denom), places=12)
+
+            # FTGC flat-face volume identity: sum_f x_f ^ B_f == 3 * V_trivector (translation-invariant)
+            vol_acc = np.zeros(16, dtype=float)
+            shift_acc = np.zeros(16, dtype=float)
+            shift = np.array([1.3, -0.7, 2.1, 0.5])
+            for face in tet.faces:
+                v_idx = tet.labels.index(face.vertices[0])
+                vol_acc += grade_part(geometric_product(vec_mv(tet.spacetime_coordinates[v_idx]), face.bivector), 3)
+                shift_acc += grade_part(
+                    geometric_product(vec_mv(tet.spacetime_coordinates[v_idx] + shift), face.bivector), 3
+                )
+            self.assertLess(float(np.linalg.norm(vol_acc - 3.0 * tet.volume_trivector)), 1e-13)
+            self.assertLess(float(np.linalg.norm(shift_acc - vol_acc)), 1e-13)
+            w_sq = abs(float(geometric_product(tet.volume_trivector, tet.volume_trivector)[0]))
+            if kap == 0.0:
+                self.assertLess(w_sq, 1e-15)
+            else:
+                self.assertGreater(w_sq, 1e-6)
 
     def test_area_matched_spins(self) -> None:
         reg = regular_spacelike_tetrahedron(1.0)
@@ -550,6 +611,33 @@ class TestReviewRegressions(unittest.TestCase):
             scan_coherent_contraction(tet.intrinsic_coordinates, (1, 1, 1, 1.5))  # type: ignore[arg-type]
         with self.assertRaisesRegex(ValueError, "nonzero, resolved"):
             scan_coherent_contraction(tet.intrinsic_coordinates, (2, 0, 0, 0))
+
+    def test_allowed_one_vs_three_su11_and_regular_null_permutations(self) -> None:
+        # Allowed 1-vs-3 discrete-series coupling (k_0 = 6 >= k_1 + k_2 + k_3 = 6) converges with exact closure
+        fluxes_1v3 = [
+            np.array([3.5, 0.0, 0.0]),
+            np.array([-3.5 / 3.0, 0.3, 0.0]),
+            np.array([-3.5 / 3.0, -0.15, 0.2598076211353316]),
+            np.array([-3.5 / 3.0, -0.15, -0.2598076211353316]),
+        ]
+        allowed = unitary_timelike_coherent_intertwiner(fluxes_1v3, (6.0, 2.0, 2.0, 2.0), kappa=-1.0)
+        self.assertEqual(allowed.norm_status, "computed")
+        self.assertTrue(allowed.quadrature_converged)
+        self.assertLess(allowed.closure_identity_residual, 1e-12)
+
+        # Regular 4-bar ISO(2) linkage is invariant across all 24 permutations of the four faces
+        tet0 = reference_spacetime_tetrahedron(0.0)
+        base = [f.intrinsic_flux for f in tet0.faces]
+        r0 = unitary_null_coherent_intertwiner(base, sharpness=15.0)
+        self.assertTrue(r0.quadrature_converged)
+        for perm in itertools.permutations(range(4)):
+            rp = unitary_null_coherent_intertwiner([base[i] for i in perm], sharpness=15.0)
+            self.assertAlmostEqual(rp.norm_squared / r0.norm_squared, 1.0, places=9)
+            for i in range(4):
+                for j in range(i + 1, 4):
+                    oi, oj = perm[i], perm[j]
+                    orig = (min(oi, oj), max(oi, oj))
+                    self.assertAlmostEqual(rp.pairwise_expectations[(i, j)], r0.pairwise_expectations[orig], places=10)
 
 
 class TestValidationAndPublicExports(unittest.TestCase):

@@ -1,8 +1,20 @@
 """Coherent intertwiners peaked on classical tetrahedral geometry across three causal regimes.
 
-Bridges ``SpacetimeTetrahedron`` (classical intrinsic face fluxes ``F_f`` obeying
-``sum_f F_f = 0`` and ``-B_f^2 = Q_kappa(F_f) = F_{f,0}^2 + kappa (F_{f,1}^2 + F_{f,2}^2)``)
-to quantum coherent intertwiners across all three causal geometries:
+Bridges ``SpacetimeTetrahedron`` in ambient ``Cl(1,3)`` (signature ``+---``,
+intrinsic hyperplanes ``Cl(0,3)`` for ``kappa > 0``, ``Cl(1,2)`` for
+``kappa < 0``, and degenerate ``Cl(0,2,1)`` for ``kappa = 0``) to quantum
+coherent intertwiners across all three causal geometries.
+
+Each face carries a simple 2-vector ``B_f in Lambda^2 R^{1,3}``
+(``B_f ^ B_f = 0``) obeying the Khosravi-Taylor reversion pairing
+``<B_f ~B_g>_0 = -<B_f B_g>_0 = B_kappa(F_f, F_g) = F_{f,0} F_{g,0} + kappa (F_{f,1} F_{g,1} + F_{f,2} F_{g,2})``
+and the flat-face Fundamental Theorem of Geometric Calculus (FTGC) identities
+``sum_f B_f = 0`` (``f = 1``) and ``sum_f x_f ^ B_f = 3 V_trivector``
+(``f = x``). For ``kappa != 0`` the tangent pseudoscalar ``w`` is invertible
+(``w^2 != 0``), so FTGC divides by ``w`` (``d->w = n w``) and the Hodge star
+identifies 2-blades with normal 1-vectors; at ``kappa = 0``, ``w^2 = 0`` so
+the Hodge star is non-invertible and transverse fluxes require contracting
+with a Bargmann Witt partner ``n_-``.
 
 1. **Finite-dimensional Clifford-Weyl harmonic coherent intertwiners (Tier A).**
    For every ``kappa`` and every nonzero face flux ``F_f`` (spacelike, timelike,
@@ -43,14 +55,14 @@ to quantum coherent intertwiners across all three causal geometries:
      closure. Timelike faces (``Q_kappa(F_f) < 0``) belong to the distributional
      continuous series ``C_s^epsilon`` and remain outside this discrete-series
      integrator.
-   - **Null (``kappa = 0``, Tier B):** unitary ``ISO(2)`` Bargmann induced
-     representations ``H_{rho_f} = L^2(S^1)`` with Casimir
+   - **Null (``kappa = 0``, Tier A / Tier B):** unitary ``ISO(2)`` Bargmann
+     induced representations ``H_{rho_f} = L^2(S^1)`` with Casimir
      ``L_1^2 + L_2^2 = rho_f^2 = |F_{f,perp}|^2``. Integrating ``R^2``
      analytically imposes exact transverse closure on the 4-bar linkage (or
      rigid triangle when one face has ``rho_f = 0``) on regular closure levels;
      singular linkages require a regulator. The ``SO(2)`` averaging
      evaluates in closed form via modified Bessel functions ``I_{|M|}``.
-     Recovers all six ``ISO(2)``-invariant Bargmann dot products
+     Recovers all six ``SO(2)``-invariant Bargmann dot products
      ``P_{fg} = F_{f,perp} . F_{g,perp}`` and chiral cross products
      ``X_{fg} = F_{f,perp} x F_{g,perp}`` at rate ``O(1/sigma)`` while
      exponentially suppressing broken transverse closure.
@@ -214,12 +226,15 @@ def equal_area_timelike_disphenoid(
     kappa: float = -1.0,
     labels: tuple[int, int, int, int] = (0, 1, 2, 3),
 ) -> SpacetimeTetrahedron:
-    """Equal-area timelike disphenoid with four spacelike faces in ``(D+, D+, D-, D-)`` balance.
+    """Right-handed equal-area timelike disphenoid with four spacelike faces in ``(D+, D+, D-, D-)`` balance.
 
-    Intrinsic vertices ``(0, +/-1, 0)`` and ``(height, 0, +/-1)`` satisfy
-    ``Q_kappa(F_f) = 1 - |kappa| height^2 > 0`` whenever ``0 < |height| < 1/sqrt(|kappa|)``.
-    All four faces are congruent spacelike triangles with equal metric area and
-    strictly hyperbolic pairwise dihedral cosines ``+/- cosh(eta)`` of magnitude ``> 1``.
+    Intrinsic vertices ``(0, +/-1, 0)`` and ``(height, 0, -/+1)`` are ordered
+    with positive coordinate three-volume (``coordinate_volume > 0``) so the
+    FTGC-induced face fluxes ``F_f`` directly align with the outward-normal
+    ``D+`` / ``D-`` sheet hints (``F_{f,0} > 0`` iff ``D+``). All four faces
+    satisfy ``Q_kappa(F_f) = 1 - |kappa| height^2 > 0`` whenever
+    ``0 < height < 1 / sqrt(|kappa|)``, with equal metric area and strictly
+    hyperbolic pairwise dihedral cosines ``+/- cosh(eta)`` of magnitude ``> 1``.
     """
 
     k_val = float(kappa)
@@ -232,8 +247,8 @@ def equal_area_timelike_disphenoid(
         [
             [0.0, 1.0, 0.0],
             [0.0, -1.0, 0.0],
-            [h_val, 0.0, 1.0],
             [h_val, 0.0, -1.0],
+            [h_val, 0.0, 1.0],
         ],
         dtype=float,
     )
@@ -246,7 +261,15 @@ def area_matched_spins(
     *,
     minimum_spin: int = 1,
 ) -> tuple[int, int, int, int]:
-    """Choose positive integer spins ``l_f ~ scale * A_f`` matching the classical face areas."""
+    """Choose positive integer spins ``l_f ~ scale * A_f`` matching the classical face areas.
+
+    For spacelike and timelike faces (``face.causal_type is not None``) this
+    uses ``face.metric_area = sqrt(|<B_f ~B_f>_0|)``. For a null face
+    (``face.causal_type is None``, where ``<B_f ~B_f>_0 == 0``), it falls back
+    to the Bargmann transverse area ``face.bargmann_null_area = |n_- |_ B_f|``
+    (which is ``ISO(2)``-invariant on null faces ``F_0 = 0``, though it carries
+    a different boost weight under ``n_+/-`` rescalings than ``|F_0|``).
+    """
 
     if not np.isfinite(scale) or scale <= 0.0:
         raise ValueError("scale must be a finite positive scalar")
@@ -411,12 +434,20 @@ def classical_dihedral_invariants(
     kappa: float,
     fluxes: Sequence[Sequence[float] | np.ndarray],
 ) -> dict[Pair, complex]:
-    """Classical normalized pairwise flux invariants ``B_kappa(F_f, F_g) / (lambda_f lambda_g)``.
+    """Classical normalized simple-2-vector pairings ``<B_f ~B_g>_0 / (lambda_f lambda_g)``.
 
-    For spacelike faces (``Q_kappa(F_f) > 0``) this equals the Euclidean dihedral
-    cosine (``kappa > 0``) or Lorentzian hyperbolic dihedral invariant
-    ``+/- cosh(eta_{fg})`` (``kappa < 0``). Returns ``nan`` for pairs involving a
-    null face (``lambda_f == 0``).
+    In ambient ``Cl(1,3)`` (``+---``), the Khosravi-Taylor reversion pairing of
+    two simple face 2-vectors is ``<B_f ~B_g>_0 = -<B_f B_g>_0 = B_kappa(F_f, F_g)``
+    (reversion sign ``(-1)^{k(k-1)/2} = -1`` for ``k = 2``), and
+    ``lambda_f = sqrt(Q_kappa(F_f))`` uses the principal square root:
+    - Spacelike-spacelike (``Q > 0``): Euclidean dihedral cosine (``kappa > 0``)
+      or Lorentzian hyperbolic invariant ``+/- cosh(eta_{fg})`` (``kappa < 0``).
+    - Timelike-timelike (``Q < 0``, ``lambda_f = +i A_f``): real ratio
+      ``-<B_f ~B_g>_0 / (A_f A_g)`` (negated by ``(+i)(+i) = -1``).
+    - Spacelike-timelike: purely imaginary ``<B_f ~B_g>_0 / (i A_f A_g)``.
+    - Null tetrahedron (``kappa = 0``): degenerates to ``sgn(F_{f,0}) sgn(F_{g,0}) = +/-1``
+      on faces with ``F_0 != 0`` (transverse geometry lives in the Bargmann
+      contractions ``P_{fg}, X_{fg}``), and returns ``nan`` whenever ``lambda_f == 0``.
     """
 
     k_val, f_tuple = _normalize_four_fluxes(fluxes, kappa=kappa)

@@ -16,6 +16,44 @@ The module separates two layers with explicit evidence boundaries:
    for 3-active-face rigid triangles; Tier B quadrature for 4-active-face
    regular linkages; singular closure levels require a regulator).
 
+## 0. Clifford signatures, simple 2-vectors, and FTGC foundation
+
+- **Algebras and signatures:** ambient Minkowski `Cl(1,3)` (`+---`), with
+  intrinsic hyperplane subalgebras `Cl(0,3)` (`kappa > 0`), `Cl(1,2)`
+  (`kappa < 0`), and degenerate `Cl(0,2,1)` (`kappa = 0`).
+- **Simple 2-vectors and reversion pairing:** each tetrahedral face carries a
+  simple 2-vector `B_f in Lambda^2 R^{1,3}` (`B_f ^ B_f = 0`). Because the
+  Khosravi-Taylor reversion sign is `(-1)^{k(k-1)/2} = -1` for `k = 2`, the
+  classical flux bilinear form equals the exact reversion scalar product:
+
+  ```text
+  <B_f ~B_g>_0 = -<B_f B_g>_0 = B_kappa(F_f, F_g) = F_{f,0} F_{g,0} + kappa (F_{f,1} F_{g,1} + F_{f,2} F_{g,2}).
+  ```
+
+  `classical_dihedral_invariants` divides `<B_f ~B_g>_0` by principal square
+  roots `lambda_f = sqrt(Q_kappa(F_f))` (`+A_f` for spacelike faces, `+i A_f`
+  for timelike faces, `0` for null faces), so timelike-timelike pairs carry a
+  sign flip from `(+i)(+i) = -1`, spacelike-timelike pairs are purely
+  imaginary, and at `kappa = 0` the degenerate `Lambda^2` pairing collapses to
+  `sgn(F_{f,0}) sgn(F_{g,0}) = +/-1`.
+- **Flat-face FTGC and pseudoscalar invertibility:** on the 3-simplex
+  `M = Delta^3` with tangent 3-blade `w = V_trivector`, Taylor's Fundamental
+  Theorem of Geometric Calculus `int_{dM} f (d->w) = int_M (nabla-> f) w` yields:
+  - `f = 1`: metric-free face closure `sum_f B_f = 0` in all three regimes;
+  - `f = x` (`nabla . x = 3`): translation-invariant located-carrier volume
+    `sum_f x_f ^ B_f = 3 V_trivector` in all three regimes (including `kappa = 0`).
+  Dividing FTGC by `w` (`d->w = n w`, equivalently the Hodge star
+  `*: Lambda^2 -> Lambda^1`) is invertible iff `w^2 != 0` (`kappa != 0`). At
+  `kappa = 0`, `w^2 = 0` makes the Hodge star non-invertible, which is why
+  transverse null fluxes must be extracted with a Bargmann Witt partner `n_-`
+  (`n_- |_ B_f`).
+- **Quantum simplex law of cosines:** classical closure implies
+  `sum_{g != f} <B_f ~B_g>_0 = -<B_f ~B_f>_0`, lifting with opposite quantum
+  Casimir shifts across the three unitary regimes:
+  - `SU(2)` (`kappa > 0`): `sum_{g != f} <J_f . J_g> = -j_f (j_f + 1)` (`+j_f` shift);
+  - `SU(1,1)` (`kappa < 0`): `sum_{g != f} <K_f . K_g> = -k_f (k_f - 1)` (`-k_f` shift);
+  - `ISO(2)` (`kappa = 0`): `sum_{g != f} <P_{fg}> = -rho_f^2` (zero shift, abelian translations).
+
 ## 1. Per-face harmonic coherent states and the Fischer/Krein metric
 
 In `closure_invariants.py`, the per-face spin-`l` carrier is the harmonic
@@ -205,7 +243,15 @@ when `rho_f = 0`):
   transverse closure when `sum_f F_{f,0} = 0`), making the intertwiner invariant under all three `ISO(2)`
   stabilizer planes (`"01"`, `"02"`, and `"12"`).
 
-## 4. Evidence summary
+## 4. Transfer boundaries and evidence summary
+
+- **Parity / orientation caveat:** in `SU(2)` and `SU(1,1)`, the six pairwise
+  expectations `<J_f . J_g>` and `<K_f . K_g>` are parity-even (2-face)
+  invariants: they pin the tetrahedron's metric shape up to 3D mirror
+  reflection. Distinguishing orientation requires the 3-face oriented volume
+  operator `eps^{abc} J_{0,a} J_{1,b} J_{2,c}` (whereas
+  `unitary_null_coherent_intertwiner` already probes parity-odd transverse
+  chirality via `X_{fg}`).
 
 | Construction | Regime | Tier | Key verification |
 | --- | --- | --- | --- |
