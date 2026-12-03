@@ -83,9 +83,9 @@
 - `coherent_intertwiners.py`: coherent intertwiners peaked on classical
   tetrahedral geometry across spacelike, null, and timelike regimes: CW
   harmonic Fischer/Krein projection (establishing the exact `SU(2)` match,
-  finite-dimensional timelike spectral ceiling, and `O(c^-2)` subspace distance),
+  finite-dimensional timelike compact dihedral spectrum, and `O(c^-2)` subspace distance),
   unitary `SU(2)` / `SU(1,1)` (`D_k^+/-`) / `ISO(2)` (`L^2(S^1)`) group
-  averaging with selection rules and convergence diagnostics, and a bridge to
-  `TimelikeIntertwinerBasis.paired_discrete_series`. Singular null closure
+  averaging with selection rules and convergence diagnostics, and a two-cutoff
+  scan against `TimelikeIntertwinerBasis.paired_discrete_series` (cutoff-divergent, Tier Open). Singular null closure
   levels and continuous-series coherent packets remain open.
   See `COHERENT_INTERTWINERS.md`.

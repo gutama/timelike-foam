@@ -27,14 +27,22 @@ with a Bargmann Witt partner ``n_-``.
      Projecting onto ``Inv_kappa`` gives the exact Livine-Speziale coherent
      intertwiner (= ``SO(3)`` Haar average), recovering Euclidean dihedral
      cosines at rate ``O(1/l)`` and suppressing broken closure exponentially.
+     Pairwise moments are divided by ``l_f l_g``; closure fixes
+     ``sum_{g != f} <J_f . J_g> = -l_f (l_f + 1)``, so part of the ``O(1/l)``
+     offset is this Casimir shift (exactly ``-(1 + 1/l)/3`` on the regular
+     tetrahedron, where dividing by ``l (l + 1)`` gives ``-1/3`` at every ``l``).
    - At ``kappa < 0`` (timelike), ``G_{F,kappa}`` is an exact ``SO^+(1,2)``-invariant
      Krein metric on ``V_l(kappa)`` whose restriction to the weight-zero subspace
      (and hence all of ``Inv_kappa``) is strictly positive definite. Krein
      projection produces an exact ``SO^+(1,2)``-invariant ray in ``Inv_kappa``.
      Because ``Inv_kappa`` is Wick-isospectral to ``Inv_{|kappa|}``, however,
      the finite-dimensional pairwise dihedral operator ``O_{fg} / (kappa l_f l_g)``
-     is bounded in ``[-1 - 1/l, 1 + 1/l]`` and **cannot** reproduce hyperbolic
-     dihedral invariants ``|cosh eta_{fg}| > 1`` at large ``l``.
+     keeps the compact spectrum, contained in ``[-1 - 1/max(l_f, l_g), 1]``
+     (for equal spins exactly ``{(J(J+1) - 2l(l+1)) / (2 l^2) : J = 0..2l}``).
+     Positive hyperbolic invariants ``+cosh eta_{fg} > 1`` are unreachable at
+     every ``l``; negative ones ``-cosh eta_{fg} < -1`` are reachable only
+     through the ``O(1/l)`` Casimir overshoot, which closes as ``l -> infinity``.
+     The finite continuation therefore cannot converge to hyperbolic dihedrals.
    - At ``kappa = 0`` (null), the ``kappa -> 0+/-`` contraction limit of the CW
      coherent intertwiner has measured ``O(|kappa|)`` distance to
      ``Inv_0^lim subset Inv_0``, while direct projection onto ``Inv_0`` measures
@@ -48,11 +56,15 @@ with a Bargmann Witt partner ``n_-``.
    - **Timelike (``kappa < 0``, spacelike faces, Tier B):** exact analytic
      ``SU(1,1)`` Perelomov overlaps in the infinite-dimensional unitary discrete
      series ``D_{k_f}^+`` and ``D_{k_f}^-`` integrated over ``SU(1,1)`` with
-     explicit rapidity-cutoff tail bounds and grid refinement (no Hilbert-space
-     cutoff truncation). Unresolved quadrature is Tier Open.
-     Recovers all six hyperbolic dihedral invariants ``+/- cosh eta_{fg}``
-     (magnitude ``> 1``) at rate ``O(1/k)`` and exponentially suppresses broken
-     closure. Timelike faces (``Q_kappa(F_f) < 0``) belong to the distributional
+     explicit rapidity-cutoff tail bounds and grid refinement. There is no
+     Hilbert-space cutoff: the ``TRUNCATED`` tier refers to the rapidity
+     cutoff ``eta_max`` and the Cartan quadrature grid. Unresolved quadrature
+     is Tier Open. Converges to all six hyperbolic dihedral invariants
+     ``+/- cosh eta_{fg}`` at rate ``O(1/k)`` and exponentially suppresses
+     broken closure; same-sheet moments exceed ``+1`` already at ``k = 2``,
+     while opposite-sheet moments pass ``-1`` only at larger ``k`` (about
+     ``k = 8`` on ``equal_area_timelike_disphenoid(0.35)``). Timelike faces
+     (``Q_kappa(F_f) < 0``) belong to the distributional
      continuous series ``C_s^epsilon`` and remain outside this discrete-series
      integrator.
    - **Null (``kappa = 0``, Tier A / Tier B):** unitary ``ISO(2)`` Bargmann
@@ -65,7 +77,10 @@ with a Bargmann Witt partner ``n_-``.
      Recovers all six ``SO(2)``-invariant Bargmann dot products
      ``P_{fg} = F_{f,perp} . F_{g,perp}`` and chiral cross products
      ``X_{fg} = F_{f,perp} x F_{g,perp}`` at rate ``O(1/sigma)`` while
-     exponentially suppressing broken transverse closure.
+     exponentially suppressing broken transverse closure. Because the ``R^2``
+     delta function is solved exactly, transverse closure holds at every
+     quadrature node; its residual checks the linkage parametrization, not
+     the averaging.
 """
 
 from __future__ import annotations
@@ -74,7 +89,7 @@ import operator
 from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import product
-from math import ceil, lgamma, pi, prod, sqrt
+from math import ceil, floor, lgamma, pi, prod, sqrt
 from numbers import Real
 
 import numpy as np
@@ -263,7 +278,8 @@ def area_matched_spins(
 ) -> tuple[int, int, int, int]:
     """Choose positive integer spins ``l_f ~ scale * A_f`` matching the classical face areas.
 
-    For spacelike and timelike faces (``face.causal_type is not None``) this
+    ``scale * A_f`` is rounded half up (``2.5 -> 3``), not with Python's
+    round-half-to-even. For spacelike and timelike faces (``face.causal_type is not None``) this
     uses ``face.metric_area = sqrt(|<B_f ~B_f>_0|)``. For a null face
     (``face.causal_type is None``, where ``<B_f ~B_f>_0 == 0``), it falls back
     to the Bargmann transverse area ``face.bargmann_null_area = |n_- |_ B_f|``
@@ -275,7 +291,7 @@ def area_matched_spins(
         raise ValueError("scale must be a finite positive scalar")
     minimum_spin = _integer(minimum_spin, "minimum_spin", minimum=0)
     raw = tuple(
-        max(minimum_spin, round(scale * (face.metric_area if face.causal_type is not None else face.bargmann_null_area)))
+        max(minimum_spin, floor(scale * (face.metric_area if face.causal_type is not None else face.bargmann_null_area) + 0.5))
         for face in tetrahedron.faces
     )
     return (raw[0], raw[1], raw[2], raw[3])
@@ -675,7 +691,13 @@ def face_coherent_state(
 
 @dataclass(frozen=True)
 class CWCoherentIntertwiner:
-    """Finite-dimensional CW coherent intertwiner projected onto ``Inv_kappa``."""
+    """Finite-dimensional CW coherent intertwiner projected onto ``Inv_kappa``.
+
+    ``pairwise_expectations`` are divided by ``kappa l_f l_g``, not by the
+    Casimir ``l (l + 1)``, so they carry an ``O(1/l)`` Casimir offset from the
+    classical normalized pairings. At ``kappa < 0`` they stay inside the
+    compact spectrum ``[-1 - 1/max(l_f, l_g), 1]`` (``spectral_ceiling_applies``).
+    """
 
     kappa: float
     spins: tuple[int, int, int, int]
@@ -1079,7 +1101,14 @@ def scan_coherent_contraction(
 
 @dataclass(frozen=True)
 class UnitaryCoherentIntertwinerReport:
-    """Unitary group-averaged coherent intertwiner observables and peaking diagnostics."""
+    """Unitary group-averaged coherent intertwiner observables and peaking diagnostics.
+
+    ``SU(2)`` and ``SU(1,1)`` pairwise moments are divided by the labels
+    ``j_f j_g`` (``k_f k_g``), not by the Casimirs ``j (j + 1)`` (``k (k - 1)``);
+    the closure identities fix their face sums at ``-(1 + 1/j)`` (``-(1 - 1/k)``)
+    for equal labels, so ``max_invariant_error`` includes this ``O(1/label)``
+    Casimir offset as well as the geometric spread of the packet.
+    """
 
     regime: str
     kappa: float
@@ -1413,9 +1442,11 @@ def unitary_timelike_coherent_intertwiner(
 
     Uses exact analytic Perelomov overlaps in ``D_{k_f}^+`` (``F_{f,0} > 0``)
     and ``D_{k_f}^-`` (``F_{f,0} < 0``) integrated over ``SU(1,1)`` without any
-    Hilbert-space cutoff truncation. Absolutely convergent whenever
-    ``sum_f k_f > 1``; reports an analytic upper bound for the omitted rapidity
-    tail ``eta > eta_max``.
+    Hilbert-space cutoff. Absolutely convergent whenever ``sum_f k_f > 1``;
+    reports an analytic upper bound for the omitted rapidity tail
+    ``eta > eta_max``. A converged result is Tier ``TRUNCATED`` because of
+    that rapidity cutoff and the Cartan quadrature grid, not because of a
+    truncated representation.
 
     Requires all four faces to be spacelike (``Q_kappa(F_f) > 0``). Timelike
     faces belong to the distributional continuous series ``C_s^epsilon`` and
@@ -1799,6 +1830,8 @@ def unitary_null_coherent_intertwiner(
         status = "underflow"
     p_exp = {pair: physical_moment(value) for pair, value in estimate.p.items()}
     x_exp = {pair: physical_moment(value) for pair, value in estimate.x.items()}
+    # Every quadrature node is a closed transverse polygon, so this residual
+    # validates the linkage parametrization; it is not evidence of peaking.
     closure_err = max((max(abs(sum(estimate.p[(min(f,g), max(f,g))] for g in range(4) if g != f)+rhos[f]**2),
                            abs(sum(estimate.x[(f,g)] if f < g else -estimate.x[(g,f)] for g in range(4) if g != f)))
                        for f in range(4)), default=float("nan")) if estimate.p else float("nan")
@@ -1899,7 +1932,13 @@ def coherent_intertwiner_for_tetrahedron(
 
 @dataclass(frozen=True)
 class PairedCHComparisonReport:
-    """Comparison between the 2D paired-discrete CH projection and the full ``SU(1,1)`` coherent intertwiner."""
+    """Cutoff scan of the 2D paired-discrete CH projection next to the full ``SU(1,1)`` coherent intertwiner.
+
+    The paired moments are reported at ``cutoff`` and ``refined_cutoff``. They
+    are an approximation of nothing unless ``paired_cutoff_stable`` holds;
+    otherwise ``evidence`` is ``OPEN``. ``max_coherent_tail_bound`` controls
+    only the omitted mass of the Perelomov product state, not the projection.
+    """
 
     k: float
     cutoff: int
@@ -1907,31 +1946,24 @@ class PairedCHComparisonReport:
     max_coherent_tail_bound: float
     paired_projection_norm_squared: float
     paired_pairwise_expectations: dict[Pair, float]
+    refined_cutoff: int
+    refined_paired_projection_norm_squared: float
+    refined_paired_pairwise_expectations: dict[Pair, float]
+    paired_cutoff_drift: float
+    paired_cutoff_stable: bool
     full_su11_report: UnitaryCoherentIntertwinerReport
-    evidence: EvidenceTier = EvidenceTier.TRUNCATED
+    evidence: EvidenceTier = EvidenceTier.OPEN
 
 
-def compare_paired_ch_coherent_projection(
+def _paired_ch_projection(
     tetrahedron: SpacetimeTetrahedron,
-    *,
-    k: float = 2.0,
-    gamma: float = 1.0,
-    cutoff: int = 8,
-) -> PairedCHComparisonReport:
-    """Compare the finite-cutoff 2D paired CH projection against the full ``SU(1,1)`` coherent intertwiner.
-
-    Constructs the Perelomov product state from ``tetrahedron``'s spacelike face
-    fluxes (globally orientation-aligned with the ``D+`` / ``D-`` outward normal
-    sheet hints so ``sum_f <K_f> / k = 0``), projects it onto
-    ``TimelikeIntertwinerBasis.paired_discrete_series``, and contrasts its
-    finite-cutoff pairwise expectations with the exact infinite-dimensional
-    ``SU(1,1)`` group-averaged coherent intertwiner.
-    """
-
+    k: float,
+    gamma: float,
+    cutoff: int,
+) -> tuple[list[complex], list[float], float, dict[Pair, float]]:
     shared = tetrahedron.to_shared_timelike_tetrahedron(gamma=gamma, k_override=k)
     basis = TimelikeIntertwinerBasis.paired_discrete_series(shared, cutoff=cutoff)
-    abs_k = abs(tetrahedron.frame.kappa)
-    rt_k = sqrt(abs_k)
+    rt_k = sqrt(abs(tetrahedron.frame.kappa))
 
     # Align the single global orientation sign of intrinsic fluxes with outward-normal D+/D- hints.
     first_f0 = float(tetrahedron.faces[0].intrinsic_flux[0])
@@ -1975,6 +2007,52 @@ def compare_paired_ch_coherent_projection(
                 - apply_two(reps[f_idx].k2, reps[g_idx].k2)
             )
             paired_pairs[(f_idx, g_idx)] = float(complex(np.vdot(projected, acted)).real / (proj_norm_sq * k * k))
+    return zetas, tails, proj_norm_sq, paired_pairs
+
+
+def compare_paired_ch_coherent_projection(
+    tetrahedron: SpacetimeTetrahedron,
+    *,
+    k: float = 2.0,
+    gamma: float = 1.0,
+    cutoff: int = 8,
+    refined_cutoff: int | None = None,
+) -> PairedCHComparisonReport:
+    """Scan the finite-cutoff 2D paired CH projection in the cutoff, next to the full ``SU(1,1)`` intertwiner.
+
+    Constructs the Perelomov product state from ``tetrahedron``'s spacelike face
+    fluxes (globally orientation-aligned with the ``D+`` / ``D-`` outward normal
+    sheet hints so ``sum_f <K_f> / k = 0``), projects it onto
+    ``TimelikeIntertwinerBasis.paired_discrete_series`` at ``cutoff`` and at
+    ``refined_cutoff`` (default ``2 * cutoff``), and reports the pairwise
+    moments at both, beside the infinite-dimensional ``SU(1,1)``
+    group-averaged coherent intertwiner.
+
+    The paired vectors are flat finite sections of the formal pair invariants
+    of ``D_k^+ (x) D_k^-``, which are not normalizable. Two faces on the same
+    sheet then couple to ``D_K^+`` with ``K`` up to ``2k + 2(cutoff - 1)``, so
+    the paired moments grow with the cutoff instead of converging (on
+    ``equal_area_timelike_disphenoid(0.35)`` at ``k = 2``, ``(0, 1)`` is about
+    ``+2.8, +7.1, +21.6`` at cutoffs ``4, 8, 16`` while the group average gives
+    about ``+1.05``). The report is therefore Tier ``OPEN`` unless the two
+    cutoffs agree, and the paired moments must not be read as a finite-cutoff
+    approximation of the group average. Memory grows as ``refined_cutoff**4``.
+    """
+
+    cutoff = _integer(cutoff, "cutoff", minimum=2)
+    refined = 2 * cutoff if refined_cutoff is None else _integer(refined_cutoff, "refined_cutoff", minimum=2)
+    if refined <= cutoff:
+        raise ValueError("refined_cutoff must exceed cutoff")
+    zetas, tails, proj_norm_sq, paired_pairs = _paired_ch_projection(tetrahedron, k, gamma, cutoff)
+    _, _, refined_norm_sq, refined_pairs = _paired_ch_projection(tetrahedron, k, gamma, refined)
+    if paired_pairs and refined_pairs:
+        drift = max(abs(refined_pairs[p] - paired_pairs[p]) for p in _PAIRS)
+        scale = max(1.0, max(abs(v) for v in refined_pairs.values()))
+        norm_drift = abs(refined_norm_sq - proj_norm_sq) / max(abs(refined_norm_sq), np.finfo(float).tiny)
+        stable = bool(drift <= 1e-6 * scale and norm_drift <= 1e-6)
+    else:
+        drift = float("nan")
+        stable = False
 
     full_report = unitary_timelike_coherent_intertwiner(tetrahedron, (k, k, k, k))
     return PairedCHComparisonReport(
@@ -1984,5 +2062,11 @@ def compare_paired_ch_coherent_projection(
         max_coherent_tail_bound=max(tails),
         paired_projection_norm_squared=proj_norm_sq,
         paired_pairwise_expectations=paired_pairs,
+        refined_cutoff=int(refined),
+        refined_paired_projection_norm_squared=refined_norm_sq,
+        refined_paired_pairwise_expectations=refined_pairs,
+        paired_cutoff_drift=drift,
+        paired_cutoff_stable=stable,
         full_su11_report=full_report,
+        evidence=EvidenceTier.TRUNCATED if stable else EvidenceTier.OPEN,
     )

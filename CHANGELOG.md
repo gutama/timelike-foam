@@ -8,10 +8,11 @@
   per-face harmonic coherent states, the `g_kappa`-invariant Fischer/Krein
   metric `G_{F,kappa}` with log-scaled unit-curvature chiral transport,
   exact `SU(2)` Livine-Speziale recoupling projection (integer and
-  half-integer spins), a finite-dimensional timelike Wick spectral-ceiling
-  witness, unitary infinite-dimensional `SU(1,1)` discrete-series (`D_k^+/-`)
-  Conrady-Hnybida coherent intertwiners with rapidity tail bounds and a bridge
-  to `TimelikeIntertwinerBasis.paired_discrete_series`, unitary `ISO(2)`
+  half-integer spins), a finite-dimensional timelike witness that the dihedral
+  spectrum stays compact (`[-1 - 1/l, 1]`), unitary infinite-dimensional `SU(1,1)` discrete-series (`D_k^+/-`)
+  Conrady-Hnybida coherent intertwiners with rapidity tail bounds and a two-cutoff
+  scan against `TimelikeIntertwinerBasis.paired_discrete_series` (whose paired
+  moments grow with the cutoff, so the scan is Tier Open), unitary `ISO(2)`
   Bargmann (`L^2(S^1)`) coherent intertwiners with exact `R^2` closure, Bessel
   `SO(2)` averaging, and optional canonical null-boost gauge fixing, plus
   `O(c^-2)` contraction subspace-distance scans, tests, example script, and `COHERENT_INTERTWINERS.md`.

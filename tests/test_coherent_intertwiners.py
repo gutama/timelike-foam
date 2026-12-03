@@ -135,6 +135,13 @@ class TestReferenceGeometriesAndFaceCoherentStates(unittest.TestCase):
         null_tet = reference_spacetime_tetrahedron(0.0)
         spins_n = area_matched_spins(null_tet, 4.0, minimum_spin=1)
         self.assertTrue(all(s >= 1 for s in spins_n))
+        # Half-up rounding: three axis faces of area 1/2 at scale 5 give 2.5 -> 3 (round() would give 2).
+        corner = SpacetimeTetrahedron.from_intrinsic_coordinates(
+            np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]),
+            kappa=1.0,
+        )
+        self.assertEqual(sorted(face.metric_area for face in corner.faces)[:3], [0.5, 0.5, 0.5])
+        self.assertEqual(sorted(area_matched_spins(corner, 5.0)), [3, 3, 3, 4])
 
     def test_fischer_krein_metric_hermiticity_and_signature(self) -> None:
         for kappa in (0.4, 1.0, -0.5, -1.0):
@@ -252,6 +259,11 @@ class TestSpacelikeCoherentIntertwiners(unittest.TestCase):
         for spin in (1, 2, 3, 4):
             rep_closed = unitary_spacelike_coherent_intertwiner(reg, (float(spin),) * 4)
             errors.append(rep_closed.max_invariant_error)
+            # Label normalization: closure fixes each moment at -(1 + 1/l)/3 on the regular
+            # tetrahedron, so the O(1/l) "error" here is the Casimir shift, exactly.
+            for value in rep_closed.pairwise_expectations.values():
+                self.assertAlmostEqual(value, -(1.0 + 1.0 / spin) / 3.0, places=12)
+                self.assertAlmostEqual(value * spin / (spin + 1.0), -1.0 / 3.0, places=12)
             if spin <= 3:
                 rep_broken = unitary_spacelike_coherent_intertwiner(broken_fluxes, (float(spin),) * 4, kappa=1.0)
                 ratio = rep_broken.norm_squared / rep_closed.norm_squared
@@ -301,14 +313,57 @@ class TestTimelikeCoherentIntertwiners(unittest.TestCase):
         self.assertAlmostEqual(cw0.projection_ratio, cw1.projection_ratio, places=13)
 
         # Spectral ceiling witness: finite-dimensional CW continuation on Inv_{-1} is Wick-isospectral
-        # to compact SO(3) and cannot reach the hyperbolic cosine cosh(eta_{01}) = 1.2792 at large l.
+        # to compact SO(3), with dihedral spectrum [-1 - 1/l, 1]. The positive hyperbolic cosine
+        # cosh(eta_{01}) = 1.2792 is unreachable at every l; the negative one is reached only through
+        # the O(1/l) Casimir overshoot below -1, which closes as l grows.
         classical_01 = cw0.classical_dihedrals[(0, 1)].real
+        classical_02 = cw0.classical_dihedrals[(0, 2)].real
         self.assertGreater(classical_01, 1.25)
-        for spin in (2, 3):
+        self.assertLess(classical_02, -1.1)
+        overshoot = []
+        for spin in (1, 2, 3, 4):
             cw_s = cw_coherent_intertwiner(disp, (spin,) * 4)
             assert cw_s.pairwise_expectations is not None
-            self.assertLess(cw_s.pairwise_expectations[(0, 1)].real, 1.0 + 1.0 / spin + 1e-12)
-            self.assertLess(cw_s.pairwise_expectations[(0, 1)].real, classical_01 - 0.15)
+            for value in cw_s.pairwise_expectations.values():
+                self.assertLessEqual(value.real, 1.0 + 1e-12)
+                self.assertGreaterEqual(value.real, -1.0 - 1.0 / spin - 1e-12)
+            self.assertLess(cw_s.pairwise_expectations[(0, 1)].real, classical_01 - 0.25)
+            overshoot.append(-1.0 - cw_s.pairwise_expectations[(0, 2)].real)
+        self.assertGreater(overshoot[0], 0.4)  # (0,2) = -1.47 at l = 1: |value| > 1 at finite l
+        self.assertTrue(all(overshoot[i + 1] < overshoot[i] for i in range(3)))
+
+    def test_cw_timelike_dihedral_spectrum_is_compact(self) -> None:
+        # Spectrum of (L_1 L_1 + L_2 L_2 + kappa L_3 L_3) / (kappa l^2) on Inv_kappa in the Krein metric:
+        # {(J(J+1) - 2 l(l+1)) / (2 l^2) : J = 0..2l} for both signs of kappa (Wick isospectrality).
+        for kappa in (1.0, -1.0):
+            for spin in (1, 2, 3):
+                inv = closure_invariant_space(kappa, (spin,) * 4)
+                carriers = inv.carriers
+                dims = [c.dimension for c in carriers]
+                diag = np.diag(carrier_fischer_metric(kappa, carriers[0])).real
+                weight = diag
+                for _ in range(3):
+                    weight = np.kron(weight, diag)
+
+                def dihedral(vec: np.ndarray, cs: tuple = carriers, shape: list = dims, k: float = kappa) -> np.ndarray:
+                    total = np.zeros_like(vec)
+                    for axis in range(3):
+                        t = vec.reshape(shape)
+                        t = np.moveaxis(np.tensordot(cs[0].generators[axis], t, axes=(1, 0)), 0, 0)
+                        t = np.moveaxis(np.tensordot(cs[1].generators[axis], t, axes=(1, 1)), 0, 1)
+                        total += (k if axis == 2 else 1.0) * t.reshape(-1)
+                    return total
+
+                basis = inv.basis
+                gram = basis.conj().T @ (weight[:, None] * basis)
+                gram = 0.5 * (gram + gram.conj().T)
+                acted = np.column_stack([dihedral(basis[:, i]) for i in range(basis.shape[1])])
+                op = basis.conj().T @ (weight[:, None] * acted) / (kappa * spin * spin)
+                chol_inv = np.linalg.inv(np.linalg.cholesky(gram))
+                spectrum = np.linalg.eigvals(chol_inv @ op @ chol_inv.conj().T)
+                self.assertLess(float(np.max(np.abs(spectrum.imag))), 1e-12)
+                expected = sorted((j * (j + 1) - 2 * spin * (spin + 1)) / (2.0 * spin * spin) for j in range(2 * spin + 1))
+                np.testing.assert_allclose(np.sort(spectrum.real), expected, atol=1e-12)
 
     def test_unitary_su11_hyperbolic_dihedral_recovery(self) -> None:
         disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
@@ -321,10 +376,13 @@ class TestTimelikeCoherentIntertwiners(unittest.TestCase):
             self.assertLess(rep.closure_identity_residual, 1e-11)
             self.assertLess(rep.quadrature_metadata["rapidity_tail_bound"], 1e-8)
             errors.append(rep.max_invariant_error)
+            # Same-sheet moments pass +1 already at k = 2, which the finite CW continuation
+            # (dihedral spectrum [-1 - 1/l, 1]) can never do.
+            self.assertGreater(rep.pairwise_expectations[(0, 1)], 1.05)
             if k_val >= 4.0:
-                # Explicitly surpasses the compact |cos theta| <= 1 ceiling!
-                self.assertGreater(rep.pairwise_expectations[(0, 1)], 1.05)
                 self.assertLess(rep.pairwise_expectations[(0, 2)], -0.9)
+        # Opposite-sheet moments pass -1 only at larger k.
+        self.assertLess(rep.pairwise_expectations[(0, 2)], -1.0)
         self.assertLess(errors[1], errors[0])
         self.assertLess(errors[2], errors[1])
         self.assertLess(errors[2], 0.12)
@@ -369,17 +427,29 @@ class TestTimelikeCoherentIntertwiners(unittest.TestCase):
     def test_compare_paired_ch_coherent_projection_bridge(self) -> None:
         disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
         cmp_rep = compare_paired_ch_coherent_projection(disp, k=2.0, cutoff=8)
-        self.assertIs(cmp_rep.evidence, EvidenceTier.TRUNCATED)
+        self.assertEqual(cmp_rep.refined_cutoff, 16)
         self.assertGreater(cmp_rep.paired_projection_norm_squared, 0.0)
-        self.assertLess(cmp_rep.max_coherent_tail_bound, 1e-4)
         self.assertEqual(len(cmp_rep.paired_pairwise_expectations), 6)
-        self.assertGreater(cmp_rep.full_su11_report.norm_squared, 0.0)
-        # Finite-cutoff paired singlet subspace differs substantially from full SU(1,1) averaging
-        self.assertNotAlmostEqual(
-            cmp_rep.paired_pairwise_expectations[(0, 1)],
-            cmp_rep.full_su11_report.pairwise_expectations[(0, 1)],
-            places=1,
-        )
+        self.assertEqual(len(cmp_rep.refined_paired_pairwise_expectations), 6)
+        # The Perelomov product state is captured; the projection onto the paired basis is not.
+        self.assertLess(cmp_rep.max_coherent_tail_bound, 1e-4)
+        # Paired vectors are flat sections of non-normalizable pair invariants: same-sheet moments grow
+        # with the cutoff (about +7.1 -> +21.6) instead of converging, so the bridge is Tier OPEN.
+        coarse_01 = cmp_rep.paired_pairwise_expectations[(0, 1)]
+        refined_01 = cmp_rep.refined_paired_pairwise_expectations[(0, 1)]
+        self.assertGreater(refined_01, 2.0 * coarse_01)
+        self.assertGreater(coarse_01, 5.0)
+        self.assertLess(cmp_rep.refined_paired_projection_norm_squared, 0.5 * cmp_rep.paired_projection_norm_squared)
+        self.assertGreater(cmp_rep.paired_cutoff_drift, 1.0)
+        self.assertFalse(cmp_rep.paired_cutoff_stable)
+        self.assertIs(cmp_rep.evidence, EvidenceTier.OPEN)
+        # The cutoff-free group average stays converged and finite.
+        full = cmp_rep.full_su11_report
+        self.assertTrue(full.quadrature_converged)
+        self.assertGreater(full.norm_squared, 0.0)
+        self.assertAlmostEqual(full.pairwise_expectations[(0, 1)], 1.0524, delta=5e-4)
+        with self.assertRaises(ValueError):
+            compare_paired_ch_coherent_projection(disp, k=2.0, cutoff=8, refined_cutoff=8)
 
 
 class TestNullCoherentIntertwinersAndContraction(unittest.TestCase):

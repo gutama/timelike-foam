@@ -124,7 +124,7 @@ It is never reprojected in the ill-conditioned Cartesian coordinates.
   `projection_status` values. Curvature matching is exact, spin labels must
   be integers, and face classification is homogeneous in flux scale.
 
-## 2. Finite-dimensional CW no-go findings (timelike ceiling and null pole collapse)
+## 2. Finite-dimensional CW no-go findings (timelike compact spectrum and null pole collapse)
 
 Testing peaking and dihedral expectations directly in `G_{F,kappa}` resolves the
 open question noted at the end of `CLOSURE_INVARIANTS.md`:
@@ -135,15 +135,29 @@ open question noted at the end of `CLOSURE_INVARIANTS.md`:
   `unitary_spacelike_coherent_intertwiner(...).norm_squared` to `~1e-16`
   (`8/81` at `l = 1`), pairwise dihedral expectations converge to `-1/3` at
   `O(1/l)`, and flipping one face suppresses the norm ratio by exact `4^{-l}`.
-- **Timelike (`kappa < 0`, spectral ceiling witness):** Krein projection gives
+  The moments are divided by `l_f l_g`. Closure fixes
+  `sum_{g != f} <J_f . J_g> = -l_f (l_f + 1)`, so on the regular tetrahedron
+  every moment is exactly `-(1 + 1/l)/3` (`-2/3, -1/2, -4/9` at `l = 1, 2, 3`).
+  There the `O(1/l)` offset is entirely this Casimir shift: dividing by
+  `l (l + 1)` gives `-1/3` at every `l`.
+- **Timelike (`kappa < 0`, compact dihedral spectrum):** Krein projection gives
   an exact `SO^+(1,2)`-invariant ray in `Inv_kappa` (stabilizer-covariant to
   `1e-13`). However, because `Inv_{-|kappa|} = W Inv_{+|kappa|}` is
   Wick-isospectral to compact `SO(3)` recoupling, the pairwise dihedral operator
   `(L_{f,1} L_{g,1} + L_{f,2} L_{g,2} + kappa L_{f,3} L_{g,3}) / (kappa l_f l_g)`
-  on `Inv_kappa` is strictly bounded in `[-1 - 1/l, 1 + 1/l]` and **cannot**
-  reproduce Lorentzian hyperbolic cosines `|cosh eta_{fg}| > 1` (for example
-  `+1.2792` and `-1.1396` on `equal_area_timelike_disphenoid(0.35)`). True
-  hyperbolic peaking requires infinite-dimensional unitary representations.
+  on `Inv_kappa` keeps the compact spectrum: for equal spins it is exactly
+  `{(J(J+1) - 2 l(l+1)) / (2 l^2) : J = 0, ..., 2l}`, spanning `[-1 - 1/l, 1]`
+  (in general it lies in `[-1 - 1/max(l_f, l_g), 1]`). Two consequences on
+  `equal_area_timelike_disphenoid(0.35)` (classical `+1.2792` and `-1.1396`):
+  - positive hyperbolic cosines `+cosh eta_{fg} > 1` are unreachable at every
+    `l`; the `(0,1)` moment is `+0.944, +0.917, +0.891, +0.868` at
+    `l = 1, ..., 4`, moving away from `+1.2792`;
+  - negative ones are reachable only through the `O(1/l)` Casimir overshoot
+    below `-1`: the `(0,2)` moment is `-1.472, -1.209, -1.112, -1.059`, which
+    overshoots `-1.1396` at `l = 1, 2` and then relaxes toward `[-1, 1]`.
+  The finite continuation therefore cannot converge to hyperbolic dihedrals;
+  true hyperbolic peaking requires infinite-dimensional unitary
+  representations.
 - **Null (`kappa = 0`, contraction vs pole collapse):** `scan_coherent_contraction`
   measures `O(c^{-2}) = O(|kappa|)` distance (slope `-2.0`) of the reference CW
   coherent ray to `Inv_0^lim subset Inv_0` from both `sign = +1` and
@@ -176,7 +190,9 @@ half-integer or integer spins `j_f >= 1/2` with integer total spin:
 Unitary infinite-dimensional `SU(1,1)` Conrady-Hnybida coherent intertwiner for
 timelike tetrahedra with four spacelike faces (`Q_kappa(F_f) > 0`), using exact
 analytic Perelomov coherent-state matrix elements in `D_{k_f}^+` (`F_{f,0} > 0`)
-and `D_{k_f}^-` (`F_{f,0} < 0`) with **zero Hilbert-space cutoff truncation**:
+and `D_{k_f}^-` (`F_{f,0} < 0`) with **no Hilbert-space cutoff**. A converged
+result is Tier B (`TRUNCATED`) because of the rapidity cutoff `eta_max` and the
+Cartan quadrature grid, not because of a truncated representation:
 
 - Sheet parameter: `zeta_+ = sqrt(|kappa|) (F_1 - i F_2) / (F_0 + A)` for `D+`,
   `zeta_- = sqrt(|kappa|) (-F_1 + i F_2) / (-F_0 + A)` for `D-`, matching
@@ -194,14 +210,30 @@ and `D_{k_f}^-` (`F_{f,0} < 0`) with **zero Hilbert-space cutoff truncation**:
   closure residual. Unresolved or unconverged estimates are Tier Open with
   `quadrature_converged=False`, not validated nonnegative norms/moments.
 - On `equal_area_timelike_disphenoid(0.35)`, obeys the exact `SU(1,1)` closure
-  identity `sum_{g != f} <K_f . K_g> = -k_f (k_f - 1)` (`< 1e-12`), surpasses
-  the compact `|cos theta| <= 1` ceiling, and converges monotonically to the
-  exact hyperbolic cosines `+1.2792` and `-1.1396` at rate `O(1/k)` while
-  suppressing broken closure exponentially.
-- `compare_paired_ch_coherent_projection` bridges directly to
-  `SharedTimelikeTetrahedron` and `TimelikeIntertwinerBasis.paired_discrete_series`,
-  highlighting how the finite-cutoff 2D pair-singlet subspace differs from full
-  `SU(1,1)` group averaging.
+  identity `sum_{g != f} <K_f . K_g> = -k_f (k_f - 1)` (`< 1e-12`) and converges
+  monotonically to the exact hyperbolic cosines `+1.2792` and `-1.1396` at rate
+  `O(1/k)` (max error times `k` stays near `0.73`-`0.88` for `k = 2, ..., 16`),
+  while suppressing broken closure exponentially. Same-sheet moments exceed
+  `+1` already at `k = 2` (`+1.0524`), which the finite continuation of
+  section 2 can never do; opposite-sheet moments pass `-1` only near `k = 8`
+  (`-0.776` at `k = 2`, `-1.030` at `k = 8`). As in the compact case, the
+  moments are divided by `k_f k_g` rather than the Casimir `k (k - 1)`, so part
+  of the `O(1/k)` error is a Casimir shift; with Casimir normalization the
+  error times `k` falls to about `0.6` for `k >= 6`, and a genuine `O(1/k)`
+  geometric spread remains.
+- `compare_paired_ch_coherent_projection` projects the same Perelomov product
+  state onto `TimelikeIntertwinerBasis.paired_discrete_series` (via
+  `SharedTimelikeTetrahedron`) at two cutoffs (default `N` and `2N`). The paired
+  vectors are flat finite sections of the non-normalizable formal pair
+  invariants of `D_k^+ (x) D_k^-`, so same-sheet faces couple to `D_K^+` with
+  `K` up to `2k + 2(N - 1)` and the paired moments grow with the cutoff
+  (`(0,1) = +2.8, +7.1, +21.6` at `N = 4, 8, 16`, `k = 2`) while the group
+  average gives `+1.0524`. The report flags this (`paired_cutoff_stable`,
+  `paired_cutoff_drift`) and is Tier Open unless the cutoffs agree. The small
+  `max_coherent_tail_bound` controls only the product state, not the
+  projection: the paired basis is not a finite-cutoff approximation of the
+  group average. This matches the non-stabilizing paired-CH finite sections
+  recorded in `INTERNAL_SUMS.md`.
 - **Honest limitation:** timelike or null faces (`Q_kappa(F_f) <= 0`) belong to
   the distributional continuous series `C_s^epsilon` and explicitly raise
   `NotImplementedError` (captured in `TetrahedronCoherentReport.unitary_limitation`
@@ -227,11 +259,15 @@ when `rho_f = 0`):
   modified Bessel functions `I_{|M|}` (`scipy.special.ive`), avoiding overflow
   at large `sharpness`. The log norm is retained; global flux rescaling by
   `s > 0` gives a norm factor `s^{-2}` and moment factor `s^2`.
-- Obeys exact transverse closure `sum_{g != f} <P_{fg}> = -rho_f^2` and
-  `sum_{g != f} <X_{fg}> = 0` (`< 1e-13`), recovers all six Bargmann dot
-  products `P_{fg} = F_{f,perp} . F_{g,perp}` and chiral cross products
-  `X_{fg} = F_{f,perp} x F_{g,perp}` at rate `O(1/sharpness)`, and suppresses
-  broken transverse closure exponentially (`~1e-20` at `sharpness = 20`).
+- Transverse closure `sum_{g != f} <P_{fg}> = -rho_f^2` and
+  `sum_{g != f} <X_{fg}> = 0` holds at every quadrature node, because the `R^2`
+  delta function is solved exactly; the `< 1e-13` residual therefore checks the
+  linkage parametrization, not the averaging. The evidence for peaking is that
+  all six Bargmann dot products `P_{fg} = F_{f,perp} . F_{g,perp}` and chiral
+  cross products `X_{fg} = F_{f,perp} x F_{g,perp}` are recovered at rate
+  `O(1/sharpness)` (max error times sharpness stays near `0.075`-`0.081` for
+  `sharpness = 5, ..., 80`), grid refinement, and exponential suppression of
+  broken transverse closure (`~1e-20` at `sharpness = 20`).
 - **Adjoint vs coadjoint `ISO(2)` covariance:** because the Killing form
   degenerates at `kappa = 0`, raw face fluxes transform in the adjoint rep
   (`F_{f,perp} -> F_{f,perp} - F_{f,0} t` under null boosts shifting the
@@ -256,10 +292,11 @@ when `rho_f = 0`):
 | Construction | Regime | Tier | Key verification |
 | --- | --- | --- | --- |
 | `face_coherent_state`, `carrier_fischer_metric` | `kappa > 0, = 0, < 0` | A | Harmonic & eigenvalue residuals `< 1e-14`, `G_{F,kappa}` Hermiticity, exact stabilizer covariance |
-| `cw_coherent_intertwiner` | `kappa > 0, = 0, < 0` | A | Exact `SU(2)` match at `kappa > 0`, Krein positivity & spectral ceiling at `kappa < 0`, `O(c^{-2})` contraction into `Inv_0^lim` |
+| `cw_coherent_intertwiner` | `kappa > 0, = 0, < 0` | A | Exact `SU(2)` match at `kappa > 0`, Krein positivity & compact dihedral spectrum `[-1 - 1/l, 1]` at `kappa < 0`, `O(c^{-2})` contraction into `Inv_0^lim` |
 | `unitary_spacelike_coherent_intertwiner` | `kappa > 0` | A | Positive orthonormal `SU(2)` recoupling, optional exact-degree Haar check, integer & half-integer spins, `4^{-l}` broken-closure suppression |
-| `unitary_timelike_coherent_intertwiner` | `kappa < 0` (spacelike faces) | B when converged (A for selection zeros) | Analytic `D_k^+/-` overlaps, norm/observable tail bounds, refined-grid and closure checks, `|cosh eta| > 1` recovery |
-| `unitary_null_coherent_intertwiner` | `kappa = 0`, regular closure level | A (3-active) / B (4-active, converged) | Analytic `R^2` delta + Bessel `SO(2)` average, closure and refinement checks, `O(1/sigma)` recovery of `P_{fg}, X_{fg}`, canonical `ISO(2)` invariance |
+| `unitary_timelike_coherent_intertwiner` | `kappa < 0` (spacelike faces) | B when converged (A for selection zeros) | Analytic `D_k^+/-` overlaps, norm/observable tail bounds, refined-grid and closure checks, `O(1/k)` convergence to `+/- cosh eta` |
+| `compare_paired_ch_coherent_projection` | `kappa < 0`, two `D+` and two `D-` faces | open unless cutoff-stable | Two-cutoff scan; paired moments grow with the cutoff on the reference disphenoid |
+| `unitary_null_coherent_intertwiner` | `kappa = 0`, regular closure level | A (3-active) / B (4-active, converged) | Analytic `R^2` delta + Bessel `SO(2)` average (closure pointwise by construction), refinement checks, `O(1/sigma)` recovery of `P_{fg}, X_{fg}`, canonical `ISO(2)` invariance |
 | Singular `ISO(2)` linkages | `kappa = 0` | open | Regulated group averaging required |
 | Timelike/null faces in unitary `SU(1,1)` | `kappa < 0`, `Q_kappa(F_f) <= 0` | open | Requires distributional continuous-series `C_s^epsilon` coherent packets; raises `NotImplementedError` |
 

@@ -170,7 +170,7 @@ Coherent intertwiners building directly on these spaces are now implemented in
 `coherent_intertwiners.py` (see `COHERENT_INTERTWINERS.md`): projecting
 `tensor_f (m_f . x)^{l_f}` in the exact `g_kappa`-invariant Fischer/Krein
 metric `G_{F,kappa}` reproduces exact `SU(2)` Livine-Speziale intertwiners at
-`kappa > 0`, exposes the Wick-isospectral dihedral ceiling `<= 1 + 1/l` on
+`kappa > 0`, exposes the Wick-isospectral compact dihedral spectrum `[-1 - 1/l, 1]` on
 finite-dimensional `Inv_{kappa < 0}` (confirming why unitary infinite-
 dimensional `SU(1,1)` and `ISO(2)` representations are required for hyperbolic
 dihedral and transverse null peaking), and measures `O(c^{-2})` distance to
