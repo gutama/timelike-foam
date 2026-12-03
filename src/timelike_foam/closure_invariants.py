@@ -76,10 +76,9 @@ _GENERATOR_NAME = re.compile(r"^([qp])(\d+)_([012])$")
 
 
 def _nonnegative_integer(value: int, name: str) -> int:
-    if isinstance(value, (bool, np.bool_)):
-        raise ValueError(f"{name} must be a nonnegative integer")
     try:
-        parsed = operator.index(value)
+        # Reject bool without calling numpy's deprecated bool __index__.
+        parsed = -1 if isinstance(value, (bool, np.bool_)) else operator.index(value)
     except TypeError as exc:
         raise ValueError(f"{name} must be a nonnegative integer") from exc
     if parsed < 0:
