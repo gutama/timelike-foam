@@ -89,3 +89,14 @@
   scan against `TimelikeIntertwinerBasis.paired_discrete_series` (cutoff-divergent, Tier Open). Singular null closure
   levels and continuous-series coherent packets remain open.
   See `COHERENT_INTERTWINERS.md`.
+- `spacetime_four_simplex.py`: unified four-simplex across Euclidean (`kappa > 0`),
+  Galilean/Carrollian null (`kappa = 0`, with 5D `Cl(1,4)` Bargmann lift), and
+  Lorentzian (`kappa < 0`, lossless bridge to `LorentzianSimplex`) geometries:
+  all four simple-blade grades, flat-face FTGC identities (`sum V_a = 0`,
+  `sum (x_a + t) ^ V_a = 4 W`), exact analytic 4D Euclidean & Lorentzian Schlafli
+  identity across all wedge types, all-three-inertia signed-length reconstruction,
+  6-plane rotors, Wick duality, `O(c^-2)` contraction, five-facet coherent
+  intertwiner boundary assembly with 10 shared-triangle area checks, 4D `CW(E,B)`
+  `g_kappa^(4)` and 5-facet closure algebras, and `K_5` matter/RP probes.
+  See `SPACETIME_FOUR_SIMPLEX.md`.
+
