@@ -170,6 +170,28 @@ def _vector_from_multivector(multivector: np.ndarray) -> np.ndarray:
     return np.array([multivector[1 << idx] for idx in range(4)], dtype=float)
 
 
+def _outward_face_normal(
+    frame: TetrahedronFrame,
+    coords_3d: np.ndarray,
+    opposite: int,
+    face: tuple[int, int, int],
+) -> np.ndarray:
+    """Spacetime vector normal to a face inside a nondegenerate tetrahedron, pointing outward.
+
+    It is fixed by the geometry alone: orthogonal (in the induced metric) to the
+    face, tangent to the hyperplane, and pointing away from the opposite vertex.
+    Frame orientation, vertex order and mirror images do not change it.
+    """
+
+    i0, i1, i2 = face
+    metric = frame.intrinsic_metric
+    covector = np.cross(coords_3d[i1] - coords_3d[i0], coords_3d[i2] - coords_3d[i0])
+    normal = np.linalg.solve(metric, covector)
+    if (coords_3d[opposite] - coords_3d[i0]) @ metric @ normal > 0.0:
+        normal = -normal
+    return np.asarray(normal @ frame.tangent_basis, dtype=float)
+
+
 # ---------------------------------------------------------------------------
 # Three-geometries hyperplane frame in (+---) Minkowski space
 # ---------------------------------------------------------------------------
@@ -493,7 +515,11 @@ class SpacetimeTetrahedron:
             ch_hint: CHSeries | None = None
             if frame.causal_type is TetrahedronCausalType.TIMELIKE:
                 if face_causal is FaceCausalType.SPACELIKE:
-                    ch_hint = CHSeries.DISCRETE_PLUS if flux[0] >= 0.0 else CHSeries.DISCRETE_MINUS
+                    ch_hint = (
+                        CHSeries.DISCRETE_PLUS
+                        if _outward_face_normal(frame, coords_3d, face_idx, (i0, i1, i2))[0] > 0.0
+                        else CHSeries.DISCRETE_MINUS
+                    )
                 elif face_causal is FaceCausalType.TIMELIKE:
                     ch_hint = CHSeries.CONTINUOUS
 
@@ -811,7 +837,23 @@ class SpacetimeTetrahedron:
         k_override: float | None = None,
         name: str = "tau_from_spacetime_tetrahedron",
     ) -> SharedTimelikeTetrahedron:
-        """Bridge a timelike (``kappa < 0``) tetrahedron to ``SharedTimelikeTetrahedron``."""
+        """Bridge a timelike (``kappa < 0``) tetrahedron to ``SharedTimelikeTetrahedron``.
+
+        Labels are quantized; each face keeps its geometric metric area.
+
+        * Spacelike face: the half-integer ``k >= 3/2`` whose
+          ``gamma sqrt(k(k-1))`` is closest to the area. ``k = 1`` is never
+          produced, because it labels zero area.
+        * Timelike face: ``s`` with ``gamma sqrt(s^2 + 1/4) = A`` exactly. An area
+          below ``gamma/2`` has no principal-series label and raises; lower
+          ``gamma``.
+
+        ``area_formula_residuals()`` on the result reports the discrete
+        quantization error face by face. ``k_override`` assigns one ``k`` to
+        every spacelike face, as the paired backend requires. It ignores the
+        geometry, and the residuals then measure the distance to the equal-area
+        tetrahedron.
+        """
 
         if self.causal_type is not TetrahedronCausalType.TIMELIKE:
             raise ValueError("SharedTimelikeTetrahedron requires a timelike (kappa < 0) tetrahedron")
@@ -824,9 +866,7 @@ class SpacetimeTetrahedron:
                 if k_override is not None:
                     k_val = float(k_override)
                 else:
-                    # Solve A = gamma sqrt(k(k-1)) -> k = (1 + sqrt(1 + 4 (A/gamma)^2))/2, rounded to half-integer >= 1
-                    raw_k = 0.5 * (1.0 + sqrt(1.0 + 4.0 * (face.metric_area / gamma) ** 2))
-                    k_val = max(1.0, 0.5 * round(2.0 * raw_k))
+                    k_val = nearest_discrete_label(face.metric_area, gamma)
                 face_labels.append(
                     CHFaceLabel(
                         causal_type=FaceCausalType.SPACELIKE,
@@ -836,7 +876,12 @@ class SpacetimeTetrahedron:
                     )
                 )
             elif face.causal_type is FaceCausalType.TIMELIKE:
-                raw_s = sqrt(max(0.0, (face.metric_area / gamma) ** 2 - 0.25))
+                if face.metric_area < 0.5 * gamma:
+                    raise ValueError(
+                        f"timelike face area {face.metric_area:.6g} is below gamma/2 = {0.5 * gamma:.6g}; "
+                        "it has no principal-series label (lower gamma)"
+                    )
+                raw_s = sqrt((face.metric_area / gamma) ** 2 - 0.25)
                 face_labels.append(
                     CHFaceLabel.continuous(s=raw_s, gamma=gamma, area=face.metric_area)
                 )
@@ -849,6 +894,16 @@ class SpacetimeTetrahedron:
             gamma=gamma,
             name=name,
         )
+
+
+def nearest_discrete_label(area: float, gamma: float) -> float:
+    """Half-integer ``k >= 3/2`` minimizing ``|gamma sqrt(k(k-1)) - area|``."""
+
+    if area <= 0.0 or gamma <= 0.0:
+        raise ValueError("area and gamma must be positive")
+    exact = 0.5 * (1.0 + sqrt(1.0 + 4.0 * (area / gamma) ** 2))
+    candidates = {max(1.5, 0.5 * np.floor(2.0 * exact)), max(1.5, 0.5 * np.ceil(2.0 * exact))}
+    return float(min(candidates, key=lambda k: abs(gamma * sqrt(k * (k - 1.0)) - area)))
 
 
 def reference_spacetime_tetrahedron(
@@ -1241,8 +1296,12 @@ def tetrahedron_matter_probe(
     graph = MatterGraph(vertices=vertices, edges=edges, links=links, mass=mass, name="tetrahedron-K4")
     metric = dirac_fiber_metric(observer)
     laplacian = covariant_laplacian(vertices, edges, links, mass, fiber_metrics=[metric] * 4)
-    # Use the sum of metric areas (or Bargmann null areas if null) as a positive model scale
-    area_scale = sum(f.metric_area + f.bargmann_null_area for f in tetrahedron.faces) / 4.0
+    # Mean face area as a positive model scale: the metric area of each non-null
+    # face, and the Bargmann area |F_perp| only for a null face, whose metric
+    # area vanishes.
+    area_scale = sum(
+        f.metric_area if f.causal_type is not None else f.bargmann_null_area for f in tetrahedron.faces
+    ) / 4.0
     potential = vertex_potential([metric] * 4, [focusing_coupling * area_scale] * 4)
     focus = focusing_analysis(laplacian, potential)
     weight = graded_weight(graph.dirac_matrix, focus)

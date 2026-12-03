@@ -224,6 +224,61 @@ class SpacetimeTetrahedronGeometryTests(unittest.TestCase):
         basis = TimelikeIntertwinerBasis.paired_discrete_series(shared, cutoff=4)
         self.assertEqual(basis.dimension, 2)
         self.assertLess(max(basis.invariance_residuals().values()), 1e-13)
+        # The override ignores geometry; the residuals expose the mismatch.
+        for face, label, residual in zip(tet.faces, shared.faces, shared.area_formula_residuals(), strict=True):
+            self.assertAlmostEqual(label.area, face.metric_area, places=14)
+            self.assertAlmostEqual(residual, face.metric_area - 1.2 * np.sqrt(1.5 * 0.5), places=14)
+
+    def test_bridge_labels_are_consistent_with_geometric_areas(self):
+        tet = paired_spacelike_face_timelike_tetrahedron()
+        for gamma in (1.2, 0.3, 0.05):
+            shared = tet.to_shared_timelike_tetrahedron(gamma=gamma)
+            for label, residual in zip(shared.faces, shared.area_formula_residuals(), strict=True):
+                self.assertGreaterEqual(label.k, 1.5)  # k = 1 would label zero area
+                self.assertEqual(2 * label.k, round(2 * label.k))
+                # nearest admissible label: no other half-integer k >= 3/2 does better
+                best = min(
+                    abs(gamma * np.sqrt(k * (k - 1.0)) - label.area)
+                    for k in np.arange(1.5, label.k + 2.0, 0.5)
+                )
+                self.assertAlmostEqual(abs(residual), best, places=14)
+        fine = tet.to_shared_timelike_tetrahedron(gamma=0.05)
+        self.assertLess(max(abs(r) for r in fine.area_formula_residuals()), 0.01)
+
+        mixed = reference_spacetime_tetrahedron(-1.0)
+        with self.assertRaises(ValueError):
+            mixed.to_shared_timelike_tetrahedron(gamma=1.2)  # a timelike face has A < gamma/2
+        shared = mixed.to_shared_timelike_tetrahedron(gamma=0.5)
+        for face, label in zip(mixed.faces, shared.faces, strict=True):
+            if face.causal_type is FaceCausalType.TIMELIKE:
+                self.assertAlmostEqual(
+                    0.5 * np.sqrt(label.continuous_s**2 + 0.25), face.metric_area, places=13
+                )
+
+    def test_discrete_hints_follow_outward_face_normals(self):
+        tet = paired_spacelike_face_timelike_tetrahedron()
+
+        def hints(tetrahedron):
+            return tuple(face.ch_series_hint for face in tetrahedron.faces)
+
+        expected = hints(tet)
+        mirrored = tet.intrinsic_coordinates.copy()
+        mirrored[:, 2] *= -1.0
+        self.assertEqual(
+            hints(SpacetimeTetrahedron.from_intrinsic_coordinates(mirrored, kappa=-1.0, labels=tet.labels)),
+            expected,
+        )
+        points = np.vstack([tet.spacetime_coordinates, [0.2, 0.4, 0.5, 1.3]])
+        for seed in range(6):
+            boost = lorentz_from_sl2c(random_sl2c(np.random.default_rng(seed)))
+            simplex = LorentzianSimplex((1, 2, 3, 4, 5), (boost @ points.T).T)
+            self.assertEqual(hints(SpacetimeTetrahedron.from_simplex_facet(simplex, (1, 2, 3, 4))), expected)
+        reversed_time = LorentzianSimplex((1, 2, 3, 4, 5), points * np.array([-1.0, 1.0, 1.0, 1.0]))
+        swap = {CHSeries.DISCRETE_PLUS: CHSeries.DISCRETE_MINUS, CHSeries.DISCRETE_MINUS: CHSeries.DISCRETE_PLUS}
+        self.assertEqual(
+            hints(SpacetimeTetrahedron.from_simplex_facet(reversed_time, (1, 2, 3, 4))),
+            tuple(swap[h] for h in expected),
+        )
 
 
 class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
@@ -263,6 +318,15 @@ class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
         # Null holonomy escapes spectral obstruction while H-metric defect sees theta^2 / 2
         self.assertLess(abs(null_probe.spectral_obstruction), 1e-14)
         self.assertAlmostEqual(null_probe.metric_defect, 0.5 * theta * theta, places=12)
+
+        # The focusing source scales with the mean face area: metric areas for
+        # non-null faces, the Bargmann area only where a face is null.
+        for kappa, probe in ((1.0, sp_probe), (0.0, null_probe), (-1.0, tl_probe)):
+            faces = reference_spacetime_tetrahedron(kappa).faces
+            scale = np.mean([f.metric_area if f.causal_type is not None else f.bargmann_null_area for f in faces])
+            self.assertAlmostEqual(probe.focusing.potential[0, 0].real, 0.05 * scale, places=14)
+        for f in reference_spacetime_tetrahedron(1.0).faces:
+            self.assertGreater(f.bargmann_null_area, 0.0)  # nonzero off the null case: not an area to add
 
     def test_focusing_admissibility_to_cw_gaussian_positivity_bridge(self):
         tet = reference_spacetime_tetrahedron(-1.0)
