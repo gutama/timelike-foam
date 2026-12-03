@@ -80,3 +80,10 @@
   exact sparse rational null kernel, rank-checked rescaling family
   `D(kappa) Inv_1`, and the null limit.
   See `CLOSURE_INVARIANTS.md`.
+- `coherent_intertwiners.py`: coherent intertwiners peaked on classical
+  tetrahedral geometry across spacelike, null, and timelike regimes: CW
+  harmonic Fischer/Krein projection (establishing the exact `SU(2)` match,
+  finite-dimensional timelike spectral ceiling, and `O(c^-2)` contraction),
+  unitary `SU(2)` / `SU(1,1)` (`D_k^+/-`) / `ISO(2)` (`L^2(S^1)`) group
+  averaging, and a bridge to `TimelikeIntertwinerBasis.paired_discrete_series`.
+  See `COHERENT_INTERTWINERS.md`.

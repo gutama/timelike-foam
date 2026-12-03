@@ -1,0 +1,506 @@
+"""Tests for coherent intertwiners peaked on classical tetrahedral geometry across three causal regimes."""
+
+from __future__ import annotations
+
+import math
+import unittest
+
+import numpy as np
+from scipy.linalg import expm
+
+import timelike_foam as tf
+from timelike_foam.closure_invariants import closure_invariant_space, face_spin_carrier
+from timelike_foam.coherent_intertwiners import (
+    area_matched_spins,
+    carrier_fischer_metric,
+    classical_dihedral_invariants,
+    coherent_intertwiner_for_tetrahedron,
+    compare_paired_ch_coherent_projection,
+    cw_coherent_intertwiner,
+    cw_coherent_intertwiner_from_fluxes,
+    equal_area_timelike_disphenoid,
+    face_coherent_state,
+    regular_spacelike_tetrahedron,
+    scan_coherent_contraction,
+    unitary_null_coherent_intertwiner,
+    unitary_spacelike_coherent_intertwiner,
+    unitary_timelike_coherent_intertwiner,
+)
+from timelike_foam.conventions import CHSeries, EvidenceTier
+from timelike_foam.spacetime_tetrahedron import (
+    SpacetimeTetrahedron,
+    TetrahedronCausalType,
+    reference_spacetime_tetrahedron,
+)
+
+
+class TestReferenceGeometriesAndFaceCoherentStates(unittest.TestCase):
+    def test_regular_spacelike_tetrahedron_invariants(self) -> None:
+        for kappa in (0.4, 1.0, 2.5):
+            tet = regular_spacelike_tetrahedron(kappa)
+            self.assertIs(tet.causal_type, TetrahedronCausalType.SPACELIKE)
+            self.assertLess(tet.intrinsic_flux_closure_residual, 1e-14)
+            areas = [f.metric_area for f in tet.faces]
+            for area in areas[1:]:
+                self.assertAlmostEqual(area, areas[0], places=13)
+            dihedrals = classical_dihedral_invariants(kappa, [f.intrinsic_flux for f in tet.faces])
+            for val in dihedrals.values():
+                self.assertAlmostEqual(val.real, -1.0 / 3.0, places=13)
+                self.assertAlmostEqual(val.imag, 0.0, places=13)
+        tet1 = regular_spacelike_tetrahedron(1.0)
+        self.assertAlmostEqual(tet1.faces[0].metric_area, math.sqrt(3.0) / 2.0, places=13)
+
+    def test_equal_area_timelike_disphenoid_invariants(self) -> None:
+        disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
+        self.assertIs(disp.causal_type, TetrahedronCausalType.TIMELIKE)
+        self.assertLess(disp.intrinsic_flux_closure_residual, 1e-14)
+        areas = [f.metric_area for f in disp.faces]
+        for area in areas[1:]:
+            self.assertAlmostEqual(area, areas[0], places=13)
+        hints = [f.ch_series_hint for f in disp.faces]
+        self.assertEqual(hints.count(CHSeries.DISCRETE_PLUS), 2)
+        self.assertEqual(hints.count(CHSeries.DISCRETE_MINUS), 2)
+        dihedrals = classical_dihedral_invariants(-1.0, [f.intrinsic_flux for f in disp.faces])
+        for val in dihedrals.values():
+            self.assertGreater(abs(val.real), 1.05)
+            self.assertAlmostEqual(val.imag, 0.0, places=13)
+
+    def test_area_matched_spins(self) -> None:
+        reg = regular_spacelike_tetrahedron(1.0)
+        self.assertEqual(area_matched_spins(reg, 2.5), (2, 2, 2, 2))
+        disp = equal_area_timelike_disphenoid(0.35)
+        spins_d = area_matched_spins(disp, 3.0)
+        self.assertEqual(len(set(spins_d)), 1)
+        null_tet = reference_spacetime_tetrahedron(0.0)
+        spins_n = area_matched_spins(null_tet, 4.0, minimum_spin=1)
+        self.assertTrue(all(s >= 1 for s in spins_n))
+
+    def test_fischer_krein_metric_hermiticity_and_signature(self) -> None:
+        for kappa in (0.4, 1.0, -0.5, -1.0):
+            carrier = face_spin_carrier(kappa, 2)
+            metric = carrier_fischer_metric(kappa, carrier)
+            self.assertLess(float(np.linalg.norm(metric - metric.conj().T)), 1e-14)
+            eigs = np.linalg.eigvalsh(metric)
+            if kappa > 0.0:
+                self.assertGreater(float(eigs[0]), 0.0)
+            else:
+                self.assertLess(float(eigs[0]), 0.0)
+                self.assertGreater(float(eigs[-1]), 0.0)
+            for gen in carrier.generators:
+                herm_err = float(np.linalg.norm(gen.conj().T @ metric - metric @ gen))
+                scale = max(1.0, float(np.linalg.norm(metric)) * float(np.linalg.norm(gen)))
+                self.assertLess(herm_err / scale, 1e-13)
+
+    def test_face_coherent_states_all_causal_types(self) -> None:
+        # Spacelike north & south hemisphere fluxes (kappa > 0)
+        for kappa in (0.4, 1.0):
+            for flux in (np.array([0.8, 0.3, -0.5]), np.array([-0.7, 0.2, 0.6])):
+                spin = 3
+                st = face_coherent_state(kappa, flux, spin)
+                self.assertEqual(st.face_causal_kind, "spacelike")
+                self.assertLess(st.harmonic_residual, 1e-14)
+                self.assertLess(st.eigenvalue_residual, 1e-14)
+                self.assertIsNotNone(st.fischer_norm)
+                assert st.fischer_norm is not None
+                self.assertGreater(st.fischer_norm, 0.0)
+                assert st.flux_expectation is not None and st.flux_dispersion is not None
+                area = math.sqrt(flux[0] ** 2 + kappa * (flux[1] ** 2 + flux[2] ** 2))
+                expected_vec = np.array(
+                    [spin * flux[0] / area, spin * kappa * flux[1] / area, spin * kappa * flux[2] / area],
+                    dtype=complex,
+                )
+                self.assertLess(float(np.linalg.norm(st.flux_expectation - expected_vec)), 1e-13)
+                self.assertAlmostEqual(st.flux_dispersion, math.sqrt(kappa * spin), places=12)
+
+        # Timelike face (Q < 0 at kappa = -1): exact imaginary boost eigenvalue & Krein-null norm
+        st_tl = face_coherent_state(-1.0, np.array([0.3, 1.0, 0.5]), 2)
+        self.assertEqual(st_tl.face_causal_kind, "timelike")
+        self.assertLess(st_tl.harmonic_residual, 1e-14)
+        self.assertLess(st_tl.eigenvalue_residual, 1e-14)
+        self.assertAlmostEqual(st_tl.flux_eigenvalue.real, 0.0, places=14)
+        self.assertGreater(st_tl.flux_eigenvalue.imag, 0.0)
+        assert st_tl.fischer_norm is not None
+        self.assertLess(abs(st_tl.fischer_norm), 1e-13)
+        self.assertIsNone(st_tl.flux_expectation)
+
+        # Null faces at kappa = 0 and kappa = -1
+        for kap, flux in ((0.0, np.array([0.0, 0.6, -0.8])), (-1.0, np.array([1.0, 0.6, 0.8]))):
+            st_null = face_coherent_state(kap, flux, 2)
+            self.assertEqual(st_null.face_causal_kind, "null")
+            self.assertLess(st_null.harmonic_residual, 1e-14)
+            self.assertLess(st_null.eigenvalue_residual, 1e-14)
+            self.assertEqual(st_null.flux_eigenvalue, 0.0j)
+
+    def test_face_coherent_exact_stabilizer_covariance_all_regimes(self) -> None:
+        t_angle = 0.31
+        for tet in (
+            regular_spacelike_tetrahedron(1.0),
+            reference_spacetime_tetrahedron(0.0),
+            equal_area_timelike_disphenoid(0.35),
+        ):
+            carrier = face_spin_carrier(tet.frame.kappa, 2)
+            for plane, gen in zip(("01", "02", "12"), carrier.generators, strict=True):
+                rot = tet.apply_stabilizer_rotor(plane, t_angle)
+                unitary = expm(1j * t_angle * gen)
+                for f0, f1 in zip(tet.faces, rot.faces, strict=True):
+                    s0 = face_coherent_state(tet.frame.kappa, f0.intrinsic_flux, 2, carrier=carrier)
+                    s1 = face_coherent_state(tet.frame.kappa, f1.intrinsic_flux, 2, carrier=carrier)
+                    v0 = unitary @ s0.carrier_vector
+                    v0 /= np.linalg.norm(v0)
+                    v1 = s1.carrier_vector / np.linalg.norm(s1.carrier_vector)
+                    self.assertLess(1.0 - abs(complex(np.vdot(v0, v1))), 1e-13)
+
+
+class TestSpacelikeCoherentIntertwiners(unittest.TestCase):
+    def test_cw_and_unitary_su2_exact_agreement_across_kappas(self) -> None:
+        reg = regular_spacelike_tetrahedron(1.0)
+        cw1 = cw_coherent_intertwiner(reg, (1, 1, 1, 1))
+        self.assertAlmostEqual(cw1.projection_ratio, 8.0 / 81.0, places=13)
+        self.assertLess(cw1.constraint_residual, 1e-14)
+
+        for kappa in (0.4, 1.0, 2.5):
+            tet = reference_spacetime_tetrahedron(kappa)
+            for spins in ((1, 1, 1, 1), (2, 2, 2, 2), (1, 2, 2, 1)):
+                cw = cw_coherent_intertwiner(tet, spins)
+                unitary = unitary_spacelike_coherent_intertwiner(tet, [float(s) for s in spins])
+                self.assertIs(cw.evidence, EvidenceTier.EXACT)
+                self.assertIs(unitary.evidence, EvidenceTier.EXACT)
+                self.assertAlmostEqual(cw.projection_ratio, unitary.norm_squared, places=13)
+                self.assertLess(cw.constraint_residual, 1e-13)
+                self.assertLess(unitary.closure_identity_residual, 1e-13)
+                assert cw.pairwise_expectations is not None
+                for pair, u_val in unitary.pairwise_expectations.items():
+                    self.assertAlmostEqual(cw.pairwise_expectations[pair].real, u_val, places=12)
+                    self.assertAlmostEqual(cw.pairwise_expectations[pair].imag, 0.0, places=12)
+
+    def test_unitary_su2_half_integer_spins(self) -> None:
+        reg = regular_spacelike_tetrahedron(1.0)
+        r_half = unitary_spacelike_coherent_intertwiner(reg, (0.5, 0.5, 0.5, 0.5))
+        r_three_half = unitary_spacelike_coherent_intertwiner(reg, (1.5, 1.5, 1.5, 1.5))
+        self.assertGreater(r_half.norm_squared, 0.0)
+        self.assertLess(r_half.closure_identity_residual, 1e-13)
+        self.assertLess(r_three_half.closure_identity_residual, 1e-13)
+        self.assertLess(r_three_half.max_invariant_error, r_half.max_invariant_error)
+
+    def test_dihedral_convergence_and_broken_closure_suppression(self) -> None:
+        reg = regular_spacelike_tetrahedron(1.0)
+        errors = []
+        broken_fluxes = [f.intrinsic_flux.copy() for f in reg.faces]
+        broken_fluxes[0] = -broken_fluxes[0]
+
+        for spin in (1, 2, 3, 4):
+            rep_closed = unitary_spacelike_coherent_intertwiner(reg, (float(spin),) * 4)
+            errors.append(rep_closed.max_invariant_error)
+            if spin <= 3:
+                rep_broken = unitary_spacelike_coherent_intertwiner(broken_fluxes, (float(spin),) * 4, kappa=1.0)
+                ratio = rep_broken.norm_squared / rep_closed.norm_squared
+                self.assertAlmostEqual(ratio, 4.0 ** (-spin), places=12)
+        self.assertLess(errors[1], errors[0])
+        self.assertLess(errors[2], errors[1])
+        self.assertLess(errors[3], errors[2])
+
+        # All-parallel fluxes have strictly zero SU(2) invariant projection
+        parallel = unitary_spacelike_coherent_intertwiner(
+            [(1.0, 0.0, 0.0)] * 4,
+            (1.0, 1.0, 1.0, 1.0),
+            kappa=1.0,
+        )
+        self.assertEqual(parallel.norm_squared, 0.0)
+        self.assertEqual(parallel.pairwise_expectations, {})
+
+    def test_spacelike_stabilizer_invariance(self) -> None:
+        tet = reference_spacetime_tetrahedron(1.0)
+        rot = tet.apply_stabilizer_rotor("01", 0.4).apply_stabilizer_rotor("12", -0.3)
+        cw0 = cw_coherent_intertwiner(tet, (2, 2, 2, 2))
+        cw1 = cw_coherent_intertwiner(rot, (2, 2, 2, 2))
+        v0 = cw0.monomial_vector / np.linalg.norm(cw0.monomial_vector)
+        v1 = cw1.monomial_vector / np.linalg.norm(cw1.monomial_vector)
+        self.assertLess(1.0 - abs(complex(np.vdot(v0, v1))), 1e-13)
+        self.assertAlmostEqual(cw0.projection_ratio, cw1.projection_ratio, places=13)
+        u0 = unitary_spacelike_coherent_intertwiner(tet, (2.0, 2.0, 2.0, 2.0))
+        u1 = unitary_spacelike_coherent_intertwiner(rot, (2.0, 2.0, 2.0, 2.0))
+        self.assertAlmostEqual(u0.norm_squared, u1.norm_squared, places=13)
+        for pair in u0.pairwise_expectations:
+            self.assertAlmostEqual(u0.pairwise_expectations[pair], u1.pairwise_expectations[pair], places=13)
+
+
+class TestTimelikeCoherentIntertwiners(unittest.TestCase):
+    def test_cw_krein_positivity_invariance_and_spectral_ceiling(self) -> None:
+        disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
+        rot = disp.apply_stabilizer_rotor("01", 0.25).apply_stabilizer_rotor("12", -0.3)
+        cw0 = cw_coherent_intertwiner(disp, (2, 2, 2, 2))
+        cw1 = cw_coherent_intertwiner(rot, (2, 2, 2, 2))
+        self.assertEqual(cw0.projection_kind, "krein-continuation")
+        self.assertTrue(cw0.spectral_ceiling_applies)
+        self.assertLess(cw0.constraint_residual, 1e-13)
+        self.assertGreater(cw0.projected_metric_norm, 0.0)
+        v0 = cw0.monomial_vector / np.linalg.norm(cw0.monomial_vector)
+        v1 = cw1.monomial_vector / np.linalg.norm(cw1.monomial_vector)
+        self.assertLess(1.0 - abs(complex(np.vdot(v0, v1))), 1e-13)
+        self.assertAlmostEqual(cw0.projection_ratio, cw1.projection_ratio, places=13)
+
+        # Spectral ceiling witness: finite-dimensional CW continuation on Inv_{-1} is Wick-isospectral
+        # to compact SO(3) and cannot reach the hyperbolic cosine cosh(eta_{01}) = 1.2792 at large l.
+        classical_01 = cw0.classical_dihedrals[(0, 1)].real
+        self.assertGreater(classical_01, 1.25)
+        for spin in (2, 3):
+            cw_s = cw_coherent_intertwiner(disp, (spin,) * 4)
+            assert cw_s.pairwise_expectations is not None
+            self.assertLess(cw_s.pairwise_expectations[(0, 1)].real, 1.0 + 1.0 / spin + 1e-12)
+            self.assertLess(cw_s.pairwise_expectations[(0, 1)].real, classical_01 - 0.15)
+
+    def test_unitary_su11_hyperbolic_dihedral_recovery(self) -> None:
+        disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
+        errors = []
+        for k_val in (2.0, 4.0, 8.0):
+            rep = unitary_timelike_coherent_intertwiner(disp, (k_val,) * 4)
+            self.assertEqual(rep.regime, "timelike-su11")
+            self.assertIs(rep.evidence, EvidenceTier.TRUNCATED)
+            self.assertGreater(rep.norm_squared, 0.0)
+            self.assertLess(rep.closure_identity_residual, 1e-11)
+            self.assertLess(rep.quadrature_metadata["rapidity_tail_bound"], 1e-8)
+            errors.append(rep.max_invariant_error)
+            if k_val >= 4.0:
+                # Explicitly surpasses the compact |cos theta| <= 1 ceiling!
+                self.assertGreater(rep.pairwise_expectations[(0, 1)], 1.05)
+                self.assertLess(rep.pairwise_expectations[(0, 2)], -0.9)
+        self.assertLess(errors[1], errors[0])
+        self.assertLess(errors[2], errors[1])
+        self.assertLess(errors[2], 0.12)
+
+    def test_unitary_su11_stabilizer_invariance_broken_closure_and_same_sheet_zero(self) -> None:
+        disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
+        rot = disp.apply_stabilizer_rotor("01", 0.25).apply_stabilizer_rotor("02", -0.2).apply_stabilizer_rotor("12", 0.4)
+        u0 = unitary_timelike_coherent_intertwiner(disp, (3.0, 3.0, 3.0, 3.0))
+        u1 = unitary_timelike_coherent_intertwiner(rot, (3.0, 3.0, 3.0, 3.0))
+        self.assertAlmostEqual(u0.norm_squared, u1.norm_squared, places=11)
+        for pair in u0.pairwise_expectations:
+            self.assertAlmostEqual(u0.pairwise_expectations[pair], u1.pairwise_expectations[pair], places=10)
+
+        # Broken transverse closure is exponentially suppressed as k grows
+        broken = [f.intrinsic_flux.copy() for f in disp.faces]
+        broken[0] = np.array([broken[0][0], -broken[0][1], -broken[0][2]])
+        ratios = []
+        for k_val in (2.0, 4.0, 8.0):
+            r_ok = unitary_timelike_coherent_intertwiner(disp, (k_val,) * 4)
+            r_br = unitary_timelike_coherent_intertwiner(broken, (k_val,) * 4, kappa=-1.0)
+            ratios.append(r_br.norm_squared / r_ok.norm_squared)
+        self.assertLess(ratios[1], ratios[0])
+        self.assertLess(ratios[2], 0.5 * ratios[0])
+
+        # All four faces on the same D+ sheet: exact zero without quadrature
+        same_sheet = [np.array([abs(f.intrinsic_flux[0]), f.intrinsic_flux[1], f.intrinsic_flux[2]]) for f in disp.faces]
+        r_zero = unitary_timelike_coherent_intertwiner(same_sheet, (2.0, 2.0, 2.0, 2.0), kappa=-1.0)
+        self.assertEqual(r_zero.norm_squared, 0.0)
+        self.assertIs(r_zero.evidence, EvidenceTier.EXACT)
+        self.assertEqual(r_zero.pairwise_expectations, {})
+
+    def test_unitary_su11_rejects_timelike_faces_honestly(self) -> None:
+        mixed = reference_spacetime_tetrahedron(-1.0)
+        with self.assertRaises(NotImplementedError):
+            unitary_timelike_coherent_intertwiner(mixed, (2.0, 2.0, 2.0, 2.0))
+        bundle = coherent_intertwiner_for_tetrahedron(mixed, spins=(1, 1, 1, 1))
+        self.assertIs(bundle.causal_type, TetrahedronCausalType.TIMELIKE)
+        self.assertLess(bundle.cw_intertwiner.constraint_residual, 1e-13)
+        self.assertIsNone(bundle.unitary_intertwiner)
+        self.assertIsNotNone(bundle.unitary_limitation)
+
+    def test_compare_paired_ch_coherent_projection_bridge(self) -> None:
+        disp = equal_area_timelike_disphenoid(0.35, kappa=-1.0)
+        cmp_rep = compare_paired_ch_coherent_projection(disp, k=2.0, cutoff=8)
+        self.assertIs(cmp_rep.evidence, EvidenceTier.TRUNCATED)
+        self.assertGreater(cmp_rep.paired_projection_norm_squared, 0.0)
+        self.assertLess(cmp_rep.max_coherent_tail_bound, 1e-4)
+        self.assertEqual(len(cmp_rep.paired_pairwise_expectations), 6)
+        self.assertGreater(cmp_rep.full_su11_report.norm_squared, 0.0)
+        # Finite-cutoff paired singlet subspace differs substantially from full SU(1,1) averaging
+        self.assertNotAlmostEqual(
+            cmp_rep.paired_pairwise_expectations[(0, 1)],
+            cmp_rep.full_su11_report.pairwise_expectations[(0, 1)],
+            places=1,
+        )
+
+
+class TestNullCoherentIntertwinersAndContraction(unittest.TestCase):
+    def test_cw_null_projection_and_o_c_minus_2_contraction(self) -> None:
+        tet0 = reference_spacetime_tetrahedron(0.0)
+        cw0 = cw_coherent_intertwiner(tet0, (2, 2, 2, 2))
+        self.assertEqual(cw0.projection_kind, "euclidean-null-projection")
+        self.assertLess(cw0.constraint_residual, 1e-14)
+        self.assertIsNotNone(cw0.null_limit_fraction)
+        assert cw0.null_limit_fraction is not None
+        self.assertGreaterEqual(cw0.null_limit_fraction, 0.0)
+        self.assertLessEqual(cw0.null_limit_fraction, 1.0 + 1e-12)
+
+        for sign in (1, -1):
+            scan = scan_coherent_contraction(
+                tet0.intrinsic_coordinates,
+                (2, 2, 2, 2),
+                speeds=(10.0, 20.0, 40.0, 80.0),
+                sign=sign,
+            )
+            self.assertIs(scan.evidence, EvidenceTier.EXACT)
+            self.assertAlmostEqual(scan.fitted_slope, -2.0, delta=0.05)
+            d_lims = [pt[1] for pt in scan.points]
+            self.assertTrue(all(d_lims[i + 1] < d_lims[i] for i in range(len(d_lims) - 1)))
+
+    def test_unitary_null_4_active_faces_convergence_and_broken_closure(self) -> None:
+        tet0 = reference_spacetime_tetrahedron(0.0)
+        errs = []
+        for sharpness in (2.0, 10.0, 40.0):
+            rep = unitary_null_coherent_intertwiner(tet0, sharpness=sharpness)
+            self.assertEqual(rep.regime, "null-iso2")
+            self.assertIs(rep.evidence, EvidenceTier.TRUNCATED)
+            self.assertEqual(rep.quadrature_metadata["active_transverse_faces"], 4.0)
+            self.assertLess(rep.closure_identity_residual, 1e-13)
+            self.assertIsNotNone(rep.chiral_expectations)
+            self.assertIsNotNone(rep.classical_chiral)
+            errs.append(rep.max_invariant_error)
+        self.assertLess(errs[1], errs[0])
+        self.assertLess(errs[2], errs[1])
+        self.assertLess(errs[2], 3e-3)
+
+        # Nonzero longitudinal SO(2) weights also obey exact closure
+        rep_m = unitary_null_coherent_intertwiner(tet0, sharpness=15.0, longitudinal_weights=(1, 0, -1, 2))
+        self.assertGreater(rep_m.norm_squared, 0.0)
+        self.assertLess(rep_m.closure_identity_residual, 1e-13)
+
+        # Broken transverse closure is exponentially suppressed
+        broken = [f.intrinsic_flux.copy() for f in tet0.faces]
+        broken[0] = np.array([broken[0][0], -broken[0][1], -broken[0][2]])
+        r_ok = unitary_null_coherent_intertwiner(tet0, sharpness=20.0)
+        r_br = unitary_null_coherent_intertwiner(broken, sharpness=20.0)
+        self.assertLess(r_br.norm_squared / r_ok.norm_squared, 1e-15)
+
+    def test_unitary_null_3_active_faces_exact_rigid_triangle(self) -> None:
+        tet_n3 = SpacetimeTetrahedron.from_intrinsic_coordinates(
+            [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+            kappa=0.0,
+        )
+        rep = unitary_null_coherent_intertwiner(tet_n3, sharpness=10.0)
+        self.assertEqual(rep.quadrature_metadata["active_transverse_faces"], 3.0)
+        self.assertIs(rep.evidence, EvidenceTier.EXACT)
+        self.assertLess(rep.closure_identity_residual, 1e-14)
+        self.assertLess(rep.max_invariant_error, 1e-13)
+
+        broken = [f.intrinsic_flux.copy() for f in tet_n3.faces]
+        active_idx = next(i for i, f in enumerate(broken) if math.hypot(f[1], f[2]) > 1e-12)
+        broken[active_idx] = np.array([broken[active_idx][0], -broken[active_idx][1], -broken[active_idx][2]])
+        rep_br = unitary_null_coherent_intertwiner(broken, sharpness=15.0)
+        self.assertLess(rep_br.norm_squared / rep.norm_squared, 1e-20)
+
+    def test_unitary_null_so2_and_canonical_full_iso2_invariance(self) -> None:
+        tet0 = reference_spacetime_tetrahedron(0.0)
+        # Raw Bargmann frame: strictly invariant under SO(2) ("12")
+        u_raw = unitary_null_coherent_intertwiner(tet0, sharpness=10.0, gauge_fix_null_boost=False)
+        u_rot12 = unitary_null_coherent_intertwiner(
+            tet0.apply_stabilizer_rotor("12", 0.45),
+            sharpness=10.0,
+            gauge_fix_null_boost=False,
+        )
+        self.assertAlmostEqual(u_raw.norm_squared, u_rot12.norm_squared, places=9)
+        for pair in u_raw.pairwise_expectations:
+            self.assertAlmostEqual(u_raw.pairwise_expectations[pair], u_rot12.pairwise_expectations[pair], places=11)
+
+        # Canonical Bargmann center-of-flux frame: strictly invariant under ALL THREE ISO(2) planes
+        u_fix = unitary_null_coherent_intertwiner(tet0, sharpness=10.0, gauge_fix_null_boost=True)
+        for plane in ("01", "02", "12"):
+            rot = tet0.apply_stabilizer_rotor(plane, 0.35)
+            u_r = unitary_null_coherent_intertwiner(rot, sharpness=10.0, gauge_fix_null_boost=True)
+            self.assertAlmostEqual(u_fix.norm_squared, u_r.norm_squared, places=11)
+            for pair in u_fix.pairwise_expectations:
+                self.assertAlmostEqual(u_fix.pairwise_expectations[pair], u_r.pairwise_expectations[pair], places=12)
+                assert u_fix.chiral_expectations is not None and u_r.chiral_expectations is not None
+                self.assertAlmostEqual(u_fix.chiral_expectations[pair], u_r.chiral_expectations[pair], places=12)
+
+    def test_unified_dispatcher_all_three_regimes(self) -> None:
+        for tet, expected_regime in (
+            (regular_spacelike_tetrahedron(1.0), "spacelike-su2"),
+            (reference_spacetime_tetrahedron(0.0), "null-iso2"),
+            (equal_area_timelike_disphenoid(0.35), "timelike-su11"),
+        ):
+            bundle = coherent_intertwiner_for_tetrahedron(tet, spins=(2, 2, 2, 2), k_labels=(2.0, 2.0, 2.0, 2.0))
+            self.assertIs(bundle.causal_type, tet.causal_type)
+            self.assertLess(bundle.cw_intertwiner.constraint_residual, 1e-13)
+            self.assertIsNotNone(bundle.unitary_intertwiner)
+            assert bundle.unitary_intertwiner is not None
+            self.assertEqual(bundle.unitary_intertwiner.regime, expected_regime)
+            self.assertIsNone(bundle.unitary_limitation)
+
+
+class TestValidationAndPublicExports(unittest.TestCase):
+    def test_validation_guards(self) -> None:
+        reg = regular_spacelike_tetrahedron(1.0)
+        disp = equal_area_timelike_disphenoid(0.35)
+        tet0 = reference_spacetime_tetrahedron(0.0)
+
+        with self.assertRaises(ValueError):
+            regular_spacelike_tetrahedron(0.0)
+        with self.assertRaises(ValueError):
+            equal_area_timelike_disphenoid(1.0, kappa=-1.0)
+        with self.assertRaises(ValueError):
+            area_matched_spins(reg, -1.0)
+        with self.assertRaises(ValueError):
+            face_coherent_state(1.0, [0.0, 0.0, 0.0], 1)
+        with self.assertRaises(ValueError):
+            face_coherent_state(1.0, [1.0, 0.0, 0.0], True)
+        with self.assertRaises(ValueError):
+            carrier_fischer_metric(0.0, face_spin_carrier(0.0, 1))
+        with self.assertRaises(ValueError):
+            cw_coherent_intertwiner(reg, (1, 1, 1, True))
+        with self.assertRaises(ValueError):
+            cw_coherent_intertwiner(reg, (1, 1, 1, 1), invariant_space=closure_invariant_space(-1.0, (1, 1, 1, 1)))
+        with self.assertRaises(ValueError):
+            cw_coherent_intertwiner_from_fluxes(1.0, [[1, 0, 0]] * 3, (1, 1, 1, 1))
+        with self.assertRaises(ValueError):
+            unitary_spacelike_coherent_intertwiner(reg, (0.5, 1.0, 1.0, 1.0))
+        with self.assertRaises(ValueError):
+            unitary_spacelike_coherent_intertwiner(disp, (1.0, 1.0, 1.0, 1.0))
+        with self.assertRaises(ValueError):
+            unitary_spacelike_coherent_intertwiner(reg, (True, 1.0, 1.0, 1.0))
+        with self.assertRaises(ValueError):
+            unitary_timelike_coherent_intertwiner(reg, (2.0, 2.0, 2.0, 2.0))
+        with self.assertRaises(ValueError):
+            unitary_timelike_coherent_intertwiner(disp, (0.25, 0.25, 0.25, 0.25))
+        with self.assertRaises(ValueError):
+            unitary_timelike_coherent_intertwiner(disp, (True, 2.0, 2.0, 2.0))
+        with self.assertRaises(ValueError):
+            unitary_null_coherent_intertwiner(reg, sharpness=10.0)
+        with self.assertRaises(ValueError):
+            unitary_null_coherent_intertwiner(tet0, sharpness=0.0)
+        with self.assertRaises(ValueError):
+            unitary_null_coherent_intertwiner(
+                [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0)],
+                sharpness=10.0,
+            )
+        with self.assertRaises(ValueError):
+            scan_coherent_contraction(tet0.intrinsic_coordinates, (1, 1, 1, 1), sign=0)
+
+    def test_top_level_package_exports(self) -> None:
+        for name in (
+            "CWCoherentIntertwiner",
+            "CoherentContractionReport",
+            "FaceCoherentState",
+            "PairedCHComparisonReport",
+            "TetrahedronCoherentReport",
+            "UnitaryCoherentIntertwinerReport",
+            "area_matched_spins",
+            "carrier_fischer_metric",
+            "classical_dihedral_invariants",
+            "coherent_intertwiner_for_tetrahedron",
+            "compare_paired_ch_coherent_projection",
+            "cw_coherent_intertwiner",
+            "cw_coherent_intertwiner_from_fluxes",
+            "equal_area_timelike_disphenoid",
+            "face_coherent_state",
+            "regular_spacelike_tetrahedron",
+            "scan_coherent_contraction",
+            "unitary_null_coherent_intertwiner",
+            "unitary_spacelike_coherent_intertwiner",
+            "unitary_timelike_coherent_intertwiner",
+        ):
+            self.assertTrue(hasattr(tf, name), f"missing export {name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

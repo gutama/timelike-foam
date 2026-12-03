@@ -32,6 +32,16 @@
   signed-length reconstruction, `O(c^-2)` contraction, `g_kappa` and 4-face CW
   closure, and Lieb's `pi`-flux rule on the tetrahedral 4-cycle) hold as exact
   finite algebra (see [SPACETIME_TETRAHEDRON.md](docs/SPACETIME_TETRAHEDRON.md)).
+- Finite-dimensional four-face closure invariants (`closure_invariants.py`) and
+  coherent harmonic intertwiners (`coherent_intertwiners.py`) hold as exact
+  finite algebra across all three geometries: per-face harmonic states match
+  exact `SU(2)` Livine-Speziale Gauss-Legendre averaging at `kappa > 0`
+  (including half-integer spins and `4^{-l}` broken-closure suppression),
+  Krein projection on `Inv_{kappa < 0}` is strictly positive definite yet
+  bounded by the compact Wick spectral ceiling `<= 1 + 1/l`, and coherent rays
+  contract at `O(c^{-2})` into `Inv_0^lim` (see
+  [CLOSURE_INVARIANTS.md](docs/CLOSURE_INVARIANTS.md) and
+  [COHERENT_INTERTWINERS.md](docs/COHERENT_INTERTWINERS.md)).
 
 ## Tier B: controlled truncations
 
@@ -56,6 +66,16 @@
   amplitude exactly. The Cartan `sinh` shell average is retained as a measured
   non-convergent control: Howe-Moore matrix-coefficient decay is strictly
   infinite dimensional and absent from every finite unitary section.
+- Unitary `SU(1,1)` discrete-series (`D_k^+/-`) coherent intertwiners for
+  spacelike-faced timelike tetrahedra use exact analytic Perelomov overlaps
+  without Hilbert-space truncation, explicit rapidity tail bounds, and exact
+  `SU(1,1)` closure identities, recovering hyperbolic dihedrals `|cosh eta| > 1`
+  at `O(1/k)` while timelike/null faces (`C_s^epsilon`) remain open. Unitary
+  `ISO(2)` Bargmann coherent intertwiners on `L^2(S^1)` recover all six
+  transverse dot and chiral invariants at `O(1/sigma)` with exact closure and
+  full canonical `ISO(2)` invariance (closed-form Tier A for 3-active-face
+  triangles; linkage quadrature Tier B for 4-active-face tetrahedra; see
+  [COHERENT_INTERTWINERS.md](docs/COHERENT_INTERTWINERS.md)).
 - The reduced coherent CH source retains coherent-state tail diagnostics and
   cutoff scans.
 - A nondegenerate geometric four-simplex with one timelike and four spacelike

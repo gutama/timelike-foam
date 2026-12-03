@@ -1,0 +1,187 @@
+# Coherent intertwiners across three causal regimes
+
+`coherent_intertwiners.py` bridges classical tetrahedral geometry in
+`spacetime_tetrahedron.py` (`SpacetimeTetrahedron`, four closed intrinsic face
+fluxes `F_f` obeying `sum_f F_f = 0` and `-B_f^2 = Q_kappa(F_f)`) to quantum
+coherent intertwiners across all three causal regimes: spacelike (`kappa > 0`),
+null (`kappa = 0`), and timelike (`kappa < 0`).
+
+The module separates two layers with explicit evidence boundaries:
+
+1. **Finite-dimensional Clifford-Weyl harmonic coherent intertwiners (Tier A)**
+   on the closure-invariant spaces `Inv_kappa` of `closure_invariants.py`.
+2. **Unitary group-averaged coherent intertwiners** on the physical unitary
+   representations of `SU(2)` (Tier A), `SU(1,1)` discrete series `D_k^+/-`
+   (Tier B), and `ISO(2)` Bargmann induced representations `L^2(S^1)` (Tier A
+   for 3-active-face rigid triangles; Tier B quadrature for 4-active-face
+   linkages).
+
+## 1. Per-face harmonic coherent states and the Fischer/Krein metric
+
+In `closure_invariants.py`, the per-face spin-`l` carrier is the harmonic
+polynomial space `V_l(kappa) = ker(kappa d_0^2 + d_1^2 + d_2^2)` with
+generators `L_1, L_2, L_3` obeying `[L_1, L_2] = i kappa L_3`,
+`[L_2, L_3] = i L_1`, `[L_3, L_1] = i L_2`.
+
+The linear flux operator
+
+```text
+L(F) = F_0 L_3 - F_1 L_2 + F_2 L_1
+```
+
+preserves `B_kappa(F, x) = F_0 x_0 + kappa (F_1 x_1 + F_2 x_2)` and transforms
+covariantly under all three stabilizer rotors `exp(i t L_a)` for every
+`kappa` (including `kappa = 0`). Its highest-weight harmonic coherent state
+`face_coherent_state(kappa, F, l)` is the exact polynomial `(m . x)^l` with
+`kappa m_0^2 + m_1^2 + m_2^2 = 0` and `L(F)(m . x)^l = lambda l (m . x)^l`:
+
+- **Spacelike face (`Q_kappa(F) = A^2 > 0`):**
+  - North chart (`F_0 >= 0`): `u = (F_1 + i F_2)/(A + F_0)`,
+    `m = (-2 u, 1 - kappa u^2, i(1 + kappa u^2))`, eigenvalue `+A l`.
+  - South chart (`F_0 < 0`): `v = (F_1 - i F_2)/(A - F_0)`,
+    `m = (2 v, 1 - kappa v^2, -i(1 + kappa v^2))`, eigenvalue `+A l`.
+  Both charts remain smooth at `kappa = 0`.
+- **Timelike face (`Q_kappa(F) = -A^2 < 0`, `kappa < 0`):**
+  purely real `m = (R, (-F_0 F_1 - A F_2)/R, (-F_0 F_2 + A F_1)/R)`
+  (`R = hypot(F_1, F_2)`), exact boost eigenvalue `+i A l`, strictly Krein-null.
+- **Null face (`Q_kappa(F) = 0`):** `(1, 0, 0)` (giving `x_0^l`) at `kappa = 0`
+  or `F_0 = 0`, and `(F_0, kappa F_1, kappa F_2)` for `kappa < 0`, eigenvalue `0`.
+
+For every `kappa != 0`, the diagonal monomial weight
+
+```text
+G_{F,kappa}(a_0, a_1, a_2) = a_0! a_1! a_2! kappa^{-(a_1 + a_2)}
+```
+
+defines the exact `g_kappa`-invariant metric `carrier_fischer_metric(kappa, carrier)`
+making `L_1, L_2, L_3` Hermitian (`L_a^dag G_{F,kappa} = G_{F,kappa} L_a`):
+
+- At `kappa > 0`, `G_{F,kappa}` is strictly positive definite and coincides with
+  the Gaussian `L^2(R^3, kappa e^{-Q_kappa/2} / (2 pi)^{3/2} d^3 x)` inner
+  product on `V_l(kappa)`. Each face state obeys exact flux matching and
+  minimum-uncertainty dispersion `sqrt(kappa l)`.
+- At `kappa < 0`, `G_{F,kappa}` is an indefinite Krein metric on `V_l(kappa)`.
+  Because total `L_3`-weight zero forces `sum_f (a_{f,1} + a_{f,2})` to be even,
+  the tensor-product metric `tensor_f G_{F,kappa}` restricts to a **strictly
+  positive-definite** inner product on all of `Inv_kappa`.
+
+To keep condition numbers `O(1)` at arbitrarily small `|kappa| > 0`,
+`cw_coherent_intertwiner_from_fluxes` solves the `G_{F,kappa}` projection in
+unit curvature `sgn(kappa) = +/- 1` via the exact monomial rescaling
+`tilde_c_a = |kappa|^{-(a_1+a_2)/2} c_a` and maps the projected state back
+through the per-face `(2l_f + 1) x (2l_f + 1)` isomorphism `T_f`.
+
+## 2. Finite-dimensional CW no-go findings (timelike ceiling and null pole collapse)
+
+Testing peaking and dihedral expectations directly in `G_{F,kappa}` resolves the
+open question noted at the end of `CLOSURE_INVARIANTS.md`:
+
+- **Spacelike (`kappa > 0`, exact Livine-Speziale match):** projecting onto
+  `Inv_kappa` in `G_{F,kappa}` equals exact `SO(3)` Haar group averaging. On
+  `regular_spacelike_tetrahedron(kappa)`, `projection_ratio` matches
+  `unitary_spacelike_coherent_intertwiner(...).norm_squared` to `~1e-16`
+  (`8/81` at `l = 1`), pairwise dihedral expectations converge to `-1/3` at
+  `O(1/l)`, and flipping one face suppresses the norm ratio by exact `4^{-l}`.
+- **Timelike (`kappa < 0`, spectral ceiling witness):** Krein projection gives
+  an exact `SO^+(1,2)`-invariant ray in `Inv_kappa` (stabilizer-covariant to
+  `1e-13`). However, because `Inv_{-|kappa|} = W Inv_{+|kappa|}` is
+  Wick-isospectral to compact `SO(3)` recoupling, the pairwise dihedral operator
+  `(L_{f,1} L_{g,1} + L_{f,2} L_{g,2} + kappa L_{f,3} L_{g,3}) / (kappa l_f l_g)`
+  on `Inv_kappa` is strictly bounded in `[-1 - 1/l, 1 + 1/l]` and **cannot**
+  reproduce Lorentzian hyperbolic cosines `|cosh eta_{fg}| > 1` (for example
+  `+1.2792` and `-1.1396` on `equal_area_timelike_disphenoid(0.35)`). True
+  hyperbolic peaking requires infinite-dimensional unitary representations.
+- **Null (`kappa = 0`, contraction vs pole collapse):** `scan_coherent_contraction`
+  confirms `O(c^{-2}) = O(|kappa|)` convergence (slope `-2.0`) of the CW
+  coherent ray into `Inv_0^lim subset Inv_0` from both `sign = +1` and
+  `sign = -1`. At fixed spin `l_f`, however, `tilde_F_f = (F_{f,0}, sqrt(|kappa|) F_{f,perp})`
+  collapses onto the `x_0` poles, discarding transverse shape data; preserving
+  transverse geometry at `kappa = 0` requires the Inonu-Wigner contracted
+  unitary `ISO(2)` representations `H_{rho_f} = L^2(S^1)`.
+
+## 3. Unitary group-averaged coherent intertwiners across all three regimes
+
+### Spacelike (`unitary_spacelike_coherent_intertwiner`, Tier A)
+
+Exact `SU(2)` Gauss-Legendre integration over Livine-Speziale coherent spinors
+`|n_f>^{otimes 2 j_f}` for any positive half-integer or integer spins
+`j_f >= 1/2` with integer total spin. Because the integrand is a trigonometric
+polynomial of bounded degree, the quadrature is exact to machine precision:
+- Obeys the exact `SU(2)` closure identity
+  `sum_{g != f} <J_f . J_g> = -j_f (j_f + 1)` (`< 1e-13`).
+- Matches `cw_coherent_intertwiner` at every integer spin and every `kappa > 0`
+  to `~1e-15` on both `norm_squared` and all six pairwise expectations.
+
+### Timelike (`unitary_timelike_coherent_intertwiner`, Tier B)
+
+Unitary infinite-dimensional `SU(1,1)` Conrady-Hnybida coherent intertwiner for
+timelike tetrahedra with four spacelike faces (`Q_kappa(F_f) > 0`), using exact
+analytic Perelomov coherent-state matrix elements in `D_{k_f}^+` (`F_{f,0} > 0`)
+and `D_{k_f}^-` (`F_{f,0} < 0`) with **zero Hilbert-space cutoff truncation**:
+
+- Sheet parameter: `zeta_+ = sqrt(|kappa|) (F_1 - i F_2) / (F_0 + A)` for `D+`,
+  `zeta_- = sqrt(|kappa|) (-F_1 + i F_2) / (-F_0 + A)` for `D-`, matching
+  `representations.py` (`discrete_series_generators` and
+  `perelomov_coherent_state`) to `1e-15`.
+- Absolutely convergent whenever `sum_f k_f > 1`, with an explicit analytic
+  upper bound `rapidity_tail_bound` for the omitted Cartan rapidity tail
+  `eta > eta_max`.
+- Short-circuits to exact `0.0` (Tier A) whenever all four faces lie on the
+  same `D+` or `D-` sheet (`K_0^tot` strictly definite).
+- On `equal_area_timelike_disphenoid(0.35)`, obeys the exact `SU(1,1)` closure
+  identity `sum_{g != f} <K_f . K_g> = -k_f (k_f - 1)` (`< 1e-12`), surpasses
+  the compact `|cos theta| <= 1` ceiling, and converges monotonically to the
+  exact hyperbolic cosines `+1.2792` and `-1.1396` at rate `O(1/k)` while
+  suppressing broken closure exponentially.
+- `compare_paired_ch_coherent_projection` bridges directly to
+  `SharedTimelikeTetrahedron` and `TimelikeIntertwinerBasis.paired_discrete_series`,
+  highlighting how the finite-cutoff 2D pair-singlet subspace differs from full
+  `SU(1,1)` group averaging.
+- **Honest limitation:** timelike or null faces (`Q_kappa(F_f) <= 0`) belong to
+  the distributional continuous series `C_s^epsilon` and explicitly raise
+  `NotImplementedError` (captured in `TetrahedronCoherentReport.unitary_limitation`
+  by `coherent_intertwiner_for_tetrahedron`).
+
+### Null (`unitary_null_coherent_intertwiner`, Tier A / Tier B)
+
+Unitary `ISO(2) = SO(2) ltimes R^2` Bargmann coherent intertwiner on the
+induced representations `H_{rho_f} = L^2(S^1)` with null Casimir
+`L_1^2 + L_2^2 = rho_f^2 = |F_{f,perp}|^2` (and the 1D trivial-translation rep
+when `rho_f = 0`):
+
+- Integrating `R^2` analytically imposes the exact transverse closure delta
+  function `delta^(2)(sum_f p_f)`, reducing the integral to a 1D 4-bar linkage
+  when all four `rho_f > 0` (Tier B quadrature with sin-softened turning points)
+  or a closed-form 2-branch rigid triangle when one face has `rho_f = 0` (Tier A).
+- Averaging over `SO(2)` evaluates in closed form via exponentially scaled
+  modified Bessel functions `I_{|M|}` (`scipy.special.ive`), avoiding overflow
+  at large `sharpness`.
+- Obeys exact transverse closure `sum_{g != f} <P_{fg}> = -rho_f^2` and
+  `sum_{g != f} <X_{fg}> = 0` (`< 1e-13`), recovers all six Bargmann dot
+  products `P_{fg} = F_{f,perp} . F_{g,perp}` and chiral cross products
+  `X_{fg} = F_{f,perp} x F_{g,perp}` at rate `O(1/sharpness)`, and suppresses
+  broken transverse closure exponentially (`~1e-20` at `sharpness = 20`).
+- **Adjoint vs coadjoint `ISO(2)` covariance:** because the Killing form
+  degenerates at `kappa = 0`, raw face fluxes transform in the adjoint rep
+  (`F_{f,perp} -> F_{f,perp} - F_{f,0} t` under null boosts shifting the
+  Bargmann partner `n_-`). With `gauge_fix_null_boost=False` (default), the
+  packet peaks on the explicit Bargmann-frame fluxes `F_{f,perp}` and is
+  strictly invariant under `SO(2)` (`axis="12"`). With
+  `gauge_fix_null_boost=True`, `F_{f,perp}` is shifted to the canonical
+  center-of-flux Bargmann frame `sum_f F_{f,0} F_{f,perp} = 0` (preserving
+  closure), making the intertwiner strictly invariant under all three `ISO(2)`
+  stabilizer planes (`"01"`, `"02"`, and `"12"`).
+
+## 4. Evidence summary
+
+| Construction | Regime | Tier | Key verification |
+| --- | --- | --- | --- |
+| `face_coherent_state`, `carrier_fischer_metric` | `kappa > 0, = 0, < 0` | A | Harmonic & eigenvalue residuals `< 1e-14`, `G_{F,kappa}` Hermiticity, exact stabilizer covariance |
+| `cw_coherent_intertwiner` | `kappa > 0, = 0, < 0` | A | Exact `SU(2)` match at `kappa > 0`, Krein positivity & spectral ceiling at `kappa < 0`, `O(c^{-2})` contraction into `Inv_0^lim` |
+| `unitary_spacelike_coherent_intertwiner` | `kappa > 0` | A | Exact Gauss-Legendre `SU(2)` integration, integer & half-integer spins, `4^{-l}` broken-closure suppression |
+| `unitary_timelike_coherent_intertwiner` | `kappa < 0` (spacelike faces) | B (A for same-sheet 0) | Exact analytic `D_k^+/-` Perelomov overlaps, rapidity tail bound, `SU(1,1)` closure identity, `|cosh eta| > 1` recovery |
+| `unitary_null_coherent_intertwiner` | `kappa = 0` | A (3-active) / B (4-active) | Analytic `R^2` delta + Bessel `SO(2)` average, exact closure, `O(1/sigma)` recovery of `P_{fg}, X_{fg}`, canonical `ISO(2)` invariance |
+| Timelike/null faces in unitary `SU(1,1)` | `kappa < 0`, `Q_kappa(F_f) <= 0` | open | Requires distributional continuous-series `C_s^epsilon` coherent packets; raises `NotImplementedError` |
+
+Runnable script: `examples/coherent_intertwiners_three_regimes.py`.
+Tests: `tests/test_coherent_intertwiners.py`.

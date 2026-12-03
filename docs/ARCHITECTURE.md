@@ -27,6 +27,14 @@ SimplicialTwoVertexComplex
   algebra, analytic per-face chiral spin carriers `V_l(kappa)`, rank-checked
   compact transport, exact rational sparse `ISO(2)` kernel, tensor contraction
   into Cartesian coordinates, and the associated-graded null limit.
+- `coherent_intertwiners.py`: coherent intertwiners peaked on classical
+  tetrahedral geometry across all three causal regimes: exact per-face harmonic
+  coherent states and Fischer/Krein projection onto `Inv_kappa` (with unit-
+  curvature rescaling, `O(c^-2)` contraction, and the finite-dimensional
+  timelike spectral-ceiling witness), exact `SU(2)` Livine-Speziale quadrature,
+  unitary `SU(1,1)` discrete-series (`D_k^+/-`) Conrady-Hnybida averaging with
+  rapidity tail bounds and paired-CH comparison, and unitary `ISO(2)` Bargmann
+  induced-rep averaging (`L^2(S^1)`).
 - `spacetime_tetrahedron.py`: unified spacetime tetrahedron across all three
   geometries (spacelike `kappa>0`, null `kappa=0` with Bargmann partner,
   timelike `kappa<0`), signed-length reconstruction in all three inertias,

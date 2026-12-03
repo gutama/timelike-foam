@@ -166,10 +166,12 @@ former dense Cartesian-by-carrier intermediate would require
   the `kappa <= 0` spaces intertwiners is a continuation, not a unitary
   result.
 
-A natural next step is coherent intertwiners: project
-`tensor_f (m_f . x)^{l_f}`, peaked on the face fluxes of a
-`SpacetimeTetrahedron`, onto `Inv_1`, then carry the result through
-`D(kappa)`.
-This is a gauge-invariance construction, not yet a proof that the states
-are peaked on the classical vector closure `sum_f x^(f)=0`; peaking and flux
-matching must be tested in the chosen Hilbert-space measure.
+Coherent intertwiners building directly on these spaces are now implemented in
+`coherent_intertwiners.py` (see `COHERENT_INTERTWINERS.md`): projecting
+`tensor_f (m_f . x)^{l_f}` in the exact `g_kappa`-invariant Fischer/Krein
+metric `G_{F,kappa}` reproduces exact `SU(2)` Livine-Speziale intertwiners at
+`kappa > 0`, exposes the Wick-isospectral dihedral ceiling `<= 1 + 1/l` on
+finite-dimensional `Inv_{kappa < 0}` (confirming why unitary infinite-
+dimensional `SU(1,1)` and `ISO(2)` representations are required for hyperbolic
+dihedral and transverse null peaking), and contracts at `O(c^{-2})` into
+`Inv_0^lim`.

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Added `coherent_intertwiners.py`: coherent intertwiners peaked on classical
+  tetrahedral geometry (`SpacetimeTetrahedron`) across spacelike (`kappa > 0`),
+  null (`kappa = 0`), and timelike (`kappa < 0`) regimes. Includes exact
+  per-face harmonic coherent states, the `g_kappa`-invariant Fischer/Krein
+  metric `G_{F,kappa}` with condition-number-free unit-curvature rescaling,
+  exact `SU(2)` Livine-Speziale Gauss-Legendre integration (integer and
+  half-integer spins), a finite-dimensional timelike Wick spectral-ceiling
+  witness, unitary infinite-dimensional `SU(1,1)` discrete-series (`D_k^+/-`)
+  Conrady-Hnybida coherent intertwiners with rapidity tail bounds and a bridge
+  to `TimelikeIntertwinerBasis.paired_discrete_series`, unitary `ISO(2)`
+  Bargmann (`L^2(S^1)`) coherent intertwiners with exact `R^2` closure, Bessel
+  `SO(2)` averaging, and optional canonical null-boost gauge fixing, plus
+  `O(c^-2)` contraction scans, tests, example script, and `COHERENT_INTERTWINERS.md`.
 - Added invariant states of the four-face closure constraints
   `G_a^tot |Psi> = 0` across spacelike, null, and timelike geometries: exact
   invariant spaces on harmonic face polynomials, the rescaling family
