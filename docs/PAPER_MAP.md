@@ -61,3 +61,17 @@
   orientation-selection gate.
 - `sl2cfoam.py`: closes the analogous spacelike-EPRL low-spin validation gate;
   it does not substitute for mixed-causal full-CH coefficients.
+
+## Clifford-Weyl algebra and three geometries (2611.0071, 2611.0066)
+
+- `clifford_weyl.py`: exact graded PBW engine for `CW(E,B)`, super-symmetrization
+  `Q` and symbol star product, `osp(E,B)` quadratics, graded Gaussian positivity
+  (Theorem 3.5), `Cl_kappa` rotors and Wick rotation, Bargmann Witt pairs,
+  Krein symmetry (bridged to `dirac_fiber_metric`), `PhaseSpaceKappa`, and
+  finite Fock-space graded reflection positivity.
+- `spacetime_tetrahedron.py`: unified spacetime tetrahedron across spacelike
+  (`kappa > 0`), null (`kappa = 0`), and timelike (`kappa < 0`) geometries in
+  `Cl(1,3)` and `CW(E,B)`, signed-length reconstruction across all three
+  Minkowski inertias, simplex-facet extraction, `O(c^-2)` contraction, `K_4`
+  Dirac/focusing probes, focusing-to-Gaussian positivity bridge, and Lieb's
+  `pi`-flux rule on the tetrahedral 4-cycle. See `SPACETIME_TETRAHEDRON.md`.

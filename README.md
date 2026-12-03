@@ -22,6 +22,7 @@ construction, or an open research target.
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
 | Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
 | Orientation | typed boundary roles, antipode, branch matrix, Haar-inversion null control | exact finite / controlled source |
+| Clifford-Weyl / Three geometries | graded PBW `CW(E,B)`, `Cl_kappa` rotors/Wick/Bargmann Witt pairs, unified spacelike/null/timelike `SpacetimeTetrahedron`, `g_kappa` and 4-face closure, focusing-Gaussian bridge, Lieb `pi`-flux reflection positivity | exact finite / K4 probe model |
 
 ## Installation
 
