@@ -2,6 +2,7 @@ import unittest
 from itertools import combinations
 
 import numpy as np
+from scipy.linalg import expm
 
 from timelike_foam.conventions import CHSeries, EvidenceTier, FaceCausalType
 from timelike_foam.curvature import (
@@ -9,7 +10,9 @@ from timelike_foam.curvature import (
     hyperbolic_obstruction_formula,
 )
 from timelike_foam.intertwiners import TimelikeIntertwinerBasis
-from timelike_foam.lorentz import lorentz_from_sl2c, lorentz_from_versor, random_sl2c
+from timelike_foam.lorentz import (
+    bivector_invariants, geometric_product, lorentz_from_sl2c, lorentz_from_versor, random_sl2c,
+)
 from timelike_foam.reconstruction import LorentzianSimplex
 from timelike_foam.spacetime_tetrahedron import (
     SpacetimeTetrahedron,
@@ -29,6 +32,53 @@ from timelike_foam.stack import reference_two_vertex_geometry
 
 
 class SpacetimeTetrahedronGeometryTests(unittest.TestCase):
+    def test_near_null_signature_and_independent_ambient_invariants(self):
+        coords = np.vstack((np.zeros(3), np.eye(3)))
+        rng = np.random.default_rng(541)
+        lam = lorentz_from_sl2c(random_sl2c(rng))
+        for kappa in (1e-15, -1e-15, 0.0, 0.7, -0.7):
+            frame = TetrahedronFrame.canonical(kappa, lorentz_matrix=lam)
+            tet = SpacetimeTetrahedron.from_intrinsic_coordinates(coords, kappa, frame=frame)
+            expect_inertia = (0, 3, 0) if kappa > 0 else (1, 2, 0) if kappa < 0 else (0, 2, 1)
+            self.assertEqual(tet.edge_gram_inertia, expect_inertia)
+            self.assertAlmostEqual(tet.edge_squares[(0, 1)], -kappa, delta=1e-30)
+            self.assertAlmostEqual(tet.volume_trivector_square, kappa / 36.0, delta=1e-16)
+            self.assertEqual(tet.wick_partner()[1].fixed_point_at_zero, kappa == 0.0)
+            self.assertAlmostEqual(
+                geometric_product(tet.volume_trivector, tet.volume_trivector)[0],
+                tet.volume_trivector_square, delta=1e-12,
+            )
+            for face in tet.faces:
+                self.assertAlmostEqual(bivector_invariants(face.bivector)[0], face.bivector_square, delta=1e-12)
+            for face in tet.faces:
+                if face.intrinsic_flux[0] == 0:
+                    self.assertIs(face.causal_type, FaceCausalType.SPACELIKE if kappa > 0 else FaceCausalType.TIMELIKE if kappa < 0 else None)
+
+    def test_frame_validation_and_wick_face_matching(self):
+        frame = TetrahedronFrame.canonical(1.0)
+        with self.assertRaises(ValueError):
+            TetrahedronFrame(1.0, 2 * frame.tangent_basis, frame.normal, frame.conjugate_null, frame.origin)
+        with self.assertRaises(ValueError):
+            TetrahedronFrame(1.0, frame.tangent_basis, frame.normal, np.zeros(4), frame.origin)
+        with self.assertRaises(ValueError):
+            TetrahedronFrame.canonical(np.nan)
+        with self.assertRaises(ValueError):
+            TetrahedronFrame.canonical(1.0, lorentz_matrix=np.full((4, 4), np.nan))
+        with self.assertRaises(ValueError):
+            frame.tangent_basis[0, 0] = 0.0
+        with self.assertRaises(ValueError):
+            SpacetimeTetrahedron.from_intrinsic_coordinates(np.full((4, 3), np.nan), 0.0)
+        tet = reference_spacetime_tetrahedron(0.7)
+        partner, _ = tet.wick_partner()
+        order = (3, 0, 2, 1)
+        reordered = SpacetimeTetrahedron.from_intrinsic_coordinates(
+            partner.intrinsic_coordinates[list(order)], partner.kappa,
+            labels=tuple(partner.labels[i] for i in order),
+        )
+        self.assertLess(max(wick_continuation_residuals(tet, reordered)), 1e-12)
+        with self.assertRaises(ValueError):
+            wick_continuation_residuals(tet, reference_spacetime_tetrahedron(-0.7, labels=(1, 2, 3, 4)))
+
     def test_three_geometries_frame_closure_q_kappa_and_volume(self):
         cases = (
             (1.0, TetrahedronCausalType.SPACELIKE, (0, 3, 0)),
@@ -297,6 +347,33 @@ class SpacetimeTetrahedronGeometryTests(unittest.TestCase):
 
 
 class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
+    def test_combined_cw_generators_act_as_ambient_stabilizer(self):
+        # Checking Lie brackets alone is insufficient: compare the actual
+        # finite adjoint action on q and u with the independently embedded rotor.
+        for kappa in (0.3, 0.0, -0.7):
+            frame = TetrahedronFrame.canonical(kappa)
+            tangent = frame.tangent_basis.T
+            for with_partner in (False, True):
+                cw = TetrahedronCWAlgebra.create(kappa, include_bargmann_partner=with_partner)
+                alg = cw.algebra
+                q_basis = np.column_stack([alg.generator(f"q{i}").linear_coefficients() for i in range(3)])
+                if with_partner:
+                    u0 = (1 / np.sqrt(2)) * (alg.generator("n+") - kappa * alg.generator("n-"))
+                else:
+                    u0 = alg.generator("u0")
+                u_basis = np.column_stack([
+                    u0.linear_coefficients(), alg.generator("u1").linear_coefficients(), alg.generator("u2").linear_coefficients()
+                ])
+                for axis, gen in zip(("01", "02", "12"), cw.total_generators, strict=True):
+                    theta = 0.43
+                    lam = lorentz_from_versor(frame.stabilizer_rotor(axis, theta))
+                    ambient_action = np.linalg.lstsq(tangent, lam @ tangent, rcond=None)[0]
+                    derivation, preserve_form = alg.osp_derivation_matrix(gen)
+                    self.assertLess(preserve_form, 1e-12)
+                    action = expm(1j * theta * derivation)
+                    self.assertLess(np.linalg.norm(action @ q_basis - q_basis @ ambient_action), 1e-12)
+                    self.assertLess(np.linalg.norm(action @ u_basis - u_basis @ ambient_action), 1e-12)
+
     def test_cw_stabilizer_and_four_face_closure_across_three_geometries(self):
         for kappa in (1.0, 0.0, -1.0, 0.37, -2.3):
             for with_bargmann in (False, True):
@@ -344,6 +421,10 @@ class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
             self.assertGreater(f.bargmann_null_area, 0.0)  # nonzero off the null case: not an area to add
 
     def test_focusing_admissibility_to_cw_gaussian_positivity_bridge(self):
+        for kappa in (1.0, 0.0, -1.0):
+            test_probe = tetrahedron_matter_probe(reference_spacetime_tetrahedron(kappa), holonomy_angle=0.5)
+            self.assertTrue(test_probe.focusing.admissible)
+            self.assertTrue(tetrahedron_gaussian_state(test_probe.focusing.focusing_operator).is_positive_state)
         tet = reference_spacetime_tetrahedron(-1.0)
         admissible_probe = tetrahedron_matter_probe(tet, focusing_coupling=0.05)
         self.assertTrue(admissible_probe.focusing.admissible)
@@ -408,6 +489,8 @@ class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
         self.assertFalse(zero_flux_full.reflection_positive)
         self.assertFalse(zero_flux_even.reflection_positive)
         self.assertLess(zero_flux_even.minimum_eigenvalue, -1.0)
+        # At beta=0 the trace is independent of hopping and flux.
+        self.assertTrue(tetrahedron_bipartite_reflection(t_cross_13=1, beta=0).reflection_positive)
 
     def test_gaussian_state_input_validation(self):
         # Negative/zero/non-finite thermal_scale must raise (including double-negative (-F, -scale))
@@ -427,6 +510,10 @@ class SpacetimeTetrahedronCWAndMatterTests(unittest.TestCase):
             tetrahedron_gaussian_state(np.zeros((2, 2)))
         with self.assertRaises(ValueError):
             tetrahedron_gaussian_state(np.ones((2, 3)))
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(1e-15 * np.array([[1.0, 1.0], [0.0, 1.0]]))
+        with self.assertRaises(ValueError):
+            tetrahedron_gaussian_state(np.eye(2), fermionic_skew=np.array([[0, 1j], [-1j, 0]]))
 
     def test_scale_invariance_and_geometry_input_validation(self):
         # 1e-4-scaled tetrahedra must construct cleanly across all three geometries and constructors

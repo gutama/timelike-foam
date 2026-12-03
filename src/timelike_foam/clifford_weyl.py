@@ -38,10 +38,11 @@ finite algebra (Tier A).
 from __future__ import annotations
 
 import cmath
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
-from itertools import permutations
+from types import MappingProxyType
 
 import numpy as np
 from scipy.linalg import expm
@@ -53,10 +54,8 @@ from .conventions import EvidenceTier
 # ``BargmannNullSystem`` import ``curvature``, lazily, where they are used.
 
 Word = tuple[int, ...]
-# Coefficients are never pruned against an absolute threshold, so the algebra is
-# exact data at any scale (``hbar = 1e-34`` included). Only cancellation is
-# pruned, relative to the magnitudes that cancelled (see ``_Accumulator``).
-_CANCELLATION_RTOL = 1e-13
+# PBW gives exact algebraic identities; coefficients use machine arithmetic.
+# Never discard a representable nonzero coefficient using a tolerance.
 
 
 class GeometryKind(str, Enum):
@@ -67,9 +66,11 @@ class GeometryKind(str, Enum):
     HYPERBOLIC = "hyperbolic"
 
 
-def classify_kappa(kappa: float, tolerance: float = 1e-12) -> GeometryKind:
-    """Classify ``kappa`` into elliptic (>0), parabolic (=0), or hyperbolic (<0)."""
+def classify_kappa(kappa: float, tolerance: float = 0.0) -> GeometryKind:
+    """Classify by exact sign by default; opt into a numerical zero band explicitly."""
 
+    if not math.isfinite(kappa) or not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("kappa must be finite and tolerance finite and nonnegative")
     if kappa > tolerance:
         return GeometryKind.ELLIPTIC
     if kappa < -tolerance:
@@ -165,37 +166,54 @@ class OrthosymplecticData:
             raise ValueError("parities must match the number of generators")
         if any(parity not in (0, 1) for parity in self.parities):
             raise ValueError("generator parities must be 0 (bosonic) or 1 (fermionic)")
-        form = np.asarray(self.form, dtype=complex)
+        if not math.isfinite(self.tolerance) or self.tolerance < 0:
+            raise ValueError("tolerance must be finite and nonnegative")
+        form = np.array(self.form, dtype=complex, copy=True)
         if form.shape != (dimension, dimension):
             raise ValueError("bilinear form must have shape (dim, dim)")
+        if not np.all(np.isfinite(form)):
+            raise ValueError("bilinear form must be finite")
         for left in range(dimension):
             for right in range(dimension):
                 if self.parities[left] != self.parities[right]:
-                    if abs(form[left, right]) > self.tolerance:
+                    if form[left, right] != 0:
                         raise ValueError("bilinear form B must be even (vanish on mixed parities)")
                 else:
                     sign = -1.0 if (self.parities[left] * self.parities[right]) == 0 else 1.0
                     expected = sign * form[right, left]
-                    if abs(form[left, right] - expected) > self.tolerance:
+                    scale = max(abs(form[left, right]), abs(expected))
+                    if abs(form[left, right] - expected) > self.tolerance * scale:
                         raise ValueError("bilinear form B must be super-skew")
+        # Enforce the defining symmetry exactly after accepting roundoff-level
+        # discrepancies, otherwise the rewrite rules depend on generator order.
+        for left in range(dimension):
+            for right in range(left, dimension):
+                if self.parities[left] == self.parities[right]:
+                    sign = 1 if self.parities[left] else -1
+                    if form[left, right] != sign * form[right, left]:
+                        value = 0.5 * form[left, right] + 0.5 * sign * form[right, left]
+                        form[left, right], form[right, left] = value, sign * value
+        form.setflags(write=False)
         object.__setattr__(self, "form", form)
 
         if self.star is not None:
-            star = np.asarray(self.star, dtype=complex)
+            star = np.array(self.star, dtype=complex, copy=True)
             if star.shape != (dimension, dimension):
                 raise ValueError("star involution matrix must have shape (dim, dim)")
+            if not np.all(np.isfinite(star)):
+                raise ValueError("star involution matrix must be finite")
             for left in range(dimension):
                 for right in range(dimension):
-                    if self.parities[left] != self.parities[right] and abs(star[left, right]) > self.tolerance:
+                    if self.parities[left] != self.parities[right] and star[left, right] != 0:
                         raise ValueError("star involution must preserve parity")
             if float(np.linalg.norm(star @ star.conj() - np.eye(dimension))) > self.tolerance:
                 raise ValueError("star map must be an antilinear involution (S conj(S) = I)")
             # B(x, y) = conj(B(y^*, x^*))  <=>  B = conj((S^T B S)^T) = S^dagger B^dagger conj(S)
             star_check = (star.T @ form @ star).T.conj()
-            if float(np.linalg.norm(form - star_check)) > self.tolerance * max(
-                1.0, float(np.linalg.norm(form))
-            ):
+            star_scale = np.abs(form) + (np.abs(star).T @ np.abs(form) @ np.abs(star)).T
+            if np.any(np.abs(form - star_check) > self.tolerance * star_scale):
                 raise ValueError("star involution violates B(x, y) = conj(B(y^*, x^*))")
+            star.setflags(write=False)
             object.__setattr__(self, "star", star)
 
     @property
@@ -323,30 +341,23 @@ def _prune_terms(terms: Mapping[Word, complex]) -> dict[Word, complex]:
 
 
 class _Accumulator:
-    """Sum coefficients per word and drop only what cancelled to roundoff.
+    """Accumulate per word using compensated summation without thresholding."""
 
-    A word is kept unless ``|sum| <= _CANCELLATION_RTOL * sum(|contribution|)``,
-    so a coefficient produced without cancellation survives however small it is.
-    """
-
-    __slots__ = ("_scale", "_values")
+    __slots__ = ("_values",)
 
     def __init__(self) -> None:
-        self._values: dict[Word, complex] = {}
-        self._scale: dict[Word, float] = {}
+        self._values: dict[Word, list[complex]] = {}
 
     def add(self, word: Word, value: complex) -> None:
         if value == 0:
             return
-        self._values[word] = self._values.get(word, 0.0j) + value
-        self._scale[word] = self._scale.get(word, 0.0) + abs(value)
+        self._values.setdefault(word, []).append(complex(value))
 
     def terms(self) -> dict[Word, complex]:
-        return {
-            word: complex(value)
-            for word, value in self._values.items()
-            if abs(value) > _CANCELLATION_RTOL * self._scale[word]
-        }
+        return _prune_terms({
+            word: complex(math.fsum(v.real for v in values), math.fsum(v.imag for v in values))
+            for word, values in self._values.items()
+        })
 
 
 def _koszul_sign(perm: Sequence[int], parities: Sequence[int]) -> int:
@@ -370,7 +381,14 @@ class CWElement:
 
     def __post_init__(self) -> None:
         cleaned = _prune_terms(self.terms)
-        object.__setattr__(self, "terms", cleaned)
+        for word, coeff in cleaned.items():
+            if any(not isinstance(i, (int, np.integer)) or not 0 <= i < self.algebra.data.dimension for i in word):
+                raise ValueError("PBW word contains an invalid generator index")
+            if any(a > b or (a == b and self.algebra.data.parities[a]) for a, b in zip(word, word[1:])):
+                raise ValueError("PBW words must be ordered with no repeated odd generator")
+            if not cmath.isfinite(coeff):
+                raise ValueError("PBW coefficients must be finite")
+        object.__setattr__(self, "terms", MappingProxyType(cleaned))
 
     @property
     def is_zero(self) -> bool:
@@ -385,7 +403,7 @@ class CWElement:
         return self.terms.get((), 0.0j)
 
     def norm(self) -> float:
-        return float(np.sqrt(sum(abs(coeff) ** 2 for coeff in self.terms.values())))
+        return math.hypot(*(abs(coeff) for coeff in self.terms.values()))
 
     def homogeneous_parts(self) -> tuple[CWElement, CWElement]:
         """Split into even (``|x|=0``) and odd (``|x|=1``) parts."""
@@ -573,6 +591,7 @@ class CliffordWeylAlgebra:
         return canonical
 
     def multiply(self, left: CWElement, right: CWElement) -> CWElement:
+        self._require_owned(left, right)
         if left.is_zero or right.is_zero:
             return self.zero()
         result = _Accumulator()
@@ -585,9 +604,14 @@ class CliffordWeylAlgebra:
                     result.add(norm_word, weight * norm_coeff)
         return CWElement(self, result.terms())
 
+    def _require_owned(self, *elements: CWElement) -> None:
+        if any(element.algebra is not self for element in elements):
+            raise ValueError("element belongs to a distinct Clifford-Weyl algebra")
+
     def graded_commutator(self, left: CWElement, right: CWElement) -> CWElement:
         """Graded commutator ``[a, b} = a b - (-1)^{|a||b|} b a`` extended bilinearly."""
 
+        self._require_owned(left, right)
         l_even, l_odd = left.homogeneous_parts()
         r_even, r_odd = right.homogeneous_parts()
         return (
@@ -600,6 +624,7 @@ class CliffordWeylAlgebra:
     def super_symmetrize(self, left: CWElement, right: CWElement) -> CWElement:
         """Graded symmetric product ``x \\lambda y = 1/2 (x y + (-1)^{|x||y|} y x)``."""
 
+        self._require_owned(left, right)
         l_even, l_odd = left.homogeneous_parts()
         r_even, r_odd = right.homogeneous_parts()
         return 0.5 * (
@@ -612,6 +637,7 @@ class CliffordWeylAlgebra:
     def parity_automorphism(self, element: CWElement) -> CWElement:
         """Grading automorphism ``alpha(a) = (-1)^{|a|} a``."""
 
+        self._require_owned(element)
         even_part, odd_part = element.homogeneous_parts()
         return even_part - odd_part
 
@@ -630,32 +656,44 @@ class CliffordWeylAlgebra:
             elem = self.generator(word[0])
             self._q_cache[word] = elem
             return elem
+        if any(not isinstance(i, (int, np.integer)) or not 0 <= i < self.data.dimension for i in word):
+            raise ValueError("symbol contains an invalid generator index")
         parities = tuple(self.data.parities[index] for index in word)
+        order = sorted(range(degree), key=word.__getitem__)
+        ordered = tuple(word[i] for i in order)
+        if any(a == b and self.data.parities[a] for a, b in zip(ordered, ordered[1:])):
+            return self.zero()
+        if ordered != word:
+            return _koszul_sign(order, parities) * self.quantize_word(ordered)
+        # Recursive symmetrization groups permutations by their first factor.
+        # Cache canonical subwords rather than enumerating n! permutations.
         accum = _Accumulator()
-        count = 0
-        for perm in permutations(range(degree)):
-            count += 1
-            sign = _koszul_sign(perm, parities)
-            permuted_word = tuple(word[position] for position in perm)
-            for norm_word, norm_coeff in self._normalize_word(permuted_word).items():
+        odd_before = 0
+        for i, index in enumerate(word):
+            sign = -1 if parities[i] and odd_before % 2 else 1
+            subword = word[:i] + word[i + 1 :]
+            term = self.generator(index) * self.quantize_word(subword)
+            for norm_word, norm_coeff in term.terms.items():
                 accum.add(norm_word, sign * norm_coeff)
-        inv_count = 1.0 / float(count)
-        elem = CWElement(self, {w: inv_count * c for w, c in accum.terms().items()})
+            odd_before += parities[i]
+        elem = CWElement(self, {w: c / degree for w, c in accum.terms().items()})
         self._q_cache[word] = elem
         return elem
 
     def quantize_symbol(self, symbol: Mapping[Word, complex]) -> CWElement:
         """Apply ``Q: S(E) -> CW(E, B)`` to a symbol polynomial."""
 
-        total = self.zero()
+        total = _Accumulator()
         for word, coeff in symbol.items():
             if coeff != 0:
-                total = total + complex(coeff) * self.quantize_word(word)
-        return total
+                for normal_word, normal_coeff in self.quantize_word(word).terms.items():
+                    total.add(normal_word, complex(coeff) * normal_coeff)
+        return CWElement(self, total.terms())
 
     def to_symbol(self, element: CWElement) -> dict[Word, complex]:
         """Inverse quantization ``Q^{-1}: CW(E, B) -> S(E)``."""
 
+        self._require_owned(element)
         remainder = element
         symbol: dict[Word, complex] = {}
         while not remainder.is_zero:
@@ -688,6 +726,7 @@ class CliffordWeylAlgebra:
     def adjoint(self, element: CWElement) -> CWElement:
         """Antilinear involutive anti-automorphism ``a -> a^*``."""
 
+        self._require_owned(element)
         if self.data.star is None:
             raise ValueError("this Clifford-Weyl algebra has no star involution configured")
         star = self.data.star
@@ -708,11 +747,12 @@ class CliffordWeylAlgebra:
         an element involves non-commuting bosonic generators.
         """
 
+        self._require_owned(element)
         parities = self.data.parities
         form = self.data.form
         for word in element.terms:
             for index in word:
-                if parities[index] == 0 and float(np.linalg.norm(form[index, :])) > self.data.tolerance:
+                if parities[index] == 0 and np.any(form[index, :] != 0):
                     raise ValueError(
                         "linear reversion is not an anti-automorphism on non-commuting Weyl generators"
                     )
@@ -750,13 +790,21 @@ class CliffordWeylAlgebra:
         self,
         element: CWElement,
         covariance: np.ndarray,
+        *,
+        tolerance: float = 1e-10,
     ) -> complex:
-        """Graded Wick functional ``omega_Gamma`` (ai.viXra:2611.0071, Definition 3.3)."""
+        """Graded Wick functional on CW; Gamma must satisfy the graded relations."""
 
+        self._require_owned(element)
         gamma = np.asarray(covariance, dtype=complex)
         dim = self.data.dimension
         if gamma.shape != (dim, dim):
             raise ValueError("two-point covariance Gamma must have shape (dim, dim)")
+        if not np.all(np.isfinite(gamma)):
+            raise ValueError("two-point covariance Gamma must be finite")
+        _, _, consistent = self._covariance_relations(gamma, tolerance)
+        if not consistent:
+            raise ValueError("covariance violates graded two-point relations (G1/G2)")
         parities = self.data.parities
         memo: dict[Word, complex] = {(): 1.0 + 0.0j}
 
@@ -786,6 +834,32 @@ class CliffordWeylAlgebra:
             value += coeff * wick_word(word)
         return value
 
+    def _covariance_relations(self, gamma: np.ndarray, tolerance: float) -> tuple[float, float, bool]:
+        if not math.isfinite(tolerance) or tolerance < 0:
+            raise ValueError("tolerance must be finite and nonnegative")
+        parities = self.data.parities
+        form = self.data.form
+        # A row/column normalization handles roundoff in nearly zero entries
+        # without masking a separately rescaled bosonic or fermionic sector.
+        magnitudes = np.maximum(np.abs(gamma), np.abs(form))
+        row_scale = np.sqrt(np.maximum(np.max(magnitudes, axis=0), np.max(magnitudes, axis=1)))
+        g1_residual = 0.0
+        g2_residual = 0.0
+        consistent = True
+        for left in range(self.data.dimension):
+            for right in range(self.data.dimension):
+                if parities[left] != parities[right]:
+                    g2_residual = max(g2_residual, float(abs(gamma[left, right])))
+                    # A graded Gaussian is even; there is no mixed covariance.
+                    consistent = consistent and bool(gamma[left, right] == 0)
+                else:
+                    sign = -1.0 if (parities[left] & parities[right]) else 1.0
+                    residual = float(abs(gamma[left, right] - sign * gamma[right, left] - form[left, right]))
+                    scale = max(abs(gamma[left, right]), abs(gamma[right, left]), abs(form[left, right]), row_scale[left] * row_scale[right])
+                    g1_residual = max(g1_residual, residual)
+                    consistent = consistent and bool(residual <= tolerance * scale)
+        return g1_residual, g2_residual, bool(consistent)
+
     def check_gaussian_positivity(
         self,
         covariance: np.ndarray,
@@ -795,36 +869,34 @@ class CliffordWeylAlgebra:
 
         if self.data.star is None:
             raise ValueError("Gaussian state positivity requires a star involution")
+        if not math.isfinite(tolerance) or tolerance < 0:
+            raise ValueError("tolerance must be finite and nonnegative")
         gamma = np.asarray(covariance, dtype=complex)
         dim = self.data.dimension
         if gamma.shape != (dim, dim):
             raise ValueError("covariance matrix must have shape (dim, dim)")
-        parities = self.data.parities
-        form = self.data.form
+        if not np.all(np.isfinite(gamma)):
+            raise ValueError("covariance matrix must be finite")
         star = self.data.star
-
-        g1_residual = 0.0
-        g2_residual = 0.0
-        for left in range(dim):
-            for right in range(dim):
-                if parities[left] != parities[right]:
-                    g2_residual = max(g2_residual, abs(gamma[left, right]))
-                else:
-                    sign = -1.0 if (parities[left] & parities[right]) else 1.0
-                    g1_residual = max(
-                        g1_residual,
-                        abs(gamma[left, right] - sign * gamma[right, left] - form[left, right]),
-                    )
+        g1_residual, g2_residual, consistent = self._covariance_relations(gamma, tolerance)
         hermiticity_residual = float(np.linalg.norm(star.T @ gamma @ star - gamma.conj().T))
         gram = star.T @ gamma
         gram_herm = 0.5 * (gram + gram.conj().T)
         eigenvalues = np.linalg.eigvalsh(gram_herm)
         min_eig = float(np.min(eigenvalues))
+        # Positive diagonal congruence preserves inertia, but avoids an absolute
+        # tolerance masking a negative covariance in an independently rescaled
+        # generator (e.g. a fermion with square of order 1e-34).
+        row_scale = np.maximum(np.max(np.abs(gram), axis=0), np.max(np.abs(gram), axis=1))
+        row_scale = np.where(row_scale == 0, 1.0, row_scale)
+        scale = np.sqrt(row_scale)
+        equilibrated = (gram / scale[:, None]) / scale[None, :]
+        herm_rescaled = np.linalg.norm(equilibrated - equilibrated.conj().T)
+        eig_rescaled = np.linalg.eigvalsh(0.5 * (equilibrated + equilibrated.conj().T))
         is_state = bool(
-            g1_residual <= tolerance
-            and g2_residual <= tolerance
-            and hermiticity_residual <= tolerance
-            and min_eig >= -tolerance
+            consistent
+            and herm_rescaled <= tolerance
+            and np.min(eig_rescaled) >= -tolerance
         )
         return GaussianPositivityReport(
             gram_matrix=gram,
@@ -1205,10 +1277,24 @@ def graded_reflection_gram(
 
     if len(right_basis) != len(reflected_basis) or not right_basis:
         raise ValueError("right_basis and reflected_basis must be nonempty with equal length")
-    if beta < 0.0:
-        raise ValueError("inverse temperature beta must be nonnegative")
+    if not math.isfinite(beta) or beta < 0.0:
+        raise ValueError("inverse temperature beta must be finite and nonnegative")
+    if not math.isfinite(tolerance) or tolerance < 0.0:
+        raise ValueError("tolerance must be finite and nonnegative")
     h_mat = np.asarray(hamiltonian, dtype=complex)
+    if h_mat.ndim != 2 or h_mat.shape[0] != h_mat.shape[1] or h_mat.shape[0] == 0 or not np.all(np.isfinite(h_mat)):
+        raise ValueError("Hamiltonian must be a finite nonempty square matrix")
+    if np.linalg.norm(h_mat - h_mat.conj().T) > tolerance * np.linalg.norm(h_mat):
+        raise ValueError("Hamiltonian must be Hermitian")
+    for (right, parity), (reflected, reflected_parity) in zip(right_basis, reflected_basis, strict=True):
+        if parity not in (0, 1) or parity != reflected_parity:
+            raise ValueError("right and reflected basis elements must have matching binary parity")
+        for operator in (right, reflected):
+            if np.asarray(operator).shape != h_mat.shape or not np.all(np.isfinite(operator)):
+                raise ValueError("basis operators must be finite and match the Hamiltonian shape")
     boltzmann = expm(-float(beta) * h_mat)
+    if not np.all(np.isfinite(boltzmann)):
+        raise ValueError("unnormalized Boltzmann operator exceeds numerical range")
     count = len(right_basis)
     gram = np.zeros((count, count), dtype=complex)
     for row, (theta_a, parity_a) in enumerate(reflected_basis):

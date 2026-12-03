@@ -11,7 +11,8 @@ by a real parameter ``kappa``:
   stabilizer ``Spin(3) ~ SU(2)``;
 * ``kappa = 0`` (parabolic / Galilean-Carrollian): null tetrahedron, intrinsic
   metric ``(0, -1, -1)`` (inertia ``(0, 2, 1)``), null normal ``N^2 = 0``
-  paired with a Bargmann conjugate null partner ``n_-``, stabilizer ``ISO(2)``;
+  paired with a Bargmann conjugate null partner ``n_-``, Lorentz stabilizer
+  ``ISO(2)`` (with its spin double cover);
 * ``kappa < 0`` (hyperbolic / Lorentzian): timelike tetrahedron, intrinsic
   metric ``(-kappa, -1, -1)`` (inertia ``(1, 2, 0)``), spacelike normal
   ``N^2 = +kappa``, stabilizer ``Spin^+(1, 2) ~ SU(1, 1)``.
@@ -65,7 +66,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from itertools import combinations
-from math import sqrt
+from math import isfinite, sqrt
 
 import numpy as np
 from scipy.linalg import expm
@@ -109,7 +110,6 @@ from .lorentz import (
     ONE,
     bivector_from_vectors,
     bivector_invariants,
-    classify_bivector,
     geometric_product,
     lorentz_from_versor,
     outer_product,
@@ -144,7 +144,7 @@ class TetrahedronCausalType(str, Enum):
     TIMELIKE = "timelike"
 
 
-def causal_type_from_kappa(kappa: float, tolerance: float = 1e-12) -> TetrahedronCausalType:
+def causal_type_from_kappa(kappa: float, tolerance: float = 0.0) -> TetrahedronCausalType:
     """Map ``kappa`` to spacelike (>0), null (=0), or timelike (<0)."""
 
     kind = classify_kappa(kappa, tolerance=tolerance)
@@ -218,14 +218,28 @@ class TetrahedronFrame:
     evidence: EvidenceTier = EvidenceTier.EXACT
 
     def __post_init__(self) -> None:
-        basis = np.asarray(self.tangent_basis, dtype=float)
-        normal = np.asarray(self.normal, dtype=float)
-        conj = np.asarray(self.conjugate_null, dtype=float)
-        origin = np.asarray(self.origin, dtype=float)
+        classify_kappa(self.kappa)
+        basis = np.array(self.tangent_basis, dtype=float, copy=True)
+        normal = np.array(self.normal, dtype=float, copy=True)
+        conj = np.array(self.conjugate_null, dtype=float, copy=True)
+        origin = np.array(self.origin, dtype=float, copy=True)
         if basis.shape != (3, 4):
             raise ValueError("tangent_basis must have shape (3, 4)")
         if normal.shape != (4,) or conj.shape != (4,) or origin.shape != (4,):
             raise ValueError("normal, conjugate_null, and origin must have shape (4,)")
+        if not all(np.all(np.isfinite(a)) for a in (basis, normal, conj, origin)):
+            raise ValueError("frame coordinates must be finite")
+        # Validate the full Witt frame rather than trusting a caller's kappa.
+        vectors = np.vstack((basis, normal, conj))
+        target = np.diag([-self.kappa, -1.0, -1.0, self.kappa, 0.0])
+        target[0, 4] = target[4, 0] = _INV_SQRT2
+        target[3, 4] = target[4, 3] = _INV_SQRT2
+        pairing = vectors @ MINKOWSKI_METRIC @ vectors.T
+        rounding_scale = np.abs(vectors) @ np.abs(vectors).T
+        if np.any(np.abs(pairing - target) > 1e-8 * np.maximum(1.0, rounding_scale)):
+            raise ValueError("frame does not satisfy the declared Minkowski/Witt pairings")
+        for array in (basis, normal, conj, origin):
+            array.setflags(write=False)
         object.__setattr__(self, "tangent_basis", basis)
         object.__setattr__(self, "normal", normal)
         object.__setattr__(self, "conjugate_null", conj)
@@ -249,8 +263,8 @@ class TetrahedronFrame:
         basis = np.vstack([u0, u1, u2])
         if lorentz_matrix is not None:
             lam = np.asarray(lorentz_matrix, dtype=float)
-            if lam.shape != (4, 4):
-                raise ValueError("lorentz_matrix must have shape (4, 4)")
+            if lam.shape != (4, 4) or not np.all(np.isfinite(lam)):
+                raise ValueError("lorentz_matrix must be finite with shape (4, 4)")
             metric_err = float(np.linalg.norm(lam.T @ MINKOWSKI_METRIC @ lam - MINKOWSKI_METRIC))
             if metric_err > 1e-8:
                 raise ValueError("lorentz_matrix does not preserve the (+---) Minkowski metric")
@@ -337,8 +351,8 @@ class TetrahedronFrame:
         """Apply a 4D Poincare transformation ``(Lambda, b)`` to this frame."""
 
         lam = np.asarray(lorentz_matrix, dtype=float)
-        if lam.shape != (4, 4):
-            raise ValueError("lorentz_matrix must have shape (4, 4)")
+        if lam.shape != (4, 4) or not np.all(np.isfinite(lam)):
+            raise ValueError("lorentz_matrix must be finite with shape (4, 4)")
         metric_err = float(np.linalg.norm(lam.T @ MINKOWSKI_METRIC @ lam - MINKOWSKI_METRIC))
         if metric_err > 1e-8:
             raise ValueError("lorentz_matrix does not preserve the (+---) Minkowski metric")
@@ -409,10 +423,13 @@ def wick_continuation_residuals(
 
     The ``kappa`` edge form ``-kappa dc_0^2 - dc_1^2 - dc_2^2`` and face form
     ``F_0^2 + kappa (F_1^2 + F_2^2)`` evaluated on Wick-continued coordinates
-    must equal the partner's ``(-kappa)`` edge squares and ``-B_f^2``. Both
-    residuals vanish only for a genuine Wick partner.
+    must equal the partner's ``(-kappa)`` edge squares and ``-B_f^2``. These
+    invariant checks do not establish uniqueness: in particular, metric
+    data cannot distinguish different null heights when kappa=0.
     """
 
+    if set(original.labels) != set(partner.labels):
+        raise ValueError("Wick comparison requires the same vertex labels")
     continued = original.intrinsic_coordinates.astype(complex)
     continued[:, 0] *= 1j
     metric = original.frame.intrinsic_metric
@@ -427,7 +444,9 @@ def wick_continuation_residuals(
         for (a, b), value in partner.edge_squares.items()
     )
     face_residual = 0.0
-    for face, partner_face in zip(original.faces, partner.faces, strict=True):
+    partner_faces = {frozenset(f.vertices): f for f in partner.faces}
+    for face in original.faces:
+        partner_face = partner_faces[frozenset(face.vertices)]
         i0, i1, i2 = (index[label] for label in face.vertices)
         flux = 0.5 * face.orientation_sign * np.cross(
             continued[i1] - continued[i0], continued[i2] - continued[i0]
@@ -487,9 +506,10 @@ class SpacetimeTetrahedron:
 
     @property
     def edge_squares(self) -> dict[Edge, float]:
-        points = self.coordinate_map
+        points = dict(zip(self.labels, self.intrinsic_coordinates, strict=True))
+        metric = self.frame.intrinsic_metric
         return {
-            _canonical_edge(left, right): _dot(points[right] - points[left], points[right] - points[left])
+            _canonical_edge(left, right): float((points[right] - points[left]) @ metric @ (points[right] - points[left]))
             for left, right in combinations(self.labels, 2)
         }
 
@@ -505,9 +525,12 @@ class SpacetimeTetrahedron:
     ) -> SpacetimeTetrahedron:
         """Build a spacetime tetrahedron from intrinsic 3D coordinates and ``kappa``."""
 
-        coords = np.asarray(coordinates_3d, dtype=float)
-        if coords.shape != (4, 3):
-            raise ValueError("intrinsic coordinates must have shape (4, 3)")
+        if not isfinite(tolerance) or tolerance < 0:
+            raise ValueError("tolerance must be finite and nonnegative")
+        classify_kappa(kappa)
+        coords = np.array(coordinates_3d, dtype=float, copy=True)
+        if coords.shape != (4, 3) or not np.all(np.isfinite(coords)):
+            raise ValueError("intrinsic coordinates must be finite with shape (4, 3)")
         if len(labels) != 4 or len(set(labels)) != 4:
             raise ValueError("a tetrahedron requires four distinct vertex labels")
         coord_edges = coords[1:] - coords[0]
@@ -517,7 +540,7 @@ class SpacetimeTetrahedron:
             raise ValueError("the four intrinsic vertices are affinely degenerate")
 
         active_frame = TetrahedronFrame.canonical(kappa) if frame is None else frame
-        if abs(active_frame.kappa - float(kappa)) > 1e-12:
+        if active_frame.kappa != float(kappa):
             raise ValueError("supplied frame kappa does not match requested kappa")
         spacetime = active_frame.origin + coords @ active_frame.tangent_basis
         return cls._assemble(labels, active_frame, coords, spacetime, tolerance=tolerance)
@@ -533,15 +556,26 @@ class SpacetimeTetrahedron:
         tolerance: float = 1e-10,
     ) -> SpacetimeTetrahedron:
         edges_4d = spacetime[1:] - spacetime[0]
-        edge_gram = edges_4d @ MINKOWSKI_METRIC @ edges_4d.T
-        inertia = _matrix_inertia(edge_gram, tolerance)
-        coord_vol = float(np.linalg.det(coords_3d[1:] - coords_3d[0]) / 6.0)
+        coord_edges = coords_3d[1:] - coords_3d[0]
+        # Sylvester's law of inertia: a nonsingular intrinsic edge matrix is
+        # congruent to diag(-kappa,-1,-1). Do not reclassify a known small
+        # nonzero kappa as exactly null using a numerical eigenvalue cutoff.
+        edge_gram = coord_edges @ frame.intrinsic_metric @ coord_edges.T
+        inertia = (0, 3, 0) if frame.kappa > 0 else (1, 2, 0) if frame.kappa < 0 else (0, 2, 1)
+        coord_vol = float(np.linalg.det(coord_edges) / 6.0)
+        embedded_edges = coord_edges @ frame.tangent_basis
+        if np.linalg.norm(edges_4d - embedded_edges) > max(tolerance, 1e-14) * max(
+            np.linalg.norm(edges_4d), np.linalg.norm(embedded_edges)
+        ):
+            raise ValueError("spacetime vertices do not agree with the intrinsic frame")
 
         v_edge_1 = vector_multivector(edges_4d[0])
         v_edge_2 = vector_multivector(edges_4d[1])
         v_edge_3 = vector_multivector(edges_4d[2])
         vol_trivector = (1.0 / 6.0) * outer_product(outer_product(v_edge_1, v_edge_2), v_edge_3)
-        vol_sq = float(geometric_product(vol_trivector, vol_trivector)[0])
+        # Evaluate scalar invariants in the intrinsic basis to avoid subtracting
+        # nearly equal timelike/spacelike ambient components near kappa=0.
+        vol_sq = float(frame.kappa * coord_vol**2)
 
         faces_list: list[TetrahedronFace] = []
         bivector_sum = np.zeros(16, dtype=float)
@@ -557,17 +591,27 @@ class SpacetimeTetrahedron:
             bivector_sum += biv
             flux_sum += flux
 
-            biv_sq, biv_pseudo = bivector_invariants(biv)
-            biv_scale = max(float(np.dot(biv, biv)), abs(biv_sq))
+            _, biv_pseudo = bivector_invariants(biv)
+            q_transverse = float(flux[0]**2)
+            q_longitudinal = float(frame.kappa * (flux[1]**2 + flux[2]**2))
+            biv_sq = -(q_transverse + q_longitudinal)
+            # Relative tolerance on potentially cancelling terms, rather than
+            # a frame-dependent ambient Euclidean norm. At kappa=0 allow
+            # roundoff in the transverse projection of a null face.
+            biv_scale = max(abs(q_transverse), abs(q_longitudinal))
+            if frame.kappa == 0:
+                biv_scale = float(np.dot(flux, flux))
             biv_tol = tolerance * biv_scale if biv_scale > 0.0 else tolerance
-            biv_kind, _, _ = classify_bivector(biv, tolerance=biv_tol)
             # In (+---): spacelike triangle has B^2 < 0 (elliptic), timelike has B^2 > 0 (hyperbolic)
             if biv_sq < -biv_tol:
                 face_causal: FaceCausalType | None = FaceCausalType.SPACELIKE
+                biv_kind = "elliptic"
             elif biv_sq > biv_tol:
                 face_causal = FaceCausalType.TIMELIKE
+                biv_kind = "hyperbolic"
             else:
                 face_causal = None
+                biv_kind = "parabolic"
 
             ch_hint: CHSeries | None = None
             if frame.causal_type is TetrahedronCausalType.TIMELIKE:
@@ -650,6 +694,8 @@ class SpacetimeTetrahedron:
             raise ValueError("a tetrahedron requires four distinct vertex labels")
         if orientation not in (-1, 1):
             raise ValueError("orientation must be +1 or -1")
+        if not isfinite(tolerance) or tolerance < 0:
+            raise ValueError("tolerance must be finite and nonnegative")
         expected = {_canonical_edge(*edge) for edge in combinations(labels, 2)}
         normalized: dict[Edge, float] = {}
         for raw_edge, raw_val in edge_squares.items():
@@ -738,6 +784,8 @@ class SpacetimeTetrahedron:
     ) -> SpacetimeTetrahedron:
         """Extract any spacelike, timelike, or null tetrahedral facet of a ``LorentzianSimplex``."""
 
+        if not isfinite(tolerance) or tolerance < 0:
+            raise ValueError("tolerance must be finite and nonnegative")
         facet_tuple = tuple(int(v) for v in facet)
         if len(facet_tuple) != 4 or len(set(facet_tuple)) != 4:
             raise ValueError("a tetrahedral facet requires four distinct labels")
@@ -888,7 +936,7 @@ class SpacetimeTetrahedron:
             plane_wick_residual=wick_rotation_residual(self.kappa, 0.7),
             edge_wick_residual=edge_residual,
             face_wick_residual=face_residual,
-            fixed_point_at_zero=bool(self.causal_type is TetrahedronCausalType.NULL),
+            fixed_point_at_zero=bool(self.kappa == 0.0),
         )
         return partner, report
 
@@ -1053,10 +1101,10 @@ def scan_tetrahedron_contraction(
 
     if sign not in (-1, 1):
         raise ValueError("sign must be -1 (Lorentzian -> null) or +1 (Euclidean -> null)")
-    if float(velocity) == 0.0:
+    if not isfinite(velocity) or float(velocity) == 0.0:
         raise ValueError("velocity must be nonzero to fit a rotor contraction slope")
     speed_values = [float(c_val) for c_val in speeds]
-    if any(c_val <= 0.0 for c_val in speed_values):
+    if any(not isfinite(c_val) or c_val <= 0.0 for c_val in speed_values):
         raise ValueError("speed_of_light must be positive")
     if len(set(speed_values)) < 2:
         raise ValueError("at least two distinct positive speeds are required to fit a slope")
@@ -1066,7 +1114,9 @@ def scan_tetrahedron_contraction(
 
     points: list[ContractionPoint] = []
     for c_float in speed_values:
-        kappa = float(sign) / (c_float * c_float)
+        kappa = (float(sign) / c_float) / c_float
+        if kappa == 0 or not isfinite(kappa):
+            raise ValueError("speed produces an unrepresentable nonzero kappa")
         tet = reference_spacetime_tetrahedron(kappa)
         rotated = tet.apply_stabilizer_rotor("01", velocity)
         rotor_err = float(
@@ -1084,6 +1134,8 @@ def scan_tetrahedron_contraction(
                 volume_square_error=vol_err,
             )
         )
+    if any(pt.rotor_action_error <= 0 or pt.bivector_square_error <= 0 for pt in points):
+        raise ValueError("contraction residuals reached numerical resolution; cannot fit a slope")
     log_c = np.log([pt.speed_of_light for pt in points])
     rotor_slope = float(np.polyfit(log_c, np.log([pt.rotor_action_error for pt in points]), 1)[0])
     biv_slope = float(np.polyfit(log_c, np.log([pt.bivector_square_error for pt in points]), 1)[0])
@@ -1452,6 +1504,10 @@ def tetrahedron_bipartite_reflection(
     twisted form ``-i sum_alpha kappa_alpha Theta(B_alpha) B_alpha`` carry the
     signs ``(+t_cross_02, -t_cross_13)``:
 
+    At beta=0 the trace has no hopping dependence. The routine is a finite
+    Gram-matrix diagnostic at the supplied parameters, not a proof of
+    reflection positivity for arbitrary Hamiltonians or temperatures.
+
     - Full ``A_+`` twisted reflection positivity (ai.viXra:2611.0071
       Proposition 5.5(iii)) requires ``t_cross_02 >= 0``, ``t_cross_13 <= 0``,
       and ``density_coupling >= 0``.
@@ -1533,8 +1589,8 @@ def tetrahedron_gaussian_state(
         raise ValueError("focusing_operator must be a non-empty square matrix")
     if not np.all(np.isfinite(f_mat)):
         raise ValueError("focusing_operator must contain only finite entries")
-    herm_err = float(np.linalg.norm(f_mat - f_mat.conj().T))
-    if herm_err > max(tolerance, 1e-12) * max(1.0, float(np.linalg.norm(f_mat))):
+    herm_err = float(np.max(np.abs(f_mat - f_mat.conj().T)))
+    if herm_err > max(tolerance, 1e-12) * float(np.max(np.abs(f_mat))):
         raise ValueError(f"focusing_operator must be Hermitian (residual={herm_err:.3e})")
 
     f_real = realified(f_mat)
@@ -1567,7 +1623,10 @@ def tetrahedron_gaussian_state(
             dtype=float,
         )
     else:
-        m_skew = np.asarray(fermionic_skew, dtype=float)
+        raw_skew = np.asarray(fermionic_skew)
+        if np.any(np.imag(raw_skew) != 0):
+            raise ValueError("fermionic_skew M must be real")
+        m_skew = np.asarray(raw_skew.real, dtype=float)
         if m_skew.ndim != 2 or m_skew.shape[0] != m_skew.shape[1]:
             raise ValueError("fermionic_skew must be a square matrix")
         if not np.all(np.isfinite(m_skew)):

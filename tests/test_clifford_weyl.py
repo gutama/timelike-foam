@@ -1,6 +1,6 @@
 import ast
 import unittest
-from itertools import combinations_with_replacement
+from itertools import combinations_with_replacement, permutations
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +11,7 @@ from timelike_foam.clifford_weyl import (
     BargmannNullSystem,
     CliffordWeylAlgebra,
     ClKappaPlane,
+    CWElement,
     GeometryKind,
     OrthosymplecticData,
     PhaseSpaceKappa,
@@ -138,6 +139,69 @@ class CliffordWeylCoreTests(unittest.TestCase):
         diff_op = 1j * (alg.quantize_symbol(comm_sym) - alg.quantize_symbol(rev_sym))
         self.assertLess((diff_op - p_dot).norm(), 1e-13)
 
+    def test_small_residuals_and_cached_algebra_integrity(self):
+        alg = CliffordWeylAlgebra(OrthosymplecticData.canonical(boson_modes=1))
+        q, p = alg.generators
+        eps = 1e-14
+        # The old cancellation threshold deleted this representable remainder.
+        residual = (q + eps * q) - q
+        self.assertFalse(residual.is_zero)
+        self.assertAlmostEqual(residual.norm(), eps, delta=2e-16)
+        self.assertAlmostEqual((1e-200 * q).norm(), 1e-200)
+        self.assertAlmostEqual((1e200 * q).norm() / 1e200, 1.0)
+        self.assertAlmostEqual(alg.quantize_symbol({(0,): 1, (1,): eps, (0, 0): 1}).terms[(1,)], eps)
+
+        # A caller cannot mutate the form after the rewrite cache is populated.
+        external = np.array([[0, 1j], [-1j, 0]])
+        data = OrthosymplecticData(("q", "p"), (0, 0), external)
+        frozen_algebra = CliffordWeylAlgebra(data)
+        fq, fp = frozen_algebra.generators
+        first = frozen_algebra.graded_commutator(fq, fp)
+        external[:] = 0
+        self.assertEqual(first.terms, frozen_algebra.graded_commutator(fq, fp).terms)
+        with self.assertRaises(ValueError):
+            data.form[0, 1] = 0
+        with self.assertRaises(TypeError):
+            q.terms[(0,)] = 0
+        with self.assertRaises(ValueError):
+            alg.multiply(q, fp)
+        with self.assertRaises(ValueError):
+            CWElement(alg, {(1, 0): 1})
+        with self.assertRaises(ValueError):
+            OrthosymplecticData(("q", "c"), (0, 1), np.array([[0, 1e-34], [0, 2]]))
+        with self.assertRaises(ValueError):
+            OrthosymplecticData(("q", "p"), (0, 0), np.array([[0, 1e-34], [0, 0]]))
+        with self.assertRaises(ValueError):
+            OrthosymplecticData(("q",), (0,), np.array([[np.nan]]))
+        tiny_weyl = CliffordWeylAlgebra(OrthosymplecticData.from_blocks(
+            boson_names=("q", "p"), symplectic=1e-34 * np.array([[0, 1], [-1, 0]])
+        ))
+        with self.assertRaises(ValueError):
+            tiny_weyl.clifford_reversion(tiny_weyl.generator(0) * tiny_weyl.generator(1))
+
+    def test_recursive_quantization_against_permutations(self):
+        alg = CliffordWeylAlgebra(OrthosymplecticData.witt(boson_modes=1, fermion_modes=1))
+        # Independent definition of super-symmetrization on a mixed word.
+        word = (3, 0, 2, 1)
+        expected = alg.zero()
+        for order in permutations(range(len(word))):
+            odd_inversions = sum(
+                order[i] > order[j] and word[order[i]] >= 2 and word[order[j]] >= 2
+                for i in range(len(order)) for j in range(i + 1, len(order))
+            )
+            term = alg.one()
+            for i in order:
+                term *= alg.generator(word[i])
+            expected += (-1)**odd_inversions * term
+        expected = (1 / 24) * expected
+        self.assertLess((alg.quantize_word(word) - expected).norm(), 1e-13)
+        self.assertTrue(alg.quantize_word((2, 2)).is_zero)
+        # Degree 24 of a single commuting generator has one unique monomial;
+        # enumerating 24! permutations is unnecessary.
+        self.assertEqual(alg.quantize_word((0,) * 24).terms, {(0,) * 24: 1})
+        high = alg.quantize_word((0,) * 10 + (1,) * 2)
+        self.assertEqual(set(alg.to_symbol(high)), {(0,) * 10 + (1,) * 2})
+
     def test_osp_quadratics_skewness_and_rank(self):
         # Proposition 2.13 of ai.viXra:2611.0071: dim osp(N|2m) = N(N-1)/2 + m(2m+1) + 2mN
         for n_fer, m_bos in ((2, 1), (3, 1), (2, 2)):
@@ -206,8 +270,43 @@ class CliffordWeylCoreTests(unittest.TestCase):
             alg.gaussian_expectation(c0 * c1, gamma_th), 0.6j, places=13
         )
 
+    def test_gaussian_covariance_is_scale_aware_and_consistent(self):
+        # Independently rescaled Clifford sector: the negative eigenvalue is
+        # tiny in absolute magnitude but order one in its own normalization.
+        for scale in (1e-34, 1.0, 1e34):
+            alg = CliffordWeylAlgebra(OrthosymplecticData.from_blocks(
+                fermion_names=("c0", "c1"), metric=scale * np.eye(2)
+            ))
+            good = scale * np.array([[1, 0.8j], [-0.8j, 1]])
+            bad = scale * np.array([[1, 1.2j], [-1.2j, 1]])
+            self.assertTrue(alg.check_gaussian_positivity(good).is_positive_state)
+            self.assertFalse(alg.check_gaussian_positivity(bad).is_positive_state)
+            self.assertFalse(alg.check_gaussian_positivity(np.zeros((2, 2))).is_positive_state)
+            with self.assertRaises(ValueError):
+                alg.gaussian_expectation(alg.generator(0)**2, np.zeros((2, 2)))
+
 
 class ThreeGeometriesTests(unittest.TestCase):
+    def test_near_null_regime_is_not_exactly_null(self):
+        for kappa in (1e-15, -1e-15):
+            phase = PhaseSpaceKappa.create(kappa)
+            self.assertEqual(phase.has_contraction_semigroup, kappa > 0)
+            self.assertEqual(phase.has_gibbs_state, kappa > 0)
+            self.assertIs(classify_kappa(kappa), GeometryKind.ELLIPTIC if kappa > 0 else GeometryKind.HYPERBOLIC)
+            self.assertIs(classify_kappa(kappa, tolerance=1e-12), GeometryKind.PARABOLIC)
+        for invalid in (np.nan, np.inf, -np.inf):
+            with self.assertRaises(ValueError):
+                classify_kappa(invalid)
+
+    def test_reflection_rejects_invalid_hamiltonian_and_basis(self):
+        ident = np.eye(2)
+        basis = [(ident, 0)]
+        with self.assertRaises(ValueError):
+            graded_reflection_gram(np.array([[0, 1], [0, 0]]), basis, basis)
+        with self.assertRaises(ValueError):
+            graded_reflection_gram(ident, basis, [(ident, 1)])
+        with self.assertRaises(ValueError):
+            graded_reflection_gram(ident, basis, basis, beta=float("nan"))
     def test_one_identity_rotor_and_wick_across_kappa(self):
         for kappa in (1.0, 0.0, -1.0, 0.37, -2.3):
             plane = ClKappaPlane.create(kappa)

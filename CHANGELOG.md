@@ -12,6 +12,11 @@
   `O(c^-2)` contraction, `CW` `g_kappa` and four-face closure algebras,
   focusing-to-Gaussian positivity bridge, `K_4` matter probes, and Lieb's
   `pi`-flux reflection positivity on the tetrahedral 4-cycle.
+- Hardened Clifford-Weyl PBW validation, immutable cache data and coefficient
+  summation; replaced factorial super-symmetrization with a memoized recurrence.
+  Added scale-aware Gaussian diagnostics, exact-sign near-null classification,
+  stable intrinsic tetrahedron invariants, frame validation, and an independent
+  finite-action comparison of the combined CW generators with ambient rotors.
 - Added the hinge star: `n` Lorentzian four-simplices around a closed timelike
   hinge, each adjacent pair being the two-vertex carrier. The deficit,
   Poincare holonomy and continuous spin lift are derived from edge data, and
