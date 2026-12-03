@@ -1,0 +1,122 @@
+# Spacetime tetrahedra in Clifford-Weyl algebra across three geometries
+
+This note covers `clifford_weyl.py` and `spacetime_tetrahedron.py`. It brings
+the graded geometric product of *One Graded Geometric Product for Bosons and
+Fermions* (`ai.viXra:2611.0071`) and the three-geometries framework of *Quantum
+Reconstruction Across Three Geometries* (`ai.viXra:2611.0066`) into
+`timelike-foam`, and uses them to construct a unified spacetime tetrahedron
+across all three causal geometries in `(+---)` Minkowski space.
+
+## Three geometries of a spacetime tetrahedron
+
+In `(+---)` Minkowski space with Bargmann null Witt pair
+`n_+ = (e_0 + e_3)/sqrt(2)` and `n_- = (e_0 - e_3)/sqrt(2)` (`n_+/-^2 = 0`,
+`n_+ . n_- = 1`), the tangent frame and hyperplane normal
+
+```text
+u_0(kappa) = (n_+ - kappa n_-) / sqrt(2),   u_1 = e_1,   u_2 = e_2,
+N(kappa)   = (n_+ + kappa n_-) / sqrt(2)
+```
+
+satisfy `u_0^2 = -kappa`, `u_1^2 = u_2^2 = -1`, `N^2 = +kappa`, and
+`N . u_a = 0` for every real `kappa`:
+
+| Parameter `kappa` | Geometry | Causal type | Edge-Gram inertia | Normal `N^2` | Stabilizer `g_kappa` |
+| --- | --- | --- | --- | --- | --- |
+| `kappa > 0` (`+1`) | elliptic / Euclidean | spacelike | `(0, 3, 0)` | timelike (`> 0`) | `Spin(3) ~ SU(2)` |
+| `kappa = 0` | parabolic / Galilean-Carrollian | null | `(0, 2, 1)` | null (`= 0`) | `ISO(2)` |
+| `kappa < 0` (`-1`) | hyperbolic / Lorentzian | timelike | `(1, 2, 0)` | spacelike (`< 0`) | `Spin^+(1, 2) ~ SU(1, 1)` |
+
+For any four affinely independent intrinsic coordinates `c_v = (c_{v,0}, c_{v,1}, c_{v,2})`,
+the embedded vertices `X_v = origin + c_{v,a} u_a(kappa)` define four oriented
+boundary faces with simple `Cl(1,3)` area bivectors
+`B_f = F_{f,0} (u_1 ^ u_2) + F_{f,1} (u_2 ^ u_0) + F_{f,2} (u_0 ^ u_1)`:
+
+- **Closure and simplicity.** `sum_f B_f = 0`, `sum_f F_f = 0`,
+  `B_f ^ B_f = 0`, and `N(kappa) |_ B_f = 0` hold identically for every `kappa`.
+- **One quadratic form.** Every face bivector square satisfies
+
+  ```text
+  -B_f^2 = F_{f,0}^2 + kappa (F_{f,1}^2 + F_{f,2}^2) = Q_kappa(F_{f,0}, |F_{f,perp}|),
+  ```
+
+  the exact quadratic form governing the three geometries in `ai.viXra:2611.0066`.
+- **Three-volume trivector.** `V_tau = (1/6) e_{01} ^ e_{02} ^ e_{03}` obeys
+  `V_tau^2 = +kappa vol_coord^2`.
+- **Null Bargmann recovery.** At `kappa = 0`, the degenerate metric cannot see
+  `F_{f,1}`, `F_{f,2}`, or the null vertex heights `c_{v,0}` (the geometric
+  counterpart of Corollary 3.2 in `ai.viXra:2611.0066`). Pairing with the
+  conjugate null vector `n_-` recovers both `sqrt(2) |n_- |_ B_f| = |F_{f,perp}|`
+  and `c_{v,0} = sqrt(2) (n_- . (X_v - X_0))`.
+- **Stabilizer rotors, Wick duality, and contraction.** The rotors
+  `R_kappa(theta) = exp(-theta B / 2) = C_kappa(theta/2) - S_kappa(theta/2) B`
+  fix `N(kappa)`, act on intrinsic coordinates by `M_kappa(theta)`, and preserve
+  all six edge squares and face invariants. Analytic continuation `t -> i t`
+  sends `kappa -> -kappa` (exchanging spacelike and timelike tetrahedra while
+  fixing `kappa = 0`), and `kappa = +/- 1/c^2 -> 0` contracts to the null
+  tetrahedron at rate `O(c^{-2})`.
+
+## Signed-length reconstruction and simplex-facet extraction
+
+`SpacetimeTetrahedron.from_edge_squares` reconstructs a tetrahedron from its
+six signed squared edge lengths across all three Minkowski inertias
+`(0, 3, 0)`, `(1, 2, 0)`, and `(0, 2, 1)` (with optional Bargmann `null_heights`
+for the null case) and rejects non-Minkowski inertias such as `(2, 1, 0)`.
+
+`SpacetimeTetrahedron.from_simplex_facet` extracts any spacelike, timelike, or
+null tetrahedral facet from an existing `LorentzianSimplex` in
+`reconstruction.py`. For a timelike tetrahedron with four spacelike faces in
+alternating `(D+, D-, D+, D-)` sheet order
+(`paired_spacelike_face_timelike_tetrahedron`), `to_shared_timelike_tetrahedron`
+bridges directly into `SharedTimelikeTetrahedron` and `TimelikeIntertwinerBasis`.
+
+## Clifford-Weyl algebra `CW(E, B)` on the tetrahedron
+
+`clifford_weyl.py` implements the exact graded PBW algebra `CW(E, B)` with
+defining relation `x y - (-1)^{|x||y|} y x = B(x, y) 1`, super-symmetrization
+`Q`, associative star product `F * G = Q^{-1}(Q(F) Q(G))`, orthosymplectic
+quadratics `osp(E, B)`, graded Wick functionals, Theorem 3.5 Gaussian
+positivity, `Cl_kappa`, Bargmann null pairs, `PhaseSpaceKappa`, and finite
+Fock-space graded reflections.
+
+On a spacetime tetrahedron of geometry `kappa`:
+
+- `TetrahedronCWAlgebra.create(kappa, include_bargmann_partner=...)` combines
+  bosonic Weyl phase-space modes `(q_a, p_a)` with fermionic Clifford vectors
+  `(u_0, u_1, u_2)` (or the nondegenerate 4D Bargmann Witt basis
+  `(n_+, n_-, u_1, u_2)`). Both sectors and their sum `J_a = L_a + S_a` obey
+  the exact `g_kappa` algebra:
+
+  ```text
+  [J_3, J_1] = i J_2,   [J_3, J_2] = -i J_1,   [J_1, J_2] = i kappa J_3.
+  ```
+
+- `TetrahedronFourFaceCW.create(kappa)` builds four commuting face Weyl
+  algebras whose summed closure operators `G_a^{tot} = sum_{f=0}^3 L_a^{(f)}`
+  obey `g_kappa` identically across all three geometries.
+- `BargmannNullSystem.lorentzian_plus_minus()` identifies the Krein symmetry
+  `J = gamma_0` and CAR null fermion `f = (gamma_0 + gamma_3)/2` in
+  `timelike-foam`'s `(+---)` Dirac matrices, proving that
+  `f^dagger f = J f = lim_{N -> n_+/sqrt(2)} dirac_fiber_metric(N)`.
+- `tetrahedron_gaussian_state` bridges a realified focusing operator `F` from
+  `focusing.py` and four-vertex Majoranas to Theorem 3.5 of `ai.viXra:2611.0071`:
+  the graded Gaussian functional is a positive state if and only if `F > 0`,
+  `thermal_scale >= 1/2`, and `||M|| <= 1`.
+- `tetrahedron_bipartite_reflection` realizes the particle-hole reflection
+  across the tetrahedral bipartition `{0, 1} <-> {2, 3}` on the 4-cycle
+  `0-1-3-2-0`, confirming Lieb's `pi`-flux rule (`ai.viXra:2611.0071`,
+  Proposition 5.6).
+
+## Evidence boundary
+
+- **Tier A (exact finite algebra):** PBW normal ordering, `osp(E, B)`
+  quadratics, Gaussian positivity, `Cl_kappa` rotors/Wick/contraction,
+  Bargmann/Krein identities and `dirac_fiber_metric` null limit, 4D tetrahedral
+  embedding, closure, `Q_kappa` area law, signed-length reconstruction in all
+  three inertias, facet extraction, `TetrahedronCWAlgebra`,
+  `TetrahedronFourFaceCW`, and bipartite reflection positivity.
+- **Tier C (model-dependent):** `tetrahedron_matter_probe`, which places graph
+  Dirac fermions and `H(N)`-metric bosons on the tetrahedral 1-skeleton `K_4`
+  with a chosen stabilizer holonomy and area-scaled focusing coupling.
+- Neither module solves the open noncompact CH dynamics or continuum gravity
+  gates listed in `RESEARCH_STATUS.md`.

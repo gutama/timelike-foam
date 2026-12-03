@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Added `clifford_weyl.py` and `spacetime_tetrahedron.py`: exact graded PBW
+  Clifford-Weyl algebra `CW(E,B)` (`ai.viXra:2611.0071`), three-geometries
+  `Cl_kappa` rotors/Wick/Bargmann Witt pairs (`ai.viXra:2611.0066`, bridged to
+  `(+---)` `dirac_fiber_metric`), and a unified spacetime tetrahedron across
+  spacelike (`kappa>0`), null (`kappa=0`), and timelike (`kappa<0`) geometries
+  with `sum B_f = 0`, `-B_f^2 = Q_kappa`, signed-length reconstruction across
+  all three Minkowski inertias, simplex-facet extraction including null facets,
+  `O(c^-2)` contraction, `CW` `g_kappa` and four-face closure algebras,
+  focusing-to-Gaussian positivity bridge, `K_4` matter probes, and Lieb's
+  `pi`-flux reflection positivity on the tetrahedral 4-cycle.
 - Added the hinge star: `n` Lorentzian four-simplices around a closed timelike
   hinge, each adjacent pair being the two-vertex carrier. The deficit,
   Poincare holonomy and continuous spin lift are derived from edge data, and

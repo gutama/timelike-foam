@@ -18,6 +18,16 @@ SimplicialTwoVertexComplex
   carrier-bound geometry-reconstruction entry point.
 - `lorentz.py`: NumPy `Cl(1,3)`, `SL(2,C)` transport, versors, area blades,
   holonomies, and the `R=exp(-Omega/2)` curvature convention.
+- `clifford_weyl.py`: exact PBW Clifford-Weyl algebra `CW(E,B)`, `osp(E,B)`
+  quadratics, graded Gaussian positivity, three-geometries `Cl_kappa` rotors and
+  Wick rotation, Bargmann null Witt pairs, Krein symmetry, `PhaseSpaceKappa`,
+  and finite Fock-space graded reflections.
+- `spacetime_tetrahedron.py`: unified spacetime tetrahedron across all three
+  geometries (spacelike `kappa>0`, null `kappa=0` with Bargmann partner,
+  timelike `kappa<0`), signed-length reconstruction in all three inertias,
+  simplex-facet extraction, `CW(E,B)` `g_kappa` and four-face closure algebras,
+  `O(c^-2)` contraction, `K_4` matter probes, focusing-to-Gaussian bridge, and
+  bipartite reflection positivity.
 - `reconstruction.py`: signed-length Lorentzian Gram reconstruction, generic
   boundary validation, all-four-triangle shape matching, shared-facet Poincare
   alignment, embedded areas/normals/dihedrals, spinor fluxes, and closure.
