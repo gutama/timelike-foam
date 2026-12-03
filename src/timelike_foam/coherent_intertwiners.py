@@ -1138,8 +1138,8 @@ def _su2_recoupled_projection(
     log_product = np.zeros(len(weights))
     phase = np.ones(len(weights), dtype=complex)
     for i, weight in enumerate(weights):
-        for face, m2 in enumerate(weight):
-            idx = (m2 + doubled[face]) // 2
+        for face, doubled_m in enumerate(weight):
+            idx = (doubled_m + doubled[face]) // 2
             log_product[i] += packets[face][0][idx]
             phase[i] *= packets[face][1][idx]
     peak = float(np.max(log_product))
