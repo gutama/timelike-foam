@@ -47,6 +47,37 @@ class CliffordWeylCoreTests(unittest.TestCase):
         self.assertLess((c0 * c0).norm(), 1e-14)
         self.assertLess((q * c1 - c1 * q).norm(), 1e-14)
 
+    def test_products_are_exact_at_every_scale(self):
+        # Coefficients are data, not noise: no absolute threshold may drop them.
+        for hbar in (1e-34, 1e-15, 1.0, 1e8):
+            data = OrthosymplecticData.from_blocks(
+                boson_names=("q", "p"),
+                symplectic=hbar * np.array([[0.0, 1.0], [-1.0, 0.0]]),
+                fermion_names=("c",),
+                metric=np.array([[hbar]]),
+            )
+            alg = CliffordWeylAlgebra(data)
+            q, p, c = alg.generators
+            commutator = alg.graded_commutator(q, p)
+            self.assertEqual(set(commutator.terms), {()})
+            self.assertAlmostEqual(commutator.scalar_part / (1j * hbar), 1.0, places=12)
+            self.assertAlmostEqual((c * c).scalar_part / hbar, 1.0, places=12)
+            # Exact cancellation still leaves the zero element.
+            self.assertTrue(alg.graded_commutator(q, q).is_zero)
+            self.assertTrue((q * p - p * q - 1j * hbar).is_zero)
+            symbol = {(0, 1): 0.3, (0, 0, 1): -1.7, (0, 2): 2.0 + 0.5j}
+            roundtrip = alg.to_symbol(alg.quantize_symbol(symbol))
+            self.assertEqual(set(roundtrip), set(symbol))
+            for word, value in symbol.items():
+                self.assertAlmostEqual(abs(roundtrip[word] - value), 0.0, places=12)
+        small = CliffordWeylAlgebra(OrthosymplecticData.canonical(boson_modes=1))
+        q, p = small.generators
+        tiny = small.graded_commutator(1e-8 * q, 1e-8 * p)
+        self.assertAlmostEqual(tiny.scalar_part / 1e-16j, 1.0, places=12)
+        plane = ClKappaPlane.create(1e-15)
+        self.assertAlmostEqual((plane.e2 * plane.e2).scalar_part.real / 1e-15, 1.0, places=12)
+        self.assertEqual(set((plane.e2 * np.int64(3)).terms), {(1,)})
+
     def test_coupled_oscillator_fermion_force_example(self):
         # Example 2.12 of ai.viXra:2611.0071:
         # H = Omega/2 (p^2 + q^2) + eps n + lam q (n - 1/2), n = f^+ f

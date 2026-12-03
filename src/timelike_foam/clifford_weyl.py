@@ -50,7 +50,10 @@ from .conventions import EvidenceTier
 from .curvature import dirac_fiber_metric, lorentzian_gamma_matrices
 
 Word = tuple[int, ...]
-_ZERO_TOLERANCE = 1e-14
+# Coefficients are never pruned against an absolute threshold, so the algebra is
+# exact data at any scale (``hbar = 1e-34`` included). Only cancellation is
+# pruned, relative to the magnitudes that cancelled (see ``_Accumulator``).
+_CANCELLATION_RTOL = 1e-13
 
 
 class GeometryKind(str, Enum):
@@ -300,8 +303,37 @@ class OrthosymplecticData:
         return cls(names=tuple(names), parities=tuple(parities), form=form, star=star)
 
 
-def _prune_terms(terms: Mapping[Word, complex], tolerance: float = _ZERO_TOLERANCE) -> dict[Word, complex]:
-    return {word: complex(coeff) for word, coeff in terms.items() if abs(coeff) > tolerance}
+def _prune_terms(terms: Mapping[Word, complex]) -> dict[Word, complex]:
+    """Drop exact zeros only; small nonzero coefficients are kept at any scale."""
+
+    return {word: complex(coeff) for word, coeff in terms.items() if coeff != 0}
+
+
+class _Accumulator:
+    """Sum coefficients per word and drop only what cancelled to roundoff.
+
+    A word is kept unless ``|sum| <= _CANCELLATION_RTOL * sum(|contribution|)``,
+    so a coefficient produced without cancellation survives however small it is.
+    """
+
+    __slots__ = ("_scale", "_values")
+
+    def __init__(self) -> None:
+        self._values: dict[Word, complex] = {}
+        self._scale: dict[Word, float] = {}
+
+    def add(self, word: Word, value: complex) -> None:
+        if value == 0:
+            return
+        self._values[word] = self._values.get(word, 0.0j) + value
+        self._scale[word] = self._scale.get(word, 0.0) + abs(value)
+
+    def terms(self) -> dict[Word, complex]:
+        return {
+            word: complex(value)
+            for word, value in self._values.items()
+            if abs(value) > _CANCELLATION_RTOL * self._scale[word]
+        }
 
 
 def _koszul_sign(perm: Sequence[int], parities: Sequence[int]) -> int:
@@ -383,20 +415,21 @@ class CWElement:
         return CWElement(self.algebra, {word: -coeff for word, coeff in self.terms.items()})
 
     def __add__(self, other: CWElement | complex) -> CWElement:
-        if isinstance(other, (int, float, complex)):
+        if isinstance(other, (int, float, complex, np.number)):
             other = self.algebra.scalar(other)
         if other.algebra is not self.algebra:
             raise ValueError("cannot add elements from distinct Clifford-Weyl algebras")
-        combined = dict(self.terms)
-        for word, coeff in other.terms.items():
-            combined[word] = combined.get(word, 0.0j) + coeff
-        return CWElement(self.algebra, combined)
+        combined = _Accumulator()
+        for terms in (self.terms, other.terms):
+            for word, coeff in terms.items():
+                combined.add(word, coeff)
+        return CWElement(self.algebra, combined.terms())
 
     def __radd__(self, other: complex) -> CWElement:
         return self.__add__(other)
 
     def __sub__(self, other: CWElement | complex) -> CWElement:
-        if isinstance(other, (int, float, complex)):
+        if isinstance(other, (int, float, complex, np.number)):
             other = self.algebra.scalar(other)
         return self.__add__(-other)
 
@@ -404,9 +437,9 @@ class CWElement:
         return self.algebra.scalar(other).__sub__(self)
 
     def __mul__(self, other: CWElement | complex) -> CWElement:
-        if isinstance(other, (int, float, complex)):
+        if isinstance(other, (int, float, complex, np.number)):
             scale = complex(other)
-            if abs(scale) <= _ZERO_TOLERANCE:
+            if scale == 0:
                 return self.algebra.zero()
             return CWElement(self.algebra, {word: scale * coeff for word, coeff in self.terms.items()})
         if other.algebra is not self.algebra:
@@ -415,7 +448,7 @@ class CWElement:
 
     def __rmul__(self, other: complex) -> CWElement:
         scale = complex(other)
-        if abs(scale) <= _ZERO_TOLERANCE:
+        if scale == 0:
             return self.algebra.zero()
         return CWElement(self.algebra, {word: scale * coeff for word, coeff in self.terms.items()})
 
@@ -452,7 +485,7 @@ class CliffordWeylAlgebra:
 
     def scalar(self, value: complex) -> CWElement:
         val = complex(value)
-        if abs(val) <= _ZERO_TOLERANCE:
+        if val == 0:
             return self.zero()
         return CWElement(self, {(): val})
 
@@ -471,7 +504,7 @@ class CliffordWeylAlgebra:
         if values.shape != (self.data.dimension,):
             raise ValueError("linear element coefficients must match generator count")
         terms: dict[Word, complex] = {
-            (index,): complex(val) for index, val in enumerate(values) if abs(val) > _ZERO_TOLERANCE
+            (index,): complex(val) for index, val in enumerate(values) if val != 0
         }
         return CWElement(self, terms)
 
@@ -486,7 +519,7 @@ class CliffordWeylAlgebra:
             left, right = word[pos], word[pos + 1]
             if left == right and parities[left] == 1:
                 coeff = 0.5 * complex(form[left, left])
-                if abs(coeff) <= _ZERO_TOLERANCE:
+                if coeff == 0:
                     reduced: dict[Word, complex] = {}
                 else:
                     sub = self._normalize_word(word[:pos] + word[pos + 2 :])
@@ -497,13 +530,15 @@ class CliffordWeylAlgebra:
             if left > right:
                 sign = -1.0 if (parities[left] & parities[right]) else 1.0
                 swapped = self._normalize_word(word[:pos] + (right, left) + word[pos + 2 :])
-                result = {w: sign * c for w, c in swapped.items()}
+                result = _Accumulator()
+                for w, c in swapped.items():
+                    result.add(w, sign * c)
                 contraction = complex(form[left, right])
-                if abs(contraction) > _ZERO_TOLERANCE:
+                if contraction != 0:
                     contracted = self._normalize_word(word[:pos] + word[pos + 2 :])
                     for w, c in contracted.items():
-                        result[w] = result.get(w, 0.0j) + contraction * c
-                cleaned = _prune_terms(result)
+                        result.add(w, contraction * c)
+                cleaned = result.terms()
                 self._word_cache[word] = cleaned
                 return cleaned
         canonical = {word: 1.0 + 0.0j}
@@ -513,15 +548,15 @@ class CliffordWeylAlgebra:
     def multiply(self, left: CWElement, right: CWElement) -> CWElement:
         if left.is_zero or right.is_zero:
             return self.zero()
-        result: dict[Word, complex] = {}
+        result = _Accumulator()
         for word_l, coeff_l in left.terms.items():
             for word_r, coeff_r in right.terms.items():
                 weight = coeff_l * coeff_r
-                if abs(weight) <= _ZERO_TOLERANCE:
+                if weight == 0:
                     continue
                 for norm_word, norm_coeff in self._normalize_word(word_l + word_r).items():
-                    result[norm_word] = result.get(norm_word, 0.0j) + weight * norm_coeff
-        return CWElement(self, result)
+                    result.add(norm_word, weight * norm_coeff)
+        return CWElement(self, result.terms())
 
     def graded_commutator(self, left: CWElement, right: CWElement) -> CWElement:
         """Graded commutator ``[a, b} = a b - (-1)^{|a||b|} b a`` extended bilinearly."""
@@ -569,16 +604,16 @@ class CliffordWeylAlgebra:
             self._q_cache[word] = elem
             return elem
         parities = tuple(self.data.parities[index] for index in word)
-        accum: dict[Word, complex] = {}
+        accum = _Accumulator()
         count = 0
         for perm in permutations(range(degree)):
             count += 1
             sign = _koszul_sign(perm, parities)
             permuted_word = tuple(word[position] for position in perm)
             for norm_word, norm_coeff in self._normalize_word(permuted_word).items():
-                accum[norm_word] = accum.get(norm_word, 0.0j) + sign * norm_coeff
+                accum.add(norm_word, sign * norm_coeff)
         inv_count = 1.0 / float(count)
-        elem = CWElement(self, {w: inv_count * c for w, c in accum.items()})
+        elem = CWElement(self, {w: inv_count * c for w, c in accum.terms().items()})
         self._q_cache[word] = elem
         return elem
 
@@ -587,7 +622,7 @@ class CliffordWeylAlgebra:
 
         total = self.zero()
         for word, coeff in symbol.items():
-            if abs(coeff) > _ZERO_TOLERANCE:
+            if coeff != 0:
                 total = total + complex(coeff) * self.quantize_word(word)
         return total
 
@@ -602,6 +637,11 @@ class CliffordWeylAlgebra:
             for word, coeff in top_terms.items():
                 symbol[word] = symbol.get(word, 0.0j) + coeff
             remainder = remainder - self.quantize_symbol(top_terms)
+            # In exact arithmetic Q(word) has top part exactly ``word``; anything
+            # left at this degree is roundoff and must not stall the descent.
+            remainder = CWElement(
+                self, {w: c for w, c in remainder.terms.items() if len(w) < top_degree}
+            )
         return _prune_terms(symbol)
 
     def symbol_product(
@@ -706,7 +746,7 @@ class CliffordWeylAlgebra:
             for partner in range(1, length):
                 other = word[partner]
                 pair_val = complex(gamma[first, other])
-                if abs(pair_val) > _ZERO_TOLERANCE:
+                if pair_val != 0:
                     sign = -1.0 if (first_parity and (odd_before & 1)) else 1.0
                     sub = word[1:partner] + word[partner + 1 :]
                     total += sign * pair_val * wick_word(sub)
