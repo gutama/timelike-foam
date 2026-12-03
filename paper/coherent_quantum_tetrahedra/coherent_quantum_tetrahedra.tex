@@ -1,0 +1,1259 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Coherent Quantum Tetrahedra Across Three Geometries},
+  pdfauthor={Ginanjar Utama}
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\SUtwo}{\mathrm{SU}(2)}
+\newcommand{\SUoneone}{\mathrm{SU}(1,1)}
+\newcommand{\ISOtwo}{\mathrm{ISO}(2)}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\CW}{\mathrm{CW}}
+\newcommand{\bF}{\mathbf{F}}
+\newcommand{\bJ}{\mathbf{J}}
+\newcommand{\bK}{\mathbf{K}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\TierA}{\textbf{A}}
+\newcommand{\TierB}{\textbf{B}}
+\newcommand{\Open}{\textbf{open}}
+
+\title{\textbf{Coherent Quantum Tetrahedra Across Three Geometries}\\
+\large Clifford--Weyl closure, a compact spectral obstruction, and noncompact group averaging}
+\author{Ginanjar Utama\\\texttt{ginanjar.utama@gmail.com}}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can the same finite-dimensional quantum tetrahedron represent spacelike,
+timelike, and null intrinsic geometry? We start from four simple face
+bivectors in Minkowski spacetime and realize their stabilizer closure algebra
+on harmonic polynomials of a Clifford--Weyl phase space. Off the null locus,
+the invariant spaces are related by an exact diagonal rescaling and Wick
+continuation, and their Fischer or Krein projection gives coherent
+intertwiners. At positive signature parameter the construction agrees with
+the integer-spin Livine--Speziale state. At negative parameter we prove a
+spectral obstruction: the invariant dihedral operator retains the compact
+recoupling spectrum $[-1-1/l,1]$ for four equal nonzero spins $l$, making
+positive Lorentzian hyperbolic cosines inaccessible at every finite $l$.
+The null invariant space contains the common associated-graded limit of both
+nondegenerate families, but can be strictly larger. Exact rational kernels
+give dimensions $6l$ for $1\leq l\leq7$, versus $2l+1$ off the null locus;
+we do not assume a general $6l$ formula. To recover geometric data beyond this
+finite continuation we compute unitary discrete-series $\SUoneone$ group
+averages without a representation cutoff, and $\ISOtwo$ induced-representation
+averages on regular transverse closure levels. On an equal-area timelike
+disphenoid the same-sheet dihedral reaches $1.23493$ at $k=16$ (classical
+$1.27920$); on a regular null closure level the maximum dot and chiral
+moment error falls to $9.43\times10^{-4}$ at sharpness $80$. Equal-radius
+null quadrilaterals instead have a logarithmically divergent unweighted
+coarea singularity, also present for the zero-weight coherent packet studied
+here. Thus algebraic uniformity, a unitary boundary state, and a regular
+noncompact group average are three distinct requirements. The results
+concern intrinsic boundary kinematics, not a new spin-foam dynamics.
+\end{abstract}
+
+\section{Introduction}
+
+A four-valent spin-network intertwiner is a quantum carrier for a
+tetrahedron. Its compact coherent realization uses area labels and unit face
+normals satisfying closure; group averaging restores the Gauss constraint
+\cite{livinespeziale2007,bianchi2011}. In a Lorentzian simplicial complex,
+however, the intrinsic hyperplane of a tetrahedron can be spacelike,
+timelike, or null. The stabilizer changes from $\SUtwo$ to $\SUoneone$ and
+then to a cover of $\ISOtwo$. General Lorentzian spin foams already exploit
+the noncompact stabilizers and their unitary coherent states
+\cite{conradyhnybida2010,conrady2010}. The null problem is subtler: the
+little group has translations and the intrinsic metric is degenerate.
+In the null-twistor reduction of loop quantum gravity the simplicity
+constraints select helicity data \cite{spezialezhang2014}. We ask a more
+limited representation-theoretic question, retaining the full translation
+charges as Bargmann-frame boundary data. We do not identify this enlarged
+kinematics with that reduced physical null boundary Hilbert space.
+
+The parameter $\kappa$ used below changes the signature of one tangent
+direction. It is not spacetime curvature, a cosmological constant, or a
+renormalization scale. The algebraic motivation is the graded Clifford--Weyl
+construction and the common rotation, shear and boost family of
+Refs.~\cite{utama2026graded,utama2026three}. Here we apply that framework to
+four independently quantized oriented face carriers and impose the actual
+closure constraints. The key question is whether the common algebra also
+provides a common \emph{physical} coherent-state representation.
+
+This paper contributes four pieces.
+\begin{enumerate}[leftmargin=2.1em]
+\item We separate the metric-free closure of simple face bivectors from the
+  signature-dependent scalar pairing, including the additional frame data
+  needed to read transverse shape at the null endpoint.
+\item We construct the harmonic Clifford--Weyl invariant spaces, prove their
+  nondegenerate similarity and common associated-graded limit, and prove the
+  compact spectral obstruction to finite-dimensional hyperbolic peaking.
+\item We compare the finite projection with unitary group averages on
+  $\SUtwo$, discrete-series $\SUoneone$, and induced $\ISOtwo$ representations.
+  The last case reduces to an explicit polygon coarea integral; we identify
+  its singular levels and exhibit a divergent example.
+\item We report positive and negative numerical diagnostics together: exact
+  compact matching, near-null ray transport, noncompact tail and grid tests,
+  a non-stabilizing paired-discrete cutoff scan, and regular versus singular
+  null peaking.
+\end{enumerate}
+
+The strongest conclusions are kinematical. The Wick map preserves a
+finite algebraic invariant space but not a unitary timelike face
+representation. Nor does a finite fixed-spin contraction construct the
+nonzero translation-charge representation of the null little group. A
+boundary group average is not a four-simplex vertex amplitude, and no
+analytic continuation or numerical norm in this paper establishes a
+physical preference for a causal type or an orientation.
+
+\section{The classical carrier and its closure algebra}
+\label{sec:carrier}
+
+\subsection{One embedded tetrahedron}
+
+We use $\eta=\operatorname{diag}(1,-1,-1,-1)$, with $\hbar=1$ in the
+operator algebra. Classical face fluxes have units of area; numerical
+examples use a common area unit. Choose a Minkowski Witt pair
+\begin{equation}
+ n_\pm=\frac{e_0\pm e_3}{\sqrt2},\qquad n_\pm^2=0,
+ \qquad n_+\cdot n_-=1.
+\end{equation}
+The tangent frame and the normal are
+\begin{equation}
+ u_0=\frac{n_+-\kappa n_-}{\sqrt2},\quad
+ u_1=e_1,\quad u_2=e_2,\qquad
+ N=\frac{n_++\kappa n_-}{\sqrt2}.
+ \label{eq:frame}
+\end{equation}
+Thus $u_0^2=-\kappa$, $u_1^2=u_2^2=-1$, $N^2=\kappa$, and $N\cdot u_a=0$.
+The intrinsic algebra is respectively $\Cl(0,3)$, $\Cl(1,2)$, or
+$\Cl(0,2,1)$ (one null generator) for $\kappa>0$, $\kappa<0$, or $\kappa=0$.
+The ambient algebra remains $\Cl(1,3)$ throughout.
+
+Let $X_v=X_*+\sum_a c_{va}u_a$, $v=0,1,2,3$, with affinely independent
+intrinsic coordinate triples $c_v$. The oriented bivector of the face
+opposite vertex $f$ is the alternating boundary blade
+\begin{equation}
+ B_f=\frac{(-1)^f}{2}(X_j-X_i)\wedge(X_k-X_i),
+ \qquad (i,j,k)=\{0,1,2,3\}\setminus\{f\}\ \text{in order}.
+\end{equation}
+We use the induced simplex orientation, reversing all $B_f$ and the volume
+blade together if the orientation is reversed. Writing
+\begin{equation}
+ B_f=F_{f0}\,u_1\wedge u_2+F_{f1}\,u_2\wedge u_0+
+       F_{f2}\,u_0\wedge u_1
+\end{equation}
+defines the real coordinate face flux $\bF_f=(F_{f0},F_{f1},F_{f2})$.
+In this basis the exterior Gram determinant and the scalar reversion
+pairing coincide \cite{khosravitaylor2008}:
+\begin{equation}
+ \langle B_f\widetilde B_g\rangle_0=-\langle B_f B_g\rangle_0
+ =\mathcal B_\kappa(\bF_f,\bF_g)
+ =F_{f0}F_{g0}+\kappa\bF_{f\perp}\cdot\bF_{g\perp}.
+ \label{eq:pairing}
+\end{equation}
+Here $\widetilde B=-B$ is the Clifford reverse of a bivector. We write
+$Q_\kappa(F)=\mathcal B_\kappa(F,F)=-B^2$ and $A_f=\sqrt{|Q_\kappa(\bF_f)|}$.
+For pairs with nonzero norms define
+\begin{equation}
+ d_{fg}=\frac{\mathcal B_\kappa(\bF_f,\bF_g)}{\lambda_f\lambda_g},
+ \quad \lambda_f=\begin{cases}\sqrt{Q_\kappa(\bF_f)},&Q_\kappa>0,\\
+ i\sqrt{-Q_\kappa(\bF_f)},&Q_\kappa<0.\end{cases}
+ \label{eq:classical}
+\end{equation}
+For spacelike faces of a timelike tetrahedron, $d_{fg}=\pm\cosh\eta_{fg}$,
+the sign distinguishing the two time-oriented sheets. For timelike faces,
+Eq.~\eqref{eq:classical} is a complex-normalized pairing and is not assigned
+an ordinary Euclidean angle. These are oriented normal pairings, not the
+supplementary interior dihedral angle convention.
+
+\begin{proposition}[Closure and the located blade identity]\label{prop:closure}
+For all real $\kappa$, the oriented face bivectors and volume trivector
+$V_\tau=(X_1-X_0)\wedge(X_2-X_0)\wedge(X_3-X_0)/6$ satisfy
+\begin{equation}
+ B_f\wedge B_f=0,\qquad N\mathbin{\lrcorner}B_f=0,\qquad
+ \sum_f B_f=0,\qquad \sum_f x_f\wedge B_f=3V_\tau,
+ \label{eq:ftgc}
+\end{equation}
+where $x_f$ is any point of face $f$. In particular,
+$\sum_{g\ne f}\mathcal B_\kappa(\bF_f,\bF_g)=-Q_\kappa(\bF_f)$.
+\end{proposition}
+\begin{proof}
+Each face is a wedge of two tangent edges. Boundary orientation makes every
+oriented edge contribution cancel in the sum of the four expanded face
+blades. By translation invariance of that sum, put $X_0=0$: the three faces
+incident on vertex zero can take $x_f=0$. The opposite face gives
+$X_1\wedge (X_2-X_1)\wedge(X_3-X_1)/2=3V_\tau$. Changing $x_f$ within
+its plane wedges a tangent vector of that face with its own area blade and
+does not change the term. Finally take the pairing of the closure sum
+with $B_f$. The derivation uses only the exterior algebra and does not
+divide by a pseudoscalar.
+\end{proof}
+
+These identities are the constant- and linear-field flat simplex cases of
+the exterior boundary theorem. A nondegenerate tangent pseudoscalar also
+permits a geometric-calculus normal/divergence formulation; the latter
+cannot be used by dividing by a null blade. In fact
+$V_\tau^2=\kappa\,\mathrm{vol}_{\mathrm{coord}}^2$, so at $\kappa=0$ the
+intrinsic metric Hodge identification loses rank, although
+$V_\tau\ne0$ for affinely independent coordinates. The ambient contraction
+$n_-\mathbin{\lrcorner}B_f$ recovers $|\bF_{f\perp}|/\sqrt2$ in transverse
+length. Eq.~\eqref{eq:pairing} only retains $F_{f0}F_{g0}$ at this endpoint.
+This is a genuine loss of metric information, not a vanishing tetrahedron.
+
+\subsection{A Clifford--Weyl realization}
+
+The graded product $\CW(E,\mathcal B)$ is generated by elements satisfying
+$xy-(-1)^{|x||y|}yx=\mathcal B(x,y)\,1$; its even-generator Weyl sector is
+used here, independently of any additional spinor or fermion sector.
+On each face take $[q_a,p_b]=i\delta_{ab}$ and operators
+\begin{equation}
+ L_1=q_0p_1-\kappa q_1p_0,\qquad
+ L_2=q_0p_2-\kappa q_2p_0,\qquad
+ L_3=q_1p_2-q_2p_1.
+ \label{eq:generators}
+\end{equation}
+The distinct face algebras commute. Canonical commutation directly gives
+\begin{equation}
+ [L_3,L_1]=iL_2,\quad [L_3,L_2]=-iL_1,\quad
+ [L_1,L_2]=i\kappa L_3.
+ \label{eq:brackets}
+\end{equation}
+This is the stabilizer Lie algebra $\mathfrak g_\kappa$ of Eq.~\eqref{eq:frame}.
+In the Schr\"odinger realization $q_a=x_a$, $p_a=-i\partial_a$, the
+generators commute with multiplication by $Q_\kappa(x)$ and with
+$\Delta_\kappa=\kappa\partial_0^2+\partial_1^2+\partial_2^2$. For four faces
+the Gauss constraint is
+\begin{equation}
+ G_a=\sum_{f=0}^3 L_a^{(f)},\qquad G_a\Psi=0.
+ \label{eq:closure}
+\end{equation}
+That the same brackets hold for $G_a$ proves algebraic closure, but not
+normalizability or the existence of a positive physical inner product.
+
+\section{Harmonic invariant states and their common limit}
+\label{sec:finite}
+
+\begin{definition}[Finite face carrier]
+For an integer $l\geq0$, let $V_l(\kappa)$ be the homogeneous degree-$l$
+complex polynomials in three variables annihilated by $\Delta_\kappa$.
+Define the four-face invariant space
+\begin{equation}
+ \cI_\kappa(\boldsymbol l)=\bigcap_{a=1}^3\ker G_a\subset
+ \bigotimes_{f=0}^3 V_{l_f}(\kappa).
+\end{equation}
+\end{definition}
+
+Use $w=x_0$, $z=x_1+ix_2$, $\bar z=x_1-ix_2$ (independent polynomial
+coordinates). The weight-$m$ basis with $r=|m|$ and $n=l-r$ is
+\begin{align}
+ H_m(\kappa)&=\sum_{j=0}^{\lfloor n/2\rfloor}c_j\kappa^j
+      w^{n-2j} z_m^r(z\bar z)^j,
+ \qquad z_m=\begin{cases}z,&m\ge0,\\ \bar z,&m<0,\end{cases}\\
+ c_0&=1,\qquad
+ c_{j+1}=-\frac{(n-2j)(n-2j-1)}{4(j+1)(r+j+1)}c_j.
+ \label{eq:harmonics}
+\end{align}
+The recurrence follows from $\Delta_\kappa=\kappa\partial_w^2+
+4\partial_z\partial_{\bar z}$; conversely it fixes every homogeneous
+weight-$m$ harmonic from its leading coefficient. Hence $\dim V_l=2l+1$ at
+all $\kappa$, including zero. Direct action yields
+\begin{equation}
+ L_\pm=L_1\pm iL_2=-i(2w\partial_{\bar z,z}-\kappa z_{\pm}\partial_w),
+ \qquad C_\kappa=L_1^2+L_2^2+\kappa L_3^2=\kappa l(l+1),
+ \label{eq:casimir}
+\end{equation}
+with $z_+=z$ and $z_-=\bar z$, and $\partial_{\bar z,z}$ denoting
+$\partial_{\bar z}$ for plus and $\partial_z$ for minus. In the null case
+the two translation generators are nilpotent: they only move a nonzero
+weight inward, by $-2i|m|$, towards $w^l$. They are not the self-adjoint
+translations of a nonzero-radius induced unitary representation.
+
+\begin{theorem}[Nondegenerate similarity and the null limit]\label{thm:limit}
+For every fixed spin tuple and every $\kappa\ne0$, $\cI_\kappa$ is similar
+to the compact invariant space $\cI_1$, with dimension
+\begin{equation}
+ \#\big(\{|l_0-l_1|,\ldots,l_0+l_1\}\cap
+             \{|l_2-l_3|,\ldots,l_2+l_3\}\big).
+ \label{eq:count}
+\end{equation}
+Both signs have the same limiting subspace $\cI_0^{\mathrm{lim}}$ in fixed
+Cartesian monomial coordinates, the associated graded of $\cI_1$ for
+total $w$-degree. It is contained in $\cI_0$, with distance
+$O(|\kappa|)$ at fixed spin in any fixed Euclidean coordinates on this
+finite-dimensional tensor-polynomial space.
+\end{theorem}
+\begin{proof}
+Set $s=\sqrt{|\kappa|}$, $\epsilon=\operatorname{sgn}\kappa$. The map
+$D_s P(w,x_1,x_2)=P(w,sx_1,sx_2)$ intertwines the harmonic equations and
+satisfies $L_{1,2}(\kappa)D_s=s D_s L_{1,2}(\epsilon)$ and
+$L_3(\kappa)D_s=D_sL_3(\epsilon)$. The Wick map $W:P(w,z,\bar z)\mapsto
+P(iw,z,\bar z)$ carries the $+1$ space to the $-1$ space, with a factor of
+$i$ on the first two generators. This gives Eq.~\eqref{eq:count} by ordinary
+compact recoupling. In the fixed multidegree $L=\sum_f l_f$, $D_s$ multiplies
+a coefficient of total $w$-degree $d$ by $s^{L-d}$. Factor out $s^L$ and
+adapt a basis to the increasing degree filtration: the leading-degree
+parts of the adapted columns are independent in the associated graded.
+Weight zero implies an even total transverse degree (the total $z$ and
+$\bar z$ degrees agree), so after rescaling each column by its leading
+power, its lower-degree terms differ by at least two powers of $s$.
+The resulting basis thus differs from a full-rank limiting basis by
+$O(s^2)$. Wick's factor $i^d$ is constant on each leading grade and does not
+change their span. The generator matrices in Cartesian coordinates depend
+polynomially on $\kappa$; their kernels therefore contain the limiting
+columns at zero. Full rank of those columns yields the stated subspace
+distance bound.
+\end{proof}
+
+For equal spins Eq.~\eqref{eq:count} gives $2l+1$. The dimension at zero
+need not equal this value. At $\kappa=0$, the rotation constraint enforces
+$\sum_f m_f=0$ and both translation constraints are sparse integer systems
+on the tuples of weights: for the raising system a negative $m_f$ moves
+to $m_f+1$ with coefficient $|m_f|$, and for lowering a positive $m_f$
+moves to $m_f-1$ with the same coefficient. The common factor $-2i$ is
+irrelevant. Exact rational row reduction yields both a kernel basis and
+a rank certificate. For $l=1$, the limit has dimension three and four
+additional normal-contracted candidates are the three-face determinants
+times the remaining $w_f$; one overlap leaves dimension six. The rational
+calculation at $l=1,\ldots,7$ is reported in Table~\ref{tab:dim}.
+It suggests, but does not prove, a $6l$ formula for every positive integer.
+
+\begin{table}[t]
+\centering
+\caption{Dimension of the four equal-spin harmonic invariant space.
+The compact count is exact by recoupling; the null count is exact rational
+elimination for the displayed finite range.}
+\label{tab:dim}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+$l$ & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
+\midrule
+$\dim\cI_{\kappa\ne0}$ & 3 & 5 & 7 & 9 & 11 & 13 & 15\\
+$\dim\cI_0$ & 6 & 12 & 18 & 24 & 30 & 36 & 42\\
+$\dim\cI_0-\dim\cI_0^{\rm lim}$ & 3 & 7 & 11 & 15 & 19 & 23 & 27\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A further distinction is essential. In the compact regime, multiplying
+an invariant harmonic polynomial by the Gaussian
+$\exp[-\sum_f Q_\kappa(x_f)/2]$ gives a square-integrable state in the
+ambient Schr\"odinger space. At $\kappa=0$ a null-translation orbit gives
+disjoint unit translations in $x_1/x_0$ on a full-measure set; at
+$\kappa<0$ the corresponding boost acts by disjoint multiplicative shells
+in a light-cone coordinate. Both transformations preserve Lebesgue
+measure. Invariance of a nonzero square-integrable function would replicate
+its norm infinitely many times. Thus no nonzero ambient Lebesgue $L^2$
+invariant exists in these two cases. This statement does not exclude an
+induced representation, a rigged invariant, or a quotient-measure inner
+product.
+
+\section{Coherent projection and the spectral obstruction}
+\label{sec:coherent}
+
+\subsection{Harmonic packets and the metric}
+
+For a nonzero classical face flux $F$ define
+$\mathcal L(F)=F_0L_3-F_1L_2+F_2L_1$. A harmonic coherent packet is the
+ray of $p_F=(m\cdot x)^l$, with the algebraic dot in the polynomial
+argument and
+\begin{equation}
+ \kappa m_0^2+m_1^2+m_2^2=0,\qquad
+ \mathcal L(F)p_F=l\lambda_F p_F.
+ \label{eq:facecoh}
+\end{equation}
+For $Q_\kappa(F)=A^2>0$, two nonsingular charts on the respective
+$F_0\geq0$ and $F_0<0$ regions are
+\begin{align}
+ u&=\frac{F_1+iF_2}{A+F_0}, & m&=(-2u,1-\kappa u^2,i(1+\kappa u^2)),\\
+ v&=\frac{F_1-iF_2}{A-F_0}, & m&=(2v,1-\kappa v^2,-i(1+\kappa v^2)).
+ \label{eq:charts}
+\end{align}
+For $Q_\kappa(F)=-A^2<0$ put $R=\sqrt{F_1^2+F_2^2}$ and
+$m=(R,(-F_0F_1-AF_2)/R,(-F_0F_2+AF_1)/R)$. This gives $\lambda_F=iA$.
+At a nonzero null flux use $m=(F_0,\kappa F_1,\kappa F_2)$ for $\kappa<0$
+and $m=(1,0,0)$ for $\kappa=0,F_0=0$. Then $\lambda_F=0$. These formulas
+follow by applying Eq.~\eqref{eq:generators} to a linear polynomial and
+solving its eigenvector and harmonic equations; taking a power preserves
+the harmonic condition and multiplies the eigenvalue by $l$.
+
+\begin{proposition}[Fischer/Krein metric and closure projection]
+For $\kappa\ne0$ the Hermitian form on monomials $x^a$ is diagonal with
+weights
+\begin{equation}
+  \ip{x^a}{x^b}_{\kappa}=\delta_{ab}\,a_0!a_1!a_2!\,
+  \kappa^{-(a_1+a_2)}.
+  \label{eq:fischer}
+\end{equation}
+Its restriction to each $V_l(\kappa)$ makes the $L_a$ self-adjoint with
+respect to the form. It is positive for $\kappa>0$ and in general
+indefinite for $\kappa<0$. Its tensor product is strictly positive on
+the rotation-weight-zero space, in particular on $\cI_\kappa$.
+\end{proposition}
+\begin{proof}
+With weights $a!g^a$, multiplication by $x_j$ is formally adjoint to
+$g_j\partial_j$, where $g=(1,\kappa^{-1},\kappa^{-1})$. This proves
+$L_a^\dagger G=GL_a$ using Eq.~\eqref{eq:generators}. Every total-weight-zero
+polynomial is a sum of terms with even total transverse degree in Cartesian
+coordinates. All their nonzero weights in the tensor version of
+Eq.~\eqref{eq:fischer} are positive even for $\kappa<0$.
+\end{proof}
+
+At positive parameter Eq.~\eqref{eq:fischer} on harmonics agrees with the
+normalized real Gaussian pairing with density
+$\kappa(2\pi)^{-3/2}e^{-Q_\kappa(x)/2}$. Wick contractions within either
+harmonic vanish, leaving precisely the factorial cross contractions.
+At negative parameter one has instead a Krein form; for example the
+packet with nonreal eigenvalue $ilA$ is isotropic for $l>0$.
+
+Let $P=\bigotimes_f p_{F_f}$ and let $U$ have columns spanning
+$\cI_\kappa$. The projected packet and its quadratic norm are
+\begin{equation}
+ \Psi_\kappa=U(U^\dagger G U)^{-1}U^\dagger GP,
+ \qquad Z_\kappa=\Psi_\kappa^\dagger G\Psi_\kappa\geq0.
+ \label{eq:projection}
+\end{equation}
+The inverse exists by positivity on the invariant space. The formula is
+independent of the invertible choice of columns and commutes with the
+stabilizer action because the latter preserves $G$ and fixes $U$.
+The ratio $Z_\kappa/\ip{P}{P}_\kappa$ is a probability only in the positive
+compact Hilbert space; it is not a probability for a Krein product and is
+undefined when the product has zero Krein norm. At $\kappa=0$ a separate
+Euclidean coefficient projection onto $\cI_0$ merely selects a finite
+algebraic invariant; it is not a unitary $\ISOtwo$ average.
+
+\subsection{Exact compact matching and a no-go theorem}
+
+For $\kappa>0$, $V_l$ is the integer-spin irreducible $\mathrm{SO}(3)$ module
+(equivalently the integer-spin part of $\SUtwo$), and Eq.~\eqref{eq:facecoh}
+is a highest-weight vector along $(F_0,sF_1,sF_2)$. There is a unitary
+equivalence to the usual spin-$l$ coherent state, unique up to phase and
+normalization. Eq.~\eqref{eq:projection} is therefore the ordinary
+Haar projector, establishing exact equality with the Livine--Speziale
+intertwiner as a normalized ray and projection ratio, on the common
+integer-spin domain. Half-integer spins appear in the independent unitary
+construction, not in these orbital polynomials.
+
+For two different faces define
+\begin{equation}
+ O_{fg}(\kappa)=L_1^{(f)}L_1^{(g)}+L_2^{(f)}L_2^{(g)}+
+                    \kappa L_3^{(f)}L_3^{(g)},\qquad
+ D_{fg}(\kappa)=\frac{O_{fg}(\kappa)}{\kappa l_fl_g}
+ \quad(l_f l_g>0).
+ \label{eq:dihedralop}
+\end{equation}
+
+\begin{theorem}[Compact spectral obstruction]\label{thm:obstruction}
+The restriction of $D_{fg}(\kappa)$ to $\cI_\kappa$ for either nonzero sign
+of $\kappa$ is unitarily equivalent, with its positive restricted form,
+to the compact pairwise recoupling operator. Its spectrum is
+\begin{equation}
+ d(J)=\frac{J(J+1)-l_f(l_f+1)-l_g(l_g+1)}{2l_fl_g},
+ \label{eq:spectrum}
+\end{equation}
+where $J$ is an allowed common intermediate spin for the pair and its
+complement. Consequently each normalized expectation is contained in
+$[-1-1/\max(l_f,l_g),1]$. For four equal spins all $J=0,\ldots,2l$ occur.
+No positive hyperbolic value $+\cosh\eta>1$ is possible at any finite
+labels; a fixed negative hyperbolic value $-\cosh\eta<-1$ is impossible
+in the large-label limit.
+\end{theorem}
+\begin{proof}
+$D_s$ is an isometry from the unit-magnitude form to Eq.~\eqref{eq:fischer},
+because each transverse factor $s^{|a_\perp|}$ cancels the metric's
+$s^{-2|a_\perp|}$. Under $D_s$, $O_{fg}(\kappa)D_s=s^2D_sO_{fg}(\epsilon)$.
+Under $W$ the numerator flips sign and so does $\kappa$. Thus the normalized
+operator is similar to the compact one. At unit magnitude the sign of the
+Krein weights on total weight zero is positive, and the Wick map multiplies
+monomials by phases of unit modulus, so the similarity on the invariant
+space is an isometry. For compact spins the square of the pair sum gives
+Eq.~\eqref{eq:spectrum} and the complement enforces the common allowed
+$J$. The endpoints of the full pair range at $J=|l_f-l_g|$ and
+$J=l_f+l_g$ are $-1-1/\max(l_f,l_g)$ and $1$. Positivity of the restricted
+form puts all expectations in the convex hull of the spectrum.
+\end{proof}
+
+This obstruction applies to all finite projected states in the invariant
+space, not just to our coherent packets. The negative overshoot below
+$-1$ is the finite Casimir shift, not a restoration of the unbounded
+hyperbolic spectrum. For equal labels in a regular spacelike tetrahedron,
+symmetry and Eq.~\eqref{eq:closure} fix all six moments to
+$-(1+1/l)/3$. Dividing instead by the Casimir $l(l+1)$ makes them exactly
+$-1/3$ at every $l$; the label-normalized $O(1/l)$ offset on this symmetric
+fixture is not an independent measure of quantum fluctuation.
+
+\subsection{Transport of rays near the null locus}
+
+Computing only the norm in unit curvature is insufficient: an
+ill-conditioned reconstruction of the returned Cartesian ray can violate
+the metric norm. We use Eq.~\eqref{eq:harmonics} to transport chiral
+coefficients directly. For unnormalized $H_m$,
+$D_s H_m(\epsilon)=s^{|m|}H_m(\kappa)$; for normalized columns the scalar
+also includes the ratio of their Cartesian normalization constants (and
+any explicit column scaling). Multiplying each chiral coefficient in
+logarithmic magnitude with its phase retained avoids subtracting nearly
+equal north- or south-pole components. Only total weight zero is needed
+for the projection. Its packet is scaled by the largest supported
+log-magnitude before Eq.~\eqref{eq:projection} is evaluated.
+
+The authoritative state is a unit-curvature ray $\widehat\Psi_\epsilon$
+with a real logarithmic amplitude $a$. Cartesian coefficients are
+$e^a D_s\widehat\Psi_\epsilon$, with a common logarithmic factor omitted if
+necessary. In both the monomial and normalized weight bases an inverse
+transport checks the projective roundtrip whenever coefficients remain
+resolved. A loss of representability is distinguished from an exact
+selection zero; observables and logarithmic metric norms are computed
+on the unit-curvature ray rather than by multiplying extreme raw weights.
+
+Fixed finite $l$ does not furnish a nonzero translation radius in the
+unitary null contraction, because the rescaled compact Casimir is
+$|\kappa|l(l+1)\to0$. If $F_0\ne0$, the unit-curvature target direction
+also approaches a pole as $s\to0$. This statement about the target does
+not assert that every normalized projected ray has the same limit:
+subleading projected amplitudes may contain ratios of transverse data.
+A nonzero-radius unitary group contraction \cite{inonuwigner1953} would require a double scaling
+$s l\to\rho>0$ and convergence of representation matrix elements, not
+just the fixed-label subspace limit. We do not perform that contraction.
+
+\section{Unitary group averaging in the three regimes}
+\label{sec:unitary}
+
+\subsection{Compact spinors and the quantum closure law}
+
+For a positive integer or half-integer spin $j_f$, let $s_f$ be a normalized
+two-spinor representing the direction
+$n_f=(F_{f0},\sqrt{\kappa}\bF_{f\perp})/A_f$ and set
+$|j_f,n_f\rangle=s_f^{\otimes 2j_f}$ in the symmetric spin representation.
+An overall permutation of spatial generator axes has no effect on the
+pairwise scalar. The compact state is
+\begin{equation}
+ \Psi_+=\Pi_+P_+,\qquad \Pi_+=\int_{\SUtwo}dg\bigotimes_f D^{j_f}(g),
+ \qquad P_+=\bigotimes_f |j_f,n_f\rangle,
+ \label{eq:su2}
+\end{equation}
+with normalized Haar measure. In a four-face recoupling basis $\{|J\rangle\}$
+of total spin zero, the probability $\|\Psi_+\|^2$ is
+$\sum_J|\langle J|P_+\rangle|^2$. This positive evaluation avoids subtractive
+cancellation of a Haar integral. Each coherent magnetic amplitude is a
+binomial coefficient times a spinor monomial; the code uses its logarithm
+after rotating the first spinor to the north pole. It keeps small positive
+norms rather than imposing an absolute probability cutoff. No invariant is
+possible if the intermediate spin ranges have empty intersection. We use
+positive labels with integer total spin. For an independent Haar check,
+the magnetic Fourier bandwidth is at most $\sum_f j_f$; using a product
+of at least $\sum j_f+1$ angular samples and at least
+$\lceil(\sum j_f+1)/2\rceil$ polar Gauss--Legendre nodes integrates the
+weight-zero polynomial of degree at most $\sum j_f$. We also require at
+least four nodes of each kind in the implementation.
+
+The quantum analogue of the last identity in Proposition~\ref{prop:closure} follows
+directly from closure, not from a semiclassical approximation:
+\begin{equation}
+ \sum_{g\ne f}\langle\bJ_f\cdot\bJ_g\rangle=-j_f(j_f+1).
+ \label{eq:compactclosure}
+\end{equation}
+Here and below the reported pairwise moment is divided by the product of
+representation labels ($j_f j_g$ or $k_f k_g$), rather than the product of
+square roots of Casimirs. Both conventions agree at leading large label;
+their finite-label difference must not be mistaken for geometric spread.
+
+\subsection{Timelike discrete series: exact overlap, finite quadrature}
+\label{sec:su11}
+
+Let $\kappa<0$ and restrict to $Q_\kappa(F_f)>0$ for all four faces.
+Define $\epsilon_f=\operatorname{sgn}F_{f0}$ and
+\begin{equation}
+ \zeta_f=\frac{\epsilon_f\sqrt{|\kappa|}(F_{f1}-iF_{f2})}
+ {|F_{f0}|+A_f},\quad |\zeta_f|<1,\qquad
+ \eta_f=2\operatorname{artanh}|\zeta_f|.
+\end{equation}
+The choice identifies the two hyperboloid sheets of time-oriented
+face normals with the positive and negative discrete-series modules.
+For $k\in\frac12\mathbb Z_{>0}$ take the normalized Perelomov packet
+\begin{equation}
+ |k,\zeta,+\rangle=(1-|\zeta|^2)^k
+        \sum_{n=0}^\infty \sqrt{\frac{(2k)_n}{n!}}\,\zeta^n|k,n\rangle,
+ \label{eq:perelomov}
+\end{equation}
+where $(2k)_n$ is a rising factorial. The negative-sheet packet is the
+dual conjugate, with the three generators negated and conjugated, in the
+conventions of Refs.~\cite{perelomov1972,conradyhnybida2010}. The limit
+label $k=1/2$ is allowed at the algebraic packet level; ordinary common
+square-integrable channels used below have $K>1/2$. Our numerical tests
+use $k\geq2$.
+
+Use the inverse group parametrization $M=g^{-1}$
+\begin{equation}
+ M=\begin{pmatrix}a&-\bar b\\-b&\bar a\end{pmatrix},\qquad
+ a=e^{i(\phi_1+\phi_2)/2}\cosh\frac{\eta}{2},\quad
+ b=i e^{-i(\phi_1-\phi_2)/2}\sinh\frac{\eta}{2},
+ \label{eq:kak}
+\end{equation}
+and put $v_0=M_{00}+M_{01}\zeta$,
+$v_1=-(M_{10}+M_{11}\zeta)$ and $d=v_0+\bar\zeta v_1$.
+With the chosen disk-state convention the diagonal matrix element on
+the plus sheet is
+\begin{equation}
+ C_{k,+}(g;\zeta)=\left(\frac{1-|\zeta|^2}{d}\right)^{2k},
+ \qquad C_{k,-}=\overline{C_{k,+}}.
+ \label{eq:overlap}
+\end{equation}
+This is the evaluation of the full infinite sum in Eq.~\eqref{eq:perelomov}
+by its reproducing kernel; it is also obtained from the fractional-linear
+disk action. There is no representation truncation. The normalized weak
+generator insertions on the plus sheet are
+\begin{equation}
+ w_0=\frac{v_0-\bar\zeta v_1}{d},\quad
+ w_1=\frac{-v_1+\bar\zeta v_0}{d},\quad
+ w_2=\frac{-i(v_1+\bar\zeta v_0)}{d}.
+ \label{eq:weak}
+\end{equation}
+They follow from differentiation of the representation matrix element,
+with $w^-=-\overline{w^+}$. With $\bK\cdot\bK=K_0^2-K_1^2-K_2^2$
+and $\bK^2=k(k-1)$, the integral and pairwise moments are
+\begin{align}
+ Z_- &= \int dg\,\prod_f C_{k_f,\epsilon_f}(g;\zeta_f),\\
+ \mathcal D^-_{fg}&=\frac{1}{Z_-}\int dg\,\prod_h C_h(g)\,
+ (w_{f0}w_{g0}-w_{f1}w_{g1}-w_{f2}w_{g2}).
+ \label{eq:su11average}
+\end{align}
+For center-compatible products we use
+$dg=\tfrac12\sinh\eta\,d\eta\,d\phi_1/(2\pi)\,d\phi_2/(2\pi)$
+with both angles on $[0,2\pi)$. The overall norm depends on this
+Haar normalization. Eq.~\eqref{eq:su11average} is a group-averaged
+sesquilinear form (rigging), not a bounded Hilbert-space projector.
+In particular, ordinary noncompact ``norms'' are not probabilities.
+
+\paragraph{Selection rules.}
+Group averaging yields zero for an all-positive or all-negative sheet
+assignment. In general the central element must act trivially:
+$2\sum_+ k_f-2\sum_- k_f$ must be an even integer. Tensor products of
+same-sheet discrete series decompose into labels $\sum k_f+n$,
+$n\in\mathbb Z_{\geq0}$, with multiplicity. An isolated face on one
+sheet can pair only if its label is at least the sum of labels on the
+other sheet, with the same integrality condition. These are exact
+selection zeros, not small or negative numerical quadrature norms.
+For the nonzero common square-integrable channels, discrete-series
+Schur orthogonality pairs a component with its dual and yields a positive
+sum of squared contractions weighted by inverse formal degrees. This
+is the noncompact intertwiner construction considered in
+Ref.~\cite{hankaminskiliu2022}; it does not make individual invariant
+vectors normalizable in the original four-representation tensor product.
+
+\begin{proposition}[Rapidity-tail bound]
+Let $S=\sum_f k_f>1$ and $T>2\max_f\eta_f$. For the measure in
+Eq.~\eqref{eq:su11average}, the omitted absolute norm tail beyond $T$ is
+bounded by
+\begin{equation}
+ \mathcal T_Z(T)=\frac{2^{2S-2}}{S-1}
+ \exp\left[2\sum_f k_f\eta_f-(S-1)T\right].
+ \label{eq:tail}
+\end{equation}
+The corresponding absolute tail of a normalized-label pairwise numerator
+is at most $3e^{\eta_f+\eta_g}\mathcal T_Z(T)$.
+\end{proposition}
+\begin{proof}
+The absolute diagonal coherent overlap is
+$[\cosh(d_{\mathbb H}(\zeta,g\zeta)/2)]^{-2k}$ where
+$d_{\mathbb H}$ is the distance in the unit hyperbolic disk. The origin
+is displaced by $\eta$ and the triangle inequality gives
+$d_{\mathbb H}(\zeta_f,g\zeta_f)\geq\eta-2\eta_f$. Using
+$\cosh x\geq e^x/2$, the product is bounded by
+$2^{2S}\exp(2\sum k_f\eta_f-S\eta)$. Integrate against
+$\frac12\sinh\eta\leq e^\eta/4$. For Eq.~\eqref{eq:weak}, the disk
+coordinate ratio has modulus less than one, so
+$|w_a|\leq(1+|\zeta|)/(1-|\zeta|)=e^{\eta_f}$. Apply this inequality
+to the three terms of the pair insertion.
+\end{proof}
+
+Absolute convergence is guaranteed under these hypotheses for the norm
+and the indicated distinct-face pair insertions. At finite cutoff we propagate the tail in
+both numerator and denominator: if $|Z_--Z_T|\leq\mathcal T_Z<Z_T$ and
+$|M_{fg}-M_{fg,T}|\leq\mathcal T_{fg}$, then, for exact truncated
+integrals,
+\begin{equation}
+ |\mathcal D^-_{fg}-\mathcal D^-_{fg,T}|
+ \leq\frac{\mathcal T_{fg}+|\mathcal D^-_{fg,T}|\mathcal T_Z}
+ {Z_T-\mathcal T_Z}.
+ \label{eq:tailratio}
+\end{equation}
+The numerical implementation uses a log-scaled Cartan quadrature,
+doubles the angular and radial grids, and checks changes in norm and
+moments, the tail estimates, imaginary part of the denominator, and
+the normalized closure residual. This is a convergence diagnostic, not
+a certified quadrature error bound. In the converged rows below these
+diagnostics pass the $10^{-7}$ gate. Zero or unresolved cancellation is
+not used to define normalized moments. The exact rigged closure law is
+\begin{equation}
+ \sum_{g\ne f}\langle\bK_f\cdot\bK_g\rangle=-k_f(k_f-1).
+ \label{eq:hyperclosure}
+\end{equation}
+The continuous series required for timelike faces and the treatment of
+null faces in a timelike hyperplane remain outside Eq.~\eqref{eq:su11average}.
+
+\subsection{Null translated momenta and polygon closure}
+\label{sec:null}
+
+At $\kappa=0$ fix the Bargmann partner $n_-$ and orient the transverse
+plane by $(u_1,u_2)$. Use the active translation radius
+$\rho_f=|\bF_{f\perp}|$, the target angle
+$\alpha_f^*=\arg(F_{f2}-iF_{f1})$, and the representation
+$\cH_{\rho_f}=L^2(S^1,d\alpha/(2\pi))$, with
+\begin{equation}
+ L_1=\rho_f\cos\alpha,\quad L_2=\rho_f\sin\alpha,\quad
+ L_3=-i\partial_\alpha,\qquad L_1^2+L_2^2=\rho_f^2.
+ \label{eq:iso2rep}
+\end{equation}
+The sign of $L_3$ matches Eq.~\eqref{eq:brackets}; all labels of planar
+rotations used here are integers, so this is an ordinary $\ISOtwo$
+representation, not a choice of all possible spin-cover sectors.
+The selected momentum $\rho_f(\cos\alpha_f^*,\sin\alpha_f^*)$ is a
+common right-angle rotation of $\bF_{f\perp}$ and preserves its pairwise
+dot and oriented area. On $r$ active faces take the normalized packet
+\begin{equation}
+ \psi_f(\alpha)=\frac{\exp[\sigma\cos(\alpha-\alpha_f^*)+im_f\alpha]}
+ {\sqrt{I_0(2\sigma)}},\qquad \sigma>0,\ m_f\in\mathbb Z,
+ \label{eq:nullpacket}
+\end{equation}
+where $I_m$ is the modified Bessel function. A zero-radius face carries
+a one-dimensional rotation character $m_f$ and no translation packet.
+The total $M=\sum_f m_f$ includes inactive characters.
+
+\begin{proposition}[Regular null group average]\label{prop:coarea}
+Suppose at least three radii are positive and zero is a regular value of
+the transverse closure map
+$\Phi(\boldsymbol\alpha)=\sum_{f\ \mathrm{active}}\rho_f
+(\cos\alpha_f,\sin\alpha_f)$. For the translation measure $d^2t$ and the
+normalized rotation angle, the averaged quadratic form is
+\begin{align}
+ Z_0&=(2\pi)^2\int_{(S^1)^r}\prod_f\frac{d\alpha_f}{2\pi}\;
+        \delta^{(2)}(\Phi(\boldsymbol\alpha))\,
+        W(\boldsymbol\alpha),\\
+ W(\boldsymbol\alpha)&=\frac{ I_{|M|}\!\left(\sigma\left|
+        \sum_{f\ \mathrm{active}}e^{i(\alpha_f-\alpha_f^*)}\right|\right)^2}
+        {I_0(2\sigma)^r}.
+ \label{eq:nullweight}
+\end{align}
+Invariant moment expectations are obtained by inserting their symbol
+in this integral and dividing by $Z_0$ when it is nonzero.
+\end{proposition}
+\begin{proof}
+The action of $t\in\mathbb R^2$ multiplies the product packet by
+$\exp(i t\cdot\Phi)$, so integrating out translations gives
+$(2\pi)^2\delta^{(2)}(\Phi)$. The delta and the angular measure are
+rotation invariant. Averaging the product packet over a common angle
+$\theta$ is its $M$th Fourier coefficient in
+$\exp\big[\sigma\sum_f\cos(\alpha_f-\alpha_f^*+\theta)\big]$.
+The defining Bessel integral gives $I_{|M|}(\sigma|\sum_f
+e^{i(\alpha_f-\alpha_f^*)}|)$ up to a phase. Rotation averaging is a
+compact orthogonal projection that commutes with the delta pairing,
+so its squared modulus produces Eq.~\eqref{eq:nullweight}. The coarea
+formula defines this delta pullback on a regular level.
+\end{proof}
+
+For four active faces, fix $\alpha_0=0$ by the common rotation and put
+$a=\alpha_1$, $d=|\rho_0+\rho_1e^{ia}|$. The triangle of the remaining two
+vectors and their resultant has two branches, with
+$d\in[|\rho_2-\rho_3|,\rho_2+\rho_3]$. Eliminating $\alpha_2,\alpha_3$
+by the two translation constraints yields the coarea factor
+\begin{equation}
+ \mathcal J(a)=\frac{1}{\rho_2\rho_3|\sin(\alpha_2-\alpha_3)|}
+ =\frac{2}{\sqrt{[(\rho_2+\rho_3)^2-d^2]
+                     [d^2-(\rho_2-\rho_3)^2]}}.
+ \label{eq:jacobian}
+\end{equation}
+The resulting norm is a sum over branches. Each term is an integral
+of $\mathcal J(a)W$ with measure $da/(2\pi)$. Ordinary
+square-root endpoint singularities are integrable; the implementation
+uses a sine change of variable and evaluates the vanishing factors by
+half angles. For three active faces no integral remains after fixing
+rotation and enforcing closure: sum the two rigid-triangle orientations
+with the inverse planar Jacobian. An empty polygon gives exact zero.
+The norm scales as $s^{-2}$ under $\rho_f\mapsto s\rho_f$ and the
+quadratic moments scale as $s^2$, a direct consequence of the delta
+normalization.
+
+The two translation observables used below are
+\begin{equation}
+ P_{fg}=\rho_f\rho_g\cos(\alpha_g-\alpha_f),\quad
+ X_{fg}=\rho_f\rho_g\sin(\alpha_g-\alpha_f).
+ \label{eq:nullmom}
+\end{equation}
+Classically they are $\bF_{f\perp}\cdot\bF_{g\perp}$ and the signed
+transverse cross product. Every point in the integration domain obeys
+$\sum_{g\ne f}P_{fg}=-\rho_f^2$ and
+$\sum_{g\ne f}X_{fg}=0$ (extend $X$ antisymmetrically). Consequently a small
+closure residual tests the parametrization, not the peaking of the
+packet. Peaking must be checked separately using both sets of moments.
+
+\begin{theorem}[Critical null closure levels]\label{thm:singular}
+With positive active radii, zero is a critical value of $\Phi$ on a
+nonempty closure level exactly when there is a choice of signs
+$s_f\in\{-1,1\}$ with $\sum_f s_f\rho_f=0$. In the four-face equal-radius
+case, the unweighted group-averaging integral diverges logarithmically.
+For the finite-$\sigma$, $M=0$ packets in Eq.~\eqref{eq:nullpacket}, the
+weighted integral diverges in that case as well.
+\end{theorem}
+\begin{proof}
+The columns of $d\Phi$ are the transverse vectors
+$\rho_f(-\sin\alpha_f,\cos\alpha_f)$. They have rank less than two
+if and only if all active momenta are collinear. Closure of a collinear
+configuration is precisely a vanishing signed radius sum; conversely
+each such sign pattern supplies a critical configuration. For four
+equal radii $\rho$ and $0<a<\pi$, $d=2\rho\cos(a/2)$ and
+Eq.~\eqref{eq:jacobian} simplifies to $1/(\rho^2\sin a)$. Its endpoint
+divergences are logarithmic. For $M=0$, $I_0(x)\geq1$ for real $x$, so
+$W$ is bounded below by a strictly positive constant at fixed finite
+sharpness, including both endpoints. Integrating with the weight
+therefore cannot remove the divergence.
+\end{proof}
+
+Not every critical level or rotational weight has the same divergent
+behavior; for example, a weight can vanish on a critical configuration.
+The unregulated coarea prescription is restricted to regular levels.
+The solver rejects critical and numerically near-critical signed sums,
+instead of discarding a fraction of samples under an arbitrary
+Jacobian cutoff. A finite value at a fixed cutoff would not establish
+an unregulated group average. Section~\ref{sec:results} shows an
+independent equal-radius endpoint diagnostic.
+
+\subsection{Bargmann-frame choice and what is gauge invariant}
+
+The raw flux $\bF_{f\perp}$ is an adjoint coordinate, not an invariant
+coadjoint translation label under all changes of the null frame. In
+the chosen intrinsic conventions a null boost acts by
+$\bF_{f\perp}\mapsto\bF_{f\perp}-F_{f0}t$. In this frame
+Eq.~\eqref{eq:nullmom} is invariant under common planar rotation but
+not in general under a null boost. If $\sum F_{f0}^2>0$, define
+\begin{equation}
+ t_* =\frac{\sum_f F_{f0}\bF_{f\perp}}{\sum_f F_{f0}^2},\qquad
+ \widehat{\bF}_{f\perp}=\bF_{f\perp}-F_{f0}t_*.
+ \label{eq:gaugefix}
+\end{equation}
+A boost by $t$ sends $t_*\mapsto t_*-t$, leaving the hatted quantities
+unchanged. If all $F_{f0}=0$ no shift is needed. Transverse closure
+is preserved when longitudinal closure $\sum_f F_{f0}=0$ holds.
+The canonical center-of-flux prescription thus yields full stabilizer
+invariance of the *constructed data* (up to common planar rotation),
+on its regular domain. The choice of $n_+$ normalization remains a
+frame convention. Neither this prescription nor $\rho_f>0$ constitutes
+a derivation of the physical null simplicity constraints of LQG.
+
+\section{Numerical results and evidence ledger}
+\label{sec:results}
+
+All numerical values were regenerated from the pinned repository in
+Ref.~\cite{timelikefoam2026} using double precision and the supplied script.
+We use three reproducible intrinsic coordinate fixtures. The regular
+spacelike tetrahedron at $\kappa=1$ has vertices
+$\{(0,0,0),(1,1,0),(1,0,1),(0,1,1)\}$ and outward-normal pairings
+$-1/3$. The timelike disphenoid at $\kappa=-1$ has the ordered vertices
+\begin{equation}
+ (0,1,0),\quad(0,-1,0),\quad(h,0,-1),\quad(h,0,1),\qquad h=0.35.
+\end{equation}
+Its four spacelike faces have equal $Q=1-h^2$, two on each sheet.
+Its classical same-sheet and opposite-sheet pairings are respectively
+$(1+h^2)/(1-h^2)=1.279202279$ and $-1/(1-h^2)=-1.139601140$.
+For contraction and regular null tests, keep the following asymmetric
+intrinsic coordinates fixed while changing the frame of Eq.~\eqref{eq:frame}:
+\begin{equation}
+ \begin{pmatrix}
+ 0&0&0\\0.45&1.15&0.10\\-0.25&0.20&1.25\\1.10&0.55&0.40
+ \end{pmatrix}.
+ \label{eq:reference}
+\end{equation}
+At $\kappa=0$ its four translation radii are approximately
+$(0.705906,0.758853,0.509953,0.349164)$. The normalized minimum signed
+radius gap is $0.14211$, so this is not a near-critical closure level.
+
+\subsection{The compact and timelike comparison}
+
+The ordinary recoupling calculation and the finite CW projection agree
+to within $1.5\times10^{-16}$ in probability and $1.6\times10^{-15}$
+in all six normalized moments for the regular fixture. The exact
+$l=1$ probability $8/81$ provides a normalization check. Flipping the
+first face flux (keeping its area fixed) gives the measured
+broken-to-closed probability ratio $4^{-l}$ for each $l=1,\ldots,4$ in
+Table~\ref{tab:compact}. This is a control at the stated fixture, not a
+new general exponential-asymptotics proof.
+
+\begin{table}[t]
+\centering
+\caption{Compact regular tetrahedron. The probability is evaluated in
+orthonormal $\SUtwo$ recoupling coordinates. The CW probability is the
+projected norm divided by the product norm.}
+\label{tab:compact}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$l=j$ & $\|\Psi_+\|^2$ & $\max|\Delta D_{fg}|$ (CW--$\SUtwo$) & $D_{01}$ & broken/closed\\
+\midrule
+1 & 0.09876543 & $1.6\times10^{-15}$ & $-0.666667$ & 0.25000000\\
+2 & 0.03957585 & $1.6\times10^{-15}$ & $-0.500000$ & 0.06250000\\
+3 & 0.02256574 & $1.0\times10^{-15}$ & $-0.444444$ & 0.01562500\\
+4 & 0.01501465 & $7.3\times10^{-16}$ & $-0.416667$ & 0.00390625\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:timelike} and Figure~\ref{fig:diagnostics}(a) compare
+the finite continuation to the unitary discrete-series average at the
+disphenoid. For the finite $l=1,\ldots,4$ states the same-sheet moment
+moves from $0.94427$ to $0.86826$, away from the classical $1.27920$.
+The opposite-sheet moment initially overshoots the classical $-1.13960$;
+this is allowed by Theorem~\ref{thm:obstruction}, but its distance below
+$-1$ must ultimately vanish. In the infinite-dimensional unitary
+calculation the same-sheet pairing already exceeds one at $k=2$, and
+the opposite-sheet pairing passes below minus one at $k=8$. Over
+$k=2,4,6,8,12,16$ the maximum error in the six label-normalized
+moments decreases; $k$ times that error is between $0.72$ and $0.88$.
+After removing the equal-label Casimir shift by multiplying the moments
+by $k/(k-1)$, a residual error remains, e.g. $0.03805$ at $k=16$.
+This is consistent with $O(k^{-1})$ peaking over the sampled range, not
+an asymptotic theorem or a variance estimate for every state.
+
+\begin{table}[t]
+\centering
+\caption{Label-normalized timelike dihedral moments. The classical targets
+are $d_{01}=1.279202$ and $d_{02}=-1.139601$. Left: finite CW continuation;
+right: unitary discrete-series group averaging. The two labels denote
+different representations, not the same quantization.}
+\label{tab:timelike}
+\begin{tabular}{@{}rrr@{\quad}rrrr@{}}
+\toprule
+$l$ & CW $D_{01}$ & CW $D_{02}$ & $k$ & $\mathcal D^-_{01}$ & $\mathcal D^-_{02}$ & $\max |\Delta d|$\\
+\midrule
+1 & 0.944265 & $-1.472133$ & 2  & 1.052354 & $-0.776177$ & 0.363424\\
+2 & 0.916945 & $-1.208472$ & 4  & 1.110468 & $-0.930234$ & 0.209367\\
+3 & 0.890819 & $-1.112076$ & 6  & 1.154444 & $-0.993888$ & 0.145713\\
+4 & 0.868257 & $-1.059129$ & 8  & 1.184685 & $-1.029842$ & 0.109759\\
+  & & & 12 & 1.218473 & $-1.067570$ & 0.072031\\
+  & & & 16 & 1.234926 & $-1.086213$ & 0.053388\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/coherent_geometries.pdf}
+\caption{Four diagnostics that separate the algebraic and unitary
+constructions. (a) Label-normalized timelike moments in the finite CW
+and unitary discrete-series calculations; dotted lines are the classical
+targets, shading the large-label compact interval, not the exact
+finite-$l$ lower bound. (b) Euclidean coefficient distance of a resolved
+coherent ray to the common null limit subspace. (c) Maximum error over
+transverse dot and chiral moments on a regular null closure level.
+(d) Growth of the partial equal-unit-radius coarea integral as the
+endpoint exclusion $\epsilon$ shrinks; the dotted line has the analytic
+logarithmic coefficient. This last scan is a divergence diagnostic, not
+a regulator-removal prescription for a physical state.}
+\label{fig:diagnostics}
+\end{figure}
+
+\subsection{Noncompact norm and regulator controls}
+
+The $\SUoneone$ run uses $48$ radial nodes and
+$n_\phi=\max(32,2\lceil\sum k_f\rceil+12)$ per angular coordinate,
+then doubles each grid. The rapidity range is $T=7.657893$ for $k=2$,
+and $T=6$ for the larger labels. On the equal-$k$ disphenoid
+the worst relative norm grid difference is $3.2\times10^{-14}$,
+the worst pair moment grid difference is $7.4\times10^{-15}$, and
+the absolute unnormalized closure-law residual is at most
+$1.2\times10^{-13}$. The norm decreases from $0.08843361$ at $k=2$
+to $0.00293965$ at $k=16$ in the declared Haar normalization.
+At $k=2$ the absolute tail bound is $4.25\times10^{-18}$ and the
+propagated observable tail estimate is $3.50\times10^{-16}$.
+These estimates are distinct from the discretization diagnostics.
+Replacing one label by $5/2$ in $(2,2,2,5/2)$ violates the central
+selection rule and returns exact zero. Deliberately reducing the radial
+cutoff to $T=0.1$ is not accepted as converged, even though a truncated
+integral can be evaluated.
+
+A second control asks whether a two-dimensional paired-discrete finite
+section can stand in for the full noncompact intertwiner. In
+$D_k^+\otimes D_k^-$ the formal pair invariant has equal-magnitude
+components at arbitrarily large magnetic number. Normalizing its first
+$N$ terms gives a unit finite section, not a normalizable invariant of
+the infinite product. In the simplest flat section these normalized
+vectors have no nonzero strong limit, and the expectation of the positive
+magnetic number grows with $N$. In the four-face paired channel,
+same-sheet recoupling can access increasing intermediate labels.
+The two-cutoff scan on the $k=2$ fixture gives the following witness:
+\begin{equation}
+ \begin{array}{c|ccc}
+ N&4&8&16\\\hline
+ \text{paired }D_{01}&2.82076&7.05206&21.58945\\
+ \text{paired projection norm}&0.0608780&0.0164995&0.0043240
+ \end{array}
+ \label{eq:paired}
+\end{equation}
+while the discrete-series group average gives $D_{01}=1.05235$.
+Even the coherent-product truncation bound $1.96\times10^{-10}$ at
+$N=8$ does not control the cutoff drift of the paired projection.
+This finite section fails the stability test and is not evidence for a
+converged physical intertwiner. We report non-stabilization on these
+three cutoffs; the argument about a formal invariant explains why a
+small coherent-product tail is not sufficient for regulator removal.
+
+\subsection{Fixed-spin contraction and Cartesian resolution}
+
+For the asymmetric geometry of Eq.~\eqref{eq:reference}, take equal
+spins $l=2$, set $\kappa=\pm c^{-2}$ with the dimensionless contraction
+parameter $c\in\{10,20,40,80\}$, and measure the largest subspace
+residual of the returned nonzero ray relative to $\cI_0^{\mathrm{lim}}$.
+Here $c$ is a parameter of the algebra contraction, not a measured
+speed of light. The slopes versus $\log c$ are $-1.99058$ and
+$-1.99108$ for the positive and negative side, respectively.
+This tests the fixed-spin distance predicted by Theorem~\ref{thm:limit}; it neither
+determines a unique limiting ray nor performs a unitary double scaling.
+
+Near-null transport needs a separate check. Evaluating the norm of
+the actual returned coefficients using the raw metric rather than
+the primary ray agrees with the reported norm to relative error
+at most $1.1\times10^{-14}$ at $\kappa=\pm10^{-8},\pm10^{-12}$.
+The maximum inverse-transport projective distance is
+$5.1\times10^{-15}$. These checks are at resolved scales: a dense
+Cartesian vector at extreme parameter or spin may lose some
+coefficients to underflow and must then be flagged unresolved.
+
+\subsection{Regular and critical null closure levels}
+
+For $M=0$ on Eq.~\eqref{eq:reference}, the regular linkage quadrature uses
+$512$ nodes and $1024$ refined nodes. The maximum absolute error across
+the six dot products and six oriented cross products falls as shown
+in Table~\ref{tab:null}. For $\sigma=5$ through $80$, the product
+$\sigma$ times this error lies in $[0.0754,0.0812]$.
+The maximum relative grid difference in the norm is
+$5.5\times10^{-11}$ and the maximum normalized moment difference is
+$1.8\times10^{-11}$. All twelve closure moments satisfy the exact
+pointwise closure identities up to numerical rounding (absolute
+residual $<1.3\times10^{-16}$). This is a parametrization check; the
+moment errors and grid comparison are the peaking evidence.
+
+\begin{table}[t]
+\centering
+\caption{Regular null average, in the fixed Bargmann frame. The norm
+has area-squared inverse units in the chosen translation normalization;
+the error is a quadratic flux error, not a dimensionless cosine.}
+\label{tab:null}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\sigma$ & $Z_0$ & $\max|\Delta(P,X)|$ & relative norm grid difference\\
+\midrule
+2  & 7.005898 & 0.0447331 & $5.5\times10^{-11}$\\
+5  & 11.157600 & 0.0162287 & $1.6\times10^{-11}$\\
+10 & 15.770929 & 0.0078039 & $1.2\times10^{-12}$\\
+20 & 22.292870 & 0.0038273 & $1.3\times10^{-14}$\\
+40 & 31.518346 & 0.0018956 & $6.7\times10^{-15}$\\
+80 & 44.567340 & 0.0009434 & $5.3\times10^{-15}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reversing the first transverse target while keeping the radii fixed
+suppresses $Z_0$ relative to the closed fixture by
+$2.84\times10^{-20}$ at $\sigma=20$. Applying the canonical frame
+choice of Eq.~\eqref{eq:gaugefix}, then repeating after a null boost
+of parameter $0.35$, changes $Z_0$ by only $2.63\times10^{-13}$
+in absolute terms at $\sigma=10$. The three-active-face rigid triangle
+control (intrinsic origin and three unit basis tips) is evaluated by
+the two-branch formula and matches the target pairings to
+$5.6\times10^{-17}$ at $\sigma=10$.
+
+For the singular control, use unit radii, targets
+$(0,\pi,\pi/2,-\pi/2)$ and $\sigma=2$, $M=0$. Restrict each regular
+branch of Eq.~\eqref{eq:jacobian} to $\epsilon<a<\pi-\epsilon$:
+\begin{equation}
+ Z_\epsilon=\frac{1}{2\pi}\sum_{\rm branches}
+     \int_\epsilon^{\pi-\epsilon}\frac{W(a)}{\sin a}\,da
+ = C\log(1/\epsilon)+O(1),
+ \quad C=\frac{1}{2\pi}\sum_{\rm branches}[W(0)+W(\pi)]>0.
+ \label{eq:logdiagnostic}
+\end{equation}
+Here there are four branches from $\alpha_1=\pm a$ and the two
+remaining-vector orientations. In Figure~\ref{fig:diagnostics}(d),
+an independent quadrature gives $Z_{10^{-1}}=0.18757$ and
+$Z_{10^{-6}}=1.27526$. The analytic coefficient is
+$C=0.094521680$; the slope fitted on the three smallest exclusions
+is $0.094521680$ to the displayed precision. The group-averaging
+routine rejects this critical geometry (also obtained by taking
+the disphenoid of this section to $\kappa=0$ with its intrinsic
+coordinates fixed). This is an exact regularity obstruction with a
+numerical demonstration, not a failure of insufficient floating-point
+precision.
+
+\subsection{Claim ledger}
+
+We distinguish exact finite algebra or analytic identity (\TierA),
+controlled but finite noncompact numerical evidence (\TierB), and
+open model-dependent or uncontrolled limits (\Open). A numerical
+check of an exact statement does not extend that statement beyond
+its hypotheses.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Evidence ledger for the constructions in this paper.}
+\label{tab:evidence}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}p{0.10\textwidth}X@{}}
+\toprule
+Claim & Tier & Decisive calculation or missing control\\
+\midrule
+Simplex blade closure; common stabilizer algebra & \TierA & Exterior identities, canonical commutators; no inverse null blade.\\
+Harmonic kernel similarity; common associated graded & \TierA & Diagonal transport and filtration proof; finite rational null ranks in Table~\ref{tab:dim}. General null dimension formula open.\\
+Exact compact match; restricted timelike spectrum & \TierA & Positive restricted metric, Wick isometry, recoupling theorem. Half-integer compact spinors are separate.\\
+Timelike unitary pair moments & \TierB & Exact overlap and tail bound; grid refinement and discrete-series selection zeros. Mixed face causal types open.\\
+Regular null dot and chiral recovery & \TierA/\TierB & Exact coarea reduction and triangle formula; converged regular four-bar quadrature. Critical levels excluded.\\
+Logarithmic equal-radius singularity & \TierA & Jacobian and nonvanishing Bessel weight; partial integral diagnostic. Physical regulated state open.\\
+Paired-discrete regulator removal & \Open & Non-stabilizing $N=4,8,16$ moments despite small packet tail.\\
+Unitary contraction and null simplicity & \Open & Fixed-spin approach to subspace does not control double scaling or helicity reduction.\\
+Lorentzian spin-foam dynamics & \Open & Requires simplicity maps, complete gluing and regulator-independent amplitude; not tested here.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Consequences and transfer boundaries}
+
+The finite Clifford--Weyl construction provides a single algebraic
+language for intrinsic boundary geometry. The compact spectral obstruction
+shows why merely Wick rotating its finite-dimensional representation
+cannot serve as the timelike quantum tetrahedron. This is stronger
+than a numerical failure of peaking: even an optimally chosen coherent
+state in that same positive invariant space cannot reach the forbidden
+positive hyperbolic expectation. A physical noncompact representation
+is required, and the analytic discrete-series overlap gives direct access
+to a rigorous tail without truncating its infinitely many magnetic
+levels. The results above do not establish a complete channel expansion
+for the full timelike-vertex gluing problem. In particular, the extra
+cutoff on the shadow operator for internal timelike polyhedra described
+in Ref.~\cite{hankaminskiliu2022} is not removed by convergence of one
+such boundary group average.
+
+The null obstruction is different. The scalar metric loses precisely
+the transverse pairings, and the finite harmonic kernel can grow even
+though its generic-limit subspace has fixed dimension. Retaining
+transverse momenta through a Bargmann frame recovers additional dot and
+chiral observables in a group-averaging model. The critical closure
+criterion is a restriction on this construction: having a nondegenerate
+coordinate tetrahedron and exact classical closure does not ensure
+that the pullback of the translation delta function is regular.
+Nor is the choice of a nonzero induced-representation radius implied by
+the finite CW kernel or by the simplicity-constrained null LQG theory.
+
+The six compact and hyperbolic pairings are invariant under a simultaneous
+improper reflection as well as proper changes of frame. They probe metric
+shape, not tetrahedral handedness. An oriented three-face observable,
+such as the appropriate contraction of three generators with the invariant
+volume form, is required to separate mirror configurations. The null
+transverse cross product $X_{fg}$ already distinguishes planar reflection,
+but that is not by itself a complete three-dimensional orientation or
+time-orientation observable. A subsequent calculation can combine such
+oriented data with the two-vertex transport construction of
+Ref.~\cite{utama2026transport}. This requires a simplicity-compatible
+boundary map, an independently normalized intertwiner inner product and
+control of the full coupled internal sums, rather than replacement of
+those sums by one coherent channel.
+
+\section{Conclusion}
+
+One Lie algebra and one exterior-geometric closure law organize the
+three intrinsic geometries of a spacetime tetrahedron. At fixed integer
+spins the associated harmonic invariants are exactly related off the
+null locus, and both signs approach the same associated-graded null
+subspace. The positive restriction of the Fischer/Krein metric makes
+the coherent projection well defined there. It also exposes a sharp
+obstruction: the timelike normalized pair operators retain the compact
+recoupling spectrum, which excludes positive hyperbolic cosines and
+excludes persistent negative hyperbolic peaking at large spins.
+
+The separate infinite-dimensional discrete-series and regular null
+unitary group averages recover the tested hyperbolic and transverse
+targets with controlled numerical diagnostics. Their restrictions are
+equally instructive: paired finite sections fail cutoff stability, and
+a perfectly closed equal-radius null polygon can have a divergent
+coarea weight. A unitary double-scaling contraction, critical-level
+regularization, the mixed-causal representation space and a full
+simplicity-compatible gluing dynamics remain to be established. We
+thus obtain a boundary-kinematics framework and precise obstruction
+tests, not a claim of regulator-independent quantum gravity.
+
+\appendix
+\section{Reproducibility and declared conventions}
+
+The numerical realization is pinned to the \texttt{timelike-foam}
+repository at commit \texttt{12594b4} (full SHA in the JSON and the
+repository link \cite{timelikefoam2026}). The accompanying source archive
+contains the generator script \path{generate_coherent_data.py}, the
+numerical ledger \path{data/coherent_results.json}, and the vector figure
+used in Figure~\ref{fig:diagnostics}. The source code evaluates the finite
+projection in a chiral basis, implements rational null elimination,
+positive compact recoupling, Cartan quadrature, and the regular coarea
+integral. The script additionally computes the partial singular integral
+in Eq.~\eqref{eq:logdiagnostic} from its analytic branches using SciPy
+adaptive quadrature.
+
+With the repository pinned at the indicated commit, run from the paper
+source folder (the first path is the checkout's source directory):
+\begin{verbatim}
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=/path/to/timelike-foam/src \
+  python generate_coherent_data.py
+latexmk -pdf coherent_quantum_tetrahedra.tex
+\end{verbatim}
+The numerical results were generated with Python 3.12.16, NumPy 2.3.5,
+SciPy 1.17.0 and Matplotlib 3.10.8. The pinned repository's coherent
+intertwiner test suite was run under warnings-as-errors (31 tests, all
+passed). The source archive records the generator and exact JSON values
+so the displayed rounded tables and figures can be independently checked.
+
+The relevant normalization choices are as follows.
+\begin{itemize}[leftmargin=2.1em]
+\item Ambient signature $(+---)$, real oriented bivectors with the
+  reversion pairing in Eq.~\eqref{eq:pairing}; the face labels correspond
+  to omitted ordered vertices. The causal parameter $\kappa$ is a frame
+  parameter, not curvature. All areas and translation radii are in a
+  declared common geometric unit; no Immirzi or Planck-area conversion is
+  used in the moment tests.
+\item Integer harmonic spins, positive half-integer compact/discrete-series
+  labels, fixed generator normalization in Eq.~\eqref{eq:brackets}, and
+  pair moments divided by products of labels as specified in
+  Eqs.~\eqref{eq:dihedralop} and \eqref{eq:su11average}.
+\item Normalized compact Haar probability; noncompact Cartan Haar measure
+  as in Section~\ref{sec:su11}; null translation measure $d^2t$ and
+  normalized rotation measure. The latter two norm scales cannot be
+  compared as absolute probabilities between regimes.
+\item Regular null levels, with the raw Bargmann frame unless canonical
+  frame fixing is explicitly indicated. For numerical classification of
+  normalized radii a signed gap within $64$ machine epsilons times the
+  perimeter is rejected. No endpoint integrand cutoff is used in the
+  reported regular group averages.
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
+

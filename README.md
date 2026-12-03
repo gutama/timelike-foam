@@ -245,6 +245,14 @@ git remote add origin https://github.com/gutama/timelike-foam.git
 git push -u origin main
 ```
 
+## Manuscripts
+
+- [Orientation Transport Across a Timelike Tetrahedron](output/pdf/orientation_transport_two_vertex.pdf)
+- [Coherent Quantum Tetrahedra Across Three Geometries](output/pdf/coherent_quantum_tetrahedra.pdf)
+
+See the [manuscript index](paper/README.md) for LaTeX sources, numerical data,
+and reproduction instructions.
+
 ## Citation
 
 Use `CITATION.cff` and cite the specific paper or numerical backend that supplies
