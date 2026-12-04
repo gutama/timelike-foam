@@ -264,27 +264,57 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
             self.assertEqual(len(bnd.boundary_tetrahedra), 5)
             self.assertEqual(len(bnd.coherent_reports), 5)
             self.assertEqual(len(bnd.shared_triangle_area_residuals), 10)
+            self.assertTrue(bnd.shared_labels_consistent)
+            self.assertEqual(bnd.facet_incidence_signs, (1, -1, 1, -1, 1))
+            self.assertLess(bnd.boundary_of_boundary_cancellation_residual, 1e-13)
             self.assertLess(bnd.max_area_matching_residual, 1e-11)
             self.assertLess(bnd.max_area_squared_matching_residual, 1e-12)
             self.assertLess(bnd.max_cw_constraint_residual, 1e-12)
+            self.assertIs(bnd.cw_harmonic_evidence, EvidenceTier.EXACT)
             if kappa > 0.0:
+                self.assertTrue(bnd.unitary_complete)
+                self.assertEqual(bnd.available_unitary_facets, (0, 1, 2, 3, 4))
+                self.assertEqual(bnd.unavailable_unitary_facets, {})
                 self.assertIs(bnd.evidence, EvidenceTier.EXACT)
+            elif kappa < 0.0:
+                # Reference Lorentzian simplex has 4 timelike facets containing timelike faces
+                # whose continuous-series unitary intertwiners are not implemented yet -> OPEN.
+                self.assertFalse(bnd.unitary_complete)
+                self.assertEqual(len(bnd.unavailable_unitary_facets), 4)
+                self.assertIs(bnd.evidence, EvidenceTier.OPEN)
+
+        # Complete controlled-truncation unitary boundary on mixed_causal_reference_simplex
+        # (1 spacelike-faced timelike SU(1,1) facet + 4 spacelike SU(2) facets).
+        bnd_mixed = four_simplex_coherent_boundary(
+            timelike_foam.mixed_causal_reference_simplex(),
+            spins=1,
+            k_labels=2.0,
+        )
+        self.assertTrue(bnd_mixed.unitary_complete)
+        self.assertEqual(bnd_mixed.available_unitary_facets, (0, 1, 2, 3, 4))
+        self.assertEqual(bnd_mixed.unavailable_unitary_facets, {})
+        self.assertIs(bnd_mixed.cw_harmonic_evidence, EvidenceTier.EXACT)
+        self.assertIs(bnd_mixed.evidence, EvidenceTier.TRUNCATED)
 
         # Directly accepts LorentzianSimplex too
         lor = reference_spacetime_four_simplex(-1.0).to_lorentzian_simplex()
         bnd_lor = four_simplex_coherent_boundary(lor)
         self.assertLess(bnd_lor.max_area_matching_residual, 1e-11)
+        self.assertLess(bnd_lor.boundary_of_boundary_cancellation_residual, 1e-13)
 
-        # Galilean mixed-facet (2 spacelike + 3 null boundary tetrahedra)
+        # Galilean mixed-facet (2 spacelike + 3 null rigid-triangle boundary tetrahedra)
         bnd_gal = four_simplex_coherent_boundary(galilean_mixed_facet_four_simplex())
         self.assertEqual(
             sum(t.causal_type is TetrahedronCausalType.NULL for t in bnd_gal.boundary_tetrahedra),
             3,
         )
+        self.assertTrue(bnd_gal.unitary_complete)
+        self.assertIs(bnd_gal.evidence, EvidenceTier.EXACT)
         self.assertLess(bnd_gal.max_area_matching_residual, 1e-11)
         self.assertLess(bnd_gal.max_cw_constraint_residual, 1e-12)
 
-        # Null-facet Lorentzian 4-simplex (4 timelike + 1 null boundary tetrahedra)
+        # Null-facet Lorentzian 4-simplex (4 timelike facets lack unitary continuous/null-face
+        # intertwiners -> CW harmonic closure is EXACT, overall unitary boundary is OPEN).
         bnd_nf = four_simplex_coherent_boundary(null_facet_lorentzian_four_simplex())
         self.assertEqual(
             sum(t.causal_type is TetrahedronCausalType.NULL for t in bnd_nf.boundary_tetrahedra),
@@ -292,7 +322,119 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
         )
         self.assertLess(bnd_nf.max_area_squared_matching_residual, 1e-12)
         self.assertLess(bnd_nf.max_cw_constraint_residual, 1e-12)
-        self.assertIs(bnd_nf.evidence, EvidenceTier.TRUNCATED)
+        self.assertLess(bnd_nf.boundary_of_boundary_cancellation_residual, 1e-13)
+        self.assertIs(bnd_nf.cw_harmonic_evidence, EvidenceTier.EXACT)
+        self.assertFalse(bnd_nf.unitary_complete)
+        self.assertEqual(len(bnd_nf.unavailable_unitary_facets), 4)
+        self.assertIs(bnd_nf.evidence, EvidenceTier.OPEN)
+
+    def test_global_triangle_quantum_labels_and_rejection_of_inconsistent_local_tuples(self):
+        reg = regular_euclidean_four_simplex(1.0)
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            four_simplex_coherent_boundary(reg, spins=(1, 1, 2, 2))
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            four_simplex_coherent_boundary(reg, k_labels=(1.5, 1.5, 2.5, 2.5))
+        with self.assertRaises(TypeError):
+            four_simplex_coherent_boundary(reg, spins=True)  # type: ignore[arg-type]
+
+        # Global inhomogeneous 10-triangle assignment (3 triangles on edge (0,1) get spin 2; rest spin 1)
+        global_spins = {
+            t.vertices: (2 if (0 in t.vertices and 1 in t.vertices) else 1)
+            for t in reg.triangles
+        }
+        bnd = four_simplex_coherent_boundary(reg, triangle_spins=global_spins)
+        self.assertTrue(bnd.shared_labels_consistent)
+        self.assertEqual(bnd.shared_triangle_spins, global_spins)
+        self.assertIs(bnd.evidence, EvidenceTier.EXACT)
+        self.assertLess(bnd.max_cw_constraint_residual, 1e-12)
+
+        # Incomplete 10-triangle map must raise
+        incomplete = dict(list(global_spins.items())[:9])
+        with self.assertRaisesRegex(ValueError, "10 simplex triangles"):
+            four_simplex_coherent_boundary(reg, triangle_spins=incomplete)
+
+    def test_scale_invariance_and_near_null_kappa_consistency(self):
+        # P1-2: Scale sweeps must preserve all causal classifications, dihedrals, and Schlafli
+        reg = regular_euclidean_four_simplex(1.0)
+        for scale in (1e-6, 1e-4, 1e-3, 1.0, 1e4):
+            reg_s = SpacetimeFourSimplex.from_coordinates(reg.coordinates * scale, kappa=1.0)
+            self.assertTrue(all(t.causal_type is FaceCausalType.SPACELIKE for t in reg_s.triangles))
+            for d_rec in reg_s.dihedrals:
+                self.assertEqual(d_rec.kind, "elliptic")
+                assert d_rec.interior_angle is not None
+                self.assertAlmostEqual(d_rec.interior_angle, acos(0.25), places=12)
+            sch_s = reg_s.schlafli_variation()
+            self.assertEqual(sch_s.finite_difference_status, "complete")
+            self.assertLess(sch_s.analytic_residual, 1e-12 * max(1.0, scale**2))
+
+        ref_l = reference_spacetime_four_simplex(-1.0)
+        base_kinds = [d.kind for d in ref_l.dihedrals]
+        base_vals = [d.value for d in ref_l.dihedrals]
+        for scale in (1e-6, 1e-4, 1e-3, 1e3):
+            scaled_l = SpacetimeFourSimplex.from_coordinates(ref_l.coordinates * scale, kappa=-1.0)
+            self.assertEqual([d.kind for d in scaled_l.dihedrals], base_kinds)
+            for d_rec, v0 in zip(scaled_l.dihedrals, base_vals, strict=True):
+                self.assertAlmostEqual(d_rec.value, v0, places=11)
+
+        # P1-3: Exact-sign near-null kappa consistency and explicit rejection of unresolved Gram matrices
+        for kappa in (1e-13, 1e-11):
+            r_near = regular_euclidean_four_simplex(kappa)
+            self.assertIs(r_near.causal_type, FourSimplexCausalType.EUCLIDEAN)
+            self.assertEqual(r_near.edge_gram_inertia, (0, 4, 0))
+            g_mat = np.diag([-kappa, -1.0, -1.0, -1.0])
+            for facet in r_near.facets:
+                assert facet.outward_normal is not None
+                self.assertAlmostEqual(float(facet.outward_normal @ g_mat @ facet.outward_normal), -1.0, places=12)
+            for d_rec in r_near.dihedrals:
+                self.assertEqual(d_rec.kind, "elliptic")
+                assert d_rec.interior_angle is not None
+                self.assertAlmostEqual(d_rec.interior_angle, acos(0.25), places=12)
+            rec = SpacetimeFourSimplex.from_edge_squares(r_near.labels, r_near.edge_squares, kappa=kappa)
+            self.assertIs(rec.causal_type, FourSimplexCausalType.EUCLIDEAN)
+            self.assertLess(rec.schlafli_variation().analytic_residual, 1e-13)
+
+            ref_near = reference_spacetime_four_simplex(kappa)
+            self.assertIs(ref_near.causal_type, FourSimplexCausalType.EUCLIDEAN)
+            self.assertEqual(ref_near.edge_gram_inertia, (0, 4, 0))
+            with self.assertRaisesRegex(ValueError, "unresolved"):
+                SpacetimeFourSimplex.from_edge_squares(ref_near.labels, ref_near.edge_squares, kappa=kappa)
+
+        ref_neg = reference_spacetime_four_simplex(-1e-11)
+        self.assertIs(ref_neg.causal_type, FourSimplexCausalType.LORENTZIAN)
+        self.assertEqual(ref_neg.edge_gram_inertia, (1, 3, 0))
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            SpacetimeFourSimplex.from_edge_squares(ref_neg.labels, ref_neg.edge_squares, kappa=-1e-11)
+
+    def test_carroll_shear_orientation_invariance_and_schlafli_branch_guard(self):
+        # P2-1: Carroll shears t -> t + v x must preserve every kappa=0 facet's radical/spatial outward normal
+        for sim in (reference_spacetime_four_simplex(0.0), galilean_mixed_facet_four_simplex()):
+            for plane in ("01", "02", "03"):
+                sheared = sim.apply_rotor(plane, 1.0)
+                for f0, fs in zip(sim.facets, sheared.facets, strict=True):
+                    assert f0.outward_normal is not None and fs.outward_normal is not None
+                    self.assertLess(float(np.linalg.norm(f0.outward_normal - fs.outward_normal)), 1e-12)
+                    # Outward affine conormal obeys alpha(x_opp - x_0) < 0
+                    opp_idx = sheared.labels.index(fs.opposite_vertex)
+                    v0_idx = sheared.labels.index(fs.vertices[0])
+                    self.assertLess(
+                        float(fs.outward_conormal @ (sheared.coordinates[opp_idx] - sheared.coordinates[v0_idx])),
+                        0.0,
+                    )
+
+        # P2-4: Schlafli FD must never return a partial sum when an endpoint crosses a null facet/branch
+        nf = null_facet_lorentzian_four_simplex()
+        shift = np.zeros((5, 4), dtype=float)
+        shift[1, 0] = 1e-4
+        near_nf = SpacetimeFourSimplex.from_coordinates(nf.coordinates + shift, kappa=-1.0)
+        pert_to_null = nf.coordinates - near_nf.coordinates
+        sch_cross = near_nf.schlafli_variation(pert_to_null, fd_step=1.0)
+        self.assertLess(sch_cross.analytic_residual, 1e-11)
+        self.assertIsNone(sch_cross.finite_difference_residual)
+        self.assertEqual(sch_cross.finite_difference_status, "branch-crossed")
+
+        sch_disabled = near_nf.schlafli_variation(pert_to_null, fd_step=0.0)
+        self.assertIsNone(sch_disabled.finite_difference_residual)
+        self.assertEqual(sch_disabled.finite_difference_status, "disabled")
 
     def test_4d_cw_algebra_both_casimirs_bargmann_lift_and_five_facet_closure(self):
         for kappa in (1.0, 0.0, -1.0):
@@ -314,7 +456,7 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
             for name, val in closure_res.items():
                 self.assertLess(val, 1e-12, msg=f"5-facet kappa={kappa}, {name}={val}")
 
-    def test_k5_matter_probe_and_bipartite_reflection_positivity(self):
+    def test_k5_matter_probe_massive_massless_and_bipartite_reflection_positivity(self):
         expected_kinds = {1.0: "elliptic", 0.0: "parabolic", -1.0: "hyperbolic"}
         for kappa, expected_kind in expected_kinds.items():
             sim = reference_spacetime_four_simplex(kappa)
@@ -322,14 +464,29 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
             self.assertEqual(probe.holonomy_kind, expected_kind)
             self.assertLess(probe.spin_lift_residual, 1e-12)
             self.assertGreater(probe.metric_defect, 0.0)
+            self.assertIsNotNone(probe.graph_determinant_ratio)
+            self.assertIsNotNone(probe.focusing)
+            self.assertIsNotNone(probe.gaussian_state)
+            assert probe.focusing is not None and probe.gaussian_state is not None
+            assert probe.graph_determinant_ratio is not None
             self.assertTrue(probe.focusing.admissible)
             self.assertEqual(probe.focusing.morse_index, 0)
             self.assertTrue(probe.gaussian_state.is_positive_state)
             self.assertIs(probe.evidence, EvidenceTier.MODEL)
             if kappa == 0.0:
-                # Parabolic/unipotent null holonomy has zero spectral obstruction and unit det ratio
                 self.assertLess(abs(probe.spectral_obstruction), 1e-12)
                 self.assertAlmostEqual(abs(probe.graph_determinant_ratio - 1.0), 0.0, places=12)
+
+            # P2-5: Massless K_5 probe must never raise ZeroDivisionError or Cholesky failure
+            mp0 = four_simplex_matter_probe(sim, mass=0.0)
+            self.assertIsNone(mp0.graph_determinant_ratio)
+            self.assertLess(mp0.flat_min_singular_value, 1e-12)
+            if kappa == 0.0:
+                self.assertLess(mp0.curved_min_singular_value, 1e-12)
+                self.assertIsNone(mp0.focusing)
+            else:
+                self.assertGreater(mp0.curved_min_singular_value, 1e-3)
+                self.assertIsNotNone(mp0.focusing)
 
         rp_pi = four_simplex_bipartite_reflection()
         self.assertTrue(rp_pi.reflection_positive)

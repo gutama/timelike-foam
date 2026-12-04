@@ -46,14 +46,18 @@
 - The unified spacetime four-simplex (`spacetime_four_simplex.py`) and upgraded
   `LorentzianSimplex` (`reconstruction.py`) verify all four simple-blade grades
   (`Cl_kappa(4)` edges, triangle 2-blades, oriented facet 3-blades, and 4-volume
-  blade), translation-invariant flat-face FTGC identities (`sum V_a = 0` and
-  `sum (x_a + t) ^ V_a = 4 W`, including on null facets), the exact analytic 4D
-  Euclidean & Lorentzian Schlafli identity across all wedge types (including
-  hyperbolic timelike-timelike dihedrals across spacelike hinges), signed-length
-  reconstruction across all three 4D inertias, 6-plane rotors, Wick duality,
-  `O(c^-2)` contraction, 4D `CW(E,B)` `g_kappa^(4)` (with both Casimirs and 5D
-  `Cl(1,4)` Bargmann lift) and 5-facet closure algebras, and `K_5` 4-cycle
-  reflection positivity (see
+  blade), exact-sign signature classification with scale-invariant causal checks,
+  translation-invariant flat-face FTGC identities (`sum V_a = 0` and
+  `sum (x_a + t) ^ V_a = 4 W`, including on null facets), `partial^2 = 0`
+  parent-signed boundary cancellation, the exact analytic 4D Euclidean &
+  Lorentzian Schlafli identity across all wedge types (with branch-validated FD
+  cross-checks), signed-length reconstruction across all three 4D inertias
+  (rejecting unresolved near-zero eigenvalues explicitly), 6-plane rotors with
+  shear-invariant Carroll `kappa = 0` conormal/radical orientation, Wick
+  duality, `O(c^-2)` contraction, 4D `CW(E,B)` `g_kappa^(4)` (volume-preserving
+  connected `iso(3)` subgroup at `kappa = 0`, both Casimirs, 5D `Cl(1,4)`
+  Bargmann lift) and 5-facet closure algebras, and `K_5` 4-cycle reflection
+  positivity (see
   [SPACETIME_FOUR_SIMPLEX.md](docs/SPACETIME_FOUR_SIMPLEX.md)).
 
 ## Tier B: controlled truncations
@@ -92,10 +96,15 @@
   tetrahedra; singular closure levels require a regulator; see
   [COHERENT_INTERTWINERS.md](docs/COHERENT_INTERTWINERS.md)).
 - Five-facet boundary extraction (`SpacetimeFourSimplex.boundary_tetrahedra`,
-  `four_simplex_coherent_boundary`) assembles coherent intertwiners on all five
-  boundary tetrahedra across all three geometries (including null facets) while
-  verifying exact ten-hinge shared-triangle area-squared matching (Tier A for
-  all-Euclidean `SU(2)` boundaries; Tier B when any facet is timelike or null).
+  `four_simplex_coherent_boundary`) assigns quantum labels globally to the ten
+  canonical simplex triangles, checks all ten shared-triangle area-squared and
+  `partial^2 = 0` constraints, and separates exact finite CW harmonic closure
+  (`cw_harmonic_evidence`) from unitary completeness (`unitary_complete`):
+  Tier A for complete all-Euclidean or rigid-null boundaries, Tier B only when
+  all five unitary intertwiners are resolved with at least one controlled
+  truncation (e.g., `mixed_causal_reference_simplex()`), and explicitly Tier
+  Open whenever any boundary facet lacks a continuous-series or null-face
+  unitary intertwiner.
 - The reduced coherent CH source retains coherent-state tail diagnostics and
   cutoff scans.
 - A nondegenerate geometric four-simplex with one timelike and four spacelike

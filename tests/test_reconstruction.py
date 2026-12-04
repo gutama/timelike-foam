@@ -260,6 +260,48 @@ class ReconstructionTests(unittest.TestCase):
         )
         for tet in tets:
             self.assertLess(tet.closure_residual, 1e-12)
+        self.assertEqual(simplex.facet_incidence_signs, (1, -1, 1, -1, 1))
+        self.assertLess(simplex.boundary_of_boundary_cancellation_residual(), 1e-13)
+
+    def test_triangle_and_dihedral_classification_are_scale_invariant(self):
+        coords = np.array(
+            [
+                [0.0, 0.0, 0.0, 0.0],
+                [0.3, 1.1, 0.1, -0.2],
+                [0.2, -0.1, 1.2, 0.3],
+                [-0.1, 0.2, -0.2, 1.3],
+                [1.4, 0.35, 0.45, 0.25],
+            ],
+            dtype=float,
+        )
+        base = LorentzianSimplex((0, 1, 2, 3, 4), coords)
+        base_tri_types = [base.triangle(tri).causal_type for tri in combinations(base.labels, 3)]
+        base_dihedrals = [
+            base.dihedral_angle(base.facets[a], base.facets[b]) for a, b in combinations(range(5), 2)
+        ]
+        for scale in (1e-6, 1e-4, 1e-3, 1e3):
+            scaled = LorentzianSimplex((0, 1, 2, 3, 4), coords * scale)
+            scaled_tri_types = [scaled.triangle(tri).causal_type for tri in combinations(scaled.labels, 3)]
+            self.assertEqual(scaled_tri_types, base_tri_types)
+            for d0, (a, b) in zip(base_dihedrals, combinations(range(5), 2), strict=True):
+                ds = scaled.dihedral_angle(scaled.facets[a], scaled.facets[b])
+                self.assertEqual(ds.kind, d0.kind)
+                self.assertEqual(ds.hinge_causal_type, d0.hinge_causal_type)
+                self.assertEqual(ds.wedge_sign, d0.wedge_sign)
+                self.assertAlmostEqual(ds.value, d0.value, places=11)
+
+    def test_apply_lorentz_versor_rejects_unnormalized_odd_and_malformed_inputs(self):
+        from timelike_foam.lorentz import ONE, vector_multivector
+
+        left, _ = glued_simplices()
+        with self.assertRaisesRegex(ValueError, "normalized"):
+            left.apply_lorentz_versor(2.0 * ONE)
+        with self.assertRaisesRegex(ValueError, "even"):
+            left.apply_lorentz_versor(vector_multivector([1.0, 0.0, 0.0, 0.0]))
+        with self.assertRaisesRegex(ValueError, "16-component"):
+            left.apply_lorentz_versor(np.ones(4))
+        with self.assertRaisesRegex(ValueError, "16-component"):
+            left.apply_lorentz_versor(np.full(16, np.nan))
 
 
 if __name__ == "__main__":

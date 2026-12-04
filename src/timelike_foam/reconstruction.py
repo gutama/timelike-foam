@@ -12,11 +12,13 @@ import numpy as np
 from .conventions import EvidenceTier, FaceCausalType
 from .lorentz import (
     MINKOWSKI_METRIC,
+    ONE,
     bivector_from_vectors,
     geometric_product,
     grade,
     lorentz_from_versor,
     outer_product,
+    reverse,
     simplicity_invariant_ray,
     vector_multivector,
 )
@@ -307,7 +309,7 @@ class LorentzianSimplex:
             total += outer_product(x_mv, self.facet_trivector(facet, oriented=True))
         return float(np.linalg.norm(total - 4.0 * self.four_volume_blade))
 
-    def triangle(self, labels: Sequence[int]) -> TriangleGeometry:
+    def triangle(self, labels: Sequence[int], *, tolerance: float = 1e-12) -> TriangleGeometry:
         triangle = tuple(labels)
         if len(triangle) != 3 or len(set(triangle)) != 3:
             raise ValueError("a triangle requires three distinct vertex labels")
@@ -318,13 +320,20 @@ class LorentzianSimplex:
             - minkowski_dot(left, right) ** 2
         )
         area = 0.5 * np.sqrt(abs(gram_determinant))
-        if gram_determinant > 1e-12:
+        bivector = 0.5 * bivector_from_vectors(left, right)
+        # Scale-invariant comparison against competing metric-weighted invariant terms:
+        # gram_determinant == 4 * (|B_spatial|^2 - |B_time|^2), so 4 * (|B_spatial|^2 + |B_time|^2)
+        # scales identically as length^4 under any coordinate rescaling.
+        spatial_sq = float(bivector[6] ** 2 + bivector[10] ** 2 + bivector[12] ** 2)
+        time_sq = float(bivector[3] ** 2 + bivector[5] ** 2 + bivector[9] ** 2)
+        metric_scale = 4.0 * (spatial_sq + time_sq)
+        threshold = float(tolerance) * metric_scale
+        if gram_determinant > threshold:
             causal_type: FaceCausalType | None = FaceCausalType.SPACELIKE
-        elif gram_determinant < -1e-12:
+        elif gram_determinant < -threshold:
             causal_type = FaceCausalType.TIMELIKE
         else:
             causal_type = None
-        bivector = 0.5 * bivector_from_vectors(left, right)
         # For a simple blade B, B wedge B is its grade-four square component.
         simplicity_residual = float(np.linalg.norm(grade(geometric_product(bivector, bivector), 4)))
         return TriangleGeometry(
@@ -443,15 +452,47 @@ class LorentzianSimplex:
             wedge_sign=wedge,
         )
 
-    def apply_lorentz_versor(self, versor: np.ndarray) -> LorentzianSimplex:
-        """Transform all five vertices by a ``Cl(1,3)`` Lorentz versor ``R``."""
+    @property
+    def facet_incidence_signs(self) -> tuple[int, int, int, int, int]:
+        """Parent boundary incidence signs ``((-1)^a)`` for ``self.facets``."""
 
-        matrix = lorentz_from_versor(versor)
+        return (1, -1, 1, -1, 1)
+
+    def apply_lorentz_versor(
+        self, versor: np.ndarray, *, tolerance: float = 1e-10
+    ) -> LorentzianSimplex:
+        """Transform all five vertices by a normalized even ``Cl(1,3)`` spin versor ``R``."""
+
+        v_arr = np.asarray(versor, dtype=float)
+        if v_arr.shape != (16,) or not np.all(np.isfinite(v_arr)):
+            raise ValueError("versor must be a finite 16-component Cl(1,3) multivector")
+        scale = max(1.0, float(np.linalg.norm(v_arr)))
+        odd_norm = float(np.linalg.norm(grade(v_arr, 1)) + np.linalg.norm(grade(v_arr, 3)))
+        if odd_norm > tolerance * scale:
+            raise ValueError(f"versor must be an even Cl(1,3) spin versor (odd norm={odd_norm:.3e})")
+        norm_err = float(np.linalg.norm(geometric_product(v_arr, reverse(v_arr)) - ONE))
+        if norm_err > tolerance:
+            raise ValueError(f"versor must be normalized (||R ~R - 1||={norm_err:.3e})")
+        matrix = lorentz_from_versor(v_arr)
+        metric_err = float(np.linalg.norm(matrix.T @ MINKOWSKI_METRIC @ matrix - MINKOWSKI_METRIC))
+        det_err = abs(float(np.linalg.det(matrix)) - 1.0)
+        if metric_err > tolerance or det_err > tolerance or float(matrix[0, 0]) < 1.0 - tolerance:
+            raise ValueError(
+                "versor does not induce a proper orthochronous Lorentz transformation "
+                f"(metric_err={metric_err:.3e}, det_err={det_err:.3e}, Lambda_00={matrix[0, 0]:.6g})"
+            )
         transformed = (matrix @ self.coordinates.T).T
         return LorentzianSimplex(self.labels, transformed)
 
     def to_spacetime_tetrahedra(self, *, tolerance: float = 1e-10) -> tuple[SpacetimeTetrahedron, ...]:
-        """Extract all five boundary facets (spacelike, timelike, or null) as ``SpacetimeTetrahedron``s."""
+        """Extract all five boundary facets (spacelike, timelike, or null) as local ``SpacetimeTetrahedron``s.
+
+        The five facets are ordered opposite ``self.labels[0..4]``. Each local
+        tetrahedron carries its intrinsic oriented faces; multiplying facet ``a``
+        by its parent boundary incidence sign ``self.facet_incidence_signs[a] = (-1)^a``
+        restores exact boundary-of-boundary cancellation
+        ``(-1)^a B_{a,t} + (-1)^b B_{b,t} = 0`` across all ten shared triangles.
+        """
 
         from .spacetime_tetrahedron import SpacetimeTetrahedron
 
@@ -459,6 +500,19 @@ class LorentzianSimplex:
             SpacetimeTetrahedron.from_simplex_facet(self, facet, tolerance=tolerance)
             for facet in self.facets
         )
+
+    def boundary_of_boundary_cancellation_residual(self, *, tolerance: float = 1e-10) -> float:
+        """Maximum ``||(-1)^a B_{a,t} + (-1)^b B_{b,t}||_2`` across all ten shared triangles."""
+
+        tets = self.to_spacetime_tetrahedra(tolerance=tolerance)
+        signs = self.facet_incidence_signs
+        max_err = 0.0
+        for a, b in combinations(range(5), 2):
+            h_set = {self.labels[idx] for idx in range(5) if idx not in (a, b)}
+            fa = next(f for f in tets[a].faces if set(f.vertices) == h_set)
+            fb = next(f for f in tets[b].faces if set(f.vertices) == h_set)
+            max_err = max(max_err, float(np.linalg.norm(signs[a] * fa.bivector + signs[b] * fb.bivector)))
+        return float(max_err)
 
 
 @dataclass(frozen=True)

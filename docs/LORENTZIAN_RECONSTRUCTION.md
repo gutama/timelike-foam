@@ -111,13 +111,18 @@ The test suite verifies:
 7. rejection of non-Lorentzian Gram signatures;
 8. oriented facet 3-blades `V_a`, exact flat-face FTGC identities `sum_a V_a = 0`
    and `sum_a (x_a + t) ^ V_a = 4 W` (including on null-facet simplices),
-   `Cl(1,3)` versor transport (`apply_lorentz_versor`), and full five-facet
-   extraction into `SpacetimeTetrahedron` (`to_spacetime_tetrahedra`).
+   strictly validated normalized even `Cl(1,3)` spin-versor transport
+   (`apply_lorentz_versor`), scale-invariant triangle causal classification, and
+   full five-facet extraction into `SpacetimeTetrahedron`
+   (`to_spacetime_tetrahedra`) with explicit parent incidence signs
+   `facet_incidence_signs = (+1, -1, +1, -1, +1)` verifying `partial^2 = 0`
+   (`boundary_of_boundary_cancellation_residual`).
 
 ## Dihedral wedge classification and three-geometry generalization
 
 `LorentzianSimplex.dihedral_angle` classifies every hinge pair using both the
-facet normal squares and the causal character of the shared triangle:
+facet normal squares and the scale-invariant causal character of the shared
+triangle:
 
 - two spacelike facets (`n^2 = +1`, spacelike hinge) and two timelike facets
   (`n^2 = -1`) sharing a **spacelike** hinge both yield `kind="hyperbolic"`,
@@ -131,8 +136,8 @@ facet normal squares and the causal character of the shared triangle:
   null generator (default `allow_null=False` preserves the `ValueError` guard).
 
 For the unified three-geometry 4-simplex (`kappa > 0` Euclidean, `kappa = 0`
-Galilean/Carrollian null, `kappa < 0` Lorentzian), exact analytic 4D Schlafli
-identity, Wick duality, `O(c^-2)` contraction, five-facet coherent intertwiner
-assembly, 4D `CW(E, B)` algebras, and `K_5` matter probes, see
-`docs/SPACETIME_FOUR_SIMPLEX.md`.
+Carroll-type degenerate null, `kappa < 0` Lorentzian), exact analytic 4D
+Schlafli identity, Wick duality, `O(c^-2)` contraction, global 10-triangle
+five-facet coherent intertwiner assembly, 4D `CW(E, B)` algebras, and `K_5`
+matter probes, see `docs/SPACETIME_FOUR_SIMPLEX.md`.
 

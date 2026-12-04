@@ -90,13 +90,16 @@
   levels and continuous-series coherent packets remain open.
   See `COHERENT_INTERTWINERS.md`.
 - `spacetime_four_simplex.py`: unified four-simplex across Euclidean (`kappa > 0`),
-  Galilean/Carrollian null (`kappa = 0`, with 5D `Cl(1,4)` Bargmann lift), and
-  Lorentzian (`kappa < 0`, lossless bridge to `LorentzianSimplex`) geometries:
-  all four simple-blade grades, flat-face FTGC identities (`sum V_a = 0`,
-  `sum (x_a + t) ^ V_a = 4 W`), exact analytic 4D Euclidean & Lorentzian Schlafli
-  identity across all wedge types, all-three-inertia signed-length reconstruction,
-  6-plane rotors, Wick duality, `O(c^-2)` contraction, five-facet coherent
-  intertwiner boundary assembly with 10 shared-triangle area checks, 4D `CW(E,B)`
-  `g_kappa^(4)` and 5-facet closure algebras, and `K_5` matter/RP probes.
+  Carroll-type degenerate null (`kappa = 0`, volume-preserving connected `ISO(3)`
+  subgroup with 5D `Cl(1,4)` Bargmann lift), and Lorentzian (`kappa < 0`,
+  lossless bridge to `LorentzianSimplex`) geometries: exact-sign signature and
+  scale-invariant causal checks, all four simple-blade grades, flat-face FTGC
+  (`sum V_a = 0`, `sum (x_a + t) ^ V_a = 4 W`) and `partial^2 = 0` identities,
+  exact analytic 4D Euclidean & Lorentzian Schlafli identity across all wedge
+  types, all-three-inertia signed-length reconstruction, 6-plane rotors, Wick
+  duality, `O(c^-2)` contraction, five-facet coherent intertwiner boundary
+  assembly with global 10-triangle label consistency and explicit CW/unitary
+  completeness tiers, 4D `CW(E,B)` `g_kappa^(4)` and 5-facet closure algebras,
+  and massless-safe `K_5` matter/RP probes.
   See `SPACETIME_FOUR_SIMPLEX.md`.
 
