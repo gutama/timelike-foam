@@ -57,6 +57,17 @@ Run all invariant and regression tests:
 python -m unittest discover -s tests -v
 ```
 
+Run the fixed-boundary Euclidean bulk benchmark:
+
+```bash
+python examples/bulk_regge_one_to_five.py
+```
+
+The [1-to-5 Regge benchmark](docs/BULK_REGGE_ONE_TO_FIVE.md) varies five
+interior edge squares at fixed outer boundary and uses a single shared
+dual K5 spin connection. Its symmetric matter stationary solution is a
+finite effective model, not a positive-Hessian minimum or a continuum limit.
+
 ## Python API
 
 ```python
