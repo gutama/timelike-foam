@@ -71,3 +71,18 @@ scalar kernel defects from genuine geometric null intertwiners, and
 reports exact jet-lifting dimensions through equal spin five and three
 mixed-label controls, each recomputed in a second, monomial basis. The indefinite and nilpotent scalar cases are
 algebraic deformations, not positive-norm physical quantum theories.
+
+## Clifford–Weyl dynamics of causal four-simplices
+
+*Clifford–Weyl Dynamics of Causal Four-Simplices: Matter backreaction and the
+Carroll limit of a hinge star* develops the coupled finite-complex
+variational problem, exact flux-curvature criterion, weak-matter response,
+and controlled Carroll contraction.
+
+- Rendered PDF: `python paper/build_papers.py --only causal_four_simplex_dynamics`
+- [LaTeX manuscript](causal_four_simplex_dynamics/causal_four_simplex_dynamics.tex)
+- [Source, independent verification, and reproduction instructions](causal_four_simplex_dynamics/README.md)
+
+The paper is self-contained and its verification requires only standard
+numerical libraries. It reports stationary boundary backreaction on a
+closed hinge star, not independent bulk gravitational equations.

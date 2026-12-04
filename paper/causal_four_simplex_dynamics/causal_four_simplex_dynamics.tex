@@ -1,0 +1,1160 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx,xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.80}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{5}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+urlcolor=blue!55!black,pdftitle={Clifford-Weyl Dynamics of Causal Four-Simplices},
+pdfauthor={Ginanjar Utama}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Id}{\mathbf 1}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\Car}{\mathrm C}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cG}{\mathcal G}
+
+\title{\textbf{Clifford--Weyl Dynamics of Causal Four-Simplices}\\
+\large Matter backreaction and the Carroll limit of a hinge star}
+\author{Ginanjar Utama\\\texttt{ginanjar.utama@gmail.com}}
+\date{December 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite simplicial model couples geometric curvature to fermionic and
+bosonic determinants on the dual cycle of a closed four-simplex hinge
+star. The causal metric is $g_\kappa=\diag(-\kappa,-1,-1,-1)$; its rank-three
+Carroll limit is distinct from a degeneration of the quantum scalar.
+From signed edge squares, supplemented by radical clocks at $\kappa=0$,
+we reconstruct the deficit and its continuously lifted Dirac spin holonomy.
+Expanding the oriented facet conormals yields an intrinsic Carroll
+Schl\"afli identity and a finite boundary-subtracted Regge action upon scaling
+$G/\sqrt{|\kappa|}$ to a fixed value. A simultaneous scaling of the
+curvature-to-focusing coupling retains the bosonic source. We derive the
+stationary equations, a weak-matter susceptibility, and a closed formula
+for the source-free matter flux curvature: for masses $m>1$, it is negative
+precisely when the number of dual sites is divisible by four. In the
+unrescaled limit this sign distinguishes a locally stable near-flat branch
+from a saddle. Computations for three-, four-, and five-site stars confirm
+the weak-coupling response and second-order convergence in the contraction
+parameter from both metric signatures. The free variables are boundary
+rim edges; the results describe a boundary backreaction model, not bulk
+Einstein equations or a spin-foam continuum limit.
+\end{abstract}
+
+\section{Introduction}
+
+Clifford--Weyl quantization separates even canonical variables from odd
+Clifford generators through a graded bilinear relation
+$xy-(-1)^{|x||y|}yx=\cB(x,y)\Id$. In a positive quantum representation
+with a nonzero anti-self-adjoint central scalar $J$ satisfying
+$J^2=-\tau\Id$, positivity gives
+$\|J\psi\|^2=\tau\|\psi\|^2$ and consequently $\tau>0$.
+The normalized scalar $I=J/\sqrt{\tau}$ satisfies $I^2=-\Id$.
+For example, on the even sector $\cB=\hbar I\omega$ with a real
+symplectic form $\omega$, and on the odd sector
+$\cB=\hbar b$ with a real symmetric positive-semidefinite form $b$;
+the mixed pairing vanishes for an even scalar algebra. Neither parity nor the existence of this
+complex structure determines the signature of spacetime, a curvature
+coupling, or a gravitational action. A complementary kinematical
+reconstruction across three geometries is discussed in
+\citep{utama2026three}.
+The present question is therefore dynamical: can a finite geometry respond
+to a matter determinant while its metric degenerates?
+
+Regge calculus encodes curvature in codimension-two deficits
+\citep{regge1961}; the corresponding boundary contributions are essential
+when the simplicial domain is finite \citep{hartlesorkin1981}.
+Carroll geometry instead starts from a degenerate spatial metric and a
+distinguished radical direction \citep{duval2014,hansen2022}.
+Null hypersurfaces in Lorentzian geometry admit their own quantization
+\citep{spezialezhang2014}, but a null hypersurface in a nondegenerate
+ambient metric is not the rank-three four-dimensional metric studied here.
+These distinctions guide a finite experiment with a common exterior
+geometry, a causal contraction, and matter transport.
+
+We take a closed cycle of $n\geq3$ four-simplices around a triangle. The
+cycle is the smallest kind of carrier in this construction with an
+interior hinge, so its curvature is computed from edge data rather than
+assigned independently. We specify the geometry, effective action,
+and numerical procedure explicitly below.
+The contributions of this work are:
+\begin{enumerate}[leftmargin=*]
+\item a conormal derivation of the intrinsic limiting areas and angles,
+the Carroll Schl\"afli law, and the scaled boundary-subtracted action;
+\item exact spectra and variational equations for a twisted finite
+Clifford--Weyl matter ring, including the response to a small matter weight;
+\item a finite-cycle flux-curvature theorem and a local stationary-branch
+analysis distinguishing the controlled and unrescaled contractions;
+\item a reproducible comparison of the analytic predictions with the
+reconstructed-geometry stationary solutions.
+\end{enumerate}
+The first contribution is geometric. The second and third are mathematical
+statements conditional on a specified effective model. Numerical examples
+assess that model, not a physical measurement.
+
+\section{Causal geometry and intrinsic data}
+\label{sec:geometry}
+
+\subsection{Two independent deformations}
+
+Let $V=\R^4$, with basis $(e_0,e_1,e_2,e_3)$, and
+\begin{equation}
+g_\kappa(x,y)=-\kappa x_0 y_0-\mathbf x\cdot\mathbf y,\qquad
+e_\mu e_\nu+e_\nu e_\mu=2(g_\kappa)_{\mu\nu}\Id.
+\label{eq:metric}
+\end{equation}
+We use the signature convention $(+---)$ on the Lorentzian side, and a
+negative-definite geometric Clifford convention on the Euclidean side.
+The deformation parameter $\kappa$ is dimensionless and is unrelated to
+the coefficient-ring parameter $\tau$ in
+$\mathbb A_\tau=\R[J]/(J^2+\tau)$. In this paper the matter matrices use
+ordinary complex coefficients; the Planck constant is fixed and units with
+$\hbar=1$ are used throughout. Thus $\kappa=0$ does not set the quantum
+commutator or its coefficient to zero.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Regime & Geometric algebra & Inertia $(+, -, 0)$ & Connected stabilizer$^\ast$\\
+\midrule
+$\kappa>0$ & $\Cl(0,4)$ & $(0,4,0)$ & $SO(4)$\\
+$\kappa=0$ & $\Cl(0,3,1)$ & $(0,3,1)$ & $SO(3)\ltimes\R^3$\\
+$\kappa<0$ & $\Cl(1,3)$ & $(1,3,0)$ & $SO^+(1,3)$\\
+\bottomrule
+\end{tabular}\\[2pt]
+\small $^\ast$In the linear, volume-preserving identity component.
+\end{center}
+At $\kappa=0$, $e_0$ spans the radical. With fixed oriented radical generator
+and spatial orientation, a linear Carroll transformation acts by
+$(x_0,\mathbf x)\mapsto(x_0+\mathbf v\cdot\mathbf x,R\mathbf x)$,
+$R\in SO(3)$. The choice to preserve the volume excludes independent
+radical rescalings. A nondegenerate auxiliary realization uses a Witt
+pair $n_\pm$ with $n_\pm^2=0$, $n_+\cdot n_-=1$, orthogonal to the three
+spatial directions. In $\Cl(1,4)$,
+\begin{equation}
+u_\kappa=\frac{n_+-\kappa n_-}{\sqrt2},\qquad
+N_\kappa=\frac{n_++\kappa n_-}{\sqrt2},\qquad
+u_\kappa^2=-\kappa,\ \ N_\kappa^2=\kappa,\ \ u_\kappa\cdot N_\kappa=0 .
+\end{equation}
+The map $e_0\mapsto u_\kappa$ preserves the bilinear form on $V$.
+It is an auxiliary five-dimensional lift, not a four-dimensional
+timelike unit observer at $\kappa=0$.
+
+\subsection{Exterior geometry and reconstruction}
+
+For an oriented affine simplex $[x_0,\ldots,x_4]$, put
+$e_{ab}=x_b-x_a$. Its triangle bivectors, oriented facet trivectors,
+and four-volume blade are
+\begin{align}
+B_{abc}&=\tfrac12 e_{ab}\wedge e_{ac},\\
+V_a&=\tfrac{(-1)^a}{6}
+ (x_{b_1}-x_{b_0})\wedge(x_{b_2}-x_{b_0})\wedge(x_{b_3}-x_{b_0}),
+ \quad (b_0,\ldots,b_3)= (0,\ldots,\widehat a,\ldots,4),\\
+W&=\tfrac1{24}e_{01}\wedge e_{02}\wedge e_{03}\wedge e_{04}.
+\end{align}
+The face blade norm is $\sqrt{|\langle B\widetilde B\rangle_0|}$, where
+$\widetilde{\phantom B}$ is Clifford reversion. This is the square root
+of the absolute induced Gram determinant with the appropriate factorial.
+Exterior identities do not require a metric:
+\begin{equation}
+\sum_{a=0}^{4}V_a=0,\qquad
+\sum_{a=0}^{4}p_a\wedge V_a=4W,\qquad \partial^2[x_0,\ldots,x_4]=0,
+\label{eq:closure}
+\end{equation}
+where $p_a$ is any point \emph{on} facet $a$. For example, expand the
+alternating boundary products: the position-dependent alternating terms
+cancel in the first identity; in the second, each coned facet product
+contributes to the multilinear expansion of $4W$. Since
+$(p_a-p'_a)\wedge V_a=0$ for points on the same facet, the moment is
+well-defined. Translation independence follows from closure, and the last
+identity cancels every triangle with opposite induced orientations.
+These are exterior chain identities, not quantum closure of a state.
+
+If $s_{ab}=g_\kappa(e_{ab},e_{ab})$, then the Gram matrix relative to vertex
+0 is
+\begin{equation}
+\Gamma_{ab}=\tfrac12(s_{0a}+s_{0b}-s_{ab}),\qquad 1\leq a,b\leq4.
+\end{equation}
+For nonsingular $\Gamma$, inertia and a Gram factorization reconstruct
+the simplex up to affine isometry. At $\kappa=0$ the rank-three spatial
+Gram matrix loses the radical coordinates; shared clock differences
+$x_{a,0}-x_{b,0}$ complete the data. We assume affine independence,
+compatible orientations, and a regular realization. Near degeneracy
+numerical rank and inertia tests are scale-relative; signed edge lengths
+alone cannot resolve arbitrarily ill-conditioned geometry.
+
+\section{A closed hinge star and its spin curvature}
+
+Let $h=(0,1,2)$ and let $a_i$ ($i$ modulo $n$) be $n$ distinct apex
+vertices. Each oriented local simplex has labels
+\begin{equation}
+\sigma_i=(0,1,2,a_i,a_{i+1}),\qquad
+\tau_i=(0,1,2,a_{i+1}).
+\label{eq:star}
+\end{equation}
+The link of $h$ is a circle. Neighboring simplices share $\tau_i$, and
+the three other tetrahedra of each simplex are boundary facets. Topologically
+this is the join of a triangle and a polygonal circle, a four-ball.
+All edges, including the $n$ rim edges $(a_i,a_{i+1})$, lie in the
+boundary. The triangle $h$ is the only interior triangle.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.83\linewidth]{figures/star_geometry.pdf}
+\caption{Two representations of the same carrier. Left: the normal
+two-plane of $h$ in a developed four-site star, in which shared
+tetrahedra project to radial rays. Right: the dual ring places matter
+at simplex sites, with one closing spin link in a convenient gauge.
+The normal-plane polygon is a schematic projection, not a global
+embedding of a curved four-simplex star.}
+\label{fig:star}
+\end{figure}
+
+Our regular family takes the three hinge points to be
+\begin{equation}
+(0,0,0,0),\quad (.20,1,0,0),\quad (-.15,2,0,0).
+\label{eq:hpoints}
+\end{equation}
+Its nondegenerate Lorentzian hinge is timelike despite the fact that
+its three individual edges are spacelike for $-1\leq\kappa<0$.
+Its metric area is $A_h=t A_h^\Car$, with
+\begin{equation}
+t=\sqrt{|\kappa|},\qquad A_h^\Car=\tfrac12|.20(2)-(-.15)(1)|=.275.
+\end{equation}
+Here $A_h^\Car$ is the coefficient magnitude of the radical--spatial
+bivector, i.e.\ its area in a fixed clock normalization. It remains
+nonzero as the metric area vanishes. In the regular family the three
+boundary facets of each simplex remain spacelike, while shared facets
+are timelike on the Lorentzian side and vertical null in the limit.
+
+Write the apex coordinates in a developed local frame as
+$(d_i,z_i,r_i\cos\varphi_i,r_i\sin\varphi_i)$, $r_i>0$.
+Only the local normal-plane angle $\theta_i=\varphi_{i+1}-\varphi_i
+\in(0,\pi)$ varies with its rim square $s_i$:
+\begin{align}
+s_i&=c_i+2r_ir_{i+1}\cos\theta_i,\qquad
+c_i=-\kappa(d_{i+1}-d_i)^2-(z_{i+1}-z_i)^2-r_i^2-r_{i+1}^2,\\
+\eps(s)&=2\pi-\sum_i\arccos\frac{s_i-c_i}{2r_ir_{i+1}},
+\qquad v_i:=\frac{\partial\eps}{\partial s_i}
+=\frac{1}{2r_ir_{i+1}\sin\theta_i}>0.
+\label{eq:deficit}
+\end{align}
+The radial data are fixed by the hinge and shared-tetrahedron edge
+data (and clocks in the Carroll case). The derivative is with respect to
+the \emph{signed} square; increasing a negative $s_i$ shortens that edge.
+The second derivative is
+$\partial_i^2\eps=\cos\theta_i/[(2r_ir_{i+1})^2\sin^3\theta_i]$;
+mixed derivatives vanish.
+
+\subsection{Development and continuous spin lift}
+
+Shape-matched $\tau_i$ are glued by affine metric-preserving maps
+placing the neighboring apexes on opposite sides of their common facet.
+The closing affine holonomy $(\Lambda,b)$ fixes all three hinge
+vertices. In the above normal-plane realization it fixes the hinge plane
+pointwise and rotates the two-dimensional spatial normal plane by
+$-\eps$, modulo $2\pi$. In the degenerate case it also fixes $e_0$.
+This is a pure elliptic holonomy in \emph{all three} regimes.
+The causal degeneration does not turn this particular rotor into
+a parabolic (unipotent) rotor.
+
+In the unit-signature frame $\widehat x=\diag(t,1,1,1)x$
+for $t>0$, choose an ordered orthonormal spatial normal plane
+$(n_1,n_2)$. Use positive-square Euclidean gamma matrices for the
+Euclidean spin representation (the complexified negative-definite
+geometric algebra is obtained by multiplying these by $\ii$), and
+signature $(+---)$ gamma matrices for the Lorentzian representation.
+At $\kappa=0$ we use the Lorentzian spatial rotation matrices restricted
+to the normal plane, not a faithful matrix representation of the full
+degenerate Clifford algebra. Set
+\begin{equation}
+L=\tfrac14[\gamma(n_1),\gamma(n_2)],\quad L^2=-\tfrac14\Id,\qquad
+U(\eps)=\exp(\eta_\kappa\eps L),\quad
+\eta_\kappa=\begin{cases}+1&\kappa>0,\\-1&\kappa\leq0.\end{cases}
+\label{eq:spin}
+\end{equation}
+The sign convention reproduces the oriented vector rotation and chooses
+the lift continuously from $U(0)=\Id$. A vector rotation alone does not
+resolve the two spin signs. In particular a residual-minimizing choice
+between the lifts at an odd multiple of $\pi$ would not fix a continuous
+branch. The spin spectrum is $\{e^{\ii\eps/2},e^{-\ii\eps/2}\}$, twice
+each. Consequently
+\begin{equation}
+\left|\det(\Id-U)\right|=16\sin^4(\eps/4).
+\label{eq:obstruction}
+\end{equation}
+This is a spin-holonomy fixed-vector obstruction, not by itself a
+gravitational observable or a focusing criterion.
+
+For $\kappa<0$ a future-directed unit timelike observer $N$ in the
+hinge plane is fixed by $\Lambda$; $H=\gamma^0\gamma(N)$ is positive
+definite in the usual Dirac convention and has determinant one.
+$U^\dagger H U=H$ follows by spin covariance. In the chosen Euclidean
+and Carroll frames $H=\Id_4$. Positivity in this fiber metric is
+separate from the spacetime Gram signature. The observer is fixed for
+the constructed ring (one such observer may be chosen independently
+for each evaluated geometry).
+
+\section{The intrinsic Carroll action}
+\label{sec:carroll}
+
+\subsection{Conormals and renormalized angles}
+
+The limiting metric $g_0$ has no inverse. Instead, for every affine
+facet $a$ choose a nonzero outward conormal
+$\alpha_a=(\alpha_{a,0},\boldsymbol\alpha_a)$, annihilating its
+tangent space and negative on the displacement from facet to the
+opposite vertex. Its positive normalization does not affect the
+following definitions. A spacelike facet $\beta$ satisfies
+$\alpha_{\beta,0}\ne0$ and a vertical null facet $\tau$ satisfies
+$\alpha_{\tau,0}=0$. Define
+\begin{equation}
+\sigma_\beta=\sgn(\alpha_{\beta,0}),\qquad
+\mathbf w_\beta=\frac{\boldsymbol\alpha_\beta}{\alpha_{\beta,0}},
+\qquad
+\mathbf u_\tau=-\frac{\boldsymbol\alpha_\tau}
+ {\|\boldsymbol\alpha_\tau\|}.
+\end{equation}
+The first two quantities describe a facet which is a graph over space;
+$\mathbf u_\tau$ is the outward normal in the spatial quotient in the
+negative-metric convention. Denote a triangle by $b$ and the facets
+meeting on it by $a,a'$. At a vertical--vertical meeting the triangle
+contains the radical line and its area coefficient $A_b^\Car$ is the
+Euclidean norm of the coefficients of $e_0\wedge e_j$ in $B_b$.
+At every other meeting $A_b^\Car=A_b^{\rm sp}$, the area of the
+spatial projection of the triangle. The table gives the intrinsic
+angles, with exterior-angle sign conventions.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+Facet pair & $A_b^\Car$ & $\Theta_b^\Car$ & Interpretation\\
+\midrule
+$\tau,\tau'$ & radical area & $\arccos(\mathbf u_\tau\cdot\mathbf u_{\tau'})$
+ & Spatial exterior rotation\\
+$\beta,\beta'$ & $A_b^{\rm sp}$ &
+ $\sigma_\beta\sigma_{\beta'}\|\mathbf w_\beta-\mathbf w_{\beta'}\|$
+ & Signed difference of slopes\\
+$\beta,\tau$ & $A_b^{\rm sp}$ &
+ $\sigma_\beta\,\mathbf w_\beta\cdot\mathbf u_\tau$
+ & Mixed graph--vertical angle\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+To obtain them, keep a regular affine configuration fixed while varying
+$\kappa$. Put $q=\sgn(\kappa)$, so the unit-signature metric is
+$\widehat g=\diag(-q,-1,-1,-1)$. Raising a spacelike-facet conormal
+in the transformed frame and normalizing gives
+\begin{equation}
+\widehat n_\beta=
+\frac{(-q\sigma_\beta,-t\sigma_\beta\mathbf w_\beta)}
+     {\sqrt{1+q t^2\|\mathbf w_\beta\|^2}},
+\qquad \widehat n_\tau=(0,\mathbf u_\tau).
+\label{eq:normalexp}
+\end{equation}
+For two spacelike facets, subtract the constant angle $0$ or $\pi$
+on the Euclidean side according to $\sigma_\beta\sigma_{\beta'}$;
+on the Lorentzian side use the signed normal rapidity.
+In either case the angle remainder divided by $t$ approaches the
+signed slope difference in the table with error $O(t^2)$.
+For mixed pairs, subtract $\pi/2$ from the Euclidean exterior angle
+or use the signed Lorentzian mixed angle. Equation~\eqref{eq:normalexp}
+gives $\sigma_\beta\mathbf w_\beta\cdot\mathbf u_\tau+O(t^2)$.
+For two vertical facets the angle needs no rescaling, but
+$A_b=t A_b^\Car$. These expansions can be differentiated along
+smooth variations preserving the facet types, away from singular
+normal-angle branches. The spatial area at a graph-facet incidence
+has expansion $A_b=A_b^{\rm sp}+O(t^2)$.
+
+\begin{theorem}[Carroll Schl\"afli identity]
+\label{thm:schlafli}
+On a regular affinely independent Carroll four-simplex with fixed
+facet types and oriented clock, along any smooth variation preserving
+verticality and angle branches,
+\begin{equation}
+\boxed{\displaystyle\sum_{b\subset\sigma,\ \dim b=2}
+A_b^\Car\,\dd\Theta_b^\Car=0 .}
+\label{eq:carrollschlafli}
+\end{equation}
+\end{theorem}
+\begin{proof}
+For the nondegenerate Euclidean lift at $t>0$, the flat-simplex
+Schl\"afli identity is
+$\sum_b A_b\dd\theta^{\rm ext}_b=0$ \citep{barrett1994}.
+Divide it by $t$. At a vertical--vertical meeting the area contributes
+the $t$ factor and at the other meetings the differentiated angle
+contributes it; the subtracted constants have zero differential.
+The differentiable expansions above give each summand in
+\eqref{eq:carrollschlafli} in the limit. The Lorentzian signed-angle
+expansion gives the same terms from that side. No inverse of $g_0$
+or unit normal to a null facet in a nondegenerate ambient metric
+was invoked.
+\end{proof}
+
+Under the Carroll shear $x_0\mapsto x_0+\mathbf v\cdot\mathbf x$,
+all slopes transform as $\mathbf w_\beta\mapsto\mathbf w_\beta-\mathbf v$.
+The first two rows of the table are invariant termwise. For a
+vertical facet $\tau$, the oriented projected boundary triangles
+obey $\sum_{\beta\cap\tau}\sigma_\beta A_{\beta\cap\tau}^{\rm sp}=0$:
+the spatial projection of the oriented boundary bivectors of
+that tetrahedron gives this area balance in the common spatial
+plane (up to a common orientation sign). Thus the shear changes
+the sum of mixed terms on $\tau$ by zero. The bare sum
+$\sum_b A_b^\Car\Theta_b^\Car$ is invariant under translations,
+spatial rotations and Carroll shears. Under a positive clock rescaling
+$x_0\mapsto a x_0$, radical areas and graph slopes scale by $a$,
+so the bare sum has degree one. The mixed angles are not individually
+shear invariant.
+
+\subsection{Boundary subtraction and finite limit}
+
+Let $\bar s$ denote fixed reference rim squares. At every non-hinge
+triangle incidence $(i,b)$ choose the reference exterior angle
+$\bar\psi_{ib}$ consistent with the reference realization.
+The finite-domain Regge expression with these prescribed reference
+angles is
+\begin{equation}
+I_{\HS}(\kappa,s)=A_h(\kappa)\eps(s)
++\sum_i\sum_{b\subset\sigma_i,\ b\ne h}
+A_b(\kappa,s)\bigl(\psi_{ib}(\kappa,s)-\bar\psi_{ib}(\kappa)\bigr).
+\label{eq:hs}
+\end{equation}
+The boundary sum is over local incidences, so shared boundary
+triangles have their appropriate sum of angles.
+This is a reference-subtracted Hartle--Sorkin type boundary term
+\citep{hartlesorkin1981}, not an assertion that the chosen reference
+angles are the physical boundary extrinsic curvature.
+At $t>0$ let $\Psi_{ib}=(\psi_{ib}-C_{ib})/t$, where $C_{ib}$
+is the Euclidean offset (or zero for the Lorentzian signed angles).
+The reference uses the \emph{same} offset. At $\kappa=0$ define
+$\Psi_{ib}=\Theta_b^\Car$. From the area and angle expansions,
+\begin{equation}
+\boxed{\,I_\Car(s)=\lim_{\kappa\to0^\pm}\frac{I_{\HS}(\kappa,s)}{t}
+=A_h^\Car\eps(s)+\sum_{i,b\ne h}A_b^{\rm sp}
+(\Theta_{ib}^\Car-\bar\Theta_{ib}^\Car)\, .}
+\label{eq:carrollaction}
+\end{equation}
+The equality holds locally with an $O(|\kappa|)$ remainder, with
+matching smooth fixed-clock realizations and reference data. Denote the
+ratio by $\mathcal I(\kappa,s)$ for $t>0$, and its extension by
+$\mathcal I(0,s)=I_\Car(s)$. The result is a limit of a particular
+boundary-subtracted finite action, not a general Carroll gravitational
+field action. In numerical calculations one must not switch the
+Euclidean offset whenever the dot product of the normals crosses zero;
+the reference branch is kept fixed. For clarity, the exact rescaled
+angles used for each non-hinge incidence are given here. In the
+unit-signature frame of \eqref{eq:normalexp}, denote the two unit
+normals by $N,N'$, and let $b_0=\pm1$ denote the selected reference
+offset branch. For $\kappa>0$ choose $b_0$ as the sign of the
+reference Euclidean normal dot product (either branch at zero);
+hold it fixed during variation. Use the Euclidean dot product:
+\begin{align}
+\Psi_{\beta\beta'}&=\frac{2b_0}{t}
+\operatorname{atan2}\bigl(\|N-b_0 N'\|,\|N+b_0N'\|\bigr),\\
+\Psi_{\beta\tau}&=-\frac1t\arcsin(N\cdot N').
+\end{align}
+On the Lorentzian side take $b_0=\sgn(N_0N'_0)$ for two timelike
+unit normals. Then with $D=N-b_0N'$ the corresponding formulae are
+\begin{align}
+\Psi_{\beta\beta'}&=\frac{2b_0}{t}
+\operatorname{arsinh}\!\left(\tfrac12\sqrt{
+\|\mathbf D\|^2-D_0^2}\right),\\
+\Psi_{\beta\tau}&=\frac1t\operatorname{arsinh}(N^T\widehat g N').
+\end{align}
+Here $D_0^2=(|N_0|-|N'_0|)^2$ can be evaluated using
+$|N_0|-|N'_0|=
+(\|\mathbf N\|^2-\|\mathbf N'\|^2)/(|N_0|+|N'_0|)$.
+These half-angle forms avoid subtracting nearly equal angles.
+At $t=0$ use the preceding table of Carroll angles.
+
+The unscaled $I_{\HS}$ tends to zero on this regular family. To retain
+its stiffness and a finite matter focusing source at $t=0$, set
+\begin{equation}
+G=tG_\Car,\qquad
+\lambda_{\rm foc}=\lambda_\Car/t,\qquad
+G_\Car>0,\quad \lambda_\Car\geq0.
+\label{eq:scalings}
+\end{equation}
+Both $G_\Car$ and $\lambda_\Car$ are fixed in the controlled limit.
+With coordinates measured in fixed length units, $G_\Car$ is an
+area scale in $\hbar=1$ units and $\lambda_\Car$ has inverse-area
+units. The reciprocal contraction variable $c=1/t$ used below
+is dimensionless, not the physical speed of light.
+
+\section{Effective Clifford--Weyl matter}
+\label{sec:matter}
+
+Attach a four-component complex Dirac fiber and a four-component
+complex bosonic variable to each dual-ring site. The graded
+Clifford--Weyl construction motivates the pairing of Grassmann and
+bosonic Gaussian sectors; the particular graph kinetic operators
+and curvature source below are separate model choices. They are
+not the covariant continuum Dirac and Klein--Gordon operators.
+
+In a transport gauge with identity links except for $U(\eps)$ on the
+last link, let $T$ be the covariant cyclic shift; the ring metric is
+$H_n=\diag(H,\ldots,H)$ and
+$T^\sharp=H_n^{-1}T^\dagger H_n=T^{-1}$. Define
+\begin{align}
+D&=\ii m\Id+\tfrac12(T-T^{-1}),\\
+\Delta&=H_n\big((m^2+2)\Id-T-T^{-1}\big),\\
+F&=\Delta-k_s H_n,\qquad
+k_s=\lambda_{\rm eff} A_h^\Car\eps/n.
+\label{eq:matrices}
+\end{align}
+We use unit hopping and dimensionless $m>0$. The prefactor in the
+covariant even quadratic form ensures Hermiticity.
+The source is distributed uniformly over the ring and is proportional
+to a rescaled hinge curvature charge. We use
+$\lambda_{\rm eff}=\lambda_\Car$ in the controlled scaling and
+$\lambda_{\rm eff}=t\lambda_\Car$ at fixed bare coupling.
+The dimensionless effective actions are
+\begin{equation}
+\cS_F=-\ln|\det D|,\qquad \cS_B=\ln\det F,\qquad
+\cS_M=\cS_F+\cS_B .
+\end{equation}
+The absolute fermionic determinant is part of our real effective
+action prescription. The complex bosonic convention gives no factor
+$1/2$. In units with dimensionful operators the determinants are
+normalized to a fixed operator scale; additive constants independent
+of geometry do not affect stationarity. The bosonic Gaussian is
+admissible only if $H_n^{-1/2} F H_n^{-1/2}$ is positive definite.
+
+\subsection{Exact twisted-ring spectrum}
+
+The phases of the cyclic shift are the $n$th roots of the two spin
+eigenvalues, with multiplicity two. Let
+\begin{equation}
+\vartheta_j=\frac{2\pi j+\eps/2}{n},\quad
+X_j=m^2-\sin^2\vartheta_j,\quad
+Y_j=m^2+4\sin^2(\vartheta_j/2)-k_s,\quad j=0,\dots,n-1 .
+\end{equation}
+Relabeling the opposite spin-flux modes shows that the Dirac spectrum
+is $\ii(m\pm\sin\vartheta_j)$, twice each, and the positive-metric
+focusing spectrum is $Y_j$, four times each. Since $\det H_n=1$,
+\begin{align}
+\cS_F&=-2\sum_j\ln|X_j|,&
+\cS_F'&=\frac2n\sum_j\frac{\sin\vartheta_j\cos\vartheta_j}{X_j},\\
+\cS_B&=4\sum_j\ln Y_j,&
+\cS_B'&=\frac4n\sum_j\frac{\sin\vartheta_j-\lambda_{\rm eff}A_h^\Car}{Y_j}.
+\label{eq:spectralderiv}
+\end{align}
+Primes denote derivatives in the unwrapped deficit $\eps$. An active
+fermionic sector excludes zero or numerically unresolved eigenvalues;
+$m>1$ is sufficient to exclude Dirac poles for any $\eps$. An active
+bosonic sector requires every $Y_j>0$. More specifically, with
+$\phi$ the principal representative of $\eps/2$ modulo $2\pi$ in
+$[-\pi,\pi]$, the smallest positive-metric focusing eigenvalue is
+\begin{equation}
+\mu=m^2+4\sin^2\!\frac{\phi}{2n}-\lambda_{\rm eff}A_h^\Car\eps/n .
+\label{eq:margin}
+\end{equation}
+Wrapping the spin phase, but \emph{not} the geometrical source, matters
+on larger stars which allow large negative deficits. A zero $\mu$
+is a singular Gaussian rather than a finite partition-weight ratio.
+
+\subsection{An exact finite-cycle flux-curvature theorem}
+\label{sec:flux}
+
+With the curvature source switched off ($\lambda_{\rm eff}=0$), both
+actions are even functions of $\eps$. The curvature of that flux
+potential at zero can be computed without a mode sum.
+
+\begin{theorem}[Fourfold cycle criterion]
+\label{thm:cycle}
+For $m>1$ and $n\geq3$, set
+\begin{equation}
+r_f=(m-\sqrt{m^2-1})^2,\qquad
+r_b=\left(\frac{\sqrt{m^2+4}-m}{2}\right)^2,\qquad
+d=\gcd(n,2),\quad \ell=n/d,\quad z_f=(-r_f)^\ell .
+\end{equation}
+Both $r_f,r_b\in(0,1)$. At zero source,
+\begin{equation}
+\cS_F''(0)=-\frac{4z_f}{d(1-z_f)^2},\qquad
+\cS_B''(0)=\frac{2r_b^n}{(1-r_b^n)^2}.
+\label{eq:curvatures}
+\end{equation}
+In particular the total $\chi_n=\cS_F''(0)+\cS_B''(0)$ is strictly
+negative for $n\equiv0\pmod4$ and strictly positive otherwise.
+\end{theorem}
+\begin{proof}
+Factor $m^2-\sin^2\vartheta=C_f|1+r_f e^{2\ii\vartheta}|^2$ and
+$m^2+2-2\cos\vartheta=C_b|1-r_b e^{\ii\vartheta}|^2$, where
+$C_f=1/(4r_f)$ and $C_b=1/r_b$. The phases $2\vartheta_j$ traverse
+$\ell$ equally spaced roots $d$ times. The root-of-unity product
+$\prod_{j=0}^{L-1}(1-u e^{2\pi\ii j/L})=1-u^L$ gives
+\begin{align}
+\prod_j X_j
+&=C_f^n\!\left(1-2z_f\cos(\eps/d)+z_f^2\right)^d,\\
+\prod_j Y_j\big|_{k_s=0}
+&=C_b^n\!\left(1-2r_b^n\cos(\eps/2)+r_b^{2n}\right).
+\end{align}
+Differentiate their logs using \eqref{eq:spectralderiv} to obtain
+\eqref{eq:curvatures}. If $\ell$ is odd (equivalently $4\nmid n$),
+$z_f<0$ and both curvatures are positive. If $4\mid n$, then
+$d=2$ and $z_f=r_f^{n/2}>0$. Moreover
+$2\operatorname{arsinh}(m/2)>\operatorname{arcosh}m$ because
+$\cosh(2\operatorname{arsinh}(m/2))=1+m^2/2>m$.
+Hence $r_b<\sqrt{r_f}$, so $r_b^n<z_f$.
+The function $x/(1-x)^2$ increases strictly on $(0,1)$, and
+the negative fermionic curvature dominates the positive bosonic one.
+\end{proof}
+
+This result is specific to a centered-difference Dirac ring with four
+spinor components and the specified complex-boson normalization.
+The fourfold dependence arises from sampling the doubled fermionic
+phase on a finite cycle; it is not a spacetime parity anomaly nor a
+prediction that physical four-simplex valence must avoid multiples of four.
+The result also gives a useful sign check beyond the three ring sizes
+used in the geometry calculations.
+
+\section{Variational equations and stationary response}
+
+\subsection{The finite mixed boundary problem}
+
+The effective functional for fixed hinge and shared-tetrahedron data is
+\begin{equation}
+\boxed{\quad
+\cS_{\rm eff}(s;\kappa)=-\frac{g}{8\pi G_\Car}\mathcal I(\kappa,s)
++\alpha_M\cS_M(\eps(s);\lambda_{\rm eff}) .
+\quad}
+\label{eq:action}
+\end{equation}
+Here $\alpha_M\geq0$ and $(g,\lambda_{\rm eff})=(1,\lambda_\Car)$
+for the controlled scaling, or $(t,t\lambda_\Car)$ in the naive limit.
+Either matter sector can be disabled; its determinant then does not
+enter the action. Both sectors are active unless otherwise stated.
+The overall gravitational sign and relative matter weight in
+\eqref{eq:action} are choices of this real stationarity model.
+
+The flat-space Schl\"afli identity cancels $A_h^\Car\dd\eps$ against
+all dihedral-angle variations in the rescaled action, including at
+$\kappa=0$ by Theorem~\ref{thm:schlafli}. For a varying rim square $s_i$
+only the three triangles $(v,a_i,a_{i+1})$, $v\in h$, have changing
+areas. The signed-square Heron formula gives
+\begin{equation}
+16A_b^2=2s_1s_2+2s_1s_i+2s_2s_i-s_1^2-s_2^2-s_i^2,\qquad
+\partial_i A_b=\frac{s_1+s_2-s_i}{16 A_b}
+\end{equation}
+on the strictly spacelike triangle branch. At $\kappa=0$
+$A_b$ is its spatial area. Consequently
+\begin{equation}
+\partial_i\cS_{\rm eff}
+=-\frac{g}{8\pi G_\Car}
+\sum_{v\in h}(\Psi_{ib}-\bar\Psi_{ib})
+\frac{s_{va_i}+s_{va_{i+1}}-s_i}{16A_b}
++\alpha_M\cS_M'(\eps)\,v_i .
+\label{eq:stationarity}
+\end{equation}
+It is the vector equation $\partial_i\cS_{\rm eff}=0$, not a
+prescription choosing $\eps$ to minimize a determinant on a fixed star.
+The Hessian has a diagonal geometric part plus the matter contribution
+\begin{equation}
+\partial_i\partial_j\cS_{\rm eff}
+=K_i\delta_{ij}
++\alpha_M\left(\cS_M'' v_i v_j
++\cS_M'\,\partial_i^2\eps\,\delta_{ij}\right),
+\label{eq:hessian}
+\end{equation}
+where $K_i$ is the derivative of the local gravitational gradient.
+Thus the nonlocal part has rank at most one. This is a consequence
+of each simplex depending on its own rim square and matter depending
+only on the common deficit. In the solver the local Hessian coefficients
+are centrally differenced from the exact gradient, followed by an
+independent full-matrix gradient check.
+
+\paragraph{What backreacts?}
+Each rim edge is in only one four-simplex and no interior triangle.
+Its gravitational gradient in \eqref{eq:stationarity} therefore
+arises entirely from the boundary term. When $\alpha_M=0$ and
+$s=\bar s$, all boundary-angle differences vanish; the vacuum has
+$\eps=\bar\eps$ \emph{by construction}. The reference curvature is
+not predicted. Matter-induced changes in $s$ change the interior
+deficit, spin transport and geometry simultaneously, but they are
+responses of a mixed boundary problem. Obtaining bulk gravitational
+equations requires a larger complex with varied interior edges.
+
+\subsection{Weak-matter susceptibility}
+
+\begin{proposition}[Linear boundary response]
+\label{prop:suscept}
+Fix $\kappa$ and use controlled scaling. Suppose the reference $s_0$
+is regular, its vacuum Hessian $K=\nabla^2\cS_{\rm grav}(s_0)$
+is positive definite, and the active determinants are smooth and
+admissible nearby. There is a unique local stationary branch
+$s_*(\alpha_M)$ for sufficiently small $\alpha_M$, with
+\begin{align}
+s_*(\alpha_M)&=s_0-\alpha_M\cS_M'(\eps_0) K^{-1}v_0+O(\alpha_M^2),\\
+\eps_*(\alpha_M)&=\eps_0-\alpha_M\cS_M'(\eps_0)Q+O(\alpha_M^2),
+\qquad Q=v_0^T K^{-1}v_0>0 .
+\label{eq:suscept}
+\end{align}
+\end{proposition}
+\begin{proof}
+At $\alpha_M=0$ the gradient vanishes and its Jacobian is $K$.
+Apply the implicit-function theorem to \eqref{eq:stationarity}.
+Differentiate in $\alpha_M$ at zero using \eqref{eq:deficit}; the
+inverse Hessian exists and $v_0\ne0$. Taylor expansion of the deficit
+gives the second equation.
+\end{proof}
+For a flat reference and $\lambda_\Car>0$ the source-free terms are
+even, whereas the source supplies a nonzero first derivative:
+\begin{equation}
+\cS_M'(0)=-\frac{4\lambda_\Car A_h^\Car}{n}
+\sum_{j=0}^{n-1}\frac{1}{m^2+4\sin^2(\pi j/n)}<0 .
+\label{eq:sourcegradient}
+\end{equation}
+The linear response is therefore a positive induced deficit under the
+stated stability condition. Fermions alone have no linear source at
+flatness. Around a small positive curved reference, the fermion flux
+curvature drives screening for $4\nmid n$ and enhancement for $4\mid n$
+at sufficiently weak matter. This does not assert a universal sign
+at arbitrary reference deficit or coupling.
+
+\section{Controlled and unrescaled contraction}
+
+\begin{proposition}[Controlled local limit]
+Let the rescaled action and the fixed reference realize a regular
+fixed-clock family on a common open coordinate patch in $s$.
+Assume the gradient and its $s$ derivative extend differentiably
+in $\kappa$ at zero, with the $O(|\kappa|)$ bounds of Section~\ref{sec:carroll},
+and the coupled Carroll stationary solution has nonsingular
+Hessian and regular active determinants. Then the local stationary
+branch satisfies
+\begin{equation}
+s_*(\kappa)=s_*(0)+O(|\kappa|),\qquad
+\eps_*(\kappa)=\eps_*(0)+O(|\kappa|).
+\label{eq:stationarylimit}
+\end{equation}
+The action and $\mu$ satisfy the same bound wherever their limiting
+branches are regular (for $\mu$, local Lipschitz continuity suffices).
+\end{proposition}
+\begin{proof}
+Apply the implicit-function theorem to $\nabla_s\cS_{\rm eff}=0$
+at the isolated Carroll stationary point with fixed $G_\Car,\lambda_\Car$.
+The local derivative is bounded, yielding \eqref{eq:stationarylimit}.
+Composition with smooth functions, or the locally Lipschitz minimum
+of finitely many smooth eigenvalue branches, preserves the estimate.
+\end{proof}
+For the explicit local family \eqref{eq:deficit}, the metric-independent
+clocked coordinates can be chosen by an arccosine of a smooth function
+of $(s,\kappa)$; the conormal expansions with fixed branches supply the
+required differentiable extension away from degeneracy. This is a
+local statement, not one of global convergence of minimizers.
+
+In the naive scaling, the gravitational action is instead
+$t\cS_G(s;\kappa)$, where $\cS_G=-\mathcal I/(8\pi G_\Car)$.
+The focusing source is proportional to $t$, but the flux determinant
+remains of order one. We can now analyze the local collapsed branch
+even for rings where a minimizing algorithm cannot find it.
+
+\begin{theorem}[Naive local flat-reference branch]
+\label{thm:naive}
+At fixed $\alpha_M>0$ and $\lambda_\Car>0$, let both matter sectors
+be active with $m>1$. Suppose $s_0(\kappa)$ is the regular flat reference
+and the scaled vacuum Hessian is positive at $\kappa=0$, with smooth
+reference and action as above. Then, for each choice
+$\kappa=\pm t^2$ and sufficiently small $t>0$, a local stationary
+branch limits to $s_0(0)$, and
+\begin{equation}
+\eps_{\rm loc}(t)=\frac{a_n}{\chi_n}\,t+O(t^2),
+\qquad
+a_n=\frac{4\lambda_\Car A_h^\Car}{n}
+\sum_j\frac{1}{m^2+4\sin^2(\pi j/n)}>0 .
+\label{eq:naiveresponse}
+\end{equation}
+Its Hessian has $n-1$ positive eigenvalues of order $t$ and
+one eigenvalue of order one, positive if $4\nmid n$ and negative
+if $4\mid n$. In the latter case the near-flat branch is a saddle.
+\end{theorem}
+\begin{proof}
+Use deficit $z=\eps(s)$ as one local coordinate, with
+$y\in\R^{n-1}$ the remaining independent tangent coordinates.
+This is possible since $\nabla\eps\ne0$. Write the naive action as
+$t\cS_G(z,y;\kappa)+\alpha_M M(z,t)$, where $M$ uses the
+source coefficient $t\lambda_\Car$. The $y$ stationarity
+equations reduce (for $t>0$) to $\partial_y\cS_G=0$.
+Positive vacuum Hessian gives a locally unique smooth
+$y=Y(z,\kappa)$ by the implicit-function theorem, including at
+$t=0$. Let $\widehat G(z,\kappa)=\cS_G(z,Y(z,\kappa);\kappa)$.
+It has $\partial_z\widehat G(0,\kappa)=0$. The remaining equation is
+$t\widehat G_z+\alpha_M M_z=0$. At $(z,t)=(0,0)$,
+$M_z=0$, $M_{zt}=-a_n$ by \eqref{eq:sourcegradient}, and
+$M_{zz}=\chi_n\ne0$ by Theorem~\ref{thm:cycle}. Its local root
+has derivative $z'(0)=a_n/\chi_n$.
+The tangent Hessian block is $t\partial_y^2\cS_G>0$.
+Its Schur complement is $t\widehat G_{zz}+\alpha_M M_{zz}$,
+with nonzero limit $\alpha_M\chi_n$.
+Congruence preserves inertia, and the Hessian on the tangent block
+is uniformly positive of order $t$; mixed Hessian blocks in these
+coordinates are $O(t)$. A smooth nonsingular change back to $s$
+preserves the orders and inertia at stationarity.
+\end{proof}
+
+The theorem distinguishes instability of the \emph{local} limiting
+branch from nonexistence of other stationary configurations. It
+explains why a naive descent solver can leave a flat reference on a
+four-site ring and approach a different minimum or leave the causal
+domain. The limits are not interchangeable: taking $\alpha_M\to0$
+first removes the flux curvature; the theorem fixes positive
+$\alpha_M$ before taking $t\to0$.
+
+\section{Numerical verification}
+\label{sec:results}
+
+\subsection{Protocol}
+
+The reference geometry uses \eqref{eq:hpoints} and asymmetric apex
+positions
+\begin{align}
+d_i&=.04\sin(2.1i+.3), & z_i&=1+.12\cos(1.3i+.5),\\
+r_i&=1.1+.10\sin(.9i+1.1),&
+\varphi_i&=i(2\pi-\bar\eps)/n .
+\end{align}
+The first three functions are evaluated periodically in the apex index;
+azimuth is unwrapped in the last local simplex.
+We use $G_\Car=.005$, $m=1.2$, $\alpha_M=.5$ and
+$\lambda_\Car=.5$, except where explicitly varied. Every local
+simplex is reconstructed from its ten signed squared edges (and clocks
+in the degenerate case). Shared tetrahedra are checked for shape
+matching and, at $\kappa=0$, clock matching. The solver uses a
+damped Newton method with the analytic gradient
+\eqref{eq:stationarity}, admissibility and causal-domain guards.
+For independent evaluation of the same fixed-clock family, each local
+simplex can be realized directly using the hinge coordinates
+\eqref{eq:hpoints} and the two apex coordinates
+$(d_i,z_i,r_i,0)$ and
+$(d_{i+1},z_{i+1},r_{i+1}\cos\theta_i,
+r_{i+1}\sin\theta_i)$, with $\theta_i$ from \eqref{eq:deficit}.
+This gauge preserves all fixed edge squares and realizes the trial
+rim square $s_i$. The reference is given by
+$\theta_i=(2\pi-\bar\eps)/n$. To compute the conormals from these
+coordinates, remove one vertex, solve for a nonzero vector in the
+one-dimensional nullspace of the three facet-edge rows, and choose
+its sign to pair negatively with the opposite vertex displacement.
+Together with the Gram areas and limiting angle formulae, this
+determines every term of \eqref{eq:stationarity}.
+
+Initialize $s=\bar s$. Evaluate the action and gradient and estimate
+the Hessian using \eqref{eq:hessian}, with centered differences of
+step $10^{-5}$ for its local diagonal and matter derivatives.
+When the minimum Hessian eigenvalue exceeds $10^{-8}$, take the
+Newton direction $p=-K_{\rm eff}^{-1}\nabla\cS_{\rm eff}$.
+Otherwise replace Hessian eigenvalues below $10^{-4}$ by $10^{-4}$
+in the inverse. Cap $\|p\|$ at $.25$ and backtrack by factors of
+two, starting with $\eta=1$, for at most 25 trials.
+Accept $s+\eta p$ if admissible and either
+\begin{align*}
+\cS_{\rm eff}(s+\eta p)&\leq
+\cS_{\rm eff}(s)+10^{-4}\eta\,\nabla\cS_{\rm eff}(s)^T p,\\
+\text{or}\qquad
+\|\nabla\cS_{\rm eff}(s+\eta p)\|&<\tfrac12\|\nabla\cS_{\rm eff}(s)\|.
+\end{align*}
+Keep the hinge angles in $(10^{-4},\pi-10^{-4})$, require the
+three boundary facets per simplex to be spacelike, retain the
+reference branches, and require positive active bosonic eigenvalues.
+Use at most 40 Newton iterations and a final gradient-norm tolerance
+of $10^{-11}$. A direct root solve of the same gradient, without
+positive-Hessian regularization, tests the local naive branch
+including saddles. Initialize that solve with
+$s_0+v_0 a_n/(\chi_n c\,v_0^T v_0)$.
+All stationarity calculations are deterministic at the stated
+geometries, not statistical samples of a continuum ensemble.
+
+\subsection{Stationary curvature and focusing}
+
+\begin{table}[htbp]
+\centering
+\caption{Controlled stationary solutions from a flat reference.
+The vacuum deficit is zero by construction in each row and the
+pure-fermion solve also returns flatness. Rim shifts are Euclidean
+norms of signed-square displacement vectors. The last column
+is the smallest focusing eigenvalue, not the normalized ratio
+eigenvalue.}
+\label{tab:stationary}
+\begin{tabular}{rr rrrr}
+\toprule
+$n$ &$\kappa$ &$\eps_*$ &$\|s_*-s_0\|$ &$\lambda_{\min}(\nabla^2\cS_{\rm eff})$ &$\mu_*$\\
+\midrule
+3&$-1$& .290100& .411863& .134661&1.429041\\
+3&0& .367594& .519242& .117589&1.426904\\
+3&$+1$& .420625& .595030& .108245&1.425634\\
+\addlinespace
+4&$-1$& .856092&1.103615& .084104&1.422012\\
+4&0& .948885&1.217803& .082160&1.421434\\
+4&$+1$&1.021276&1.306827& .081021&1.421168\\
+\addlinespace
+5&$-1$& .734897& .754379& .100594&1.425189\\
+5&0& .767990& .786289& .098418&1.424775\\
+5&$+1$& .794587& .811904& .096680&1.424459\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:stationary} records positive coupled deficits for the
+selected flat-reference configurations; all are stable in the
+varied rim variables and admissible in the bosonic sector, with
+Gaussian positivity and focusing Morse index zero. The vacuum
+focusing margin is $m^2=1.44$, so the source reduces it but
+does not close the gap. For the three-site Carroll example
+the largest boundary triangle area change is $.040140$ and
+the spin obstruction follows \eqref{eq:obstruction}. Every
+listed coupled solution has gradient norm below $2\times10^{-13}$.
+These are local stationary points in the admissible domain.
+
+At curved reference $\bar\eps=.25$ on the Lorentzian three-site
+star, the pure fermion gives $\eps_*=.210982$ (shift $-.039018$)
+while both sectors give $.493252$ (shift $+.243252$).
+This finite example distinguishes the even flux-dependent
+screening term from the source-biased focusing response.
+It does not attribute curvature generation to free fermions
+independently of the imposed boundary reference.
+
+\begin{table}[htbp]
+\centering
+\caption{Weak-matter susceptibility: predicted slope from
+\eqref{eq:suscept} and measured secant at $\alpha_M=10^{-4}$.
+Only the matter weight changes.}
+\label{tab:weak}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ &$\kappa$ &$Q$ &Predicted slope &Measured secant\\
+\midrule
+3&$-1$&3.976403& .834637& .834554\\
+3&0&6.680686&1.402259&1.401898\\
+3&$+1$&10.089696&2.117801&2.116647\\
+4&$-1$&5.450476&1.093931&1.094021\\
+4&0&6.033733&1.210993&1.211097\\
+4&$+1$&6.496166&1.303805&1.303920\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $n=3,4$ and each $\kappa=-1,0,1$, the weak-weight sweep uses
+$\alpha_M\in\{10^{-2},3\times10^{-3},10^{-3},3\times10^{-4},10^{-4}\}$.
+Table~\ref{tab:weak} compares the predicted slopes with actual
+secants at the smallest weight; their largest relative error is
+$5.5\times10^{-4}$. The full rim residual to the linear prediction
+decreases approximately quadratically (Fig.~\ref{fig:dynamics}).
+The result tests the vector response, not just a scalar deficit fit.
+
+\subsection{Contraction and the finite-cycle mechanism}
+
+\begin{table}[htbp]
+\centering
+\caption{Fitted log--log slopes of controlled absolute residuals
+against the corresponding intrinsic Carroll stationary solution,
+for $c=2,4,8,16,32$. The rim column uses actual squared edge
+lengths, not shifts relative to different references.}
+\label{tab:slopes}
+\begin{tabular}{rr rrrr}
+\toprule
+$n$&$\sgn\kappa$&$\eps$&$s$&$\cS_{\rm eff}$&$\mu$\\
+\midrule
+3&$-1$&$-2.015$&$-2.016$&$-2.013$&$-2.021$\\
+3&$+1$&$-1.984$&$-1.984$&$-1.987$&$-1.979$\\
+4&$-1$&$-2.010$&$-2.011$&$-2.008$&$-2.031$\\
+4&$+1$&$-1.990$&$-1.990$&$-1.992$&$-1.969$\\
+5&$-1$&$-2.009$&$-2.010$&$-2.009$&$-2.011$\\
+5&$+1$&$-1.991$&$-1.990$&$-1.991$&$-1.990$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All thirty controlled solve points (\,$3$ cycle sizes, $2$ signs,
+$5$ speeds\,) converge and are admissible. The exponents in
+Table~\ref{tab:slopes} agree with the local $O(c^{-2})$ law.
+The unrescaled computations behave differently. On the three-site
+Lorentzian star the deficit falls from $.282908$ at $c=2$ to
+$.038282$ at $c=32$, while the five-site reference collapses more
+slowly on that range (from $.718765$ to $.278690$). On the
+four-site Lorentzian star the naive minimum moves to $\eps=1.701992$
+at $c=2$ and $3.265325$ at $c=4$; at $c=8,16,32$ the solve leaves the
+admissible causal domain. The Euclidean side shows the same behavior.
+No power law is fitted through failed points. In particular a
+domain failure of this solver does not establish that no other
+stationary state exists.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/hinge_dynamics.pdf}
+\caption{Dynamics of the specified effective model. (a) Stable
+coupled stationary deficits in the three geometries. (b) Controlled
+contraction residuals for the three-site ring (both signatures).
+(c) Naive and controlled deficits for the three- and four-site rings;
+crosses at the top mark the naive four-site causal-domain failures,
+not measured deficits. (d) Weak-response vector residual on three-
+and four-site Carroll stars compared with quadratic scaling.}
+\label{fig:dynamics}
+\end{figure}
+
+For $m=1.2$, the source-free $\chi_n$ from
+Theorem~\ref{thm:cycle} is $.161616$ at $n=3$, $-.175710$ at
+$n=4$, and $.014714$ at $n=5$. It accounts for the local
+near-flat behavior as $t\to0$: the four-site ring has a negative
+flux stiffness and the five-site ring has much smaller positive
+flux stiffness than the three-site ring. The independently
+targeted local roots of the unrescaled gradient, including the
+four-site saddle, are reported in Table~\ref{tab:local}.
+Here $\alpha_M=.5$ is held fixed; the large-$c$ solve specifically
+targets the near-flat root rather than requiring a minimum.
+\input{data/local_roots_table.tex}
+The sign and Hessian inertia are decisive checks of
+Theorem~\ref{thm:naive}; at finite $c$ the secant $c\eps_{\rm loc}$
+has subleading corrections, especially for the weak five-site flux
+curvature.
+
+\subsection{Geometric and numerical checks}
+
+The intrinsic Carroll identity was evaluated by analytic conormal
+variations on four distinct facet topologies (denote a spacelike
+facet by $s$, a vertical one by $n$). For a graph facet use its
+spatial tangent matrix $E$ and clock differences $\Delta d$:
+$E\mathbf w=-\Delta d$, so $E\,\dd\mathbf w=-\dd(\Delta d)
+-(\dd E)\mathbf w$. For a vertical facet, differentiate its
+spatial normal with the constraints $E\mathbf u=0$ and
+$\mathbf u\cdot\dd\mathbf u=0$. Perturbations preserve
+verticality. The analytic residual is normalized by
+$\sum_b|A_b^\Car\dd\Theta_b^\Car|$ rather than by an absolute
+coordinate scale; central differences of step $10^{-6}$ are evaluated
+on the same branch. The $sssnn$ example is the first simplex of
+the four-site reference at $\bar\eps=.25$. The remaining fixtures
+have vertices given by the rows of the matrices
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+ sssss & ssssn & ssnnn\\[2pt]
+\begin{pmatrix}
+0&0&0&0\\ .3&1.1&.1&-.2\\ .2&-.1&1.2&.3\\ -.1&.2&-.2&1.3\\
+1.4&.35&.45&.25
+\end{pmatrix}&
+\begin{pmatrix}
+0&0&0&0\\ .2&1&0&0\\ .3&0&1&0\\ -.2&.3&.5&0\\ .4&.25&.35&1
+\end{pmatrix}&
+\begin{pmatrix}
+0&0&0&0\\ 0&1&0&0\\ 0&0&1.1&0\\ 0&0&0&1.2\\ 1.3&0&0&0
+\end{pmatrix}.
+\end{array}
+\]
+The shear variation uses each of the three spatial axes separately
+with velocities $.7,-1.1,1.5$. Table~\ref{tab:checks} reports
+representative floating-point residuals for regular variations
+preserving the listed topology.
+\begin{table}[htbp]
+\centering
+\caption{Carroll geometric identity checks. The shear column is
+the absolute change in the bare sum at the test length scale;
+the first two columns are relative Schl\"afli residuals.}
+\label{tab:checks}
+\begin{tabular}{lrrr}
+\toprule
+Topology & Analytic & Finite difference & Shear\\
+\midrule
+$sssss$&$1.5\,10^{-16}$&$4.1\,10^{-12}$&$2.4\,10^{-15}$\\
+$ssssn$&$4.8\,10^{-17}$&$3.2\,10^{-10}$&$3.6\,10^{-16}$\\
+$sssnn$&$1.2\,10^{-16}$&$9.2\,10^{-11}$&$2.1\,10^{-15}$\\
+$ssnnn$&$6.5\,10^{-17}$&$5.9\,10^{-11}$&$4.4\,10^{-16}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+For the three-site coupled solutions at $\kappa=-1,0,1$,
+central differences of the full action ($\delta s=2\times10^{-5}$)
+agree with the analytic gradient to within $2.1\times10^{-10}$
+in Euclidean norm; independent differences of the full gradient
+agree with the solver Hessian to within $5.2\times10^{-10}$ in
+Frobenius norm. The exact spectrum built independently from the
+diagonal-phase shift also agrees with the direct dense determinant
+calculation. Shape matching, spin-lift, metric and fiber-isometry
+residuals on the controlled stationary examples are below
+$2\times10^{-14}$. A separate evaluation using the explicit local
+coordinate realization of the protocol reproduces the comparison
+deficits to within $8\times10^{-14}$ and agrees with the converged
+contraction and weak-response results. We do not use
+machine-precision examples as a substitute for the analytic
+identities.
+
+\section{Discussion and limitations}
+
+The model puts three distinct notions of degeneracy into a consistent
+sequence. First, a spacetime metric loses rank without losing its
+affine exterior geometry. Second, the boundary-subtracted Regge
+expression loses its metric scale but has a finite clock-normalized
+Carroll limit. Third, a bosonic Gaussian may lose positivity as an
+eigenvalue crosses zero, independently of the spin fixed-vector
+obstruction. They should not be conflated with a nilpotent quantum
+coefficient ring. In particular a positive Gaussian at a Carroll
+geometry uses a positive fiber metric and the ordinary complex
+quantization branch, not a positive-definite spacetime metric.
+
+Relative to a purely algebraic Clifford--Weyl deformation, the new
+elements are a reconstructed geometric curvature, matter-dependent
+variations of lengths, a local stationary response, and a controlled
+contraction of an effective action. The finite-cycle flux criterion
+and the unrescaled local-branch theorem give falsifiable internal
+predictions that distinguish geometric stiffness from ring
+spectral effects. The finite cycle is also a limitation: the
+centered difference, mass, multiplicities and uniform focusing
+source are chosen here, not derived by gauge-invariant discretization
+of coupled continuum matter.
+
+Several extensions are needed before treating the construction as a
+quantum-gravity dynamics. A complex with independent interior
+lengths must be varied together with genuine fixed boundary data.
+Shape matching and gluing across several hinges must be enforced
+globally; local rotations need not commute and non-elliptic spin
+holonomies can occur. The discrete connection and mass/hopping
+scaling must be compared with a covariant discretization of
+Dirac and bosonic continuum actions, including spin structure and
+fermion determinant phase. A refinement study must recover the
+correct propagating degrees of freedom or show where the model
+fails. Finally, the stationary model is not a sum over spin foams:
+neither a quantum measure nor simplicity constraints for
+Lorentz-group representations have been derived.
+
+\section{Conclusion}
+
+The closed hinge star gives a concrete path from exterior
+Clifford kinematics to a finite variational problem. The
+Carroll conormal formulas retain a Schl\"afli identity despite
+metric degeneracy, and the simultaneous gravitational and
+focusing scalings retain a coupled action and stable stationary
+solutions in the tested regular family. The exact determinant
+products show why finite cycles divisible by four have an
+unstable naive near-flat direction while the other cycles in
+this model have a locally stable one. The weak-coupling
+susceptibility and the two-sided contraction results are
+quantitative checks of this dynamics. They establish a
+boundary-response mechanism with a well-defined degenerate
+limit, conditional on the stated matter model; the bulk
+gravitational problem remains a separate task.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
