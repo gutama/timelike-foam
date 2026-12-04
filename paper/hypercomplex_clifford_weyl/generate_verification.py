@@ -184,7 +184,77 @@ def geometry_jet_rank(cols, targets, d0, d1, order):
                for g, entries in blocks.items())
 
 
-def closure_checks(spins):
+def _face_monomials(l):
+    """Exponents (a, b, c) of w^a z^b zbar^c in degree l."""
+    return [(a, b, l - a - b) for a in range(l + 1) for b in range(l + 1 - a)]
+
+
+def _face_constraints(mono):
+    """Single-face images of w^a z^b zbar^c, as (kind, t-power, target, coefficient).
+
+    Delta_t = t d_w^2 + 4 d_z d_zbar, R_t = 2 w d_zbar - t z d_w and
+    L_t = 2 w d_z - t zbar d_w, so that R_t and L_t are X_1 + i X_2 and X_1 - i X_2 at kappa = t.
+    """
+    a, b, c = mono
+    out = []
+    if b and c:
+        out.append(("lap", 0, (a, b - 1, c - 1), 4 * b * c))
+    if a >= 2:
+        out.append(("lap", 1, (a - 2, b, c), a * (a - 1)))
+    if c:
+        out.append(("R", 0, (a + 1, b, c - 1), 2 * c))
+    if b:
+        out.append(("L", 0, (a + 1, b - 1, c), 2 * b))
+    if a:
+        out.append(("R", 1, (a - 1, b + 1, c), -a))
+        out.append(("L", 1, (a - 1, b, c + 1), -a))
+    return out
+
+
+def monomial_jet_leading_dims(spins, max_order):
+    """Leading dimensions a_1..a_max_order in the (w, z, zbar) monomial basis.
+
+    An independent cross-check of the chiral computation: it imposes the
+    t-dependent harmonic condition on each face and the summed raising and
+    lowering constraints directly on all total-weight-zero monomials, and
+    uses neither the chiral recurrence nor the ladder coefficients. Exact
+    rational ranks, split by the grade sum(b + c) - 2 * t_power.
+    """
+    cols = [tup for tup in itertools.product(*(_face_monomials(l) for l in spins))
+            if sum(b - c for _, b, c in tup) == 0]
+    entries = []
+    for ci, tup in enumerate(cols):
+        for f, mono in enumerate(tup):
+            for kind, power, image, value in _face_constraints(mono):
+                target = (*tup[:f], image, *tup[f + 1:])
+                row = (kind, f if kind == "lap" else None, target)
+                entries.append((power, row, ci, value))
+    grade = {ci: sum(b + c for _, b, c in tup) for ci, tup in enumerate(cols)}
+    dims = []
+    for order in range(1, max_order + 1):
+        blocks = {}
+        for j in range(order):
+            for power, row, ci, value in entries:
+                if j < power:
+                    continue
+                g = grade[ci] - 2 * (j - power)
+                block = blocks.setdefault(g, {})
+                key = ((j, row), (j - power, ci))
+                block[key] = block.get(key, 0) + value
+        rank = 0
+        for block in blocks.values():
+            rows = {r: i for i, r in enumerate(sorted({r for r, _ in block}, key=repr))}
+            cidx = {c: i for i, c in enumerate(sorted({c for _, c in block}))}
+            sparse = {}
+            for (r, c), v in block.items():
+                if v:
+                    sparse.setdefault(rows[r], {})[cidx[c]] = sp.QQ(v)
+            rank += DomainMatrix(sparse, (len(rows), len(cidx)), sp.QQ).rank()
+        dims.append(order * len(cols) - rank)
+    return [dims[0], *(b - a for a, b in itertools.pairwise(dims))]
+
+
+def closure_checks(spins, cross_check_max_l):
     n, cols, targets, d0, d1 = ladder_blocks(spins)
     w = len(cols)
     ranks = {str(k): exact_rank(d0 + k * d1) for k in (1, -1, 0)}
@@ -216,6 +286,13 @@ def closure_checks(spins):
     elementary_divisors = {str(a['order']): a['leading_dim'] - b['leading_dim']
                            for a, b in itertools.pairwise(jet_orders)
                            if a['leading_dim'] != b['leading_dim']}
+    cross_check = None
+    if max(spins) <= cross_check_max_l:
+        chiral = [row['leading_dim'] for row in jet_orders]
+        monomial = monomial_jet_leading_dims(spins, len(chiral) + 1)
+        assert monomial == [*chiral, chiral[-1]], (spins, monomial, chiral)
+        cross_check = {"basis": "w^a z^b zbar^c monomials, t-dependent Laplacian", "leading_dims": monomial,
+                       "matches_chiral_and_stable_one_order_past": True}
     return {"spins": list(spins), "full_real_carrier_dim": n, "weight_zero_dim": w,
             "ladder_rows": d0.rows, "ladder_ranks": ranks, "invariant_dim": dims,
             "naive_dual_dim": {k: n + v for k, v in dims.items()},
@@ -223,7 +300,8 @@ def closure_checks(spins):
             "nilpotent_excess_dim": {k: n - v for k, v in dims.items()},
             "geometry_jet_rank": jet_rank, "geometry_jet_dim": jet_dim,
             "liftable_null_leading_dim": liftable, "first_order_obstruction_rank": dims['0'] - liftable,
-            "geometry_jet_orders": jet_orders, "positive_elementary_divisor_multiplicities": elementary_divisors}
+            "geometry_jet_orders": jet_orders, "positive_elementary_divisor_multiplicities": elementary_divisors,
+            "monomial_cross_check": cross_check}
 
 
 def linear_cartesian_checks():
@@ -256,8 +334,10 @@ def linear_cartesian_checks():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--max-l', type=int, default=4, choices=range(1, 6))
+    parser.add_argument('--cross-check-max-l', type=int, default=4, choices=range(6),
+                        help='largest label recomputed in the monomial basis (5 takes about two minutes)')
     args = parser.parse_args()
-    data = {"schema": "hypercomplex-clifford-weyl-exact-v1",
+    data = {"schema": "hypercomplex-clifford-weyl-exact-v2",
             "repository_reference": "f2cf62227bd83b9a0355e68b81e87eefcaaca8ca",
             "runtime": {"python": platform.python_version(), "sympy": sp.__version__},
             "algebra_checks": [algebra_checks(t) for t in (1, 0, -1)],
@@ -265,9 +345,11 @@ def main():
             "closure": []}
     samples = [(l,) * 4 for l in range(1, args.max_l + 1)] + [(1, 1, 1, 2), (0, 1, 1, 1), (2, 0, 0, 0)]
     for spins in samples:
-        row = closure_checks(spins)
+        row = closure_checks(spins, args.cross_check_max_l)
         data["closure"].append(row)
-        print(spins, row['invariant_dim'], 'jet', row['geometry_jet_dim'], 'liftable', row['liftable_null_leading_dim'], flush=True)
+        checked = 'monomial cross-check passed' if row['monomial_cross_check'] else 'no monomial cross-check'
+        print(spins, row['invariant_dim'], 'jet', row['geometry_jet_dim'], 'liftable', row['liftable_null_leading_dim'],
+              checked, flush=True)
     for row in data['linear_cartesian_checks']:
         k = str(row['kappa'])
         assert row['ordinary_dim'] == data['closure'][0]['invariant_dim'][k]
