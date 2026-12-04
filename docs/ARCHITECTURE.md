@@ -36,6 +36,18 @@ SimplicialTwoVertexComplex
   selection rules, rapidity tail bounds, refinement and a two-cutoff paired-CH scan,
   and unitary `ISO(2)` Bargmann induced-rep averaging (`L^2(S^1)`) on regular
   closure levels. Unresolved numerical estimates are explicitly flagged.
+- `spacetime_four_simplex.py`: unified four-simplex across all three 4D
+  geometries (Euclidean `kappa>0`, Carroll-type degenerate null `kappa=0` with
+  volume-preserving connected `ISO(3)` subgroup and 5D `Cl(1,4)` Bargmann lift,
+  Lorentzian `kappa<0`), exact-sign signature and scale-invariant causal checks,
+  all four simple-blade grades and flat-face FTGC / `partial^2=0` identities,
+  exact analytic 4D Euclidean & Lorentzian Schlafli identities with branch-validated
+  FD cross-checks, signed-length reconstruction across all three inertias,
+  6-plane rotors, Wick duality, `O(c^-2)` contraction, five-facet
+  `SpacetimeTetrahedron` + coherent-intertwiner boundary assembly with global
+  10-triangle label consistency and separate CW/unitary completeness tiers,
+  4D `CW(E,B)` `g_kappa^(4)` and five-facet closure algebras, and massless-safe
+  `K_5` Dirac/focusing/RP probes.
 - `spacetime_tetrahedron.py`: unified spacetime tetrahedron across all three
   geometries (spacelike `kappa>0`, null `kappa=0` with Bargmann partner,
   timelike `kappa<0`), signed-length reconstruction in all three inertias,
@@ -44,7 +56,10 @@ SimplicialTwoVertexComplex
   bipartite reflection positivity.
 - `reconstruction.py`: signed-length Lorentzian Gram reconstruction, generic
   boundary validation, all-four-triangle shape matching, shared-facet Poincare
-  alignment, embedded areas/normals/dihedrals, spinor fluxes, and closure.
+  alignment, embedded areas/normals/dihedrals (including hyperbolic timelike
+  facets across spacelike hinges and null-facet support), oriented 3-blades and
+  FTGC identities, Lorentz versor transport, `to_spacetime_tetrahedra`, spinor
+  fluxes, and closure.
 - `representations.py` and `ch.py`: discrete and continuous SU(1,1) sections,
   Plancherel quadrature, K5 CH node tensors, and coefficient archives.
 - `ch_benchmark.py`: geometric one-timelike/four-spacelike boundary generation,

@@ -108,4 +108,36 @@ The test suite verifies:
 5. rejection when one shared edge spoils the two incident triangles;
 6. a spacelike common normal, Lorentz metric preservation, coincident shared
    coordinates, and opposite apex sides after alignment;
-7. rejection of non-Lorentzian Gram signatures.
+7. rejection of non-Lorentzian Gram signatures;
+8. oriented facet 3-blades `V_a`, exact flat-face FTGC identities `sum_a V_a = 0`
+   and `sum_a (x_a + t) ^ V_a = 4 W` (including on null-facet simplices),
+   strictly validated normalized even `Cl(1,3)` spin-versor transport
+   (`apply_lorentz_versor`), scale-invariant triangle causal classification, and
+   full five-facet extraction into `SpacetimeTetrahedron`
+   (`to_spacetime_tetrahedra`) with explicit parent incidence signs
+   `facet_incidence_signs = (+1, -1, +1, -1, +1)` verifying `partial^2 = 0`
+   (`boundary_of_boundary_cancellation_residual`).
+
+## Dihedral wedge classification and three-geometry generalization
+
+`LorentzianSimplex.dihedral_angle` classifies every hinge pair using both the
+facet normal squares and the scale-invariant causal character of the shared
+triangle:
+
+- two spacelike facets (`n^2 = +1`, spacelike hinge) and two timelike facets
+  (`n^2 = -1`) sharing a **spacelike** hinge both yield `kind="hyperbolic"`,
+  `value = arccosh(|g|)`, explicit `wedge_sign in {-1, +1}`, and
+  `signed_schlafli_value = wedge_sign * value`;
+- two timelike facets sharing a **timelike** hinge yield `kind="elliptic"`,
+  exterior normal angle `value = arccos(-g)`, and `signed_schlafli_value = value`;
+- mixed spacelike/timelike facets yield `kind="mixed"`, `value = arcsinh(g)`;
+- pairs involving a null facet return `kind="null"` (`value = nan`) without
+  raising, while `facet_normal(..., allow_null=True)` returns the normalized
+  null generator (default `allow_null=False` preserves the `ValueError` guard).
+
+For the unified three-geometry 4-simplex (`kappa > 0` Euclidean, `kappa = 0`
+Carroll-type degenerate null, `kappa < 0` Lorentzian), exact analytic 4D
+Schlafli identity, Wick duality, `O(c^-2)` contraction, global 10-triangle
+five-facet coherent intertwiner assembly, 4D `CW(E, B)` algebras, and `K_5`
+matter probes, see `docs/SPACETIME_FOUR_SIMPLEX.md`.
+

@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- Added `spacetime_four_simplex.py`: unified four-simplex (`SpacetimeFourSimplex`)
+  across all three 4D geometries (`kappa > 0` Euclidean `Cl(0,4)`, `kappa = 0`
+  Carroll-type degenerate null `Cl(0,3,1)` with volume-preserving connected
+  `ISO(3)` subgroup and 5D `Cl(1,4)` Bargmann lift, and `kappa < 0` Lorentzian
+  `Cl(1,3)`), bringing the four-simplex layer to parity with `SpacetimeTetrahedron`.
+  Includes exact-sign `kappa` classification with Sylvester inertia and
+  unit-signature conditioning, scale-invariant causal classification, all four
+  simple-blade grades and translation-invariant flat-face FTGC identities
+  (`sum V_a = 0`, `sum (x_a + t) ^ V_a = 4 W`, and `partial^2 = 0` parent-signed
+  cancellation), exact analytic 4D Euclidean & Lorentzian Schlafli identity
+  (`schlafli_variation`, with unit-free relative residuals alongside the
+  area-valued absolute ones) with branch-validated FD cross-check, signed-length
+  reconstruction across all three 4D inertias (rejecting unresolved near-zero
+  eigenvalues explicitly, with `edge_gram_resolution` stating exactly which
+  simplices round-trip through their edge squares), 6-plane rotors with shear-invariant `kappa = 0`
+  conormal/radical orientation, Wick duality, `O(c^-2)` contraction scans,
+  five-facet `SpacetimeTetrahedron` + coherent-intertwiner boundary assembly
+  (`four_simplex_coherent_boundary`) with global 10-triangle quantum label
+  consistency and separate CW harmonic vs unitary completeness/OPEN status,
+  4D `CW(E,B)` `g_kappa^(4)` (with both Casimirs & 5D Bargmann lift) and
+  five-facet closure algebras, massless-safe `K_5` Dirac/focusing/RP probes,
+  example script, tests, and `SPACETIME_FOUR_SIMPLEX.md`.
+- Fixed `LorentzianSimplex.dihedral_angle` in `reconstruction.py` for two
+  timelike facets sharing a spacelike hinge (returning `kind="hyperbolic"`,
+  `arccosh(|g|)`, `wedge_sign`, and `signed_schlafli_value` instead of clipping
+  into `[-1, 1]` as elliptic), made triangle causal classification scale-invariant,
+  added non-crashing `kind="null"` dihedrals, optional `facet_normal(..., allow_null=True)`,
+  oriented facet 3-blades (`facet_trivector`), `four_volume_blade`, FTGC residuals,
+  strictly validated normalized even spin-versor transport (`apply_lorentz_versor`),
+  `to_spacetime_tetrahedra`, `facet_incidence_signs`, and
+  `boundary_of_boundary_cancellation_residual`.
 - Added `coherent_intertwiners.py`: coherent intertwiners peaked on classical
   tetrahedral geometry (`SpacetimeTetrahedron`) across spacelike (`kappa > 0`),
   null (`kappa = 0`), and timelike (`kappa < 0`) regimes. Includes exact

@@ -5,11 +5,26 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import combinations
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from .conventions import EvidenceTier, FaceCausalType
-from .lorentz import MINKOWSKI_METRIC, bivector_from_vectors, simplicity_invariant_ray
+from .lorentz import (
+    MINKOWSKI_METRIC,
+    ONE,
+    bivector_from_vectors,
+    geometric_product,
+    grade,
+    lorentz_from_versor,
+    outer_product,
+    reverse,
+    simplicity_invariant_ray,
+    vector_multivector,
+)
+
+if TYPE_CHECKING:
+    from .spacetime_tetrahedron import SpacetimeTetrahedron
 
 Edge = tuple[int, int]
 
@@ -145,11 +160,15 @@ class DihedralAngle:
     value: float
     invariant_argument: float
     evidence: EvidenceTier = EvidenceTier.EXACT
+    hinge: tuple[int, int, int] | None = None
+    hinge_causal_type: str | None = None
+    signed_schlafli_value: float | None = None
+    wedge_sign: int | None = None
 
 
 @dataclass(frozen=True)
 class LorentzianSimplex:
-    """Nondegenerate four-simplex embedded in Minkowski coordinates."""
+    """Nondegenerate four-simplex embedded in Minkowski coordinates ``Cl(1,3)`` (``+---``)."""
 
     labels: tuple[int, int, int, int, int]
     coordinates: np.ndarray
@@ -171,12 +190,32 @@ class LorentzianSimplex:
         return {label: self.coordinates[index] for index, label in enumerate(self.labels)}
 
     @property
+    def facets(self) -> tuple[tuple[int, int, int, int], ...]:
+        """Five canonical tetrahedral facets in order opposite ``self.labels[0..4]``."""
+
+        out: list[tuple[int, int, int, int]] = []
+        for opp in range(5):
+            keep = [self.labels[idx] for idx in range(5) if idx != opp]
+            out.append((keep[0], keep[1], keep[2], keep[3]))
+        return tuple(out)
+
+    @property
     def oriented_four_volume(self) -> float:
         return float(np.linalg.det(self.coordinates[1:] - self.coordinates[0]) / 24.0)
 
     @property
     def four_volume(self) -> float:
         return abs(self.oriented_four_volume)
+
+    @property
+    def four_volume_blade(self) -> np.ndarray:
+        """Oriented ``Cl(1,3)`` simple 4-blade ``W = (1/24) e_01 ^ e_02 ^ e_03 ^ e_04``."""
+
+        edges = self.coordinates[1:] - self.coordinates[0]
+        blade = vector_multivector(edges[0])
+        for row in edges[1:]:
+            blade = outer_product(blade, vector_multivector(row))
+        return blade / 24.0
 
     @property
     def edge_gram(self) -> np.ndarray:
@@ -224,7 +263,53 @@ class LorentzianSimplex:
             return "spacelike"
         raise ValueError("facet Gram matrix has an invalid Lorentzian inertia")
 
-    def triangle(self, labels: Sequence[int]) -> TriangleGeometry:
+    def facet_trivector(self, facet: Sequence[int], *, oriented: bool = True) -> np.ndarray:
+        """Oriented ``Cl(1,3)`` simple 3-vector ``V_a in Lambda^3 R^{1,3}`` of a tetrahedral facet.
+
+        When ``oriented=True`` (default), sorts vertices into simplex label order
+        and applies the boundary sign ``(-1)^a`` (for the facet opposite
+        ``self.labels[a]``) so ``sum_a V_a == 0`` and ``sum_a x_a ^ V_a == 4 W``.
+        """
+
+        facet_tuple = tuple(facet)
+        if len(facet_tuple) != 4 or len(set(facet_tuple)) != 4:
+            raise ValueError("a tetrahedral facet needs four distinct labels")
+        if not set(facet_tuple).issubset(self.labels):
+            raise ValueError("facet labels must belong to the simplex")
+        if oriented:
+            opp_idx = next(idx for idx, lbl in enumerate(self.labels) if lbl not in facet_tuple)
+            ordered = tuple(lbl for lbl in self.labels if lbl in facet_tuple)
+            sign = -1.0 if opp_idx % 2 == 1 else 1.0
+        else:
+            ordered = facet_tuple
+            sign = 1.0
+        pts = np.vstack([self.point(lbl) for lbl in ordered])
+        e1, e2, e3 = pts[1] - pts[0], pts[2] - pts[0], pts[3] - pts[0]
+        blade = outer_product(outer_product(vector_multivector(e1), vector_multivector(e2)), vector_multivector(e3))
+        return (sign / 6.0) * blade
+
+    @property
+    def facet_trivector_closure_residual(self) -> float:
+        """FTGC ``f = 1`` boundary closure residual ``||sum_a V_a||_2`` of the five simple 3-blades."""
+
+        total = np.zeros(16, dtype=float)
+        for facet in self.facets:
+            total += self.facet_trivector(facet, oriented=True)
+        return float(np.linalg.norm(total))
+
+    def ftgc_volume_residual(self, origin_shift: Sequence[float] | None = None) -> float:
+        """FTGC ``f = x`` located-carrier residual ``||sum_a (x_a + t) ^ V_a - 4 W||_2``."""
+
+        shift = np.zeros(4, dtype=float) if origin_shift is None else np.asarray(origin_shift, dtype=float)
+        if shift.shape != (4,) or not np.all(np.isfinite(shift)):
+            raise ValueError("origin_shift must be a finite length-4 vector")
+        total = np.zeros(16, dtype=float)
+        for facet in self.facets:
+            x_mv = vector_multivector(self.point(facet[0]) + shift)
+            total += outer_product(x_mv, self.facet_trivector(facet, oriented=True))
+        return float(np.linalg.norm(total - 4.0 * self.four_volume_blade))
+
+    def triangle(self, labels: Sequence[int], *, tolerance: float = 1e-12) -> TriangleGeometry:
         triangle = tuple(labels)
         if len(triangle) != 3 or len(set(triangle)) != 3:
             raise ValueError("a triangle requires three distinct vertex labels")
@@ -235,16 +320,21 @@ class LorentzianSimplex:
             - minkowski_dot(left, right) ** 2
         )
         area = 0.5 * np.sqrt(abs(gram_determinant))
-        if gram_determinant > 1e-12:
+        bivector = 0.5 * bivector_from_vectors(left, right)
+        # Scale-invariant comparison against competing metric-weighted invariant terms:
+        # gram_determinant == 4 * (|B_spatial|^2 - |B_time|^2), so 4 * (|B_spatial|^2 + |B_time|^2)
+        # scales identically as length^4 under any coordinate rescaling.
+        spatial_sq = float(bivector[6] ** 2 + bivector[10] ** 2 + bivector[12] ** 2)
+        time_sq = float(bivector[3] ** 2 + bivector[5] ** 2 + bivector[9] ** 2)
+        metric_scale = 4.0 * (spatial_sq + time_sq)
+        threshold = float(tolerance) * metric_scale
+        if gram_determinant > threshold:
             causal_type: FaceCausalType | None = FaceCausalType.SPACELIKE
-        elif gram_determinant < -1e-12:
+        elif gram_determinant < -threshold:
             causal_type = FaceCausalType.TIMELIKE
         else:
             causal_type = None
-        bivector = 0.5 * bivector_from_vectors(left, right)
         # For a simple blade B, B wedge B is its grade-four square component.
-        from .lorentz import geometric_product, grade
-
         simplicity_residual = float(np.linalg.norm(grade(geometric_product(bivector, bivector), 4)))
         return TriangleGeometry(
             vertices=triangle,
@@ -255,7 +345,13 @@ class LorentzianSimplex:
             simplicity_residual=simplicity_residual,
         )
 
-    def facet_normal(self, facet: Sequence[int], outward: bool = True) -> np.ndarray:
+    def facet_normal(
+        self,
+        facet: Sequence[int],
+        outward: bool = True,
+        *,
+        allow_null: bool = False,
+    ) -> np.ndarray:
         facet = tuple(facet)
         if len(facet) != 4 or len(set(facet)) != 4:
             raise ValueError("a tetrahedral facet needs four distinct labels")
@@ -267,8 +363,11 @@ class LorentzianSimplex:
         normal = vh[-1]
         square = minkowski_dot(normal, normal)
         if abs(square) < 1e-12:
-            raise ValueError("null tetrahedral normals are not supported")
-        normal = normal / np.sqrt(abs(square))
+            if not allow_null:
+                raise ValueError("null tetrahedral normals are not supported")
+            normal = normal / float(np.linalg.norm(normal))
+        else:
+            normal = normal / np.sqrt(abs(square))
         if outward:
             opposite = next(label for label in self.labels if label not in facet)
             inward = self.point(opposite) - points.mean(axis=0)
@@ -282,28 +381,138 @@ class LorentzianSimplex:
         right_facet: Sequence[int],
     ) -> DihedralAngle:
         left_tuple, right_tuple = tuple(left_facet), tuple(right_facet)
+        if len(left_tuple) != 4 or len(set(left_tuple)) != 4 or not set(left_tuple).issubset(self.labels):
+            raise ValueError("left_facet must be four distinct labels of this simplex")
+        if len(right_tuple) != 4 or len(set(right_tuple)) != 4 or not set(right_tuple).issubset(self.labels):
+            raise ValueError("right_facet must be four distinct labels of this simplex")
+        shared = tuple(lbl for lbl in self.labels if lbl in left_tuple and lbl in right_tuple)
+        if len(shared) != 3:
+            raise ValueError("dihedral_angle requires two distinct facets sharing a triangle hinge")
+        hinge: tuple[int, int, int] = (shared[0], shared[1], shared[2])
+        tri = self.triangle(hinge)
+        hinge_causal = "null" if tri.causal_type is None else tri.causal_type.value
+
+        left_char = self.facet_causal_character(left_tuple)
+        right_char = self.facet_causal_character(right_tuple)
+        if left_char == "null" or right_char == "null":
+            return DihedralAngle(
+                left_facet=left_tuple,
+                right_facet=right_tuple,
+                kind="null",
+                value=float("nan"),
+                invariant_argument=float("nan"),
+                hinge=hinge,
+                hinge_causal_type=hinge_causal,
+                signed_schlafli_value=None,
+                wedge_sign=None,
+            )
+
         left = self.facet_normal(left_tuple)
         right = self.facet_normal(right_tuple)
         left_square = minkowski_dot(left, left)
         right_square = minkowski_dot(right, right)
         normalized = minkowski_dot(left, right) / np.sqrt(abs(left_square * right_square))
         if left_square > 0 and right_square > 0:
+            wedge = 1 if normalized >= 0.0 else -1
             value = float(np.arccosh(max(1.0, abs(normalized))))
             kind = "hyperbolic"
+            signed_val: float | None = float(wedge * value)
         elif left_square < 0 and right_square < 0:
-            argument = float(np.clip(-normalized, -1.0, 1.0))
-            value = float(np.arccos(argument))
-            kind = "elliptic"
+            if hinge_causal == "timelike":
+                argument = float(np.clip(-normalized, -1.0, 1.0))
+                value = float(np.arccos(argument))
+                kind = "elliptic"
+                wedge = None
+                signed_val = value
+            elif hinge_causal == "spacelike":
+                # Orthogonal 2-plane to a spacelike hinge is Lorentzian (+-): hyperbolic dihedral!
+                wedge = 1 if normalized >= 0.0 else -1
+                value = float(np.arccosh(max(1.0, abs(normalized))))
+                kind = "hyperbolic"
+                signed_val = float(wedge * value)
+            else:
+                wedge = 1 if normalized >= 0.0 else -1
+                value = 0.0
+                kind = "parabolic"
+                signed_val = 0.0
         else:
             value = float(np.arcsinh(normalized))
             kind = "mixed"
+            wedge = None
+            signed_val = value
         return DihedralAngle(
             left_facet=left_tuple,
             right_facet=right_tuple,
             kind=kind,
             value=value,
             invariant_argument=float(normalized),
+            hinge=hinge,
+            hinge_causal_type=hinge_causal,
+            signed_schlafli_value=signed_val,
+            wedge_sign=wedge,
         )
+
+    @property
+    def facet_incidence_signs(self) -> tuple[int, int, int, int, int]:
+        """Parent boundary incidence signs ``((-1)^a)`` for ``self.facets``."""
+
+        return (1, -1, 1, -1, 1)
+
+    def apply_lorentz_versor(
+        self, versor: np.ndarray, *, tolerance: float = 1e-10
+    ) -> LorentzianSimplex:
+        """Transform all five vertices by a normalized even ``Cl(1,3)`` spin versor ``R``."""
+
+        v_arr = np.asarray(versor, dtype=float)
+        if v_arr.shape != (16,) or not np.all(np.isfinite(v_arr)):
+            raise ValueError("versor must be a finite 16-component Cl(1,3) multivector")
+        scale = max(1.0, float(np.linalg.norm(v_arr)))
+        odd_norm = float(np.linalg.norm(grade(v_arr, 1)) + np.linalg.norm(grade(v_arr, 3)))
+        if odd_norm > tolerance * scale:
+            raise ValueError(f"versor must be an even Cl(1,3) spin versor (odd norm={odd_norm:.3e})")
+        norm_err = float(np.linalg.norm(geometric_product(v_arr, reverse(v_arr)) - ONE))
+        if norm_err > tolerance:
+            raise ValueError(f"versor must be normalized (||R ~R - 1||={norm_err:.3e})")
+        matrix = lorentz_from_versor(v_arr)
+        metric_err = float(np.linalg.norm(matrix.T @ MINKOWSKI_METRIC @ matrix - MINKOWSKI_METRIC))
+        det_err = abs(float(np.linalg.det(matrix)) - 1.0)
+        if metric_err > tolerance or det_err > tolerance or float(matrix[0, 0]) < 1.0 - tolerance:
+            raise ValueError(
+                "versor does not induce a proper orthochronous Lorentz transformation "
+                f"(metric_err={metric_err:.3e}, det_err={det_err:.3e}, Lambda_00={matrix[0, 0]:.6g})"
+            )
+        transformed = (matrix @ self.coordinates.T).T
+        return LorentzianSimplex(self.labels, transformed)
+
+    def to_spacetime_tetrahedra(self, *, tolerance: float = 1e-10) -> tuple[SpacetimeTetrahedron, ...]:
+        """Extract all five boundary facets (spacelike, timelike, or null) as local ``SpacetimeTetrahedron``s.
+
+        The five facets are ordered opposite ``self.labels[0..4]``. Each local
+        tetrahedron carries its intrinsic oriented faces; multiplying facet ``a``
+        by its parent boundary incidence sign ``self.facet_incidence_signs[a] = (-1)^a``
+        restores exact boundary-of-boundary cancellation
+        ``(-1)^a B_{a,t} + (-1)^b B_{b,t} = 0`` across all ten shared triangles.
+        """
+
+        from .spacetime_tetrahedron import SpacetimeTetrahedron
+
+        return tuple(
+            SpacetimeTetrahedron.from_simplex_facet(self, facet, tolerance=tolerance)
+            for facet in self.facets
+        )
+
+    def boundary_of_boundary_cancellation_residual(self, *, tolerance: float = 1e-10) -> float:
+        """Maximum ``||(-1)^a B_{a,t} + (-1)^b B_{b,t}||_2`` across all ten shared triangles."""
+
+        tets = self.to_spacetime_tetrahedra(tolerance=tolerance)
+        signs = self.facet_incidence_signs
+        max_err = 0.0
+        for a, b in combinations(range(5), 2):
+            h_set = {self.labels[idx] for idx in range(5) if idx not in (a, b)}
+            fa = next(f for f in tets[a].faces if set(f.vertices) == h_set)
+            fb = next(f for f in tets[b].faces if set(f.vertices) == h_set)
+            max_err = max(max_err, float(np.linalg.norm(signs[a] * fa.bivector + signs[b] * fb.bivector)))
+        return float(max_err)
 
 
 @dataclass(frozen=True)

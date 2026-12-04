@@ -43,6 +43,22 @@
   coherent scan has `O(c^{-2})` distance to `Inv_0^lim` (see
   [CLOSURE_INVARIANTS.md](docs/CLOSURE_INVARIANTS.md) and
   [COHERENT_INTERTWINERS.md](docs/COHERENT_INTERTWINERS.md)).
+- The unified spacetime four-simplex (`spacetime_four_simplex.py`) and upgraded
+  `LorentzianSimplex` (`reconstruction.py`) verify all four simple-blade grades
+  (`Cl_kappa(4)` edges, triangle 2-blades, oriented facet 3-blades, and 4-volume
+  blade), exact-sign signature classification with scale-invariant causal checks,
+  translation-invariant flat-face FTGC identities (`sum V_a = 0` and
+  `sum (x_a + t) ^ V_a = 4 W`, including on null facets), `partial^2 = 0`
+  parent-signed boundary cancellation, the exact analytic 4D Euclidean &
+  Lorentzian Schlafli identity across all wedge types (with branch-validated FD
+  cross-checks), signed-length reconstruction across all three 4D inertias
+  (rejecting unresolved near-zero eigenvalues explicitly), 6-plane rotors with
+  shear-invariant Carroll `kappa = 0` conormal/radical orientation, Wick
+  duality, `O(c^-2)` contraction, 4D `CW(E,B)` `g_kappa^(4)` (volume-preserving
+  connected `iso(3)` subgroup at `kappa = 0`, both Casimirs, 5D `Cl(1,4)`
+  Bargmann lift) and 5-facet closure algebras, and `K_5` 4-cycle reflection
+  positivity (see
+  [SPACETIME_FOUR_SIMPLEX.md](docs/SPACETIME_FOUR_SIMPLEX.md)).
 
 ## Tier B: controlled truncations
 
@@ -79,6 +95,16 @@
   triangles; converged linkage quadrature Tier B for regular 4-active-face
   tetrahedra; singular closure levels require a regulator; see
   [COHERENT_INTERTWINERS.md](docs/COHERENT_INTERTWINERS.md)).
+- Five-facet boundary extraction (`SpacetimeFourSimplex.boundary_tetrahedra`,
+  `four_simplex_coherent_boundary`) assigns quantum labels globally to the ten
+  canonical simplex triangles, checks all ten shared-triangle area-squared and
+  `partial^2 = 0` constraints, and separates exact finite CW harmonic closure
+  (`cw_harmonic_evidence`) from unitary completeness (`unitary_complete`):
+  Tier A for complete all-Euclidean or rigid-null boundaries, Tier B only when
+  all five unitary intertwiners are resolved with at least one controlled
+  truncation (e.g., `mixed_causal_reference_simplex()`), and explicitly Tier
+  Open whenever any boundary facet lacks a continuous-series or null-face
+  unitary intertwiner.
 - The reduced coherent CH source retains coherent-state tail diagnostics and
   cutoff scans.
 - A nondegenerate geometric four-simplex with one timelike and four spacelike
@@ -105,6 +131,10 @@
   fiber metric. The covariance, Morse-index, and Gaussian-moment identities
   are exact; the source map and the hinge-ring comparison are models (see
   [FOCUSING.md](docs/FOCUSING.md)).
+- The four-simplex `K_5` matter probe (`four_simplex_matter_probe`) attaches
+  Dirac fermions and `H(N)`-metric focusing bosons to the 10-edge `K_5`
+  1-skeleton with one active elliptic, parabolic, or hyperbolic `Cl(1,3)` rotor
+  holonomy and bridges the focusing operator to `CW(E,B)` Gaussian positivity.
 
 ## Open research gates
 
