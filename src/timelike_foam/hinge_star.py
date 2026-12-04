@@ -453,13 +453,17 @@ def hinge_focusing_margin(
 ) -> float | np.ndarray:
     """Lowest twisted-ring eigenvalue minus the site source.
 
-    ``m^2 + 4 sin^2(epsilon/(4n)) - kappa A epsilon / n``. The dual-ring
-    focusing operator is admissible exactly where this is positive; its four
-    lowest modes cross zero together where it vanishes.
+    The spin phase is ``epsilon/2`` modulo ``2 pi``. With its principal
+    representative ``phi`` in ``[-pi, pi]``, the actual lowest mode is
+    ``m^2 + 4 sin^2(phi/(2n)) - kappa A epsilon / n``. The source uses
+    the unwrapped deficit. For ``|epsilon| <= 2 pi`` this reduces to the
+    familiar ``sin^2(epsilon/(4n))`` formula.
     """
 
     deficit = np.asarray(deficit, dtype=float)
-    value = mass**2 + 4.0 * np.sin(deficit / (4.0 * sites)) ** 2 - coupling * area * deficit / sites
+    phase = 0.5 * deficit
+    phase = np.where(np.abs(phase) <= np.pi, phase, (phase + np.pi) % (2.0 * np.pi) - np.pi)
+    value = mass**2 + 4.0 * np.sin(phase / (2.0 * sites)) ** 2 - coupling * area * deficit / sites
     return float(value) if value.ndim == 0 else value
 
 

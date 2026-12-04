@@ -59,6 +59,17 @@
   Bargmann lift) and 5-facet closure algebras, and `K_5` 4-cycle reflection
   positivity (see
   [SPACETIME_FOUR_SIMPLEX.md](docs/SPACETIME_FOUR_SIMPLEX.md)).
+- The three-geometry hinge star (`hinge_backreaction.py`) extends signed-length
+  reconstruction, derived deficits, `g_kappa` Poincare holonomies, continuous
+  Dirac spin lifts, and `H(N)` fiber isometry across Euclidean (`kappa > 0`),
+  Carroll-null (`kappa = 0`), and Lorentzian (`kappa < 0`) geometries, and
+  establishes the intrinsic `kappa = 0` Carroll dihedrals, exact analytic 4D
+  Carroll Schlafli identity (`sum A_t^{Car} dTheta_t^{Car} == 0` across
+  all-spacelike and vertical-null topologies), `ISO(3)` Carroll-shear
+  invariance of the bare Carroll sum, degree-`+1` radical rescaling
+  homogeneity, and `O(|kappa|)` convergence of `I_grav^{HS}(kappa) / sqrt(|kappa|)`
+  to the finite Carroll Regge-Hartle-Sorkin action `I_Car^{HS}` from both signs
+  (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
 
 ## Tier B: controlled truncations
 
@@ -135,6 +146,15 @@
   Dirac fermions and `H(N)`-metric focusing bosons to the 10-edge `K_5`
   1-skeleton with one active elliptic, parabolic, or hyperbolic `Cl(1,3)` rotor
   holonomy and bridges the focusing operator to `CW(E,B)` Gaussian positivity.
+- The coupled hinge-star backreaction model (`hinge_backreaction.py`) combines
+  the Hartle-Sorkin gravitational action (and its intrinsic `kappa = 0` Carroll
+  limit) with dual-ring Dirac fermions and `H(N)`-metric focusing bosons over
+  all `n` independent rim edge squares, solving stationary configurations with
+  and without matter, measuring matter-induced shifts in curvature, geometry,
+  spin holonomy, focusing admissibility margin, and `CW(E,B)` Gaussian
+  positivity, and contrasting controlled `O(c^-2)` Carroll contraction from both
+  signs against the collapse or destabilization of the naive unrescaled limit
+  (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
 
 ## Open research gates
 
