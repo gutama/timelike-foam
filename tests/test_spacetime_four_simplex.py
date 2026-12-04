@@ -356,7 +356,8 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
     def test_scale_invariance_and_near_null_kappa_consistency(self):
         # P1-2: Scale sweeps must preserve all causal classifications, dihedrals, and Schlafli
         reg = regular_euclidean_four_simplex(1.0)
-        for scale in (1e-6, 1e-4, 1e-3, 1.0, 1e4):
+        base_scale = reg.schlafli_variation().residual_scale
+        for scale in (1e-9, 1e-6, 1e-4, 1e-3, 1.0, 1e4, 1e9):
             reg_s = SpacetimeFourSimplex.from_coordinates(reg.coordinates * scale, kappa=1.0)
             self.assertTrue(all(t.causal_type is FaceCausalType.SPACELIKE for t in reg_s.triangles))
             for d_rec in reg_s.dihedrals:
@@ -365,16 +366,22 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
                 self.assertAlmostEqual(d_rec.interior_angle, acos(0.25), places=12)
             sch_s = reg_s.schlafli_variation()
             self.assertEqual(sch_s.finite_difference_status, "complete")
-            self.assertLess(sch_s.analytic_residual, 1e-12 * max(1.0, scale**2))
+            # Absolute residuals carry units of area; the relative residual is unit-free.
+            self.assertAlmostEqual(sch_s.residual_scale / (base_scale * scale**2), 1.0, places=9)
+            self.assertLess(sch_s.relative_analytic_residual, 1e-13)
+            assert sch_s.relative_finite_difference_residual is not None
+            self.assertLess(sch_s.relative_finite_difference_residual, 1e-7)
 
         ref_l = reference_spacetime_four_simplex(-1.0)
         base_kinds = [d.kind for d in ref_l.dihedrals]
         base_vals = [d.value for d in ref_l.dihedrals]
-        for scale in (1e-6, 1e-4, 1e-3, 1e3):
+        for scale in (1e-9, 1e-6, 1e-4, 1e-3, 1e3, 1e9):
             scaled_l = SpacetimeFourSimplex.from_coordinates(ref_l.coordinates * scale, kappa=-1.0)
             self.assertEqual([d.kind for d in scaled_l.dihedrals], base_kinds)
             for d_rec, v0 in zip(scaled_l.dihedrals, base_vals, strict=True):
                 self.assertAlmostEqual(d_rec.value, v0, places=11)
+            self.assertLess(scaled_l.schlafli_variation().relative_analytic_residual, 1e-13)
+            self.assertAlmostEqual(scaled_l.edge_gram_resolution, ref_l.edge_gram_resolution, places=12)
 
         # P1-3: Exact-sign near-null kappa consistency and explicit rejection of unresolved Gram matrices
         for kappa in (1e-13, 1e-11):
@@ -396,7 +403,9 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
             ref_near = reference_spacetime_four_simplex(kappa)
             self.assertIs(ref_near.causal_type, FourSimplexCausalType.EUCLIDEAN)
             self.assertEqual(ref_near.edge_gram_inertia, (0, 4, 0))
-            with self.assertRaisesRegex(ValueError, "unresolved"):
+            # Coordinates represent it exactly; ten edge squares cannot at tolerance 1e-10.
+            self.assertLess(ref_near.edge_gram_resolution, 1e-10)
+            with self.assertRaisesRegex(ValueError, "unresolved.*resolution"):
                 SpacetimeFourSimplex.from_edge_squares(ref_near.labels, ref_near.edge_squares, kappa=kappa)
 
         ref_neg = reference_spacetime_four_simplex(-1e-11)
@@ -404,6 +413,38 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
         self.assertEqual(ref_neg.edge_gram_inertia, (1, 3, 0))
         with self.assertRaisesRegex(ValueError, "unresolved"):
             SpacetimeFourSimplex.from_edge_squares(ref_neg.labels, ref_neg.edge_squares, kappa=-1e-11)
+
+    def test_edge_square_round_trip_contract_matches_edge_gram_resolution(self):
+        # from_edge_squares(sim.edge_squares, tolerance=t) succeeds exactly when
+        # sim.edge_gram_resolution > t, across signs, scales and near-null kappa.
+        rng = np.random.default_rng(20261204)
+        cases = []
+        for kappa in (1.0, -1.0, 0.37, -2.5, 0.0):
+            for _ in range(6):
+                coords = rng.normal(size=(5, 4))
+                for scale in (1e-6, 1.0, 1e6):
+                    cases.append((coords * scale, kappa))
+        for kappa in (1e-6, -1e-6, 1e-9, -1e-9, 1e-11, -1e-11, 1e-13, -1e-13):
+            cases.append((reference_spacetime_four_simplex(-1.0).coordinates, kappa))
+        accepted = rejected = 0
+        for coords, kappa in cases:
+            sim = SpacetimeFourSimplex.from_coordinates(coords, kappa=kappa)
+            resolution = sim.edge_gram_resolution
+            norm = max(abs(v) for v in sim.edge_squares.values())
+            for tol in (1e-10, 1e-13):
+                if 0.1 * tol < resolution < 10.0 * tol:
+                    continue  # within rounding of the threshold
+                if resolution > tol:
+                    rec = SpacetimeFourSimplex.from_edge_squares(sim.labels, sim.edge_squares, kappa=kappa, tolerance=tol)
+                    for edge, square in sim.edge_squares.items():
+                        self.assertAlmostEqual(rec.edge_squares[edge] / norm, square / norm, places=9)
+                    accepted += 1
+                else:
+                    with self.assertRaisesRegex(ValueError, "resolution"):
+                        SpacetimeFourSimplex.from_edge_squares(sim.labels, sim.edge_squares, kappa=kappa, tolerance=tol)
+                    rejected += 1
+        self.assertGreater(accepted, 150)
+        self.assertGreaterEqual(rejected, 4)
 
     def test_carroll_shear_orientation_invariance_and_schlafli_branch_guard(self):
         # P2-1: Carroll shears t -> t + v x must preserve every kappa=0 facet's radical/spatial outward normal

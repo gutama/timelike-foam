@@ -327,7 +327,14 @@ class FourSimplexWickReport:
 
 @dataclass(frozen=True)
 class FourSimplexSchlafliReport:
-    """4D Schlafli identity ``sum_t A_t d(signed_angle_t) == 0`` across all ten hinges."""
+    """4D Schlafli identity ``sum_t A_t d(signed_angle_t) == 0`` across all ten hinges.
+
+    ``analytic_residual`` and ``finite_difference_residual`` are absolute sums
+    with units of area, so they scale as length squared under a change of
+    coordinate units. ``residual_scale = sum_t |A_t d(signed_angle_t)|`` sets
+    the size of the cancelling terms; ``relative_analytic_residual`` and
+    ``relative_finite_difference_residual`` divide by it and are unit-free.
+    """
 
     kappa: float
     analytic_residual: float
@@ -335,6 +342,9 @@ class FourSimplexSchlafliReport:
     hinge_contributions: dict[tuple[int, int, int], float]
     finite_difference_status: str = "complete"
     evidence: EvidenceTier = EvidenceTier.EXACT
+    residual_scale: float = 0.0
+    relative_analytic_residual: float = 0.0
+    relative_finite_difference_residual: float | None = None
 
 
 @dataclass(frozen=True)
@@ -790,6 +800,10 @@ class SpacetimeFourSimplex:
 
         If ``kappa != 0`` produces an eigenvalue below ``tolerance * max|eig|``,
         reconstruction raises ``ValueError`` explicitly rather than changing regime.
+        A simplex built by ``from_coordinates`` round-trips through its own edge
+        squares exactly when its ``edge_gram_resolution`` exceeds ``tolerance``;
+        below that, ten edge squares do not determine it to the requested
+        precision even though its coordinates do.
         """
 
         k_val = float(kappa)
@@ -812,10 +826,14 @@ class SpacetimeFourSimplex:
         }[causal]
         if (p_cnt, n_cnt, z_cnt) != expected:
             if k_val != 0.0 and z_cnt > 0:
+                magnitudes = np.sort(np.abs(np.linalg.eigvalsh(gram)))[::-1]
+                resolution = float(magnitudes[3] / magnitudes[0]) if float(magnitudes[0]) > 0.0 else 0.0
                 raise ValueError(
                     f"edge Gram inertia {(p_cnt, n_cnt, z_cnt)} has an unresolved near-zero "
                     f"eigenvalue at tolerance={tolerance:g} and does not match expected "
-                    f"{expected} for kappa={k_val:g}"
+                    f"{expected} for kappa={k_val:g}: the edge-Gram resolution is "
+                    f"{resolution:.3g}, so these edge squares determine the simplex only for "
+                    "tolerance below it (build from coordinates to keep full precision)"
                 )
             raise ValueError(
                 f"edge Gram inertia {(p_cnt, n_cnt, z_cnt)} does not match expected {expected} for kappa={k_val:g}"
@@ -877,6 +895,25 @@ class SpacetimeFourSimplex:
             )
             for i, j in combinations(range(5), 2)
         }
+
+    @property
+    def edge_gram_resolution(self) -> float:
+        """Scale-invariant resolution of the metric edge Gram that ``from_edge_squares`` inverts.
+
+        The ratio of the smallest |eigenvalue| that must be resolved (the fourth
+        for ``kappa != 0``, the third for the rank-three Carroll-null Gram at
+        ``kappa = 0``) to the largest. Edge squares lose precision quadratically
+        relative to coordinates, so ``from_coordinates`` can represent simplices
+        that ten edge squares cannot pin down: ``from_edge_squares(self.labels,
+        self.edge_squares, kappa=self.kappa, tolerance=t)`` succeeds exactly when
+        this ratio exceeds ``t`` (up to rounding at the threshold).
+        """
+
+        magnitudes = np.sort(np.abs(np.linalg.eigvalsh(self.edge_gram)))[::-1]
+        if float(magnitudes[0]) == 0.0:
+            return 0.0
+        rank = 4 if self.kappa != 0.0 else 3
+        return float(magnitudes[rank - 1] / magnitudes[0])
 
     def ftgc_volume_residual(self, origin_shift: Sequence[float] | None = None) -> float:
         """Verify flat-face FTGC ``f = x`` identity ``||sum_a (x_a + t) ^ V_a - 4 W||_2 == 0``."""
@@ -1091,12 +1128,23 @@ class SpacetimeFourSimplex:
                     fd_res = float(abs(fd_sum))
                     fd_status = "complete"
 
+        residual_scale = float(sum(abs(term) for term in contribs.values()))
+
+        def relative(residual: float) -> float:
+            if residual_scale > 0.0:
+                return residual / residual_scale
+            return 0.0 if residual == 0.0 else float("inf")
+
+        analytic_res = float(abs(analytic_sum))
         return FourSimplexSchlafliReport(
             kappa=self.kappa,
-            analytic_residual=float(abs(analytic_sum)),
+            analytic_residual=analytic_res,
             finite_difference_residual=fd_res,
             hinge_contributions=contribs,
             finite_difference_status=fd_status,
+            residual_scale=residual_scale,
+            relative_analytic_residual=relative(analytic_res),
+            relative_finite_difference_residual=None if fd_res is None else relative(fd_res),
         )
 
     def boundary_tetrahedra(self, *, tolerance: float = 1e-10) -> tuple[SpacetimeTetrahedron, ...]:

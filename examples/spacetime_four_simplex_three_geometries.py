@@ -23,7 +23,7 @@ for kappa in (1.0, 0.0, -1.0):
     bnd = four_simplex_coherent_boundary(sim)
     probe = four_simplex_matter_probe(sim, holonomy_angle=0.5)
     sch_str = (
-        f"{sim.schlafli_variation().analytic_residual:.2e}"
+        f"{sim.schlafli_variation().relative_analytic_residual:.2e} (relative)"
         if kappa != 0.0
         else "n/a (null)"
     )
@@ -45,7 +45,7 @@ for kappa in (1.0, 0.0, -1.0):
 reg = regular_euclidean_four_simplex(1.0)
 print(
     f"Regular Euclidean 4-simplex: interior dihedral={reg.dihedrals[0].interior_angle:.6f} "
-    f"(arccos(1/4)={acos(0.25):.6f}), Schlafli={reg.schlafli_variation().analytic_residual:.2e}"
+    f"(arccos(1/4)={acos(0.25):.6f}), Schlafli={reg.schlafli_variation().relative_analytic_residual:.2e} (relative)"
 )
 
 gal = galilean_mixed_facet_four_simplex()

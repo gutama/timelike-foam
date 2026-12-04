@@ -12,9 +12,11 @@
   simple-blade grades and translation-invariant flat-face FTGC identities
   (`sum V_a = 0`, `sum (x_a + t) ^ V_a = 4 W`, and `partial^2 = 0` parent-signed
   cancellation), exact analytic 4D Euclidean & Lorentzian Schlafli identity
-  (`schlafli_variation`) with branch-validated FD cross-check, signed-length
+  (`schlafli_variation`, with unit-free relative residuals alongside the
+  area-valued absolute ones) with branch-validated FD cross-check, signed-length
   reconstruction across all three 4D inertias (rejecting unresolved near-zero
-  eigenvalues explicitly), 6-plane rotors with shear-invariant `kappa = 0`
+  eigenvalues explicitly, with `edge_gram_resolution` stating exactly which
+  simplices round-trip through their edge squares), 6-plane rotors with shear-invariant `kappa = 0`
   conormal/radical orientation, Wick duality, `O(c^-2)` contraction scans,
   five-facet `SpacetimeTetrahedron` + coherent-intertwiner boundary assembly
   (`four_simplex_coherent_boundary`) with global 10-triangle quantum label

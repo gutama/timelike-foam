@@ -123,7 +123,7 @@ For every non-null Euclidean or Lorentzian 4-simplex (`kappa != 0`), solving
 the exact `4 x 4` normal-variation linear system in the conditioned
 unit-signature frame `hat_x = S_kappa x` verifies the exact 4D Schlafli
 identity across **all** Euclidean and Lorentzian wedge types simultaneously
-(`~1e-16` analytic residual):
+(`relative_analytic_residual ~1e-16`):
 
 ```text
 sum_{t in 10 hinges} A_t * d(signed_schlafli_value_t)
@@ -137,6 +137,14 @@ crosses a null facet or causal branch, `finite_difference_residual` is reported
 as `None` with `finite_difference_status = "branch-crossed"` rather than a
 partial sum.
 
+`analytic_residual` and `finite_difference_residual` are absolute sums with
+units of area, so they scale as length squared when the coordinates are
+rescaled (from about `1e-34` at scale `1e-9` to about `1e2` at scale `1e9` for
+the same simplex). `residual_scale = sum_t |A_t d(signed_angle_t)|` sets the
+size of the cancelling terms, and `relative_analytic_residual` and
+`relative_finite_difference_residual` divide by it; the relative analytic
+residual stays at or below about `3e-16` over that whole range.
+
 ## Signed-length reconstruction, rotors, Wick duality, and `O(c^-2)` contraction
 
 - **`SpacetimeFourSimplex.from_edge_squares`** reconstructs coordinates from ten
@@ -145,7 +153,14 @@ partial sum.
   `(0, 3, 1)` for `kappa = 0` (with optional `null_time_coordinates` along
   `ker(g_0)`). When `kappa != 0` yields an eigenvalue below
   `tolerance * max|eig|`, reconstruction raises `ValueError` explicitly rather
-  than silently switching regime.
+  than silently switching regime. Edge squares lose precision quadratically
+  relative to coordinates, so `from_coordinates` can represent simplices that
+  ten edge squares cannot pin down (for example the fixed-coordinate
+  `reference_spacetime_four_simplex(kappa)` at `|kappa| <= 1e-11`).
+  `SpacetimeFourSimplex.edge_gram_resolution`, the scale-invariant ratio of the
+  smallest required to the largest edge-Gram eigenvalue magnitude, states the
+  contract: a simplex round-trips through `from_edge_squares(..., tolerance=t)`
+  exactly when its resolution exceeds `t`, and the error message reports it.
 - **`apply_rotor(plane, angle)`** acts in all six 4D planes
   `01, 02, 03, 12, 13, 23` via `kappa_plane_matrix`, preserving all ten edge
   squares, 4-volumes, FTGC identities, and Carroll radical-normal orientations
