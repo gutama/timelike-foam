@@ -1,13 +1,15 @@
 import math
 import unittest
+from dataclasses import replace
 from itertools import pairwise
 from unittest import mock
 
 import numpy as np
+from scipy.linalg import expm
 
 import timelike_foam
-from timelike_foam.conventions import EvidenceTier
-from timelike_foam.curvature import elliptic_obstruction_formula
+from timelike_foam.conventions import EvidenceTier, SpacetimeSignature
+from timelike_foam.curvature import elliptic_obstruction_formula, spin_plane_generator
 from timelike_foam.hinge_backreaction import (
     CARROLL_HINGE_POINTS,
     HingeBackreactionConfig,
@@ -47,6 +49,20 @@ class CarrollSchlafliAndLimitTests(unittest.TestCase):
         assert rep_all.relative_finite_difference_residual is not None
         self.assertLess(rep_all.relative_finite_difference_residual, 1e-7)
         self.assertLess(rep_all.shear_invariance_residual, 1e-13)
+
+        # Exactly one vertical facet is also possible: four distinct spatial
+        # points in a plane and a fifth outside it. No vertical edge is
+        # required. Exercise this topology in addition to the star fixtures.
+        one_null = SpacetimeFourSimplex.from_coordinates(
+            [[0.0, 0.0, 0.0, 0.0], [0.2, 1.0, 0.0, 0.0], [0.3, 0.0, 1.0, 0.0],
+             [-0.2, 0.3, 0.5, 0.0], [0.4, 0.25, 0.35, 1.0]], kappa=0.0
+        )
+        self.assertEqual(sum(f.causal_type.value == "null" for f in one_null.facets), 1)
+        rep_one = carroll_schlafli_variation(one_null)
+        self.assertLess(rep_one.relative_analytic_residual, 1e-13)
+        assert rep_one.relative_finite_difference_residual is not None
+        self.assertLess(rep_one.relative_finite_difference_residual, 1e-7)
+        self.assertLess(rep_one.shear_invariance_residual, 1e-13)
 
         # 2. Hinge-star (sssnn) kappa = 0 simplex: vertical-preserving perturbation
         cpx = HingeStarComplex(apex_count=4)
@@ -226,8 +242,83 @@ class ThreeGeometryHingeStarTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reconstruct_three_geometry_hinge_star(cpx, edges0, kappa=0.0, null_time_coordinates=bad_times)
 
+    def test_shape_matching_is_scale_relative(self):
+        cpx = HingeStarComplex(apex_count=3)
+        for kappa in (-1.0, 1.0):
+            edges, _ = carroll_connected_hinge_star_edges(cpx, kappa=kappa, deficit=0.25)
+            small = [{e: 1e-10 * s for e, s in data.items()} for data in edges]
+            matched = reconstruct_three_geometry_hinge_star(cpx, small, kappa=kappa)
+            self.assertLess(matched.holonomy_metric_residual, 1e-10)
+            small[0][(0, 3)] *= 1.02
+            with self.assertRaisesRegex(ValueError, "shared tetrahedron.*mismatch"):
+                reconstruct_three_geometry_hinge_star(cpx, small, kappa=kappa)
+
+        edges, clocks = carroll_connected_hinge_star_edges(cpx, kappa=0.0, deficit=0.25)
+        small = [{e: 1e-10 * s for e, s in data.items()} for data in edges]
+        small_clocks = [[1e-5 * t for t in row] for row in clocks]
+        reconstruct_three_geometry_hinge_star(cpx, small, kappa=0.0, null_time_coordinates=small_clocks)
+        small_clocks[0][3] += 1e-9
+        with self.assertRaisesRegex(ValueError, "Carroll clock mismatch"):
+            reconstruct_three_geometry_hinge_star(cpx, small, kappa=0.0, null_time_coordinates=small_clocks)
+
+    def test_spin_lift_uses_continuous_oriented_branch_at_pi(self):
+        cpx = HingeStarComplex(apex_count=5)
+        for kappa in (-1.0, 0.0, 1.0):
+            signature = (SpacetimeSignature.EUCLIDEAN if kappa > 0.0
+                         else SpacetimeSignature.LORENTZIAN_PLUS_MINUS)
+            sign = 1.0 if kappa > 0.0 else -1.0
+            for epsilon in (math.pi - 1e-6, math.pi, math.pi + 1e-6):
+                edges, clocks = carroll_connected_hinge_star_edges(cpx, kappa=kappa, deficit=epsilon)
+                star = reconstruct_three_geometry_hinge_star(
+                    cpx, edges, kappa=kappa, null_time_coordinates=clocks if kappa == 0.0 else None
+                )
+                g = spin_plane_generator(*[v.tolist() for v in star.normal_frame], signature)
+                self.assertLess(np.linalg.norm(star.spin_holonomy - expm(sign * star.deficit * g)), 1e-11)
+                self.assertLess(star.spin_lift_residual, 1e-11)
+
 
 class CoupledActionAndBackreactionTests(unittest.TestCase):
+    def test_spectral_margin_for_large_negative_deficits(self):
+        cpx = HingeStarComplex(apex_count=5)
+        cfg = HingeBackreactionConfig(boundary_reference_deficit=-7.0, matter_coupling=0.0)
+        for kappa in (-1.0, 0.0, 1.0):
+            edges, _ = carroll_connected_hinge_star_edges(cpx, kappa=kappa, deficit=-7.0)
+            rim = [ed[tuple(sorted(labels[3:]))] for ed, labels in zip(edges, cpx.simplices, strict=True)]
+            ev = evaluate_hinge_backreaction_action(cpx, rim, kappa=kappa, config=cfg)
+            self.assertAlmostEqual(ev.focusing_lowest_eigenvalue, ev.focusing_margin, places=11)
+
+    def test_vacuum_ignores_inactive_matter_domain(self):
+        cpx = HingeStarComplex(apex_count=3)
+        cfg = HingeBackreactionConfig(
+            boundary_reference_deficit=1.0, matter_coupling=0.0, focusing_coupling_carroll=100.0
+        )
+        sol = solve_stationary_hinge_star(cpx, kappa=0.0, config=cfg)
+        self.assertFalse(sol.evaluation.focusing.admissible)
+        self.assertTrue(sol.converged)
+        self.assertTrue(np.isfinite(sol.evaluation.total_action))
+        self.assertEqual(sol.evaluation.matter_action, 0.0)
+        self.assertLess(sol.evaluation.gradient_norm, 1e-11)
+
+        # A singular inactive bosonic operator leaves the graded determinant
+        # weight undefined but must not contaminate the gravitational action.
+        at_pole = replace(cfg, focusing_coupling_carroll=(cfg.mass**2 + 4.0 * math.sin(1.0 / 12.0)**2) * 3.0 / 0.275)
+        pole = solve_stationary_hinge_star(cpx, kappa=0.0, config=at_pole)
+        self.assertTrue(pole.converged)
+        self.assertGreater(pole.evaluation.focusing.nullity, 0)
+        self.assertIsNone(pole.evaluation.graded_weight)
+
+    def test_active_fermion_zero_modes_are_explicit_domain_errors(self):
+        cpx = HingeStarComplex(apex_count=4)
+        cfg = HingeBackreactionConfig(mass=1.0, include_boson=False)
+        edges, _ = carroll_connected_hinge_star_edges(cpx, kappa=0.0)
+        rim = [ed[tuple(sorted(labels[3:]))] for ed, labels in zip(edges, cpx.simplices, strict=True)]
+        with self.assertRaisesRegex(ValueError, "fermionic ring determinant.*singular"):
+            evaluate_hinge_backreaction_action(cpx, rim, kappa=0.0, config=cfg)
+        with self.assertRaisesRegex(ValueError, "fermionic ring determinant.*singular"):
+            solve_stationary_hinge_star(cpx, kappa=0.0, config=cfg)
+        vacuum = solve_stationary_hinge_star(cpx, kappa=0.0, config=replace(cfg, matter_coupling=0.0))
+        self.assertTrue(vacuum.converged)
+
     def test_exact_analytic_gradient_matches_central_fd_across_three_geometries(self):
         cpx = HingeStarComplex(apex_count=4)
         cfg = HingeBackreactionConfig()
@@ -257,6 +348,20 @@ class CoupledActionAndBackreactionTests(unittest.TestCase):
                 vm = evaluate_hinge_backreaction_action(cpx, rm, kappa=k_val, config=cfg).total_action
                 fd_grad[j] = (vp - vm) / (2.0 * step)
             self.assertLess(float(np.linalg.norm(ev.gradient - fd_grad)), 1e-7)
+
+    def test_stationary_hessian_matches_full_gradient_differences(self):
+        cpx = HingeStarComplex(apex_count=3)
+        step = 2e-5
+        for kappa in (-1.0, 0.0, 1.0):
+            sol = solve_stationary_hinge_star(cpx, kappa=kappa)
+            self.assertTrue(sol.converged)
+            rim = np.asarray(sol.evaluation.star.rim_edge_squares)
+            direct = np.column_stack([
+                (evaluate_hinge_backreaction_action(cpx, rim + step * v, kappa=kappa).gradient
+                 - evaluate_hinge_backreaction_action(cpx, rim - step * v, kappa=kappa).gradient) / (2.0 * step)
+                for v in np.eye(cpx.apex_count)
+            ])
+            np.testing.assert_allclose(sol.hessian, direct, atol=1e-7, rtol=1e-6)
 
     def test_vacuum_and_matter_stationary_solutions_and_shifts(self):
         cpx = HingeStarComplex(apex_count=4)
@@ -312,6 +417,30 @@ class CoupledActionAndBackreactionTests(unittest.TestCase):
 
 
 class CarrollContractionStudyTests(unittest.TestCase):
+    def test_contraction_fit_requires_converged_solutions_and_uses_edge_squares(self):
+        import timelike_foam.hinge_backreaction as hb
+
+        real_solve = hb.solve_stationary_hinge_star
+
+        def _fake_solve(complex_data, *, kappa=-1.0, config=None, **kwargs):
+            sol = real_solve(complex_data, kappa=kappa, config=config, **kwargs)
+            if kappa == -0.25 and config is not None and config.scaling_mode == "carroll":
+                return replace(sol, converged=False)
+            return sol
+
+        with mock.patch.object(hb, "solve_stationary_hinge_star", side_effect=_fake_solve):
+            study = scan_carroll_backreaction_contraction(HingeStarComplex(apex_count=3), speeds=(2.0, 4.0))
+        self.assertFalse(study.controlled_points[0].converged)
+        self.assertTrue(math.isnan(study.fitted_deficit_slope))
+        self.assertTrue(math.isnan(study.fitted_rim_slope))
+        self.assertTrue(math.isnan(study.fitted_action_slope))
+        self.assertTrue(math.isnan(study.fitted_focusing_margin_slope))
+
+        sol = real_solve(HingeStarComplex(apex_count=3), kappa=-0.0625, config=study.config)
+        expected = np.linalg.norm(np.asarray(sol.evaluation.star.rim_edge_squares)
+                                  - np.asarray(study.carroll_limit.evaluation.star.rim_edge_squares))
+        self.assertAlmostEqual(study.controlled_points[1].rim_edge_residual, expected, places=11)
+
     def test_controlled_order_c_minus_2_contraction_from_both_signs_vs_naive_collapse(self):
         cpx3 = HingeStarComplex(apex_count=3)
         for sign in (-1, 1):

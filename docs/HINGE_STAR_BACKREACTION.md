@@ -55,7 +55,8 @@ vertex `c_0` clocks when `kappa = 0`, since `e_0 in ker(g_0)` is invisible to
 - rebuilds each simplex independently via `SpacetimeFourSimplex.from_edge_squares`;
 - enforces hard shape matching on all `n` shared tetrahedra `tau_i` (all six
   shared edge squares, all four shared triangle metric/Bargmann areas, and
-  shared `c_0` differences at `kappa = 0`);
+  shared `c_0` differences at `kappa = 0`), using the local edge-square and
+  clock scales rather than an absolute length-unit floor;
 - derives interior hinge dihedral angles `theta_i` and deficit
   `epsilon = 2 pi - sum_i theta_i`;
 - develops `sigma_1, ..., sigma_{n-1}` into the frame of `sigma_0` by exact
@@ -76,9 +77,12 @@ In the unit-signature frame `hat_x = diag(sqrt(|kappa|), 1, 1, 1) x` (or `x`
 at `kappa = 0`), the continuous Dirac spin lift `U_spin(epsilon)` matches the
 vector holonomy `hat_Lambda` to `~1e-15`, has spectral obstruction
 `|det(I - U_spin)| = 16 sin^4(epsilon / 4)`, and is isometric with respect to
-the hinge-observer positive fiber metric `H(N)` (`det H(N) = 1` identically in
-every frame across all three geometries, approaching `I_4` smoothly at
-`kappa = 0` and `kappa > 0`).
+the hinge-observer positive fiber metric `H(N)` (`det H(N) = 1` for the
+normalized observer; the Euclidean and Carroll frames used here have `H = I_4`).
+The spin sign is fixed by the oriented normal plane and the Clifford-signature
+convention, continuing from the flat star. At an odd multiple of `pi` the two
+possible signs have the same vector action; choosing by the smaller vector
+residual alone would introduce an artificial branch jump.
 
 ## 3. Why naive Regge fails at `kappa = 0` and the exact Carroll limit (Tier A)
 
@@ -131,7 +135,7 @@ These satisfy three exact Tier A theorems verified to machine precision
 
 1. **Exact 4D Carroll Schlafli identity:** for every nondegenerate `kappa = 0`
    four-simplex (`sssss` all-spacelike under arbitrary 20-component
-   perturbations, or `sssnn` / `ssnnn` under vertical-preserving
+   perturbations, or `ssssn` / `sssnn` / `ssnnn` under vertical-preserving
    perturbations),
    ```text
    sum_{t in 10 hinges} A_t^{Car} d(Theta_t^{Car}) = 0.
@@ -146,8 +150,9 @@ These satisfy three exact Tier A theorems verified to machine precision
 3. **Homogeneity and controlled Hartle-Sorkin limit:** under radical clock
    rescaling `c_0 -> alpha c_0` (`alpha > 0`), every term scales homogeneously
    with degree `+1`. Rescaling Newton's constant as
-   `G_C = G / sqrt(|kappa|) = c G` gives the unique finite Carroll
-   Regge-Hartle-Sorkin action approached at exact `O(|kappa|) = O(c^-2)` from
+   `G_C = G / sqrt(|kappa|) = c G` gives the finite Carroll
+   Regge-Hartle-Sorkin action for this fixed clock and boundary-reference family,
+   approached at `O(|kappa|) = O(c^-2)` from
    **both** Euclidean (`kappa -> 0+`) and Lorentzian (`kappa -> 0-`) sides:
    ```text
    I_Car^{HS} = lim_{kappa -> 0^+/-} I_grav^{HS}(kappa) / sqrt(|kappa|)
@@ -204,6 +209,31 @@ dS_grav / ds_{rim,i} = -(g_scale / (8 pi G_C)) sum_{v in h} (Psi_{(v,a_i,a_{i+1}
 depsilon / ds_{rim,i} = +1 / (2 r_i r_{i+1} sin theta_i).
 ```
 
+The fast matter evaluator uses the exact discrete Fourier spectrum of the
+twisted ring. Writing `theta_j = (2 pi j + epsilon/2)/n`, the Dirac modes
+are `i(m +/- sin(theta_j))`, each twice, and the bosonic modes are
+`m^2 + 4 sin^2(theta_j/2) - k_site`, each four times after relabeling the
+opposite spin phase. The latter is the complex-boson convention giving
+`+ln det F`, not the `+(1/2) ln det F` of a real scalar. The full evaluator
+independently constructs both matrices. An active fermion determinant with
+a zero or unresolved mode is rejected; an active boson requires a positive
+normalized focusing operator. If `alpha_M=0`, neither matter logarithm enters
+the action or gradient, even when a diagnostic matter operator is singular
+or indefinite. A singular `F` has no determinant ratio (`graded_weight=None`).
+
+The lowest twisted-ring eigenvalue must use the principal spin twist
+`phi = (epsilon/2) mod 2 pi` in `[-pi, pi]`, so the focusing margin is
+`m^2 + 4 sin^2(phi/(2n)) - k_site`. The source `k_site` still uses the
+unwrapped geometric deficit. This distinction matters for large negative
+deficits allowed by stars with at least five simplices.
+
+The Hessian has a diagonal gravitational/deficit part plus a rank-one
+matter part. Its derivative coefficients are evaluated by central differences
+of the analytic gradients; the full Hessian has also been cross-checked by
+independent differences of the reconstructed-matrix evaluator. The solver
+only marks a configuration converged when the final full gradient norm is
+within the requested tolerance.
+
 **The rim edges are boundary edges.** The rim edge `(a_i, a_{i+1})` lies only
 in `sigma_i`, and there only in the three boundary triangles `(v, a_i, a_{i+1})`,
 `v in h`; it is in no interior triangle. So this is a mixed boundary-value
@@ -247,8 +277,8 @@ along `kappa = sign / c^2` (`sign = -1` Lorentzian, `sign = +1` Euclidean) and
 compares against the intrinsic `kappa = 0` Carroll stationary solution:
 
 - **Controlled Carroll limit (`G_C, lambda_C` fixed):** stationary deficit,
-  rim-edge vector, total effective action, and focusing admissibility margin
-  all converge at exact `O(c^-2)` (fitted log-log slopes `-2.00 +/- 0.03`) from
+  rim-edge square vector, total effective action, and focusing admissibility margin
+  exhibit `O(c^-2)` convergence (fitted log-log slopes near `-2`) for the tested families from
   **both** Lorentzian (`kappa < 0`) and Euclidean (`kappa > 0`) sides, approaching
   the same `kappa = 0` limit from opposite sides with matching leading `O(kappa)`
   linear coefficient.
@@ -272,6 +302,11 @@ compares against the intrinsic `kappa = 0` Carroll stationary solution:
   `unstable-naive-limit` only when the solve left the admissible domain
   (`HingeDomainError`: causal type, signature, time orientation, or a
   collapsing hinge angle), and `solver-error` for any other `ValueError`.
+  A solve that returns without convergence is marked `not-converged`. Fits
+  are not produced from failed/unconverged points or an unconverged Carroll
+  reference (and an active bosonic sector must remain admissible). The rim
+  residual compares the actual stationary squared edge lengths, not just
+  displacements relative to different reference configurations.
 
 ## 6. Evidence boundaries and transfer notes
 

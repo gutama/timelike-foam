@@ -713,17 +713,35 @@ def _check_shared_tetrahedron_match(
 ) -> float:
     l_edges = left.edge_squares
     r_edges = right.edge_squares
+    keys = [_canonical_edge(shared[i], shared[j]) for i in range(4) for j in range(i + 1, 4)]
+    # The edge-square units are arbitrary. An absolute floor of 1 allowed a
+    # percent-scale mismatch of a small simplex to pass the gluing check.
+    edge_scale = max(max(abs(l_edges[key]), abs(r_edges[key])) for key in keys)
     max_res = 0.0
-    for i in range(4):
-        for j in range(i + 1, 4):
-            key = _canonical_edge(shared[i], shared[j])
-            diff = abs(l_edges[key] - r_edges[key])
-            scale = max(1.0, abs(l_edges[key]), abs(r_edges[key]))
-            if diff > tolerance * scale:
-                raise ValueError(
-                    f"shared tetrahedron {shared} edge {key} mismatch: {l_edges[key]} vs {r_edges[key]}"
-                )
-            max_res = max(max_res, diff)
+    for key in keys:
+        diff = abs(l_edges[key] - r_edges[key])
+        if diff > tolerance * edge_scale:
+            raise ValueError(
+                f"shared tetrahedron {shared} edge {key} mismatch: {l_edges[key]} vs {r_edges[key]}"
+            )
+        max_res = max(max_res, diff)
+
+    clock_scale = 0.0
+    if left.kappa == 0.0:
+        anchor = shared[0]
+        l_anchor = float(left.coordinates[left.labels.index(anchor), 0])
+        r_anchor = float(right.coordinates[right.labels.index(anchor), 0])
+        clocks = [
+            (float(left.coordinates[left.labels.index(v), 0]) - l_anchor,
+             float(right.coordinates[right.labels.index(v), 0]) - r_anchor)
+            for v in shared[1:]
+        ]
+        clock_scale = max(max(abs(dt_l), abs(dt_r)) for dt_l, dt_r in clocks)
+        for v, (dt_l, dt_r) in zip(shared[1:], clocks, strict=True):
+            diff_t = abs(dt_l - dt_r)
+            if diff_t > tolerance * clock_scale:
+                raise ValueError(f"shared tetrahedron {shared} Carroll clock mismatch on vertex {v}: {dt_l} vs {dt_r}")
+            max_res = max(max_res, diff_t)
 
     l_tris = {tuple(sorted(t.vertices)): t for t in left.triangles}
     r_tris = {tuple(sorted(t.vertices)): t for t in right.triangles}
@@ -732,26 +750,17 @@ def _check_shared_tetrahedron_match(
         tl, tr = l_tris[t_key], r_tris[t_key]
         diff_a = abs(tl.metric_area - tr.metric_area)
         diff_b = abs(tl.bargmann_null_area - tr.bargmann_null_area)
-        if diff_a > tolerance * max(1.0, tl.metric_area, tr.metric_area):
+        if diff_a > tolerance * max(edge_scale, tl.metric_area, tr.metric_area):
             raise ValueError(f"shared triangle {t_key} metric area mismatch: {tl.metric_area} vs {tr.metric_area}")
-        if left.kappa == 0.0 and diff_b > tolerance * max(1.0, tl.bargmann_null_area, tr.bargmann_null_area):
+        if left.kappa == 0.0 and diff_b > tolerance * max(
+            sqrt(edge_scale) * clock_scale, tl.bargmann_null_area, tr.bargmann_null_area
+        ):
             raise ValueError(
                 f"shared triangle {t_key} Bargmann null area mismatch: "
                 f"{tl.bargmann_null_area} vs {tr.bargmann_null_area}"
             )
         max_res = max(max_res, diff_a, diff_b if left.kappa == 0.0 else 0.0)
 
-    if left.kappa == 0.0:
-        anchor = shared[0]
-        l_anchor = float(left.coordinates[left.labels.index(anchor), 0])
-        r_anchor = float(right.coordinates[right.labels.index(anchor), 0])
-        for v in shared[1:]:
-            dt_l = float(left.coordinates[left.labels.index(v), 0]) - l_anchor
-            dt_r = float(right.coordinates[right.labels.index(v), 0]) - r_anchor
-            diff_t = abs(dt_l - dt_r)
-            if diff_t > tolerance * max(1.0, abs(dt_l), abs(dt_r)):
-                raise ValueError(f"shared tetrahedron {shared} Carroll clock mismatch on vertex {v}: {dt_l} vs {dt_r}")
-            max_res = max(max_res, diff_t)
     return float(max_res)
 
 
@@ -902,11 +911,17 @@ def reconstruct_three_geometry_hinge_star(
         fiber_metric = dirac_fiber_metric(obs.tolist())
 
     gen = spin_plane_generator(n1.tolist(), n2.tolist(), sig)
-    candidates = [np.asarray(expm(sign * deficit * gen), dtype=complex) for sign in (1.0, -1.0)]
-    residuals = [float(np.linalg.norm(vec_action(cand) - hat_hol)) for cand in candidates]
-    best_idx = int(np.argmin(residuals))
-    spin_holonomy = candidates[best_idx]
-    spin_lift_res = residuals[best_idx]
+    # The ordered first/second apexes define the oriented normal plane, and
+    # development rotates it by -deficit. Euclidean gamma matrices square
+    # to +1, Lorentzian spatial ones to -1. Fix the corresponding sign for
+    # the continuous lift from the flat star, rather than choosing by vector
+    # residual: at odd pi both candidates have the same vector action but
+    # opposite spin signs.
+    spin_sign = 1.0 if k_val > 0.0 else -1.0
+    spin_holonomy = np.asarray(expm(spin_sign * deficit * gen), dtype=complex)
+    spin_lift_res = float(np.linalg.norm(vec_action(spin_holonomy) - hat_hol))
+    if spin_lift_res > max(1e-7, 10.0 * match_tol) * max(1.0, float(np.linalg.norm(hat_hol))):
+        raise HingeDomainError("closing holonomy does not match the oriented spin lift")
     fiber_iso_res = float(np.linalg.norm(spin_holonomy.conj().T @ fiber_metric @ spin_holonomy - fiber_metric))
 
     return ThreeGeometryHingeStar(
@@ -1200,7 +1215,7 @@ class HingeActionEvaluation:
     gradient_norm: float
     fermion_determinant: complex
     focusing: FocusingResult
-    graded_weight: GradedWeight
+    graded_weight: GradedWeight | None
     focusing_lowest_eigenvalue: float
     focusing_margin: float
     critical_deficit: float
@@ -1218,38 +1233,37 @@ def _matter_ring_terms(
     include_fermion: bool,
     include_boson: bool,
 ) -> tuple[float, float, float, float]:
-    """Return ``(S_F, dS_F/deps, S_B, dS_B/deps)`` using closed-form spatial spinor rotation."""
+    """Return the actions and first derivatives from the exact twisted-ring spectra.
 
+    For a spatial Dirac spin rotation, the two spin phases are +/-eps/2,
+    each twice. Relabeling one set of Fourier modes gives paired Dirac
+    eigenvalues i(m +/- sin(theta_j)), each of multiplicity two. Checking
+    those factors prevents a numerically tiny zero mode from being treated
+    as a regular logarithm or inverted during the Newton solve.
+    """
+
+    modes = np.arange(sites, dtype=float)
+    angles = (2.0 * pi * modes + 0.5 * deficit) / sites
     s_ferm = 0.0
     ds_ferm = 0.0
     if include_fermion:
-        gen = spin_plane_generator([0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0])
-        eye4 = np.eye(4, dtype=complex)
-        two_gen = 2.0 * gen
-        c_h, s_h = cos(0.5 * deficit), sin(0.5 * deficit)
-        u_spin = c_h * eye4 + s_h * two_gen
-        u_inv = c_h * eye4 - s_h * two_gen
-        links = [eye4] * sites
-        links[-1] = u_spin
-        d_mat = covariant_loop_dirac(links, mass)
-        _, log_d = np.linalg.slogdet(d_mat)
-        s_ferm = -float(log_d)
-        d_inv = np.linalg.inv(d_mat)
-        du = gen @ u_spin
-        du_inv = -u_inv @ gen
-        blk_0_last = d_inv[0:4, (sites - 1) * 4 : sites * 4]
-        blk_last_0 = d_inv[(sites - 1) * 4 : sites * 4, 0:4]
-        ds_ferm = -float(np.real(0.5 * np.trace(blk_0_last @ du) - 0.5 * np.trace(blk_last_0 @ du_inv)))
+        sn = np.sin(angles)
+        plus, minus = mass + sn, mass - sn
+        if min(float(np.min(np.abs(plus))), float(np.min(np.abs(minus)))) <= 1e-12 * max(1.0, mass):
+            raise ValueError("fermionic ring determinant is singular or numerically unresolved")
+        s_ferm = float(-2.0 * np.sum(np.log(np.abs(plus)) + np.log(np.abs(minus))))
+        ds_ferm = float((2.0 / sites) * np.sum(sn * np.cos(angles) / (plus * minus)))
 
     s_bos = 0.0
     ds_bos = 0.0
     if include_boson:
         k_site = lambda_eff * area_rescaled * deficit / sites
-        modes = np.arange(sites, dtype=float)
-        angles = (2.0 * pi * modes + 0.5 * deficit) / sites
-        eigs_f = mass**2 + 2.0 - 2.0 * np.cos(angles) - k_site
-        if np.any(eigs_f <= 1e-12):
-            raise ValueError("bosonic focusing operator is not admissible (lowest eigenvalue <= 0)")
+        eigs_delta = mass**2 + 4.0 * np.sin(angles / 2.0) ** 2
+        eigs_f = eigs_delta - k_site
+        # Use the same positivity threshold on the normalized operator as
+        # focusing_analysis in the full matrix evaluator.
+        if np.any(eigs_f <= 1e-10 * eigs_delta):
+            raise ValueError("bosonic focusing operator is not admissible (nonpositive or unresolved mode)")
         s_bos = float(4.0 * np.sum(np.log(eigs_f)))
         ds_bos = float(4.0 * np.sum(((1.0 / sites) * np.sin(angles) - lambda_eff * area_rescaled / sites) / eigs_f))
 
@@ -1403,7 +1417,9 @@ def evaluate_hinge_backreaction_action(
     site_curvature = lam_eff * a_h * star.deficit / sites
     potential = vertex_potential(metrics, [site_curvature] * sites)
     foc = focusing_analysis(laplacian, potential)
-    weight = graded_weight(dirac_mat, foc)
+    # The normalized determinant ratio is undefined when F has a zero mode.
+    # Keep the spectral diagnostics even when matter is inactive.
+    weight = graded_weight(dirac_mat, foc) if foc.nullity == 0 else None
 
     # Lowest eigenvalue of H^{-1/2} F H^{-1/2} and analytic margin
     h_eigs, h_vecs = np.linalg.eigh(star.fiber_metric)
@@ -1427,11 +1443,10 @@ def evaluate_hinge_backreaction_action(
     if foc.admissible:
         gauss_report = tetrahedron_gaussian_state(foc.focusing_operator, thermal_scale=cfg.thermal_scale)
 
-    s_ferm = 0.0
-    ds_ferm = 0.0
-    if cfg.include_fermion:
-        _, log_d = np.linalg.slogdet(dirac_mat)
-        s_ferm = -float(log_d)
+    active_fermion = cfg.matter_coupling > 0.0 and cfg.include_fermion
+    active_boson = cfg.matter_coupling > 0.0 and cfg.include_boson
+    s_ferm = ds_ferm = 0.0
+    if active_fermion:
         _, ds_ferm, _, _ = _matter_ring_terms(
             star.deficit,
             sites=sites,
@@ -1441,8 +1456,12 @@ def evaluate_hinge_backreaction_action(
             include_fermion=True,
             include_boson=False,
         )
+        sign_d, log_d = np.linalg.slogdet(dirac_mat)
+        if sign_d == 0.0 or not np.isfinite(log_d):
+            raise ValueError("fermionic ring determinant is singular or numerically unresolved")
+        s_ferm = -float(log_d)
 
-    if cfg.include_boson:
+    if active_boson:
         if foc.admissible:
             _, log_f = np.linalg.slogdet(foc.focusing_operator)
             s_bos = float(log_f)
@@ -1696,7 +1715,7 @@ def solve_stationary_hinge_star(
     final_hess = _fast_hessian(x, deficit, deps_ds, ds_m_deps, a_h)
     final_eigs = np.linalg.eigvalsh(final_hess)
     evaluation = evaluate_hinge_backreaction_action(complex_data, x, kappa=k_val, config=cfg)
-    converged = bool(np.isfinite(evaluation.gradient_norm) and evaluation.gradient_norm <= max(gradient_tolerance, 1e-9))
+    converged = bool(np.isfinite(evaluation.gradient_norm) and evaluation.gradient_norm <= gradient_tolerance)
     shifts = tuple(float(a - b) for a, b in zip(x, ref_rim, strict=True))
     return StationaryHingeSolution(
         evaluation=evaluation,
@@ -1852,7 +1871,7 @@ def scan_carroll_backreaction_contraction(
     sch_rep = carroll_schlafli_variation(limit_sol.evaluation.star.simplices[0], fd_step=0.0)
 
     eps0 = limit_sol.evaluation.star.deficit
-    drim0 = np.asarray(limit_sol.rim_edge_shifts, dtype=float)
+    rim0 = np.asarray(limit_sol.evaluation.star.rim_edge_squares, dtype=float)
     s0 = limit_sol.evaluation.total_action
     m0 = limit_sol.evaluation.focusing_margin
 
@@ -1869,7 +1888,7 @@ def scan_carroll_backreaction_contraction(
                 kappa=k_val,
                 deficit=ev.star.deficit,
                 deficit_residual=float(abs(ev.star.deficit - eps0)),
-                rim_edge_residual=float(np.linalg.norm(np.asarray(sol.rim_edge_shifts) - drim0)),
+                rim_edge_residual=float(np.linalg.norm(np.asarray(ev.star.rim_edge_squares) - rim0)),
                 action_value=ev.total_action,
                 action_residual=float(abs(ev.total_action - s0)),
                 focusing_margin=ev.focusing_margin,
@@ -1913,7 +1932,7 @@ def scan_carroll_backreaction_contraction(
                     kappa=k_val,
                     deficit=nev.star.deficit,
                     deficit_residual=float(abs(nev.star.deficit - eps0)),
-                    rim_edge_residual=float(np.linalg.norm(np.asarray(nsol.rim_edge_shifts) - drim0)),
+                    rim_edge_residual=float(np.linalg.norm(np.asarray(nev.star.rim_edge_squares) - rim0)),
                     action_value=nev.total_action,
                     action_residual=float(abs(nev.total_action - s0)),
                     focusing_margin=nev.focusing_margin,
@@ -1934,16 +1953,24 @@ def scan_carroll_backreaction_contraction(
         return float(np.polyfit(xs, np.log(vals), 1)[0])
 
     # Use tail speeds (c >= 4 when available) for asymptotic naive O(1/c) slope when all naive points converge
-    conv_naive = [p for p in naive_pts if p.converged]
+    active_boson = cfg.matter_coupling > 0.0 and cfg.include_boson
+    def _usable(p: CarrollContractionPoint) -> bool:
+        return p.converged and (p.admissible or not active_boson)
+
+    controlled_valid = limit_sol.converged and (limit_sol.evaluation.focusing.admissible or not active_boson) and all(
+        _usable(p) for p in ctrl_pts
+    )
+    naive_valid = all(_usable(p) for p in naive_pts)
+    conv_naive = [p for p in naive_pts if _usable(p)]
     tail_naive = [p for p in conv_naive if p.speed >= 4.0] if len([p for p in conv_naive if p.speed >= 4.0]) >= 2 else conv_naive
     naive_def_slope = (
         _fit(np.log([p.speed for p in tail_naive]), [abs(p.deficit) for p in tail_naive])
-        if naive_failed == 0 and cfg.boundary_reference_deficit == 0.0 and len(tail_naive) >= 2
+        if naive_valid and cfg.boundary_reference_deficit == 0.0 and len(tail_naive) >= 2
         else float("nan")
     )
     naive_hess_slope = (
         _fit(np.log([p.speed for p in tail_naive]), [p.min_hessian_eigenvalue for p in tail_naive])
-        if naive_failed == 0 and len(tail_naive) >= 2
+        if naive_valid and len(tail_naive) >= 2
         else float("nan")
     )
 
@@ -1954,10 +1981,10 @@ def scan_carroll_backreaction_contraction(
         carroll_limit=limit_sol,
         carroll_schlafli_residual=sch_rep.relative_analytic_residual,
         controlled_points=tuple(ctrl_pts),
-        fitted_deficit_slope=_fit(log_c, [p.deficit_residual for p in ctrl_pts]),
-        fitted_rim_slope=_fit(log_c, [p.rim_edge_residual for p in ctrl_pts]),
-        fitted_action_slope=_fit(log_c, [p.action_residual for p in ctrl_pts]),
-        fitted_focusing_margin_slope=_fit(log_c, [p.focusing_margin_residual for p in ctrl_pts]),
+        fitted_deficit_slope=_fit(log_c, [p.deficit_residual for p in ctrl_pts]) if controlled_valid else float("nan"),
+        fitted_rim_slope=_fit(log_c, [p.rim_edge_residual for p in ctrl_pts]) if controlled_valid else float("nan"),
+        fitted_action_slope=_fit(log_c, [p.action_residual for p in ctrl_pts]) if controlled_valid else float("nan"),
+        fitted_focusing_margin_slope=_fit(log_c, [p.focusing_margin_residual for p in ctrl_pts]) if controlled_valid else float("nan"),
         naive_points=tuple(naive_pts),
         fitted_naive_deficit_slope=naive_def_slope,
         fitted_naive_hessian_slope=naive_hess_slope,
