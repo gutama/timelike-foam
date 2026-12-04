@@ -5,6 +5,7 @@ on PYTHONPATH (see README.md). No data are taken from the plot or hard-coded.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import platform
 from pathlib import Path
@@ -235,8 +236,14 @@ def plot(data):
 
 
 if __name__ == "__main__":
-    (ROOT/"data").mkdir(exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--figure-only", action="store_true",
+                        help="redraw the figure from the committed ledger without recomputing it")
     (ROOT/"figures").mkdir(exist_ok=True)
+    if parser.parse_args().figure_only:
+        plot(json.loads((ROOT/"data"/"coherent_results.json").read_text()))
+        raise SystemExit(0)
+    (ROOT/"data").mkdir(exist_ok=True)
     result = compute()
     # Strict JSON: every stored value is finite. Missing data is null.
     (ROOT/"data"/"coherent_results.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
