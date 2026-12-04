@@ -42,3 +42,27 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip build
       - run: python -m build
+
+  papers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install TeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk lmodern \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install . matplotlib
+      - name: Build manuscripts (figures from committed ledgers, then LaTeX)
+        run: python paper/build_papers.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: papers-pdf
+          path: output/pdf/*.pdf
+          if-no-files-found: error

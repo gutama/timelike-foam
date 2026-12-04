@@ -3,21 +3,22 @@
 Ginanjar Utama — standalone manuscript based on `gutama/timelike-foam`, commit
 [`12594b4d7e6781be27e20f137d96352b4257294a`](https://github.com/gutama/timelike-foam/tree/12594b4d7e6781be27e20f137d96352b4257294a).
 
-[Rendered manuscript (PDF)](../../output/pdf/coherent_quantum_tetrahedra.pdf).
+The rendered PDF is generated, not committed: from the repository root, `python paper/build_papers.py --only coherent_quantum_tetrahedra` writes `output/pdf/coherent_quantum_tetrahedra.pdf`.
 
 ## Contents
 
 - `coherent_quantum_tetrahedra.tex`: self-contained argument, tables, and references to the figure and bibliography.
 - `references.bib`: reference metadata (BibTeX).
-- `figures/coherent_geometries.pdf`: vector figure used in the manuscript; PNG preview also supplied.
+- `figures/coherent_geometries.png`: PNG preview of the figure. The vector `figures/coherent_geometries.pdf` used by the manuscript is generated, not committed.
 - `data/coherent_results.json`: complete numerical ledger, repository commit, geometry coordinates, software versions, pairwise moments and quadrature diagnostics.
 - `generate_coherent_data.py`: numerical and figure reproduction, including the independent equal-radius endpoint divergence witness.
 
 ## Compile the paper
 
-From this directory, existing data and figures suffice to compile the LaTeX independently of the code repository:
+The committed ledger suffices; nothing is recomputed. First redraw the vector figure from it, then compile. From this directory:
 
 ```sh
+PYTHONPATH=../../src python generate_coherent_data.py --figure-only
 latexmk -pdf coherent_quantum_tetrahedra.tex
 ```
 

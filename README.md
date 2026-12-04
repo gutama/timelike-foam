@@ -247,9 +247,14 @@ git push -u origin main
 
 ## Manuscripts
 
-- [Orientation Transport Across a Timelike Tetrahedron](output/pdf/orientation_transport_two_vertex.pdf)
-- [Coherent Quantum Tetrahedra Across Three Geometries](output/pdf/coherent_quantum_tetrahedra.pdf)
-- [Hypercomplex Clifford–Weyl Quantization](output/pdf/hypercomplex_clifford_weyl.pdf)
+- [Orientation Transport Across a Timelike Tetrahedron](paper/orientation_transport_two_vertex.tex)
+- [Coherent Quantum Tetrahedra Across Three Geometries](paper/coherent_quantum_tetrahedra/coherent_quantum_tetrahedra.tex)
+- [Hypercomplex Clifford–Weyl Quantization](paper/hypercomplex_clifford_weyl/hypercomplex_clifford_weyl.tex)
+
+PDFs are generated, not committed. Build all of them into `output/pdf/` with
+`python paper/build_papers.py` (needs the package, Matplotlib and a TeX
+distribution with `latexmk`), or download the `papers-pdf` artifact from the
+latest CI run on `main`.
 
 See the [manuscript index](paper/README.md) for LaTeX sources, numerical data,
 and reproduction instructions.

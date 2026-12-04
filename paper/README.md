@@ -1,14 +1,20 @@
 # Research manuscripts
 
+PDFs are generated, not committed. Build all of them into `output/pdf/` with
+`python paper/build_papers.py` (needs the package, Matplotlib and a TeX
+distribution with `latexmk`), or download the `papers-pdf` artifact from the
+latest CI run on `main`. Each
+figure is redrawn from its committed numerical ledger; the ledgers themselves
+are only recomputed by the generator commands below.
+
 ## Orientation continuation manuscript
 
 This directory contains the continuation to *Orientation and Antipodes in the
 Lorentzian EPRL Vertex*. The new manuscript studies a fixed two-vertex complex
 with one shared timelike tetrahedron.
 
-The source is [`orientation_transport_two_vertex.tex`](orientation_transport_two_vertex.tex)
-and the current rendered manuscript is
-[`../output/pdf/orientation_transport_two_vertex.pdf`](../output/pdf/orientation_transport_two_vertex.pdf).
+The source is [`orientation_transport_two_vertex.tex`](orientation_transport_two_vertex.tex);
+it builds to `output/pdf/orientation_transport_two_vertex.pdf`.
 
 The calculation deliberately separates three levels of evidence:
 
@@ -23,11 +29,11 @@ Regenerate the numerical ledger and figure from the source tree with
 PYTHONPATH=src python paper/generate_continuation_data.py
 ```
 
-Build the manuscript with
+(`--figure-only` redraws the figure from the committed ledger). Build the
+manuscript with
 
 ```bash
-latexmk -pdf -interaction=nonstopmode -halt-on-error \
-  -output-directory=output/pdf paper/orientation_transport_two_vertex.tex
+python paper/build_papers.py --only orientation_transport_two_vertex
 ```
 
 The reproducibility baseline is remote `main` commit
@@ -39,7 +45,7 @@ The reproducibility baseline is remote `main` commit
 a compact spectral obstruction, and noncompact group averaging* is a separate
 boundary-kinematics manuscript based on the coherent-intertwiner development.
 
-- [Rendered PDF](../output/pdf/coherent_quantum_tetrahedra.pdf)
+- Rendered PDF: `python paper/build_papers.py --only coherent_quantum_tetrahedra`
 - [LaTeX manuscript](coherent_quantum_tetrahedra/coherent_quantum_tetrahedra.tex)
 - [Source, data and reproduction instructions](coherent_quantum_tetrahedra/README.md)
 
@@ -54,7 +60,7 @@ a full spin-foam amplitude or a physical regulator removal.
 closure obstruction* develops a scalar-ring extension of the graded
 Clifford–Weyl algebra, independently of the causal geometry parameter.
 
-- [Rendered PDF](../output/pdf/hypercomplex_clifford_weyl.pdf)
+- Rendered PDF: `python paper/build_papers.py --only hypercomplex_clifford_weyl`
 - [LaTeX manuscript](hypercomplex_clifford_weyl/hypercomplex_clifford_weyl.tex)
 - [Source, exact verification, and reproduction instructions](hypercomplex_clifford_weyl/README.md)
 
@@ -63,5 +69,5 @@ The reference carrier is pinned to commit
 Hermiticity and positivity selection criterion, distinguishes nilpotent
 scalar kernel defects from genuine geometric null intertwiners, and
 reports exact jet-lifting dimensions through equal spin five and three
-mixed-label controls. The indefinite and nilpotent scalar cases are
+mixed-label controls, each recomputed in a second, monomial basis. The indefinite and nilpotent scalar cases are
 algebraic deformations, not positive-norm physical quantum theories.

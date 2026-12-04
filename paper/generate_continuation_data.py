@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -349,6 +350,16 @@ def render_figure(results: dict[str, object]) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--figure-only",
+        action="store_true",
+        help="redraw the figure from the committed ledger without recomputing it",
+    )
+    if parser.parse_args().figure_only:
+        ledger = DATA_DIR / "continuation_results.json"
+        render_figure(json.loads(ledger.read_text(encoding="utf-8")))
+        return
     results = calculate_results()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "continuation_results.json").write_text(

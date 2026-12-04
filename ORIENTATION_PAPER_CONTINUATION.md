@@ -6,8 +6,8 @@ The continuation is now drafted as
 [`paper/orientation_transport_two_vertex.tex`](paper/orientation_transport_two_vertex.tex),
 with its generated numerical ledger in
 [`paper/data/continuation_results.json`](paper/data/continuation_results.json).
-The current typeset manuscript is
-[`output/pdf/orientation_transport_two_vertex.pdf`](output/pdf/orientation_transport_two_vertex.pdf).
+The typeset manuscript is generated, not committed: `python paper/build_papers.py`
+writes it to `output/pdf/orientation_transport_two_vertex.pdf`.
 
 | Evidence level | Current paper claim |
 | --- | --- |
@@ -19,8 +19,7 @@ Reproduce the paper data and build the PDF from the repository root with
 
 ```bash
 PYTHONPATH=src python paper/generate_continuation_data.py
-latexmk -pdf -interaction=nonstopmode -halt-on-error \
-  -output-directory=output/pdf paper/orientation_transport_two_vertex.tex
+python paper/build_papers.py --only orientation_transport_two_vertex
 ```
 
 The reproducibility baseline is remote `main` commit

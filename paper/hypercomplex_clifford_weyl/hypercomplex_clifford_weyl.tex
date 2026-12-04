@@ -58,7 +58,7 @@
 The complex, split-complex and dual numbers all support an anti-invariant
 central scalar with which a bosonic commutator can be deformed. We construct
 the corresponding real family of graded Clifford--Weyl algebras using a
-fixed positive Planck scale $\hbar$ and a central even element
+fixed positive reduced Planck constant $\hbar$ and a central even element
 $J^2=-\tau$. Parity separates the anti-self-adjoint bosonic pairing
 $\hbar J\omega$ from the self-adjoint odd pairing $\hbar g$. We prove a
 Poincar\'e--Birkhoff--Witt basis over all three scalar rings and show that
@@ -150,10 +150,10 @@ $\mathbb Z_2$-graded vector space. The even space $V_{\bar0}$ has a
 nondegenerate alternating form $\omega$ and dimension $2n$. We assume
 $n\geq1$. The odd space $V_{\bar1}$ has a real symmetric form $g$, not
 initially required to be positive or nondegenerate. Use the real
-self-adjoint generators as the distinguished real form. The Planck
-scale is $\hbar=h/(2\pi)>0$ in physical units. The algebraic argument
-would work for any fixed positive real scale; it does not predict its
-numerical value.
+self-adjoint generators as the distinguished real form. The reduced
+Planck constant is $\hbar=h/(2\pi)>0$ in physical units. The algebraic
+argument would work with any fixed positive real constant in its place;
+it does not predict its numerical value.
 
 \begin{definition}[Hypercomplex scalar ring]
 For real $\tau$, let
@@ -180,7 +180,7 @@ $C_\tau(t)=\sum_{r\geq0}(-\tau)^rt^{2r}/(2r)!$ and
 $S_\tau(t)=\sum_{r\geq0}(-\tau)^rt^{2r+1}/(2r+1)!$ satisfy
 $C_\tau^2+\tau S_\tau^2=1$. These are rotation, shear and boost functions
 of the real coefficient pair; they are not automatically unitary
-quantum time evolutions. The scale $\hbar$ is distinct from this
+quantum time evolutions. The constant $\hbar$ is distinct from this
 dimensionless structural unit.
 
 Write $V_\tau=\A_\tau\otimes_\R V$ and introduce the $\A_\tau$-bilinear
@@ -828,7 +828,16 @@ $a_r-a_{r+1}$ counts precisely the nonzero Smith factors of order $r$.
 The stable leading space is the reduction of the kernel over the formal
 power series ring. It is the same generic-limit subspace obtained from
 the finite harmonic family by filtration-adapted diagonal transport.
-Indeed, because $D(t)$ is polynomial, one may first perform the Smith
+For $t>0$, substituting $x_0\mapsto x_0/\sqrt t$ in Eq.~\eqref{eq:chiral}
+gives $H_m(t)=t^{(l-|m|)/2}\,H_m(1)\big|_{x_0\mapsto x_0/\sqrt t}$, so the
+chiral frame is the rescaled frame of
+Ref.~\cite{utama2026tetrahedra} with a diagonal factor fixed by the
+$x_0$-degree; for $t<0$ the same identity holds after the auxiliary Wick
+map $x_0\mapsto ix_0$. Since each $H_m(1)$ is its leading monomial
+$H_m(0)$ plus terms of lower $x_0$-degree, the leading span of the
+kernel in this frame is the associated graded of $\cI_1$ for the
+$x_0$-degree filtration, the generic limit of that reference. Moreover,
+because $D(t)$ is polynomial, one may first perform the Smith
 operations over the localized principal ideal domain $\Q[t]_{(t)}$.
 The zero-column kernel basis thereby has regular rational coefficients
 and independent reductions at $t=0$. The polynomial chiral carrier
@@ -912,6 +921,19 @@ chiral calculation. In the Cartesian computation the real dual block
 matrices for the naive and normalized constraints have ranks $r$ and
 $2r$ respectively, with $r=78$ at either nonzero sign and $r=75$
 at the null sign. These reproduce Table~\ref{tab:twoaxis}.
+
+For labels above one, the chiral computation rests on the ladder
+coefficients of Eq.~\eqref{eq:ladder}. A third, basis-independent
+calculation therefore repeats every jet rank of Table~\ref{tab:jet} and
+of the three mixed controls in the monomial basis $w^az^b\bar z^c$ of
+the full total-weight-zero carrier. It imposes
+$\Delta_t=t\partial_w^2+4\partial_z\partial_{\bar z}$ on each face and the
+summed constraints $2w\partial_{\bar z}-tz\partial_w$ and
+$2w\partial_z-t\bar z\partial_w$ directly, without the recurrence of
+Eq.~\eqref{eq:chiral} or the ladder coefficients. For all eight tuples,
+including equal spin five with $14{,}703$ weight-zero monomials per jet
+coefficient, it reproduces every $a_r$ and confirms stabilization one order
+beyond the last tabulated value.
 
 The scalar-algebra demonstration also tests a finite normal-order
 implementation for one canonical pair and two odd generators at
@@ -1005,23 +1027,26 @@ causal region of spacetime.
 The four-face generators in Eqs.~\eqref{eq:Ls}--\eqref{eq:chiral}
 correspond to the reference repository \texttt{timelike-foam} at
 commit \texttt{f2cf622} \cite{utama2026repo}. The accompanying script
-implements its own unnormalized rational ladder matrices and a
-normal-ordered polynomial multiplication; it does not import the
-repository implementation. The exact ledger is
-\path{data/exact_verification.json} and the source archive includes
-the vector figure and its plotting script. The run used Python 3.12.16
-and SymPy 1.14.0. From the source directory execute
+implements its own unnormalized rational ladder matrices, the
+monomial-basis cross-check, and a normal-ordered polynomial
+multiplication; it does not import the repository implementation. The
+exact ledger is \path{data/exact_verification.json}; the vector figure
+is not stored but regenerated from the ledger by the plotting script.
+The run used Python 3.13.18 and SymPy 1.14.0. From the source directory
+execute
 \begin{verbatim}
-python generate_verification.py --max-l 5
+python generate_verification.py --max-l 5 --cross-check-max-l 5
 python plot_verification.py
 latexmk -pdf hypercomplex_clifford_weyl.tex
 \end{verbatim}
 The first command requires SymPy and no numerical rank tolerance is
-set. The plotting command uses Matplotlib; the existing figure and
-ledger are sufficient for rebuilding the manuscript without rerunning
-the calculations. The tested case counts, all intermediate jet ranks,
-and the extracted multiplicities of positive Smith orders are in
-the JSON. No code in the repository is changed by this standalone
+set; it takes about two minutes, almost all of it in the spin-five
+monomial cross-check, and under half a minute with the default
+\texttt{--cross-check-max-l 4}. The plotting command uses Matplotlib;
+the committed ledger is sufficient to regenerate the figure and rebuild
+the manuscript without rerunning the calculations. The tested case
+counts, all intermediate jet ranks, the monomial cross-check, and the
+extracted multiplicities of positive Smith orders are in the JSON. No code in the repository is changed by this standalone
 verification package.
 
 \bibliographystyle{unsrtnat}
