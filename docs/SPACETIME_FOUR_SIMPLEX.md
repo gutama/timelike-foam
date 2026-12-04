@@ -145,6 +145,13 @@ size of the cancelling terms, and `relative_analytic_residual` and
 `relative_finite_difference_residual` divide by it; the relative analytic
 residual stays at or below about `3e-16` over that whole range.
 
+For the degenerate `kappa = 0` Carroll limit—where ordinary Regge dihedrals
+scale as `O(sqrt(|kappa|))` and vanish at `kappa = 0`—the intrinsic Carroll
+dihedrals (`carroll_simplex_dihedrals`) and exact analytic 4D Carroll Schlafli
+identity `sum_{t in 10} A_t^{Car} d(Theta_t^{Car}) = 0`
+(`carroll_schlafli_variation`) are derived and verified in
+`hinge_backreaction.py` (see `docs/HINGE_STAR_BACKREACTION.md`).
+
 ## Signed-length reconstruction, rotors, Wick duality, and `O(c^-2)` contraction
 
 - **`SpacetimeFourSimplex.from_edge_squares`** reconstructs coordinates from ten

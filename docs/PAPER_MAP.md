@@ -102,4 +102,14 @@
   completeness tiers, 4D `CW(E,B)` `g_kappa^(4)` and 5-facet closure algebras,
   and massless-safe `K_5` matter/RP probes.
   See `SPACETIME_FOUR_SIMPLEX.md`.
+- `hinge_backreaction.py`: three-geometry (`kappa > 0, = 0, < 0`) closed hinge
+  star assembling `n >= 3` reconstructed `SpacetimeFourSimplex`es around an
+  internal triangle hinge, deriving deficit, `g_kappa` Poincare holonomy,
+  continuous Dirac spin lift, intrinsic `kappa = 0` Carroll dihedrals, the exact
+  analytic 4D Carroll Schlafli identity, `ISO(3)` shear invariance of the bare
+  Carroll sum, the controlled Carroll Regge-Hartle-Sorkin limit, coupled
+  gravitational-matter effective action and stationary solutions over all `n`
+  rim edge squares, matter-induced shifts in curvature/geometry/focusing, and
+  controlled `O(c^-2)` vs naive unrescaled Carroll contractions.
+  See `HINGE_STAR_BACKREACTION.md`.
 

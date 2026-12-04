@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Added `hinge_backreaction.py`: three-geometry (`kappa > 0, = 0, < 0`) closed
+  hinge star assembling `n >= 3` reconstructed `SpacetimeFourSimplex`es around
+  an internal triangle hinge (`reconstruct_three_geometry_hinge_star`), deriving
+  deficit angles, `g_kappa` Poincare holonomies, continuous Dirac spin lifts,
+  and invariant `H(N)` fiber metrics directly from signed squared edge lengths;
+  intrinsic `kappa = 0` Carroll dihedrals (`carroll_simplex_dihedrals`), exact
+  analytic 4D Carroll Schlafli identity (`carroll_schlafli_variation`, with
+  `ISO(3)` Carroll-shear invariance of the bare Carroll sum and degree-`+1`
+  radical rescaling), cancellation-free rescaled boundary dihedrals
+  (`rescaled_boundary_dihedral`), and the controlled Carroll Regge-Hartle-Sorkin
+  limit; coupled gravitational-matter effective action with exact analytic
+  gradients (`evaluate_hinge_backreaction_action`), damped-Newton stationary
+  solver (`solve_stationary_hinge_star`), vacuum vs pure-fermion vs coupled
+  backreaction comparison (`compare_vacuum_and_matter_hinge_star`), and
+  controlled `O(c^-2)` vs naive unrescaled Carroll contraction studies
+  (`scan_carroll_backreaction_contraction`), with tests, example script, and
+  `HINGE_STAR_BACKREACTION.md`.
 - Added `spacetime_four_simplex.py`: unified four-simplex (`SpacetimeFourSimplex`)
   across all three 4D geometries (`kappa > 0` Euclidean `Cl(0,4)`, `kappa = 0`
   Carroll-type degenerate null `Cl(0,3,1)` with volume-preserving connected

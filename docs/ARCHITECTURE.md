@@ -83,6 +83,15 @@ SimplicialTwoVertexComplex
   gauge fixing, currents, and the induced field equation.
 - `curvature.py` and `backreaction.py`: Regge deficits, spin lifts, hinge links,
   determinant correlations, and coupled effective actions.
+- `hinge_star.py` and `hinge_backreaction.py`: closed `n >= 3` four-simplex
+  hinge stars across Euclidean (`kappa > 0`), Carroll-null (`kappa = 0`), and
+  Lorentzian (`kappa < 0`) geometries with derived deficits, `g_kappa` Poincare
+  holonomies, continuous Dirac spin lifts, intrinsic `kappa = 0` Carroll
+  dihedrals and exact analytic 4D Carroll Schlafli identity, controlled
+  Carroll Regge-Hartle-Sorkin limit, coupled gravitational-matter effective
+  action over all `n` rim edge squares, stationary backreaction solver,
+  focusing/Gaussian positivity shifts, and controlled `O(c^-2)` vs naive
+  unrescaled Carroll contraction scans.
 - `stack.py`: a small end-to-end workflow proving that these layers can consume
   the same combinatorial carrier.
 
