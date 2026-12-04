@@ -113,3 +113,17 @@
   controlled `O(c^-2)` vs naive unrescaled Carroll contractions.
   See `HINGE_STAR_BACKREACTION.md`.
 
+## Clifford–Weyl dynamics of causal four-simplices
+
+- [Manuscript source and independent verification](../paper/causal_four_simplex_dynamics/README.md):
+  the intrinsic Carroll Schlaefli identity, rescaled gravitational action,
+  twisted-ring spectra, weak-matter susceptibility, fourfold flux-curvature
+  theorem, and local stationary contraction.
+- `hinge_backreaction.py`: signed-edge reconstruction and effective
+  boundary-rim stationary solver. The manuscript's standalone verifier
+  instead evaluates the explicit local coordinate family, with no package
+  import, and checks the committed numerical ledger.
+- Evidence boundary: finite mixed boundary-value dynamics. The interior
+  hinge is curved by varying boundary rim edges; the manuscript does not
+  claim independent bulk equations or physical time evolution.
+

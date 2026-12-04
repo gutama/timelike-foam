@@ -54,6 +54,12 @@ MANUSCRIPTS = (
         PAPER / "hypercomplex_clifford_weyl",
         "hypercomplex_clifford_weyl.tex",
     ),
+    Manuscript(
+        "causal_four_simplex_dynamics",
+        ("paper/causal_four_simplex_dynamics/plot_verification.py",),
+        PAPER / "causal_four_simplex_dynamics",
+        "causal_four_simplex_dynamics.tex",
+    ),
 )
 
 
