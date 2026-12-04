@@ -29,7 +29,9 @@ From the signed squared edge lengths alone (plus the metric-kernel radical clock
 
    (Tier A, ``EvidenceTier.EXACT``).
 3. The coupled gravitational-matter effective action over all ``n`` independent
-   rim edge squares ``s_{a_i a_{i+1}}`` combining the Hartle-Sorkin
+   rim edge squares ``s_{a_i a_{i+1}}`` (boundary edges of the star: each lies
+   only in boundary triangles, so this is a mixed boundary-value problem with
+   the hinge and shared-tetrahedron edges held fixed) combining the Hartle-Sorkin
    gravitational action (rescaled by ``G_C = G / sqrt(|kappa|) = c G`` in the
    controlled Carroll limit) with dual-ring Dirac fermions (``-ln|det D|``) and
    ``H(N)``-metric focusing bosons (``+ln det F`` with site source
@@ -100,6 +102,37 @@ with zero light-cone crossings during contraction from ``kappa = +/-1`` to ``0``
 """
 
 _SCALING_MODES = ("carroll", "naive")
+
+
+class HingeDomainError(ValueError):
+    """A rim-edge configuration left the admissible domain of the hinge-star reconstruction.
+
+    Raised when the edge-Gram inertia leaves the signature fixed by ``kappa``, a
+    facet changes causal type (a boundary facet stops being spacelike, a shared
+    facet stops being timelike, or a facet normal becomes null), a boundary
+    facet's time orientation flips relative to the reference boundary, or an
+    interior hinge angle collapses towards ``0`` or ``pi``. It subclasses
+    ``ValueError``, so existing ``except ValueError`` handlers still catch it.
+    """
+
+
+def _euclidean_space_space_psi(na: np.ndarray, nb: np.ndarray, sk: float, branch: int) -> float:
+    """Rescaled ``kappa > 0`` dihedral of two boundary facets on a fixed offset branch.
+
+    For unit normals, ``2 atan2(|na - nb|, |na + nb|) = arccos(na . nb)`` and
+    ``-2 atan2(|na + nb|, |na - nb|) = arccos(na . nb) - pi`` for every value of
+    ``na . nb``. ``branch = +1`` removes no offset and ``branch = -1`` removes
+    ``pi``, so each branch is smooth in the normals; only switching branch jumps.
+    """
+
+    if branch > 0:
+        return float(2.0 * atan2(float(np.linalg.norm(na - nb)), float(np.linalg.norm(na + nb))) / sk)
+    return float(-2.0 * atan2(float(np.linalg.norm(na + nb)), float(np.linalg.norm(na - nb))) / sk)
+
+
+def _check_branch(branch: int | None) -> None:
+    if branch is not None and branch not in (1, -1):
+        raise ValueError("branch must be +1, -1 or None")
 
 
 def _smooth_apex(index: int) -> tuple[float, float, float]:
@@ -413,34 +446,47 @@ def rescaled_boundary_dihedral(
     right_facet_index: int,
     *,
     hinge: tuple[int, int, int] | None = None,
+    branch: int | None = None,
 ) -> float:
     """Cancellation-free rescaled boundary dihedral ``Psi_{ab}(kappa)`` smooth across ``kappa = 0``.
 
-    For ``kappa != 0``, returns the branch-aligned boundary dihedral divided by
-    ``sqrt(|kappa|)`` (removing constant ``pi`` or ``pi/2`` offsets that cancel
-    identically in the Hartle-Sorkin difference ``Psi_b - Psi_bar_b``) via
-    half-angle ``atan2``/``asin``/``asinh`` formulas that avoid catastrophic
-    cancellation down to ``|kappa| -> 0``. At ``kappa = 0``, returns the exact
-    intrinsic Carroll dihedral ``Theta_{ab}^{Car}``.
+    For ``kappa != 0``, returns the boundary dihedral divided by
+    ``sqrt(|kappa|)`` with a constant ``pi`` or ``pi/2`` offset removed (the
+    offset cancels in the Hartle-Sorkin difference ``Psi_b - Psi_bar_b`` as long
+    as both sides remove the same one), via half-angle ``atan2``/``asin``/``asinh``
+    formulas that avoid catastrophic cancellation down to ``|kappa| -> 0``. At
+    ``kappa = 0``, returns the exact intrinsic Carroll dihedral ``Theta_{ab}^{Car}``.
 
-    When ``hinge`` is provided at ``kappa > 0``, facets containing ``hinge`` are
-    classified in a strictly ``SO(4)``-frame-invariant way as the shared
-    vertical-limit facets (approaching vertical null facets as ``kappa -> 0+``).
+    ``hinge`` names the internal hinge triangle by its labels. It is required at
+    ``kappa > 0``: every facet is Euclidean there, and only containment of
+    ``hinge`` tells the shared facets (vertical null in the limit
+    ``kappa -> 0+``) from the boundary facets, ``SO(4)``-invariantly.
+
+    ``branch`` (``+1`` or ``-1``) applies to a pair of boundary facets and is the
+    sign ``sigma_a sigma_b`` of the removed offset. At ``kappa <= 0`` the facets'
+    time orientations fix it, and a ``branch`` that disagrees raises
+    ``HingeDomainError``. At ``kappa > 0`` Euclidean normals carry no time
+    orientation: by default the branch is ``sign(n_a . n_b)``, which jumps by
+    ``pi / sqrt(kappa)`` where ``n_a . n_b`` crosses ``0``. Pass the branch of the
+    reference configuration that defines ``Psi_bar`` so that ``Psi - Psi_bar``
+    stays continuous.
     """
 
     if left_facet_index == right_facet_index:
         raise ValueError("facet indices must be distinct")
+    _check_branch(branch)
     k_val = simplex.kappa
     fa = simplex.facets[left_facet_index]
     fb = simplex.facets[right_facet_index]
     if k_val == 0.0:
         slopes, signs, null_normals = _carroll_facet_descriptors(simplex)
         if left_facet_index in slopes and right_facet_index in slopes:
-            return float(
-                signs[left_facet_index]
-                * signs[right_facet_index]
-                * np.linalg.norm(slopes[left_facet_index] - slopes[right_facet_index])
-            )
+            natural = signs[left_facet_index] * signs[right_facet_index]
+            if branch is not None and branch != natural:
+                raise HingeDomainError("branch disagrees with the boundary facets' radical signs at kappa == 0")
+            return float(natural * np.linalg.norm(slopes[left_facet_index] - slopes[right_facet_index]))
+        if branch is not None:
+            raise ValueError("branch applies only to a pair of boundary (spacelike) facets")
         if left_facet_index in slopes and right_facet_index in null_normals:
             return float(signs[left_facet_index] * np.dot(slopes[left_facet_index], null_normals[right_facet_index]))
         if right_facet_index in slopes and left_facet_index in null_normals:
@@ -453,26 +499,31 @@ def rescaled_boundary_dihedral(
     na = fa.outward_normal * s_diag
     nb = fb.outward_normal * s_diag
     if k_val > 0.0:
+        if hinge is None:
+            raise ValueError(
+                "rescaled_boundary_dihedral needs hinge= at kappa > 0 to tell shared facets from boundary facets"
+            )
+        hinge_set = set(hinge)
+        if len(hinge_set) != 3 or not hinge_set <= set(simplex.labels):
+            raise ValueError("hinge must name three distinct vertex labels of the simplex")
+        a_shared = hinge_set <= set(fa.vertices)
+        b_shared = hinge_set <= set(fb.vertices)
+        if a_shared and b_shared:
+            raise ValueError("rescaled_boundary_dihedral does not apply to two hinge-containing facets")
         dot_ab = float(np.dot(na, nb))
-        if hinge is not None:
-            hinge_set = set(hinge)
-            a_shared = hinge_set <= set(fa.vertices)
-            b_shared = hinge_set <= set(fb.vertices)
-            if a_shared and b_shared:
-                raise ValueError("rescaled_boundary_dihedral does not apply to two hinge-containing facets")
-            is_mixed = a_shared != b_shared
-        else:
-            is_mixed = abs(dot_ab) < 0.5
-        if is_mixed:
-            # (spacelike, vertical-limit): arccos(dot_ab) - pi/2 == -arcsin(dot_ab), smooth across dot_ab = 0!
+        if a_shared != b_shared:
+            if branch is not None:
+                raise ValueError("branch applies only to a pair of boundary facets")
+            # (boundary, shared): arccos(dot_ab) - pi/2 == -arcsin(dot_ab), smooth across dot_ab = 0
             return float(-asin(max(-1.0, min(1.0, dot_ab))) / sk)
-        if dot_ab >= 0.0:
-            return float(2.0 * atan2(float(np.linalg.norm(na - nb)), float(np.linalg.norm(na + nb))) / sk)
-        return float(-2.0 * atan2(float(np.linalg.norm(na + nb)), float(np.linalg.norm(na - nb))) / sk)
+        chosen = branch if branch is not None else (1 if dot_ab >= 0.0 else -1)
+        return _euclidean_space_space_psi(na, nb, sk, chosen)
 
     # Lorentzian (kappa < 0)
     if fa.causal_type is TetrahedronCausalType.SPACELIKE and fb.causal_type is TetrahedronCausalType.SPACELIKE:
         sgn = 1.0 if float(na[0] * nb[0]) >= 0.0 else -1.0
+        if branch is not None and branch != sgn:
+            raise HingeDomainError("branch disagrees with the boundary facets' time orientations")
         na_sp, nb_sp = na[1:], nb[1:]
         d0 = (float(np.dot(na_sp, na_sp)) - float(np.dot(nb_sp, nb_sp))) / (abs(float(na[0])) + abs(float(nb[0])))
         diff_sp = na_sp - sgn * nb_sp
@@ -483,6 +534,8 @@ def rescaled_boundary_dihedral(
     ) or (
         fa.causal_type is TetrahedronCausalType.TIMELIKE and fb.causal_type is TetrahedronCausalType.SPACELIKE
     ):
+        if branch is not None:
+            raise ValueError("branch applies only to a pair of boundary (spacelike) facets")
         g_ab = float(na[0] * nb[0] - np.dot(na[1:], nb[1:]))
         return float(asinh(g_ab) / sk)
     raise ValueError(
@@ -899,8 +952,17 @@ def _fast_simplex_geometry(
     kappa: float,
     null_times: tuple[float, ...],
     rec_tol: float,
-) -> tuple[float, float, float, float, list[tuple[tuple[int, int, int], float, float]]]:
-    """Gram-reconstruct one star simplex and return ``(A_h_rescaled, theta_i, r0, r1, boundary_data)``."""
+    branches: Mapping[tuple[int, int, int], int] | None = None,
+) -> tuple[float, float, float, float, list[tuple[tuple[int, int, int], float, float, int]]]:
+    """Gram-reconstruct one star simplex and return ``(A_h_rescaled, theta_i, r0, r1, boundary_data)``.
+
+    Each ``boundary_data`` entry is ``(triangle_labels, area, Psi, branch)``, with
+    ``branch = +1/-1`` the removed-offset sign of a pair of boundary facets and
+    ``0`` for a (boundary, shared) pair. ``branches`` (from the reference
+    configuration) fixes the ``kappa > 0`` boundary-pair branch so ``Psi - Psi_bar``
+    is continuous; at ``kappa <= 0`` a time-orientation flip relative to it
+    raises ``HingeDomainError``.
+    """
 
     normalized = _normalized_edge_data(labels, edge_squares)
     gram = _edge_gram(labels, normalized)
@@ -910,7 +972,7 @@ def _fast_simplex_geometry(
 
     if kappa > 0.0:
         if int(np.count_nonzero(eigvals < -thr)) != 4:
-            raise ValueError("edge Gram inertia is not Euclidean (0, 4, 0)")
+            raise HingeDomainError("edge Gram inertia is not Euclidean (0, 4, 0)")
         scales = np.array(
             [sqrt(abs(float(eigvals[0])) / kappa), *(sqrt(abs(float(eigvals[j]))) for j in range(1, 4))],
             dtype=float,
@@ -920,7 +982,7 @@ def _fast_simplex_geometry(
         pos = np.flatnonzero(eigvals > thr)
         neg = np.flatnonzero(eigvals < -thr)
         if len(pos) != 1 or len(neg) != 3:
-            raise ValueError("edge Gram inertia is not Lorentzian (1, 3, 0)")
+            raise HingeDomainError("edge Gram inertia is not Lorentzian (1, 3, 0)")
         order = [int(pos[0]), int(neg[0]), int(neg[1]), int(neg[2])]
         scales = np.array(
             [sqrt(abs(float(eigvals[order[0]])) / abs(kappa)), *(sqrt(abs(float(eigvals[j]))) for j in order[1:])],
@@ -931,7 +993,7 @@ def _fast_simplex_geometry(
         z_idx = int(np.argmin(np.abs(eigvals)))
         neg_idxs = [i for i in range(4) if i != z_idx]
         if abs(float(eigvals[z_idx])) > thr or any(float(eigvals[i]) >= -thr for i in neg_idxs):
-            raise ValueError("edge Gram inertia is not Carroll (0, 3, 1)")
+            raise HingeDomainError("edge Gram inertia is not Carroll (0, 3, 1)")
         spatial = eigvecs[:, neg_idxs] @ np.diag([sqrt(abs(float(eigvals[i]))) for i in neg_idxs])
         t_arr = np.asarray(null_times, dtype=float)
         edge_mat = np.column_stack([t_arr[1:] - t_arr[0], spatial])
@@ -954,7 +1016,7 @@ def _fast_simplex_geometry(
                 alpha = -alpha
             if opp in (0, 1, 2):
                 if abs(float(alpha[0])) <= 1e-13:
-                    raise ValueError("boundary facet became vertical null at kappa == 0")
+                    raise HingeDomainError("boundary facet became vertical null at kappa == 0")
                 signs[opp] = 1.0 if float(alpha[0]) >= 0.0 else -1.0
                 slopes[opp] = alpha[1:] / float(alpha[0])
             else:
@@ -969,7 +1031,7 @@ def _fast_simplex_geometry(
         d1 = coords[1] - coords[0]
         d2 = coords[2] - coords[0]
         a_h = 0.5 * float(np.linalg.norm(d1[0] * d2[1:] - d2[0] * d1[1:]))
-        b_data: list[tuple[tuple[int, int, int], float, float]] = []
+        b_data: list[tuple[tuple[int, int, int], float, float, int]] = []
         for a in range(5):
             for b in range(a + 1, 5):
                 if (a, b) == (3, 4):
@@ -979,13 +1041,17 @@ def _fast_simplex_geometry(
                 e1 = coords[h_idxs[1], 1:] - coords[h_idxs[0], 1:]
                 e2 = coords[h_idxs[2], 1:] - coords[h_idxs[0], 1:]
                 a_b = 0.5 * float(np.linalg.norm(np.cross(e1, e2)))
+                branch = 0
                 if a in slopes and b in slopes:
-                    psi = float(signs[a] * signs[b] * np.linalg.norm(slopes[a] - slopes[b]))
+                    branch = int(signs[a] * signs[b])
+                    if branches is not None and branches[h_lbls] != branch:
+                        raise HingeDomainError("boundary facet radical sign flipped relative to the reference")
+                    psi = float(branch * np.linalg.norm(slopes[a] - slopes[b]))
                 elif a in slopes:
                     psi = float(signs[a] * np.dot(slopes[a], u_vecs[b]))
                 else:
                     psi = float(signs[b] * np.dot(slopes[b], u_vecs[a]))
-                b_data.append((h_lbls, a_b, psi))
+                b_data.append((h_lbls, a_b, psi, branch))
         return a_h, theta, r0, r1, b_data
 
     sk = sqrt(abs(kappa))
@@ -1000,12 +1066,12 @@ def _fast_simplex_geometry(
         hn = vh[-1]
         n_sq = float(hn @ eta @ hn)
         if abs(n_sq) <= 1e-13:
-            raise ValueError("facet crossed light cone during reconstruction")
+            raise HingeDomainError("facet crossed light cone during reconstruction")
         if kappa < 0.0:
             if opp in (0, 1, 2) and n_sq <= 0.0:
-                raise ValueError("boundary facet is not spacelike")
+                raise HingeDomainError("boundary facet is not spacelike")
             if opp in (3, 4) and n_sq >= 0.0:
-                raise ValueError("shared facet is not timelike")
+                raise HingeDomainError("shared facet is not timelike")
         hn = hn / sqrt(abs(n_sq))
         if float(hn @ eta @ (hat[opp] - hat[f_idxs[0]])) > 0.0:
             hn = -hn
@@ -1037,17 +1103,22 @@ def _fast_simplex_geometry(
             g22 = float(u2 @ eta @ u2)
             a_b = 0.5 * sqrt(abs(g11 * g22 - g12 * g12))
             na, nb = normals[a], normals[b]
+            branch = 0
             if kappa > 0.0:
                 dot_ab = float(np.dot(na, nb))
                 if a in (0, 1, 2) and b in (0, 1, 2):
-                    if dot_ab >= 0.0:
-                        psi = float(2.0 * atan2(float(np.linalg.norm(na - nb)), float(np.linalg.norm(na + nb))) / sk)
+                    if branches is not None:
+                        branch = branches[h_lbls]
                     else:
-                        psi = float(-2.0 * atan2(float(np.linalg.norm(na + nb)), float(np.linalg.norm(na - nb))) / sk)
+                        branch = 1 if dot_ab >= 0.0 else -1
+                    psi = _euclidean_space_space_psi(na, nb, sk, branch)
                 else:
                     psi = float(-asin(max(-1.0, min(1.0, dot_ab))) / sk)
             elif a in (0, 1, 2) and b in (0, 1, 2):
                 sgn = 1.0 if float(na[0] * nb[0]) >= 0.0 else -1.0
+                branch = int(sgn)
+                if branches is not None and branches[h_lbls] != branch:
+                    raise HingeDomainError("boundary facet time orientation flipped relative to the reference")
                 na_sp, nb_sp = na[1:], nb[1:]
                 d0 = (float(np.dot(na_sp, na_sp)) - float(np.dot(nb_sp, nb_sp))) / (
                     abs(float(na[0])) + abs(float(nb[0]))
@@ -1057,7 +1128,7 @@ def _fast_simplex_geometry(
                 psi = float(sgn * 2.0 * asinh(0.5 * sqrt(q_val)) / sk)
             else:
                 psi = float(asinh(float(na[0] * nb[0] - np.dot(na[1:], nb[1:]))) / sk)
-            b_data.append((h_lbls, a_b, psi))
+            b_data.append((h_lbls, a_b, psi, branch))
     return a_h, theta, r0, r1, b_data
 
 
@@ -1193,20 +1264,32 @@ def _build_reference_boundary(
     tuple[dict[Edge, float], ...],
     tuple[tuple[float, ...], ...],
     dict[tuple[int, tuple[int, int, int]], float],
+    tuple[dict[tuple[int, int, int], int], ...],
     np.ndarray,
 ]:
+    """Reference boundary data: edges, clocks, ``Psi_bar``, offset branches, and rim squares.
+
+    The branches are read off the reference configuration and reused for every
+    later configuration, so ``Psi_b`` and ``Psi_bar_b`` always remove the same
+    constant offset.
+    """
+
     ref_edges, ref_times = carroll_connected_hinge_star_edges(complex_data, kappa=kappa, deficit=ref_deficit)
     rec_tol = _adaptive_reconstruction_tolerance(kappa, None)
     ref_psi: dict[tuple[int, tuple[int, int, int]], float] = {}
+    ref_branches: list[dict[tuple[int, int, int], int]] = []
     for idx, labels in enumerate(complex_data.simplices):
         _, _, _, _, b_data = _fast_simplex_geometry(labels, ref_edges[idx], kappa, ref_times[idx], rec_tol)
-        for h_lbls, _, psi in b_data:
+        branch_map: dict[tuple[int, int, int], int] = {}
+        for h_lbls, _, psi, branch in b_data:
             ref_psi[(idx, h_lbls)] = psi
+            branch_map[h_lbls] = branch
+        ref_branches.append(branch_map)
     ref_rim = np.array(
         [ed[_canonical_edge(lbls[3], lbls[4])] for lbls, ed in zip(complex_data.simplices, ref_edges, strict=True)],
         dtype=float,
     )
-    return ref_edges, ref_times, ref_psi, ref_rim
+    return ref_edges, ref_times, ref_psi, tuple(ref_branches), ref_rim
 
 
 def evaluate_hinge_backreaction_action(
@@ -1227,7 +1310,7 @@ def evaluate_hinge_backreaction_action(
     if rim_arr.shape != (sites,) or not np.all(np.isfinite(rim_arr)):
         raise ValueError(f"rim_edge_squares must be a finite length-{sites} sequence")
 
-    ref_edges, ref_times, ref_psi, _ = _build_reference_boundary(
+    ref_edges, ref_times, ref_psi, ref_branches, _ = _build_reference_boundary(
         complex_data, k_val, cfg.boundary_reference_deficit
     )
     simplex_edges = []
@@ -1282,7 +1365,14 @@ def evaluate_hinge_backreaction_action(
             if d_rec.hinge == hinge:
                 continue
             a_b = tri_map[d_rec.hinge].metric_area
-            psi = rescaled_boundary_dihedral(simplex, d_rec.left_facet_index, d_rec.right_facet_index, hinge=hinge)
+            ref_branch = ref_branches[idx][d_rec.hinge]
+            psi = rescaled_boundary_dihedral(
+                simplex,
+                d_rec.left_facet_index,
+                d_rec.right_facet_index,
+                hinge=hinge,
+                branch=ref_branch if ref_branch != 0 else None,
+            )
             psi_bar = ref_psi[(idx, d_rec.hinge)]
             boundary_sum += a_b * (psi - psi_bar)
             if rim_key[0] in d_rec.hinge and rim_key[1] in d_rec.hinge:
@@ -1475,7 +1565,7 @@ def solve_stationary_hinge_star(
     if max_iterations < 1:
         raise ValueError("max_iterations must be at least 1")
 
-    ref_edges, ref_times, ref_psi, ref_rim = _build_reference_boundary(
+    ref_edges, ref_times, ref_psi, ref_branches, ref_rim = _build_reference_boundary(
         complex_data, k_val, cfg.boundary_reference_deficit
     )
     sites = complex_data.apex_count
@@ -1501,12 +1591,14 @@ def solve_stationary_hinge_star(
             ed = dict(ref_edges[idx])
             rim_key = _canonical_edge(labels[3], labels[4])
             ed[rim_key] = float(rim_sq[idx])
-            a_h, theta_i, r0, r1, b_data = _fast_simplex_geometry(labels, ed, k_val, ref_times[idx], rec_tol)
+            a_h, theta_i, r0, r1, b_data = _fast_simplex_geometry(
+                labels, ed, k_val, ref_times[idx], rec_tol, branches=ref_branches[idx]
+            )
             if not (1e-4 < theta_i < pi - 1e-4):
-                raise ValueError("interior hinge angle approached degeneracy")
+                raise HingeDomainError("interior hinge angle approached degeneracy")
             thetas[idx] = theta_i
             deps_ds[idx] = 1.0 / (2.0 * r0 * r1 * sin(theta_i))
-            for h_lbls, a_b, psi in b_data:
+            for h_lbls, a_b, psi, _ in b_data:
                 psi_bar = ref_psi[(idx, h_lbls)]
                 grav_sum += a_b * (psi - psi_bar)
                 if rim_key[0] in h_lbls and rim_key[1] in h_lbls:
@@ -1672,7 +1764,14 @@ def compare_vacuum_and_matter_hinge_star(
 
 @dataclass(frozen=True)
 class CarrollContractionPoint:
-    """Single ``kappa = sign / c^2`` point in the backreaction Carroll contraction scan."""
+    """Single ``kappa = sign / c^2`` point in the backreaction Carroll contraction scan.
+
+    ``status`` is ``"converged"`` or ``"not-converged"`` for a solve that
+    returned; ``"unstable-naive-limit"`` when the naive Newton iteration left the
+    admissible causal domain (``HingeDomainError``); and ``"solver-error"`` for
+    any other ``ValueError``. Failed points carry ``NaN`` fields and keep the
+    exception message in ``failure_reason``.
+    """
 
     speed: float
     kappa: float
@@ -1688,6 +1787,7 @@ class CarrollContractionPoint:
     admissible: bool
     converged: bool = True
     status: str = "converged"
+    failure_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1699,10 +1799,13 @@ class CarrollContractionStudy:
     edge squares, total action, and focusing margin converge at ``O(c^-2)`` from
     both ``kappa = -1/c^2`` and ``kappa = +1/c^2`` to the exact intrinsic
     ``kappa = 0`` Carroll stationary solution. In the naive unrescaled limit
-    (fixed ``G, lambda_foc``), gravitational stiffness vanishes as ``O(1/c)``,
-    causing either ``O(1/c)`` collapse of backreaction to zero (e.g. ``n = 3, 5``)
-    or geometric destabilization once vanishing gravity can no longer stabilize
-    matter holonomy curvature (e.g. ``n = 4`` at ``c >= 8``).
+    (fixed ``G, lambda_foc``), gravitational stiffness vanishes as ``O(1/c)``.
+    On ``n = 3, 5`` the backreaction collapses to zero at ``O(1/c)``. On
+    ``n = 4`` the naive solve leaves the controlled branch already at ``c = 2``
+    (it settles on a different stationary point with a much larger deficit) and
+    from ``c = 8`` Newton drives a boundary facet out of the spacelike domain.
+    ``naive_failed_count`` counts naive points whose solve raised, whatever
+    their ``status``.
     """
 
     sign: int
@@ -1781,7 +1884,7 @@ def scan_carroll_backreaction_contraction(
 
         try:
             nsol = solve_stationary_hinge_star(carrier, kappa=k_val, config=naive_cfg)
-        except ValueError:
+        except ValueError as exc:
             naive_failed += 1
             naive_pts.append(
                 CarrollContractionPoint(
@@ -1798,7 +1901,8 @@ def scan_carroll_backreaction_contraction(
                     gradient_norm=float("nan"),
                     admissible=False,
                     converged=False,
-                    status="unstable-naive-limit",
+                    status="unstable-naive-limit" if isinstance(exc, HingeDomainError) else "solver-error",
+                    failure_reason=str(exc),
                 )
             )
         else:

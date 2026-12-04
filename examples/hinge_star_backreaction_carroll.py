@@ -68,9 +68,13 @@ def main() -> None:
     print(
         f"\nLorentzian -> Carroll (n=4): controlled slopes "
         f"(deficit={study4.fitted_deficit_slope:.3f}, action={study4.fitted_action_slope:.3f}), "
-        f"naive unrescaled failures={study4.naive_failed_count}/{len(study4.naive_points)} "
-        f"(c=16 status={study4.naive_points[-1].status})"
+        f"naive unrescaled failures={study4.naive_failed_count}/{len(study4.naive_points)}"
     )
+    for ctrl, naive in zip(study4.controlled_points, study4.naive_points, strict=True):
+        detail = f"eps*={naive.deficit:.4f}" if naive.failure_reason is None else naive.failure_reason
+        print(
+            f"  c={ctrl.speed:>4.0f}: controlled eps*={ctrl.deficit:.4f} | naive {naive.status}: {detail}"
+        )
 
 
 if __name__ == "__main__":

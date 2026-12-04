@@ -145,8 +145,9 @@ size of the cancelling terms, and `relative_analytic_residual` and
 `relative_finite_difference_residual` divide by it; the relative analytic
 residual stays at or below about `3e-16` over that whole range.
 
-For the degenerate `kappa = 0` Carroll limit—where ordinary Regge dihedrals
-scale as `O(sqrt(|kappa|))` and vanish at `kappa = 0`—the intrinsic Carroll
+For the degenerate `kappa = 0` Carroll limit—where the non-constant parts of
+the dihedrals at hinges with a spacelike facet scale as `O(sqrt(|kappa|))`,
+while the dihedral between two vertical null facets stays finite—the intrinsic Carroll
 dihedrals (`carroll_simplex_dihedrals`) and exact analytic 4D Carroll Schlafli
 identity `sum_{t in 10} A_t^{Car} d(Theta_t^{Car}) = 0`
 (`carroll_schlafli_variation`) are derived and verified in

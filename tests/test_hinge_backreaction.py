@@ -1,6 +1,7 @@
 import math
 import unittest
 from itertools import pairwise
+from unittest import mock
 
 import numpy as np
 
@@ -10,6 +11,7 @@ from timelike_foam.curvature import elliptic_obstruction_formula
 from timelike_foam.hinge_backreaction import (
     CARROLL_HINGE_POINTS,
     HingeBackreactionConfig,
+    HingeDomainError,
     carroll_connected_hinge_star_edges,
     carroll_schlafli_variation,
     carroll_simplex_dihedrals,
@@ -98,6 +100,61 @@ class CarrollSchlafliAndLimitTests(unittest.TestCase):
             slope = float(np.polyfit(np.log([abs(k) for k in kappas]), np.log(errs), 1)[0])
             self.assertAlmostEqual(slope, 1.0, delta=0.04)
             self.assertLess(errs[-1], 1e-6)
+
+    def test_euclidean_boundary_dihedral_needs_hinge_and_keeps_a_fixed_branch_continuous(self):
+        # Facets 0 and 1 (opposite vertices 0 and 1) are boundary facets for hinge (0, 1, 2)
+        # and meet at triangle (2, 3, 4) with interior dihedral phi, so n_0 . n_1 = -cos(phi).
+        def simplex(phi: float) -> SpacetimeFourSimplex:
+            coords = np.array(
+                [
+                    [0.0, 1.0, 0.3, 0.3],
+                    [0.9 * math.sin(phi), 0.9 * math.cos(phi), 0.25, 0.35],
+                    [0.0, 0.0, 0.0, 0.0],
+                    [0.0, 0.0, 1.0, 0.0],
+                    [0.0, 0.0, 0.0, 1.0],
+                ]
+            )
+            return SpacetimeFourSimplex.from_coordinates(coords, kappa=1.0)
+
+        hinge = (0, 1, 2)
+        below, above = simplex(math.pi / 2 - 1e-4), simplex(math.pi / 2 + 1e-4)
+        for branch in (1, -1):
+            jump = rescaled_boundary_dihedral(above, 0, 1, hinge=hinge, branch=branch) - rescaled_boundary_dihedral(
+                below, 0, 1, hinge=hinge, branch=branch
+            )
+            self.assertLess(abs(jump), 1e-3)
+        natural_jump = rescaled_boundary_dihedral(above, 0, 1, hinge=hinge) - rescaled_boundary_dihedral(
+            below, 0, 1, hinge=hinge
+        )
+        self.assertAlmostEqual(abs(natural_jump), math.pi, delta=1e-3)
+        sx = simplex(1.2)
+        self.assertAlmostEqual(
+            rescaled_boundary_dihedral(sx, 0, 1, hinge=hinge, branch=1)
+            - rescaled_boundary_dihedral(sx, 0, 1, hinge=hinge, branch=-1),
+            math.pi,
+            places=12,
+        )
+        with self.assertRaises(ValueError):
+            rescaled_boundary_dihedral(sx, 0, 1)
+        with self.assertRaises(ValueError):
+            rescaled_boundary_dihedral(sx, 0, 1, hinge=hinge, branch=0)
+        with self.assertRaises(ValueError):
+            rescaled_boundary_dihedral(sx, 0, 3, hinge=hinge, branch=1)
+        with self.assertRaises(ValueError):
+            rescaled_boundary_dihedral(sx, 3, 4, hinge=hinge)
+
+        # At kappa < 0 the time orientations fix the branch; the opposite one is a domain error.
+        cpx = HingeStarComplex(apex_count=3)
+        edges, _ = carroll_connected_hinge_star_edges(cpx, kappa=-1.0, deficit=0.1)
+        lor = reconstruct_three_geometry_hinge_star(cpx, edges, kappa=-1.0).simplices[0]
+        outcomes = []
+        for branch in (1, -1):
+            try:
+                outcomes.append(rescaled_boundary_dihedral(lor, 0, 1, branch=branch))
+            except HingeDomainError:
+                outcomes.append(None)
+        self.assertEqual(sum(o is None for o in outcomes), 1)
+        self.assertEqual(next(o for o in outcomes if o is not None), rescaled_boundary_dihedral(lor, 0, 1))
 
     def test_radical_rescaling_homogeneity_of_bare_carroll_sum(self):
         cpx = HingeStarComplex(apex_count=3)
@@ -235,6 +292,11 @@ class CoupledActionAndBackreactionTests(unittest.TestCase):
         cfg = HingeBackreactionConfig(boundary_reference_deficit=0.25)
         cmp = compare_vacuum_and_matter_hinge_star(cpx3, kappa=-1.0, config=cfg)
         self.assertAlmostEqual(cmp.vacuum.evaluation.star.deficit, 0.25, places=10)
+        # The rim edges are boundary edges: at the reference rim every Psi_b equals
+        # Psi_bar_b, so the vacuum gradient vanishes there identically and the vacuum
+        # deficit is the boundary reference deficit by construction, not a prediction.
+        self.assertEqual(cmp.vacuum.iterations, 0)
+        self.assertEqual(max(abs(x) for x in cmp.vacuum.rim_edge_shifts), 0.0)
         self.assertLess(cmp.deficit_shift_fermion, -0.01)
         self.assertGreater(cmp.deficit_shift_coupled, 0.1)
         self.assertTrue(cmp.pure_fermion.converged and cmp.coupled.converged)
@@ -289,6 +351,37 @@ class CarrollContractionStudyTests(unittest.TestCase):
         self.assertGreater(study.naive_failed_count, 0)
         self.assertTrue(math.isnan(study.fitted_naive_deficit_slope))
         self.assertEqual(study.naive_points[-1].status, "unstable-naive-limit")
+        # The naive solve leaves the controlled branch before it leaves the causal
+        # domain: at c = 2 and c = 4 it converges on a different stationary point.
+        for ctrl, naive in zip(study.controlled_points[:2], study.naive_points[:2], strict=True):
+            self.assertTrue(naive.converged)
+            self.assertIsNone(naive.failure_reason)
+            self.assertGreater(naive.deficit, 1.5 * ctrl.deficit)
+        # From c = 8 Newton drives a boundary facet out of the spacelike domain.
+        for naive in study.naive_points[2:]:
+            self.assertEqual(naive.status, "unstable-naive-limit")
+            self.assertEqual(naive.failure_reason, "boundary facet is not spacelike")
+        self.assertTrue(all(p.failure_reason is None for p in study.controlled_points))
+
+    def test_naive_solver_errors_outside_the_causal_domain_are_not_labelled_unstable(self):
+        import timelike_foam.hinge_backreaction as hb
+
+        real_solve = hb.solve_stationary_hinge_star
+
+        def _fake_solve(complex_data, *, kappa=-1.0, config=None, **kwargs):
+            if config is not None and config.scaling_mode == "naive":
+                if kappa < -0.1:
+                    raise ValueError("synthetic solver failure")
+                raise HingeDomainError("synthetic domain exit")
+            return real_solve(complex_data, kappa=kappa, config=config, **kwargs)
+
+        with mock.patch.object(hb, "solve_stationary_hinge_star", side_effect=_fake_solve):
+            study = scan_carroll_backreaction_contraction(HingeStarComplex(apex_count=3), speeds=(2.0, 4.0), sign=-1)
+        self.assertEqual(study.naive_failed_count, 2)
+        self.assertEqual(
+            [(p.status, p.failure_reason) for p in study.naive_points],
+            [("solver-error", "synthetic solver failure"), ("unstable-naive-limit", "synthetic domain exit")],
+        )
 
     def test_validation_guards_and_public_exports(self):
         cpx = HingeStarComplex(apex_count=3)
@@ -308,6 +401,7 @@ class CarrollContractionStudyTests(unittest.TestCase):
             scan_carroll_backreaction_contraction(sign=0)
         with self.assertRaises(ValueError):
             rescaled_boundary_dihedral(reference_spacetime_four_simplex(-1.0), 0, 0)
+        self.assertTrue(issubclass(HingeDomainError, ValueError))
 
         # Verify top-level package exports
         self.assertEqual(len(CARROLL_HINGE_POINTS), 3)
@@ -319,6 +413,7 @@ class CarrollContractionStudyTests(unittest.TestCase):
             "CarrollSchlafliReport",
             "HingeActionEvaluation",
             "HingeBackreactionConfig",
+            "HingeDomainError",
             "MatterBackreactionComparison",
             "StationaryHingeSolution",
             "ThreeGeometryAlignment",

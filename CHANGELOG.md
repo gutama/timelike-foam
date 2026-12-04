@@ -18,7 +18,12 @@
   backreaction comparison (`compare_vacuum_and_matter_hinge_star`), and
   controlled `O(c^-2)` vs naive unrescaled Carroll contraction studies
   (`scan_carroll_backreaction_contraction`), with tests, example script, and
-  `HINGE_STAR_BACKREACTION.md`.
+  `HINGE_STAR_BACKREACTION.md`. Boundary dihedrals reuse the reference
+  configuration's offset branch, so `Psi_b - Psi_bar_b` stays continuous at
+  `kappa > 0` (`rescaled_boundary_dihedral` takes `branch=` and requires
+  `hinge=` at `kappa > 0`); a naive solve that raises keeps its message in
+  `failure_reason` and is labelled `unstable-naive-limit` only when it left the
+  admissible domain (`HingeDomainError`), `solver-error` otherwise.
 - Added `spacetime_four_simplex.py`: unified four-simplex (`SpacetimeFourSimplex`)
   across all three 4D geometries (`kappa > 0` Euclidean `Cl(0,4)`, `kappa = 0`
   Carroll-type degenerate null `Cl(0,3,1)` with volume-preserving connected

@@ -156,8 +156,21 @@ These satisfy three exact Tier A theorems verified to machine precision
 
 Cancellation-free half-angle formulas (`rescaled_boundary_dihedral`: `atan2`
 and `-asin` for `kappa > 0`, `asinh` with stabilized `|n_{a,0}| - |n_{b,0}|`
-for `kappa < 0`) evaluate `Psi_b(kappa)` cleanly down to `|kappa| -> 0`
-without branch cuts or floating-point cancellation.
+for `kappa < 0`) evaluate `Psi_b(kappa)` down to `|kappa| -> 0` without
+floating-point cancellation. Each formula removes a constant offset (`0` or
+`pi` for two boundary facets, `pi/2` for a boundary and a shared facet), which
+cancels in `Psi_b - Psi_bar_b` only if both sides remove the same one. For two
+boundary facets the offset is fixed by the sign `sigma_a sigma_b`. At
+`kappa <= 0` the facets' time orientations (radical signs at `kappa = 0`) fix
+it. At `kappa > 0` Euclidean normals carry no time orientation, and the default
+`sign(n_a . n_b)` jumps by `pi / sqrt(kappa)` where `n_a . n_b` crosses `0`.
+So the reference configuration's branch is stored with `Psi_bar_b` and reused
+for every later configuration (the `branch=` argument), which keeps
+`Psi_b - Psi_bar_b` continuous; at `kappa <= 0` a configuration whose time
+orientation disagrees with the reference raises `HingeDomainError`. At
+`kappa > 0` the facet roles also come only from the hinge:
+`rescaled_boundary_dihedral` requires `hinge=` there and treats a facet as
+shared exactly when it contains the hinge.
 
 ## 4. Coupled effective action, stationary solutions, and matter shifts (Tier C)
 
@@ -191,13 +204,27 @@ dS_grav / ds_{rim,i} = -(g_scale / (8 pi G_C)) sum_{v in h} (Psi_{(v,a_i,a_{i+1}
 depsilon / ds_{rim,i} = +1 / (2 r_i r_{i+1} sin theta_i).
 ```
 
+**The rim edges are boundary edges.** The rim edge `(a_i, a_{i+1})` lies only
+in `sigma_i`, and there only in the three boundary triangles `(v, a_i, a_{i+1})`,
+`v in h`; it is in no interior triangle. So this is a mixed boundary-value
+problem: the hinge and shared-tetrahedron edges are held fixed, and the free
+variables are boundary data that enter gravity only through the Hartle-Sorkin
+boundary term `A_b (Psi_b - Psi_bar_b)`. At the reference rim every
+`Psi_b = Psi_bar_b`, so the gravitational gradient above vanishes identically
+there: the reference configuration is a vacuum stationary point by
+construction, and the vacuum deficit equals `boundary_reference_deficit` by
+construction, not as a prediction of the dynamics. Only the matter terms move
+the stationary point off the reference, so the shifts reported below measure
+how matter competes with the stiffness of the Hartle-Sorkin action around the
+reference boundary, not a bulk Regge equation of motion.
+
 Key measured findings (`compare_vacuum_and_matter_hinge_star`, `mass = 1.2 > 1`
 so the finite Dirac ring has no accidental zero-mode poles for any `n >= 3`):
 
 - **Vacuum (`alpha_M = 0`) on flat boundary (`boundary_reference_deficit = 0`):**
-  unique strictly stable stationary point is the exact flat star
-  (`epsilon* = 0`, `delta s_rim* = 0`, `U_spin = I`, positive-definite `n x n`
-  Hessian across all `kappa in [-1, +1]`).
+  the stationary point is the reference flat star itself (`epsilon* = 0`,
+  `delta s_rim* = 0`, `U_spin = I`), strictly stable with a positive-definite
+  `n x n` Hessian across all `kappa in [-1, +1]`.
 - **Coupled matter (`alpha_M > 0`, fermions + focusing bosons):**
   the focusing potential breaks `epsilon <-> -epsilon` symmetry and drives a
   strictly positive matter-induced deficit `epsilon* > 0`, asymmetric
@@ -207,7 +234,8 @@ so the finite Dirac ring has no accidental zero-mode poles for any `n >= 3`):
   positive, Morse index `0`) focusing admissibility margin with positive
   `CW(E, B)` Gaussian state (`tetrahedron_gaussian_state`).
 - **Curved boundary (`boundary_reference_deficit = 0.25`, `n = 3`):**
-  vacuum reproduces `epsilon* = 0.25`; pure fermions (`include_boson=False`)
+  vacuum reproduces `epsilon* = 0.25` by construction (Newton takes no step);
+  pure fermions (`include_boson=False`)
   **screen** curvature (`delta epsilon < 0`) because `S_F''(0) > 0`; full
   coupled fermions + focusing bosons **anti-screen / enhance** positive
   curvature (`delta epsilon > 0`).
@@ -227,11 +255,23 @@ compares against the intrinsic `kappa = 0` Carroll stationary solution:
 - **Naive unrescaled limit (`G, lambda_foc` fixed):** gravitational stiffness
   vanishes as `O(1/c)` (`H_min ~ c^-1`). On `n = 3, 5` (where `S_F''(0) > 0`),
   the matter-induced deficit collapses to zero (`epsilon_naive* -> 0`) while
-  the Hessian degenerates. On `n = 4` (where the 4-site Dirac ring exhibits a
-  finite-cycle `pi`-flux preference `S_F''(0) < 0`), vanishing gravity loses
-  stability against the fermion flux mode at `c >= 8` and crosses the light
-  cone, whereas the controlled Carroll limit remains strictly stable and
-  converges cleanly at `O(c^-2)`.
+  the Hessian degenerates. On `n = 4` (where the 4-site Dirac ring has a
+  finite-cycle flux preference `S_F''(0) < 0`), the naive solve leaves the
+  controlled branch well before it leaves the causal domain. From the
+  Lorentzian side it converges, with a positive Hessian, on a different
+  stationary point: `epsilon* = 1.70` at `c = 2` and `3.27` at `c = 4`, against
+  `0.93` and `0.94` on the controlled branch (Carroll limit `0.949`). From
+  `c = 8` Newton drives a boundary facet out of the spacelike domain
+  (`c = 32`: the edge-Gram inertia leaves `(1, 3, 0)`). The Euclidean side
+  behaves the same way, with the edge-Gram inertia leaving `(0, 4, 0)` from
+  `c = 8`. The controlled Carroll limit stays strictly stable and converges at
+  `O(c^-2)` throughout.
+
+  A naive solve that raises is recorded, not hidden. Its point has `NaN`
+  fields and keeps the exception message in `failure_reason`. Its `status` is
+  `unstable-naive-limit` only when the solve left the admissible domain
+  (`HingeDomainError`: causal type, signature, time orientation, or a
+  collapsing hinge angle), and `solver-error` for any other `ValueError`.
 
 ## 6. Evidence boundaries and transfer notes
 
