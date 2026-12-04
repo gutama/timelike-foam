@@ -70,6 +70,13 @@
   homogeneity, and `O(|kappa|)` convergence of `I_grav^{HS}(kappa) / sqrt(|kappa|)`
   to the finite Carroll Regge-Hartle-Sorkin action `I_Car^{HS}` from both signs
   (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
+- The Euclidean 1-to-5 subdivision benchmark varies five genuinely interior
+  edge squares with fixed outer boundary. It checks the flat vacuum family,
+  four vertex-displacement Hessian null modes, the remaining negative
+  Euclidean vacuum mode, and the ten hinge holonomies on one shared dual K5.
+  A specified symmetric graph-fermion and focusing-boson action has a curved
+  regular-boundary stationary root satisfying all five interior equations
+  (see [BULK_REGGE_ONE_TO_FIVE.md](docs/BULK_REGGE_ONE_TO_FIVE.md)).
 
 ## Tier B: controlled truncations
 
@@ -157,6 +164,10 @@
   (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
 
 ## Open research gates
+
+- Extend the fixed-boundary bulk benchmark to nonsymmetric coupled stationary
+  solutions, Lorentzian shared transport, and the intrinsic clocked Carroll
+  limit; do not assume off-flat vertex displacement remains exact gauge.
 
 - Resolve the noncompact rapidity tail and gauge-fixed-node stability of the
   mixed-causal CH coefficient beyond the present `R=1` reference.
