@@ -1,11 +1,14 @@
 """Render PDF figures and a LaTeX table from the numeric verification ledger."""
-from pathlib import Path
+import itertools
 import json
-import numpy as np
+from pathlib import Path
+
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Wedge, Arc, FancyArrowPatch, Circle
+from matplotlib.patches import Arc, Circle, FancyArrowPatch, Wedge
 
 ROOT = Path(__file__).resolve().parent
 (ROOT / "figures").mkdir(parents=True, exist_ok=True)
@@ -19,7 +22,7 @@ fig, axes = plt.subplots(1,2,figsize=(8,3.35),layout="constrained")
 ax=axes[0]
 n=4
 angles=np.linspace(0,360-42,n+1)
-for i,(a,b) in enumerate(zip(angles[:-1],angles[1:])):
+for i,(a,b) in enumerate(itertools.pairwise(angles)):
     ax.add_patch(Wedge((0,0),1,a,b,facecolor=[blue,green][i%2],alpha=.18,
                        edgecolor="#345064",linewidth=1.2))
     ang=np.deg2rad((a+b)/2)
@@ -75,29 +78,35 @@ ax.set_ylabel(r"Deficit $\epsilon_*$")
 ax.set_title("(a) Coupled curvature",loc="left",fontweight="bold")
 ax.legend(frameon=False,fontsize=8,loc="upper left")
 ax=axs[0,1]
+ticks_b=np.array([],dtype=float)
 for sign,mark,clr in [(-1,"o",blue),(1,"s",ochre)]:
     sc=next(a for a in p["scans"] if a["n"]==3 and a["sign"]==sign)
     c=np.array([x["speed"] for x in sc["controlled"]])
+    ticks_b=np.union1d(ticks_b,c)
     for j,key in enumerate(["deficit_residual","rim_edge_residual"]):
         ax.loglog(c,[x[key] for x in sc["controlled"]],marker=mark,ms=4,
                   ls=["-","--"][j],color=clr,label=(r"$|\Delta\epsilon|$" if j==0 else r"$\|\Delta s\|$")+
                   (" (L)" if sign<0 else " (E)"))
-ax.loglog(c,.29/c**2,":",color="#555555",label=r"$c^{-2}$")
-ax.set_xticks(c,[str(int(x)) for x in c])
+ax.loglog(ticks_b,.29/ticks_b**2,":",color="#555555",label=r"$c^{-2}$")
+ax.set_xticks(ticks_b,[str(int(x)) for x in ticks_b])
 ax.set_xlabel(r"Contraction $c$")
 ax.set_ylabel("Absolute residual")
 ax.set_title("(b) Controlled convergence",loc="left",fontweight="bold")
 ax.legend(frameon=False,fontsize=8,ncol=2)
 ax=axs[1,0]
+ticks_c=np.array([],dtype=float)
 for n,clr in [(3,blue),(4,red)]:
     sc=next(a for a in p["scans"] if a["n"]==n and a["sign"]==-1)
-    ax.semilogx(c,[x["deficit"] for x in sc["controlled"]],"o-",ms=4,color=clr,label=f"{n}: controlled")
+    c_ctrl=np.array([x["speed"] for x in sc["controlled"]])
+    c_nv=np.array([x["speed"] for x in sc["naive"]])
+    ticks_c=np.union1d(ticks_c,np.union1d(c_ctrl,c_nv))
+    ax.semilogx(c_ctrl,[x["deficit"] for x in sc["controlled"]],"o-",ms=4,color=clr,label=f"{n}: controlled")
     nv=np.array([np.nan if x["deficit"] is None else x["deficit"] for x in sc["naive"]])
-    ax.semilogx(c,nv,"s--",color=clr,ms=4,label=f"{n}: naive")
+    ax.semilogx(c_nv,nv,"s--",color=clr,ms=4,label=f"{n}: naive")
     fail=[x["speed"] for x in sc["naive"] if x["deficit"] is None]
     if fail:
         ax.scatter(fail,[3.55]*len(fail),marker="x",s=45,color=clr,label="Domain failure")
-ax.set_xticks(c,[str(int(x)) for x in c])
+ax.set_xticks(ticks_c,[str(int(x)) for x in ticks_c])
 ax.set_xlabel(r"Contraction $c$")
 ax.set_ylabel(r"Deficit $\epsilon_*$")
 ax.set_title("(c) Unrescaled departure",loc="left",fontweight="bold")
