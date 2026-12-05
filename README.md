@@ -261,6 +261,7 @@ git push -u origin main
 - [Orientation Transport Across a Timelike Tetrahedron](paper/orientation_transport_two_vertex.tex)
 - [Coherent Quantum Tetrahedra Across Three Geometries](paper/coherent_quantum_tetrahedra/coherent_quantum_tetrahedra.tex)
 - [Hypercomplex Clifford–Weyl Quantization](paper/hypercomplex_clifford_weyl/hypercomplex_clifford_weyl.tex)
+- [Clifford–Weyl Dynamics of Causal Four-Simplices](paper/causal_four_simplex_dynamics/causal_four_simplex_dynamics.tex)
 
 PDFs are generated, not committed. Build all of them into `output/pdf/` with
 `python paper/build_papers.py` (needs the package, Matplotlib and a TeX
