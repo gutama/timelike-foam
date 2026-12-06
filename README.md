@@ -22,6 +22,7 @@ construction, or an open research target.
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
 | Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
 | Orientation | typed boundary roles, antipode, branch matrix, Haar-inversion null control | exact finite / controlled source |
+| Bulk dynamics | general finite 4D complexes, three-geometry Regge/Schlaefli and Carroll limit, shared spin connection, coupled matter stationary points, lifted spectra, `O(c^-2)` contraction, refinement ladder | exact finite geometry / model dynamics |
 | Clifford-Weyl / Three geometries | graded PBW `CW(E,B)`, `Cl_kappa` rotors/Wick/Bargmann Witt pairs, unified spacelike/null/timelike `SpacetimeTetrahedron`, `g_kappa` and 4-face closure, focusing-Gaussian bridge, Lieb `pi`-flux reflection positivity | exact finite / K4 probe model |
 
 ## Installation
@@ -56,6 +57,30 @@ Run all invariant and regression tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+Run the fixed-boundary Euclidean bulk benchmark:
+
+```bash
+python examples/bulk_regge_one_to_five.py
+```
+
+The [1-to-5 Regge benchmark](docs/BULK_REGGE_ONE_TO_FIVE.md) varies five
+interior edge squares at fixed outer boundary and uses a single shared
+dual K5 spin connection. Its symmetric matter stationary solution is a
+finite effective model, not a positive-Hessian minimum or a continuum limit.
+
+Run and verify the general-complex bulk dynamics ledger (several minutes):
+
+```bash
+OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --verify
+```
+
+The [bulk gravitational dynamics](docs/BULK_GRAVITATIONAL_DYNAMICS.md) engine
+solves coupled Regge + matter equations on finite 4D complexes in Euclidean,
+mixed-causal Lorentzian and intrinsic Carroll geometry. It covers the `1-to-5`
+and `2-to-4` moves, a nested `1-to-9`/`1-to-13` ladder, two fermion
+discretizations, and two-sided `O(c^-2)` contraction evidence (full `2-to-4`,
+constrained `1-to-5`, with separate unrestricted continuation attempts).
 
 ## Python API
 
@@ -229,6 +254,13 @@ to solve the full theory:
   only by detectors that carry an observer or hopping frame.
 - A tetrad area blade, Holst momentum, representation generator, and curvature
   bivector are distinct typed objects.
+- Bulk dynamics on finite complexes gives certified stationary points of a
+  specified effective action on fixed small complexes. These are not path-integral
+  minima or a continuum limit. Free-vertex stationary points on the
+  mixed-causal Lorentzian `1-to-5` and the nested Euclidean levels are not
+  certified, so those runs pin the interior vertices and report the residual
+  displacement force. Finite-kappa `1-to-5` contraction fits are likewise
+  explicitly restricted; they are not certificates of full stationarity.
 
 See [Research status](RESEARCH_STATUS.md),
 [Architecture](docs/ARCHITECTURE.md), [Conventions](docs/CONVENTIONS.md), and

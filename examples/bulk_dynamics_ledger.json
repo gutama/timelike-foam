@@ -1,0 +1,1269 @@
+{
+  "1_euclidean_one_to_five": {
+    "asymmetric": {
+      "boson_action": 51.01445477446784,
+      "certified_gradient_norm": 4.748899243645311e-10,
+      "converged": true,
+      "deficits": [
+        -0.0027192513446223643,
+        -0.0025219451603071263,
+        -0.0027199743533872223,
+        -0.002611979142220111,
+        -0.0027042146565081637,
+        -0.002488512151207267,
+        -0.0026523581556312514,
+        -0.002719683301756426,
+        -0.0026317451718771423,
+        -0.002641856214333771
+      ],
+      "fermion_action": -21.730791995269026,
+      "focusing_min_eigenvalue": 9.000403370297667,
+      "gauge_slice": false,
+      "gradient_norm": 4.515578373550005e-10,
+      "held_gradient_norm": 0.0,
+      "hinge_causal_counts": {
+        "spacelike": 10
+      },
+      "holonomy_over_eps_squared": 0.926118455661114,
+      "interior_vertex_shift": [
+        -0.0408009441675475,
+        -0.037441366661378477,
+        -0.024280412831520635,
+        -0.024139407099448538
+      ],
+      "lifted_modes": {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          -582.9427966227275
+        ],
+        "displacement_eigenvalues": [
+          4.806970535174147e-05,
+          5.136637692982972e-05,
+          6.068864293027177e-05,
+          0.00012430953409333617
+        ],
+        "displacement_rank": 4,
+        "full_eigenvalues": [
+          -582.9427986771047,
+          4.9321861331265986e-05,
+          5.1395993544130186e-05,
+          6.092699139853304e-05,
+          0.00012484379027908105
+        ],
+        "mixing_norm": 0.03460613427734567,
+        "morse_inertia": [
+          1,
+          0,
+          4
+        ]
+      },
+      "max_abs_deficit": 0.0027199743533872223,
+      "max_abs_deficit_by_type": {
+        "spacelike": 0.0027199743533872223
+      },
+      "max_holonomy_commutator": 6.8516655731726214e-06,
+      "pinned_vertices": false,
+      "slice_gradient_norm": 4.748899243645312e-10,
+      "stationarity": "full",
+      "total_action": 0.29283342968123327,
+      "use_carroll_q": false,
+      "variables": [
+        -0.334421307111307,
+        -0.30799828111947686,
+        -0.29861583781799217,
+        -0.2930063499022936,
+        -0.3492527363981968
+      ]
+    },
+    "config": {
+      "kappa": 1.0,
+      "matter_weight": 0.01
+    },
+    "regular": {
+      "boson_action": 51.01461337674985,
+      "certified_gradient_norm": 5.945100084142194e-11,
+      "converged": true,
+      "deficits": [
+        -0.0025959143693992104,
+        -0.0025959143693961018,
+        -0.002595914369396546,
+        -0.002595914369397434,
+        -0.002595914369397434,
+        -0.002595914369397878,
+        -0.0025959143693992104,
+        -0.0025959143693956577,
+        -0.0025959143693947695,
+        -0.00259591436939699
+      ],
+      "fermion_action": -21.730791996524385,
+      "focusing_min_eigenvalue": 9.000503270048222,
+      "gauge_slice": false,
+      "gradient_norm": 5.033897884807907e-11,
+      "held_gradient_norm": 0.0,
+      "hinge_causal_counts": {
+        "spacelike": 10
+      },
+      "holonomy_over_eps_squared": 0.9426907812404404,
+      "lifted_modes": {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          -445.143096952952
+        ],
+        "displacement_eigenvalues": [
+          5.0055844074403425e-05,
+          5.006287873823886e-05,
+          5.006423489265652e-05,
+          5.006881222755405e-05
+        ],
+        "displacement_rank": 4,
+        "full_eigenvalues": [
+          -445.1430969529522,
+          5.005584402522736e-05,
+          5.0062878806849126e-05,
+          5.006423490031744e-05,
+          5.006881222058506e-05
+        ],
+        "mixing_norm": 5.221212612701251e-06,
+        "morse_inertia": [
+          1,
+          0,
+          4
+        ]
+      },
+      "max_abs_deficit": 0.0025959143693992104,
+      "max_abs_deficit_by_type": {
+        "spacelike": 0.0025959143693992104
+      },
+      "max_holonomy_commutator": 6.3525776881605e-06,
+      "pinned_vertices": false,
+      "pr18_max_abs_difference": {
+        "boson_action": 5.684341886080802e-14,
+        "deficits": 2.318145675417327e-13,
+        "fermion_action": 0.0,
+        "gradient": 4.036909348470452e-11,
+        "total_action": 1.176836406102666e-14,
+        "variables": 5.551115123125783e-15
+      },
+      "slice_gradient_norm": 5.945100084142194e-11,
+      "stationarity": "full",
+      "total_action": 0.2928342223836349,
+      "use_carroll_q": false,
+      "variables": [
+        -0.39994011874295876,
+        -0.3999401187429589,
+        -0.399940118742959,
+        -0.3999401187429591,
+        -0.3999401187429591
+      ]
+    }
+  },
+  "2_lorentzian_mixed_causal": {
+    "config": {
+      "kappa": -1.0,
+      "matter_weight": 0.01
+    },
+    "one_to_five_pinned": {
+      "boson_action": 52.63618460516726,
+      "certified_gradient_norm": 0.029188359626502004,
+      "converged": true,
+      "deficits": [
+        -0.0004355364216503954,
+        -0.00048130181148753337,
+        -0.00042439281683726016,
+        0.00043828033464565763,
+        -0.00046325420159742947,
+        -0.0004051987398421275,
+        0.00040954891325384324,
+        -0.00045083914283594595,
+        0.0004521775999561939,
+        0.00039452485175539564
+      ],
+      "fermion_action": -21.73079203157467,
+      "focusing_min_eigenvalue": 8.163082530277437,
+      "gauge_slice": false,
+      "gradient_norm": 0.029188359646497738,
+      "held_gradient_norm": 0.11501133107495279,
+      "hinge_causal_counts": {
+        "spacelike": 6,
+        "timelike": 4
+      },
+      "holonomy_over_eps_squared": 1.1070545041114597,
+      "lifted_modes": {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          28.425245256717183
+        ],
+        "displacement_eigenvalues": [
+          0.004309578507880321,
+          0.005974117968431636,
+          0.009415539168184429,
+          0.055303131761053684
+        ],
+        "displacement_rank": 4,
+        "full_eigenvalues": [
+          0.004309574343020795,
+          0.005974074322641313,
+          0.00941551742326196,
+          0.05512490402960408,
+          28.425423554004183
+        ],
+        "mixing_norm": 0.07112185918754292,
+        "morse_inertia": [
+          0,
+          0,
+          5
+        ]
+      },
+      "max_abs_deficit": 0.00048130181148753337,
+      "max_abs_deficit_by_type": {
+        "spacelike": 0.00048130181148753337,
+        "timelike": 0.0004521775999561939
+      },
+      "max_holonomy_commutator": 2.564507631070519e-07,
+      "pinned_vertices": true,
+      "slice_gradient_norm": 4.2471126681793927e-11,
+      "stationarity": "constrained",
+      "steepest_descent_ray": {
+        "points": [
+          {
+            "held_gradient_norm": 0.11501133107495279,
+            "min_abs_edge_square": 3.0093799999999997,
+            "reduced_action_change": 0.0,
+            "status": "converged",
+            "t": 0.0
+          },
+          {
+            "held_gradient_norm": 0.08104335567676293,
+            "min_abs_edge_square": 3.188236835441808,
+            "reduced_action_change": -0.004830989523384288,
+            "status": "converged",
+            "t": 0.05
+          },
+          {
+            "held_gradient_norm": 0.05927497950920117,
+            "min_abs_edge_square": 3.371889680498187,
+            "reduced_action_change": -0.008299679213655986,
+            "status": "converged",
+            "t": 0.1
+          },
+          {
+            "held_gradient_norm": 0.03281895913630462,
+            "min_abs_edge_square": 3.7535833994546572,
+            "reduced_action_change": -0.012763236507333242,
+            "status": "converged",
+            "t": 0.2
+          },
+          {
+            "min_abs_edge_square": 4.154461156869412,
+            "status": "not-converged",
+            "t": 0.3,
+            "unverified_held_gradient_norm": 0.016757845991507807,
+            "unverified_reduced_action_change": -0.015178543803031519
+          }
+        ],
+        "reference_held_gradient_norm": 0.11501133107495279
+      },
+      "total_action": 0.30905480426715054,
+      "use_carroll_q": false,
+      "variables": [
+        -3.9372366260870733,
+        -4.218025518840685,
+        -4.001242179710267,
+        -4.363319965217491,
+        3.0092689275361204
+      ]
+    },
+    "two_to_four": {
+      "boson_action": 39.60332537019991,
+      "certified_gradient_norm": 4.954576245802533e-12,
+      "converged": true,
+      "deficits": [
+        -0.00014813061373608605,
+        -0.00013719828817304602,
+        -0.00013269000577187384,
+        -0.00013206631111550848
+      ],
+      "fermion_action": -17.42623430002927,
+      "focusing_min_eigenvalue": 7.438348978601507,
+      "gauge_slice": false,
+      "gradient_norm": 7.47597643513398e-12,
+      "held_gradient_norm": 0.0,
+      "hinge_causal_counts": {
+        "timelike": 4
+      },
+      "holonomy_over_eps_squared": 1.0134826797422511,
+      "lifted_modes": {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          -12.490952326140919
+        ],
+        "displacement_eigenvalues": [],
+        "displacement_rank": 0,
+        "full_eigenvalues": [
+          -12.490952326140919
+        ],
+        "mixing_norm": 0.0,
+        "morse_inertia": [
+          1,
+          0,
+          0
+        ]
+      },
+      "max_abs_deficit": 0.00014813061373608605,
+      "max_abs_deficit_by_type": {
+        "timelike": 0.00014813061373608605
+      },
+      "max_holonomy_commutator": 2.2238524835776993e-08,
+      "pinned_vertices": false,
+      "slice_gradient_norm": 7.47597643513398e-12,
+      "stationarity": "full",
+      "total_action": 0.22177053836083563,
+      "use_carroll_q": false,
+      "variables": [
+        0.5501557566335155
+      ]
+    }
+  },
+  "3_carroll_and_contraction": {
+    "config": {
+      "clock_scale": 0.25,
+      "scaling_mode": "carroll"
+    },
+    "contraction_one_to_five_constrained": {
+      "euclidean_controlled_points": [
+        {
+          "action_residual": 8.873786464524969e-07,
+          "deficit_residual": 5.0338668674598797e-05,
+          "failure_reason": "",
+          "focusing_residual": 9.945255894372451e-05,
+          "full_gradient_norm": 6.963406593828383e-06,
+          "held_gradient_norm": 4.916765316708449e-05,
+          "kappa": 0.25,
+          "slice_gradient_norm": 1.0530727574092733e-10,
+          "speed": 2.0,
+          "status": "constrained-converged",
+          "var_residual": 8.156311884785912e-06
+        },
+        {
+          "action_residual": 2.2182077263899203e-07,
+          "deficit_residual": 1.2609554721876304e-05,
+          "failure_reason": "",
+          "focusing_residual": 2.4864664878165854e-05,
+          "full_gradient_norm": 1.7426816827923338e-06,
+          "held_gradient_norm": 1.2304304547522201e-05,
+          "kappa": 0.0625,
+          "slice_gradient_norm": 1.579843251653098e-09,
+          "speed": 4.0,
+          "status": "constrained-converged",
+          "var_residual": 2.0407767220716764e-06
+        },
+        {
+          "action_residual": 5.545293502162707e-08,
+          "deficit_residual": 3.1538267589170665e-06,
+          "failure_reason": "",
+          "focusing_residual": 6.216489833121841e-06,
+          "full_gradient_norm": 4.396581183488871e-07,
+          "held_gradient_norm": 3.0763938983273215e-06,
+          "kappa": 0.015625,
+          "slice_gradient_norm": 3.85704040026998e-09,
+          "speed": 8.0,
+          "status": "constrained-converged",
+          "var_residual": 5.107731954485071e-07
+        },
+        {
+          "action_residual": 1.3865460557482834e-08,
+          "deficit_residual": 7.871417031513062e-07,
+          "failure_reason": "",
+          "focusing_residual": 1.5537956361555416e-06,
+          "full_gradient_norm": 1.1532829700215799e-07,
+          "held_gradient_norm": 8.114858344744242e-07,
+          "kappa": 0.00390625,
+          "slice_gradient_norm": 1.2295608567130965e-08,
+          "speed": 16.0,
+          "status": "constrained-converged",
+          "var_residual": 1.3192447911949393e-07
+        }
+      ],
+      "euclidean_naive_points": [
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.25,
+          "speed": 2.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.11156974849958137,
+          "unverified_held_gradient_norm": 0.0004334554328365855,
+          "unverified_slice_gradient_norm": 0.11156470221376,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.10695110285485966,
+          "unverified_held_gradient_norm": 1.1718183197446794e-05,
+          "unverified_slice_gradient_norm": 0.10694656736538224,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.015625,
+          "speed": 8.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.033734953564720775,
+          "unverified_held_gradient_norm": 2.576300950528963e-06,
+          "unverified_slice_gradient_norm": 0.03372861745222939,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.00390625,
+          "speed": 16.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.012955774228270881,
+          "unverified_held_gradient_norm": 2.901378437373863e-07,
+          "unverified_slice_gradient_norm": 0.012953491163130491,
+          "var_residual": "nan"
+        }
+      ],
+      "gauge_slice": true,
+      "initialization": "common-intrinsic-carroll-reference",
+      "lorentzian_controlled_points": [
+        {
+          "action_residual": 8.04509812606935e-05,
+          "deficit_residual": 0.00043313223119431643,
+          "failure_reason": "",
+          "focusing_residual": 0.3600353073389968,
+          "full_gradient_norm": 1.1728296681829442e-05,
+          "held_gradient_norm": 8.274298651203385e-05,
+          "kappa": -0.25,
+          "slice_gradient_norm": 5.886375085200931e-10,
+          "speed": 2.0,
+          "status": "constrained-converged",
+          "var_residual": 0.0009016561572541789
+        },
+        {
+          "action_residual": 1.97978756836803e-05,
+          "deficit_residual": 9.53486021804395e-05,
+          "failure_reason": "",
+          "focusing_residual": 0.1686287279949905,
+          "full_gradient_norm": 2.0218632806019353e-06,
+          "held_gradient_norm": 1.4267419660871015e-05,
+          "kappa": -0.0625,
+          "slice_gradient_norm": 7.050440111683938e-10,
+          "speed": 4.0,
+          "status": "constrained-converged",
+          "var_residual": 0.00019009969411190968
+        },
+        {
+          "action_residual": 4.931109175043691e-06,
+          "deficit_residual": 2.3134877051106395e-05,
+          "failure_reason": "",
+          "focusing_residual": 0.081490333678369,
+          "full_gradient_norm": 4.550046279158022e-07,
+          "held_gradient_norm": 3.21164698936734e-06,
+          "kappa": -0.015625,
+          "slice_gradient_norm": 4.896646184688313e-09,
+          "speed": 8.0,
+          "status": "constrained-converged",
+          "var_residual": 4.5661956362833655e-05
+        },
+        {
+          "action_residual": 1.2316527580602532e-06,
+          "deficit_residual": 5.737439093184138e-06,
+          "failure_reason": "",
+          "focusing_residual": 0.040033493327145564,
+          "full_gradient_norm": 1.1987621956012638e-07,
+          "held_gradient_norm": 8.454477385335348e-07,
+          "kappa": -0.00390625,
+          "slice_gradient_norm": 8.164277039174887e-09,
+          "speed": 16.0,
+          "status": "constrained-converged",
+          "var_residual": 1.1293638370275076e-05
+        }
+      ],
+      "lorentzian_naive_points": [
+        {
+          "action_residual": 0.00027860090944964444,
+          "deficit_residual": 0.053641973622290895,
+          "failure_reason": "",
+          "focusing_residual": 0.41956286764920137,
+          "full_gradient_norm": 1.4761128795553703e-05,
+          "held_gradient_norm": 0.00010407804091909601,
+          "kappa": -0.25,
+          "slice_gradient_norm": 8.150112747777936e-10,
+          "speed": 2.0,
+          "status": "constrained-converged",
+          "var_residual": 0.0059946615253694685
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.008269964130313995,
+          "unverified_held_gradient_norm": 1.6241558596019987e-05,
+          "unverified_slice_gradient_norm": 0.00826945823680286,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.015625,
+          "speed": 8.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.007088723589536844,
+          "unverified_held_gradient_norm": 2.2647026553036402e-06,
+          "unverified_slice_gradient_norm": 0.007087955955744047,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.00390625,
+          "speed": 16.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.009116224194656816,
+          "unverified_held_gradient_norm": 2.826526204858987e-07,
+          "unverified_slice_gradient_norm": 0.00911466588483906,
+          "var_residual": "nan"
+        }
+      ],
+      "max_iter_per_point": 12,
+      "slopes": {
+        "euclidean_action_slope": -1.9999135157141792,
+        "euclidean_deficit_slope": -2.000875072121422,
+        "euclidean_focusing_slope": -2.000114158403712,
+        "euclidean_var_slope": -1.9756670778764145,
+        "lorentzian_action_slope": -2.0033390800482,
+        "lorentzian_deficit_slope": -2.027366475057459,
+        "lorentzian_focusing_slope": -1.0372854610732043,
+        "lorentzian_var_slope": -2.0365869821586844
+      },
+      "speeds": [
+        2.0,
+        4.0,
+        8.0,
+        16.0
+      ]
+    },
+    "contraction_one_to_five_unrestricted": {
+      "euclidean_controlled_points": [
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.25,
+          "speed": 2.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 7.039593815561583e-06,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 7.039593815561584e-06,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 1.914562376227753e-06,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 1.914562376227753e-06,
+          "var_residual": "nan"
+        }
+      ],
+      "euclidean_naive_points": [
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.25,
+          "speed": 2.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.09928425758249257,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.09928425758249257,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.1060565783254392,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.1060565783254392,
+          "var_residual": "nan"
+        }
+      ],
+      "gauge_slice": false,
+      "initialization": "common-intrinsic-carroll-reference",
+      "lorentzian_controlled_points": [
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.25,
+          "speed": 2.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.00039520466885692137,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.00039520466885692137,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 8.654897358251211e-05,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 8.654897358251211e-05,
+          "var_residual": "nan"
+        }
+      ],
+      "lorentzian_naive_points": [
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.25,
+          "speed": 2.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 8.155288031816795e-05,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 8.155288031816795e-05,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.0005465126205373904,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.0005465126205373904,
+          "var_residual": "nan"
+        }
+      ],
+      "max_iter_per_point": 8,
+      "slopes": {
+        "euclidean_action_slope": "nan",
+        "euclidean_deficit_slope": "nan",
+        "euclidean_focusing_slope": "nan",
+        "euclidean_var_slope": "nan",
+        "lorentzian_action_slope": "nan",
+        "lorentzian_deficit_slope": "nan",
+        "lorentzian_focusing_slope": "nan",
+        "lorentzian_var_slope": "nan"
+      },
+      "speeds": [
+        2.0,
+        4.0
+      ]
+    },
+    "contraction_two_to_four": {
+      "euclidean_controlled_points": [
+        {
+          "action_residual": 2.3897356982161e-07,
+          "deficit_residual": 1.082407908789551e-05,
+          "failure_reason": "",
+          "focusing_residual": 3.507838845884237e-05,
+          "full_gradient_norm": 1.3837829493379417e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": 0.25,
+          "slice_gradient_norm": 1.3837829493379417e-10,
+          "speed": 2.0,
+          "status": "converged",
+          "var_residual": 9.170025704940965e-06
+        },
+        {
+          "action_residual": 5.96342112635373e-08,
+          "deficit_residual": 2.703442345819429e-06,
+          "failure_reason": "",
+          "focusing_residual": 8.752996622618525e-06,
+          "full_gradient_norm": 1.6437448624451179e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": 0.0625,
+          "slice_gradient_norm": 1.6437448624451179e-10,
+          "speed": 4.0,
+          "status": "converged",
+          "var_residual": 2.291828886252789e-06
+        },
+        {
+          "action_residual": 1.4899750572228143e-08,
+          "deficit_residual": 6.757043278238228e-07,
+          "failure_reason": "",
+          "focusing_residual": 2.187224019678524e-06,
+          "full_gradient_norm": 7.220992900847101e-11,
+          "held_gradient_norm": 0.0,
+          "kappa": 0.015625,
+          "slice_gradient_norm": 7.220992900847101e-11,
+          "speed": 8.0,
+          "status": "converged",
+          "var_residual": 5.729211786931199e-07
+        },
+        {
+          "action_residual": 3.7162282418012893e-09,
+          "deficit_residual": 1.6891246917838387e-07,
+          "failure_reason": "",
+          "focusing_residual": 5.467330836950168e-07,
+          "full_gradient_norm": 2.4357282857323526e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": 0.00390625,
+          "slice_gradient_norm": 2.4357282857323526e-10,
+          "speed": 16.0,
+          "status": "converged",
+          "var_residual": 1.4321676647388593e-07
+        },
+        {
+          "action_residual": 9.075990237139564e-10,
+          "deficit_residual": 4.2270376726660785e-08,
+          "failure_reason": "",
+          "focusing_residual": 1.367638322591347e-07,
+          "full_gradient_norm": 6.585534374770052e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": 0.0009765625,
+          "slice_gradient_norm": 6.585534374770052e-10,
+          "speed": 32.0,
+          "status": "converged",
+          "var_residual": 3.588770505769112e-08
+        }
+      ],
+      "euclidean_naive_points": [
+        {
+          "action_residual": 8.446482987270465e-05,
+          "deficit_residual": 0.009719706499315695,
+          "failure_reason": "",
+          "focusing_residual": 0.012626193521525053,
+          "full_gradient_norm": 1.476947297102127e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": 0.25,
+          "slice_gradient_norm": 1.476947297102127e-10,
+          "speed": 2.0,
+          "status": "converged",
+          "var_residual": 0.010311272854270095
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.0625,
+          "speed": 4.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.001226865903419477,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.001226865903419477,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.015625,
+          "speed": 8.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.003269223882695965,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.003269223882695965,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.00390625,
+          "speed": 16.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.001263825485828733,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.001263825485828733,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": 0.0009765625,
+          "speed": 32.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.0005375407233175062,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.0005375407233175062,
+          "var_residual": "nan"
+        }
+      ],
+      "gauge_slice": false,
+      "initialization": "common-intrinsic-carroll-reference",
+      "lorentzian_controlled_points": [
+        {
+          "action_residual": 3.49846256585129e-05,
+          "deficit_residual": 1.998866942803934e-05,
+          "failure_reason": "",
+          "focusing_residual": 0.28934748833143153,
+          "full_gradient_norm": 1.483496485377156e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.25,
+          "slice_gradient_norm": 1.483496485377156e-10,
+          "speed": 2.0,
+          "status": "converged",
+          "var_residual": 2.560598076400966e-05
+        },
+        {
+          "action_residual": 8.375355012940622e-06,
+          "deficit_residual": 4.413256180640923e-06,
+          "failure_reason": "",
+          "focusing_residual": 0.1389991665236998,
+          "full_gradient_norm": 1.3828376638214124e-10,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.0625,
+          "slice_gradient_norm": 1.3828376638214124e-10,
+          "speed": 4.0,
+          "status": "converged",
+          "var_residual": 5.734111733352032e-06
+        },
+        {
+          "action_residual": 2.072296097305193e-06,
+          "deficit_residual": 1.0705491418072643e-06,
+          "failure_reason": "",
+          "focusing_residual": 0.06845509871205735,
+          "full_gradient_norm": 8.710328291972047e-11,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.015625,
+          "slice_gradient_norm": 8.710328291972047e-11,
+          "speed": 8.0,
+          "status": "converged",
+          "var_residual": 1.3960950340646816e-06
+        },
+        {
+          "action_residual": 5.167497221514328e-07,
+          "deficit_residual": 2.656136481593574e-07,
+          "failure_reason": "",
+          "focusing_residual": 0.0340037625022962,
+          "full_gradient_norm": 1.0567495663249549e-09,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.00390625,
+          "slice_gradient_norm": 1.0567495663249549e-09,
+          "speed": 16.0,
+          "status": "converged",
+          "var_residual": 3.4670608885234433e-07
+        },
+        {
+          "action_residual": 1.2907752547364204e-07,
+          "deficit_residual": 6.625052953457278e-08,
+          "failure_reason": "",
+          "focusing_residual": 0.01695017232992413,
+          "full_gradient_norm": 1.5940016979965055e-09,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.0009765625,
+          "slice_gradient_norm": 1.5940016979965055e-09,
+          "speed": 32.0,
+          "status": "converged",
+          "var_residual": 8.648479750406057e-08
+        }
+      ],
+      "lorentzian_naive_points": [
+        {
+          "action_residual": 6.189048005592057e-05,
+          "deficit_residual": 0.005041120440652441,
+          "failure_reason": "",
+          "focusing_residual": 0.29672393072267234,
+          "full_gradient_norm": 5.0248305516475966e-11,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.25,
+          "slice_gradient_norm": 5.0248305516475966e-11,
+          "speed": 2.0,
+          "status": "converged",
+          "var_residual": 0.005877077527715352
+        },
+        {
+          "action_residual": 7.384932824289203e-05,
+          "deficit_residual": 0.020585086098813987,
+          "failure_reason": "",
+          "focusing_residual": 0.15173460885626966,
+          "full_gradient_norm": 4.868646284739153e-12,
+          "held_gradient_norm": 0.0,
+          "kappa": -0.0625,
+          "slice_gradient_norm": 4.868646284739153e-12,
+          "speed": 4.0,
+          "status": "converged",
+          "var_residual": 0.026353067923615595
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.015625,
+          "speed": 8.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 5.197624929777667e-05,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 5.197624929777667e-05,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.00390625,
+          "speed": 16.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.0006750944494267211,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.0006750944494267211,
+          "var_residual": "nan"
+        },
+        {
+          "action_residual": "nan",
+          "deficit_residual": "nan",
+          "failure_reason": "solver did not converge",
+          "focusing_residual": "nan",
+          "kappa": -0.0009765625,
+          "speed": 32.0,
+          "status": "not-converged",
+          "unverified_full_gradient_norm": 0.0004355231549094474,
+          "unverified_held_gradient_norm": 0.0,
+          "unverified_slice_gradient_norm": 0.0004355231549094474,
+          "var_residual": "nan"
+        }
+      ],
+      "max_iter_per_point": 12,
+      "slopes": {
+        "euclidean_action_slope": -2.0185446561202327,
+        "euclidean_deficit_slope": -1.999336610097584,
+        "euclidean_focusing_slope": -1.9996711661139293,
+        "euclidean_var_slope": -1.998387547851732,
+        "lorentzian_action_slope": -2.0024602123592503,
+        "lorentzian_deficit_slope": -2.007137612816076,
+        "lorentzian_focusing_slope": -1.0069290300108475,
+        "lorentzian_var_slope": -2.006403393029933
+      },
+      "speeds": [
+        2.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0
+      ]
+    },
+    "intrinsic_one_to_five": {
+      "boson_action": 50.92076903033125,
+      "carroll_deficits": [
+        0.007599367626803244,
+        0.018202327686778846,
+        0.016133205946647078,
+        0.012107227575776508,
+        0.02366697848874849,
+        0.02090860537767382,
+        0.016776850279770522,
+        0.01974240463478466,
+        0.015253326715523402,
+        0.01178535823404711
+      ],
+      "certified_gradient_norm": 1.0541827640315822e-10,
+      "converged": true,
+      "fermion_action": -21.730792031335255,
+      "focusing_min_eigenvalue": 8.941508376277726,
+      "gauge_slice": true,
+      "gradient_norm": 8.05409984855232e-11,
+      "held_gradient_norm": 1.5899632110446473e-10,
+      "leading_carroll_schlafli_residual": 1.3322676295501878e-15,
+      "lifted_modes": {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          192.99565893983578
+        ],
+        "displacement_eigenvalues": [
+          -0.43363394168670083,
+          -5.528798249479263e-12,
+          -9.833659600449905e-17,
+          9.189765209490174e-11
+        ],
+        "displacement_rank": 4,
+        "full_eigenvalues": [
+          -0.4784203274286509,
+          -5.519147388792245e-12,
+          2.675867287268285e-15,
+          9.189405083994466e-11,
+          193.04044532557776
+        ],
+        "mixing_norm": 2.9436380119050525,
+        "morse_inertia": [
+          1,
+          3,
+          1
+        ]
+      },
+      "max_abs_deficit": 0.02366697848874849,
+      "max_holonomy_commutator": 0.0,
+      "pinned_vertices": false,
+      "slice_gradient_norm": 1.0515614362010161e-10,
+      "stationarity": "full",
+      "total_action": 0.29235461274370117,
+      "use_carroll_q": true,
+      "variables": [
+        0.023179321625696934,
+        0.008301804599668037,
+        0.004713355975966606,
+        0.0074816003334538935,
+        0.02155843325158584
+      ]
+    }
+  },
+  "4_discretization_comparison": {
+    "euclidean_asymmetric_one_to_five": {
+      "action_difference": 0.005100285266879001,
+      "fermion_action_difference": 0.5100285380908325,
+      "focusing_margin_difference": 3.114675983795223e-08,
+      "lifted_displacement_eigenvalue_difference": 5.0349638626124194e-05,
+      "max_deficit_difference": 1.9941560056579988e-05,
+      "simplicial_dirac_converged": true,
+      "simplicial_dirac_slice_gradient_norm": 3.828060925021813e-10,
+      "symmetric_hopping_converged": true,
+      "symmetric_hopping_slice_gradient_norm": 4.748899243645312e-10,
+      "variable_difference_norm": 0.001413892738479159
+    },
+    "lorentzian_one_to_five_pinned": {
+      "action_difference": 0.0018549558875078365,
+      "fermion_action_difference": 0.18549558874993366,
+      "focusing_margin_difference": 9.210944895698958e-09,
+      "lifted_displacement_eigenvalue_difference": 3.912852210605523e-06,
+      "max_deficit_difference": 3.678414395302809e-08,
+      "simplicial_dirac_converged": true,
+      "simplicial_dirac_slice_gradient_norm": 2.70971298933217e-11,
+      "symmetric_hopping_converged": true,
+      "symmetric_hopping_slice_gradient_norm": 4.2471126681793927e-11,
+      "variable_difference_norm": 1.9029681234404553e-08
+    },
+    "lorentzian_two_to_four": {
+      "action_difference": 0.00018675805519013933,
+      "fermion_action_difference": 0.018675805518697075,
+      "focusing_margin_difference": 5.784910328543447e-10,
+      "lifted_displacement_eigenvalue_difference": 0.0,
+      "max_deficit_difference": 7.185434469647589e-10,
+      "simplicial_dirac_converged": true,
+      "simplicial_dirac_slice_gradient_norm": 1.759251208252599e-11,
+      "symmetric_hopping_converged": true,
+      "symmetric_hopping_slice_gradient_norm": 7.47597643513398e-12,
+      "variable_difference_norm": 1.18470300236595e-09
+    }
+  },
+  "5_refinement_ladder": {
+    "bulk_count": [
+      1,
+      2,
+      3,
+      1
+    ],
+    "config": {
+      "control_clock_scale": 0.25,
+      "kappa": 1.0,
+      "matter_weight": 0.005
+    },
+    "displacement_rank": [
+      4,
+      8,
+      12,
+      0
+    ],
+    "free_vertex_one_to_nine_steepest_descent_ray": {
+      "points": [
+        {
+          "held_gradient_norm": 6.443068868334513e-06,
+          "min_abs_edge_square": 0.0627291885907883,
+          "reduced_action_change": 0.0,
+          "status": "converged",
+          "t": 0.0
+        },
+        {
+          "held_gradient_norm": 4.5983715637195225e-06,
+          "min_abs_edge_square": 0.050729600978272116,
+          "reduced_action_change": -1.082449768152749e-07,
+          "status": "converged",
+          "t": 0.02
+        },
+        {
+          "held_gradient_norm": 3.214941345278878e-06,
+          "min_abs_edge_square": 0.035338469308350315,
+          "reduced_action_change": -2.174004122279527e-07,
+          "status": "converged",
+          "t": 0.05
+        },
+        {
+          "held_gradient_norm": 2.5584184855205284e-06,
+          "min_abs_edge_square": 0.016641915855420544,
+          "reduced_action_change": -3.2307886427274113e-07,
+          "status": "converged",
+          "t": 0.1
+        },
+        {
+          "min_abs_edge_square": 0.005331306438085625,
+          "status": "domain-failure",
+          "t": 0.2
+        }
+      ],
+      "reference_held_gradient_norm": 6.443068868334513e-06
+    },
+    "interior_edge_square_range": {
+      "1-to-13": [
+        0.0368346927263331,
+        0.4452610629381616
+      ],
+      "1-to-5": [
+        0.28089620314399294,
+        0.3862232096142514
+      ],
+      "1-to-9": [
+        0.0627291885907883,
+        0.42320291977625324
+      ]
+    },
+    "levels": [
+      {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          -674.8048980382789
+        ],
+        "certified_gradient_norm": 1.2986806323161207e-06,
+        "converged": true,
+        "displacement_rank": 4,
+        "held_gradient_norm": 1.7164426217174053e-06,
+        "max_abs_deficit": 0.0018682967162346742,
+        "mean_hinge_area": 0.15368085096101727,
+        "min_focusing_eigenvalue": 9.000214166211638,
+        "morse_inertia": [
+          1,
+          0,
+          4
+        ],
+        "n_interior_edges": 5,
+        "n_interior_hinges": 10,
+        "n_interior_vertices": 1,
+        "n_simplices": 5,
+        "name": "1-to-5",
+        "pinned_vertices": true,
+        "slice_gradient_norm": 6.532953309339676e-11
+      },
+      {
+        "bulk_count": 2,
+        "bulk_eigenvalues": [
+          -1588.451458574571,
+          -1163.1242505067316
+        ],
+        "certified_gradient_norm": 9.057611812320322e-06,
+        "converged": true,
+        "displacement_rank": 8,
+        "held_gradient_norm": 6.443068868334513e-06,
+        "max_abs_deficit": 0.0028598232636074528,
+        "mean_hinge_area": 0.13674650769676328,
+        "min_focusing_eigenvalue": 9.000187590806167,
+        "morse_inertia": [
+          3,
+          2,
+          5
+        ],
+        "n_interior_edges": 10,
+        "n_interior_hinges": 20,
+        "n_interior_vertices": 2,
+        "n_simplices": 9,
+        "name": "1-to-9",
+        "pinned_vertices": true,
+        "slice_gradient_norm": 9.200257929445063e-11
+      },
+      {
+        "bulk_count": 3,
+        "bulk_eigenvalues": [
+          -2055.676442606207,
+          -1543.9957160665438,
+          -1377.9599608560638
+        ],
+        "certified_gradient_norm": 3.667118474220974e-05,
+        "converged": true,
+        "displacement_rank": 12,
+        "held_gradient_norm": 1.643925554715931e-05,
+        "max_abs_deficit": 0.004199382493181858,
+        "mean_hinge_area": 0.12583721163529013,
+        "min_focusing_eigenvalue": 9.000197953725575,
+        "morse_inertia": [
+          6,
+          1,
+          8
+        ],
+        "n_interior_edges": 15,
+        "n_interior_hinges": 30,
+        "n_interior_vertices": 3,
+        "n_simplices": 13,
+        "name": "1-to-13",
+        "pinned_vertices": true,
+        "slice_gradient_norm": 6.440122334929956e-10
+      },
+      {
+        "bulk_count": 1,
+        "bulk_eigenvalues": [
+          13.769522650912792
+        ],
+        "certified_gradient_norm": 2.2459980923705825e-09,
+        "converged": true,
+        "displacement_rank": 0,
+        "held_gradient_norm": 0.0,
+        "max_abs_deficit": 0.0009273236882867408,
+        "mean_hinge_area": 5.296456338439116,
+        "min_focusing_eigenvalue": 8.997939909935525,
+        "morse_inertia": [
+          0,
+          0,
+          1
+        ],
+        "n_interior_edges": 1,
+        "n_interior_hinges": 4,
+        "n_interior_vertices": 0,
+        "n_simplices": 4,
+        "name": "2-to-4",
+        "pinned_vertices": false,
+        "slice_gradient_norm": 2.2459980923705825e-09
+      }
+    ]
+  },
+  "scope": "Finite-complex coupled Regge + matter stationary points (Tier C model evidence); not a continuum or path-integral claim"
+}

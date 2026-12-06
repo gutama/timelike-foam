@@ -70,6 +70,21 @@
   homogeneity, and `O(|kappa|)` convergence of `I_grav^{HS}(kappa) / sqrt(|kappa|)`
   to the finite Carroll Regge-Hartle-Sorkin action `I_Car^{HS}` from both signs
   (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
+- The Euclidean 1-to-5 subdivision benchmark varies five genuinely interior
+  edge squares with fixed outer boundary. It checks the flat vacuum family,
+  four vertex-displacement Hessian null modes, the remaining negative
+  Euclidean vacuum mode, and the ten hinge holonomies on one shared dual K5.
+  A specified symmetric graph-fermion and focusing-boson action has a curved
+  regular-boundary stationary root satisfying all five interior equations
+  (see [BULK_REGGE_ONE_TO_FIVE.md](docs/BULK_REGGE_ONE_TO_FIVE.md)).
+- General finite 4D complexes (`simplicial_complex.py`, `bulk_geometry.py`,
+  `bulk_connection.py`) carry exact incidence checks, exact displacement
+  Jacobians, the three-geometry Regge action with its exact Schlaefli
+  gradient, the interior Carroll Schlaefli cancellation (residual `1.3e-15`
+  on the Carroll `1-to-5` solution), the `O(c^-2)` Regge contraction, and one
+  shared spin connection whose hinge-holonomy commutators scale as the squared
+  deficit (see
+  [BULK_GRAVITATIONAL_DYNAMICS.md](docs/BULK_GRAVITATIONAL_DYNAMICS.md)).
 
 ## Tier B: controlled truncations
 
@@ -155,8 +170,36 @@
   positivity, and contrasting controlled `O(c^-2)` Carroll contraction from both
   signs against the collapse or destabilization of the naive unrescaled limit
   (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
+- Coupled bulk dynamics on finite complexes (`bulk_matter.py`,
+  `bulk_dynamics.py`) solves unrestricted or explicitly constrained interior
+  equations with dual-step certification. Results, all in
+  `examples/bulk_dynamics_ledger.json`:
+  - the asymmetric Euclidean `1-to-5` root has a split lifted spectrum and
+    nonzero displacement/bulk mixing;
+  - mixed-causal Lorentzian `2-to-4`, and `1-to-5` with the interior vertex
+    pinned, have both deficit types on `1-to-5`;
+  - the Carroll `1-to-5` root has three exact spatial zero modes;
+  - controlled `O(c^-2)` contraction from both signs is found on the full
+    `2-to-4` branch and on the constrained `1-to-5` family; unrestricted
+    finite-kappa `1-to-5` attempts are recorded separately. Controlled and
+    naive solves use matched initialization and iteration budgets;
+  - two fermion discretizations are compared;
+  - the fixed-boundary `1-to-5`, `1-to-9`, `1-to-13` ladder has bulk counts
+    `(1, 2, 3)` and displacement ranks `(4, 8, 12)`.
+
+  The matter model, the roots and the spectra are model evidence (see
+  [BULK_GRAVITATIONAL_DYNAMICS.md](docs/BULK_GRAVITATIONAL_DYNAMICS.md)).
 
 ## Open research gates
+
+- The bulk benchmark now covers nonsymmetric coupled solutions, Lorentzian
+  shared transport, and the intrinsic clocked Carroll limit on general finite
+  complexes. Still open:
+  - free-vertex stationary points on the mixed-causal Lorentzian `1-to-5` and
+    the nested Euclidean levels, whose free solves do not certify;
+  - the Lorentzian refinement ladder;
+  - the response to boundary data;
+  - any refinement or continuum statement.
 
 - Resolve the noncompact rapidity tail and gauge-fixed-node stability of the
   mixed-causal CH coefficient beyond the present `R=1` reference.
