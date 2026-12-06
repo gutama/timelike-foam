@@ -782,6 +782,18 @@ class BulkMatterTests(unittest.TestCase):
         self.assertEqual(ev_no_boson.boson_action, 0.0)
         self.assertLessEqual(ev_no_boson.focusing_min_eigenvalue, 0.0)
 
+        # Zero matter weight decouples both determinants, even with an
+        # indefinite focusing operator. Keep its spectrum as a diagnostic.
+        vacuum = evaluate_complex_matter(
+            c15, coords, s_pos_def,
+            ComplexMatterConfig(matter_weight=0.0, mass=0.25, focusing_coupling=5000.0),
+            kappa=1.0,
+        )
+        self.assertLess(vacuum.focusing_min_eigenvalue, 0.0)
+        self.assertEqual(vacuum.fermion_action, 0.0)
+        self.assertEqual(vacuum.boson_action, 0.0)
+        self.assertEqual(vacuum.total_action, vacuum.gravitational_action)
+
         # Singular Dirac operator raises BulkDomainError (real zero mode of Lorentzian simplicial_dirac)
         mc15 = mixed_causal_lorentzian_coordinates("1-to-5")
         cfg_probe = ComplexMatterConfig(
@@ -819,6 +831,15 @@ class BulkMatterTests(unittest.TestCase):
             ),
         )
         self.assertEqual(ev_skip_zero.fermion_action, 0.0)
+        vacuum_zero = evaluate_complex_matter(
+            c15, mc15, kappa=-1.0,
+            config=ComplexMatterConfig(
+                matter_weight=0.0, mass=zero_mode_mass,
+                hopping=0.25, fermion_discretization="simplicial_dirac",
+            ),
+        )
+        self.assertEqual(vacuum_zero.fermion_action, 0.0)
+        self.assertEqual(vacuum_zero.total_action, vacuum_zero.gravitational_action)
 
         # Missing / zero / non-inverse reverse link raises BulkDomainError
         geom_mc = ev_probe.geometry

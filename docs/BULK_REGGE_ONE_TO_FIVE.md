@@ -127,10 +127,13 @@ open gates below. Numbers are in `examples/bulk_dynamics_ledger.json`.
   observer metrics. Both causal hinge types occur on the mixed-causal `1-to-5`,
   whose bulk equation certifies with the interior vertex pinned; the
   free-vertex problem has no certified stationary point (open).
-- **Closed (Tier A identity, Tier C dynamics):** intrinsic rank-three Carroll
-  limit. The interior Carroll Schlaefli cancellation holds to round-off, and
-  the stationary branch contracts at `O(c^-2)` from both signs on `2-to-4` and
-  `1-to-5`; the naive scaling breaks down.
+- **Closed at finite level (Tier A identity, Tier C model evidence):** intrinsic
+  rank-three Carroll limit. The Carroll Schlaefli gradient has an exact
+  radial primitive, and the full `2-to-4` branch and restricted `1-to-5`
+  family contract at `O(c^-2)` from both signs. The unrestricted finite-kappa
+  `1-to-5` branch remains open. Naive and controlled scaling are compared
+  under matched initialization and iteration budgets; failure to converge
+  is not a proof of instability.
 - **Closed (Tier C):** comparison of two graph fermion discretizations and a
   fixed-boundary refinement ladder (`1-to-5`, `1-to-9`, `1-to-13`) with exact
   mode counts. Free-vertex stationary points on the nested levels remain open.

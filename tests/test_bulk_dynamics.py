@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import math
 import unittest
+from dataclasses import replace
 from functools import cache
+from unittest.mock import patch
 
 import numpy as np
 
@@ -66,6 +68,7 @@ def _contraction_report(which: str) -> CarrollBulkContractionReport:
         carroll_connected_coordinates(c15, clock_scale=0.25),
         _CARROLL_CFG,
         speeds=(2.0, 4.0, 8.0, 16.0),
+        gauge_slice=True,
     )
 
 
@@ -252,11 +255,16 @@ class BulkDynamicsTests(unittest.TestCase):
     def _assert_contraction(self, rep: CarrollBulkContractionReport) -> None:
         self.assertIsInstance(rep, CarrollBulkContractionReport)
         self.assertIs(rep.evidence, EvidenceTier.MODEL)
-        self.assertTrue(rep.carroll_reference.converged)
+        self.assertTrue(rep.carroll_reference.fully_converged)
         for pts in (rep.euclidean_controlled_points, rep.lorentzian_controlled_points):
             for p in pts:
                 self.assertIsInstance(p, CarrollBulkContractionPoint)
-                self.assertEqual(p.status, "converged")
+                self.assertIn(p.status, ("converged", "constrained-converged") if rep.gauge_slice else ("converged",))
+                self.assertLess(p.gradient_norm, 2e-8)
+                if p.status == "converged":
+                    self.assertLess(p.full_gradient_norm, 2e-8)
+                else:
+                    self.assertGreaterEqual(p.full_gradient_norm, 2e-8)
                 self.assertTrue(math.isfinite(p.var_residual))
         for slope in (
             rep.euclidean_var_slope,
@@ -275,22 +283,23 @@ class BulkDynamicsTests(unittest.TestCase):
         self.assertGreaterEqual(rep.lorentzian_focusing_slope, -1.15)
         self.assertLessEqual(rep.lorentzian_focusing_slope, -0.85)
 
-    def _assert_naive_breakdown(self, rep: CarrollBulkContractionReport) -> None:
+    def _assert_naive_diagnostics(self, rep: CarrollBulkContractionReport) -> None:
         naive = (*rep.euclidean_naive_points, *rep.lorentzian_naive_points)
-        failed = [p for p in naive if p.status != "converged"]
-        self.assertTrue(any(p.status != "converged" for p in rep.euclidean_naive_points))
-        self.assertTrue(any(p.status != "converged" for p in rep.lorentzian_naive_points))
+        accepted = ("converged", "constrained-converged") if rep.gauge_slice else ("converged",)
+        failed = [p for p in naive if p.status not in accepted]
         for p in failed:
             # Failures are recorded, never fitted: NaN residuals plus a reason.
-            self.assertIn(p.status, ("unstable-naive-limit", "not-converged", "domain-failure"))
+            self.assertIn(p.status, ("not-converged", "domain-failure", "solver-error"))
             self.assertTrue(p.failure_reason)
             self.assertTrue(math.isnan(p.var_residual))
             self.assertTrue(math.isnan(p.deficit_residual))
             self.assertTrue(math.isnan(p.action_residual))
-        # Converged naive points do not contract to the Carroll reference.
+        # Accepted naive points have finite residuals; no failure is a
+        # mathematical claim of instability or absence of stationary points.
         for p in naive:
-            if p.status == "converged":
-                self.assertGreater(p.var_residual, 1e-3)
+            if p.status in accepted:
+                self.assertTrue(math.isfinite(p.var_residual))
+                self.assertEqual(p.status == "converged", p.full_gradient_norm < 2e-8)
 
     def test_two_sided_contraction_two_to_four(self) -> None:
         rep = _contraction_report("2-to-4")
@@ -298,7 +307,7 @@ class BulkDynamicsTests(unittest.TestCase):
             tuple(p.speed for p in rep.euclidean_controlled_points), (2.0, 4.0, 8.0, 16.0, 32.0)
         )
         self._assert_contraction(rep)
-        self._assert_naive_breakdown(rep)
+        self._assert_naive_diagnostics(rep)
 
     def test_two_sided_contraction_one_to_five(self) -> None:
         rep = _contraction_report("1-to-5")
@@ -306,7 +315,48 @@ class BulkDynamicsTests(unittest.TestCase):
             tuple(p.speed for p in rep.lorentzian_controlled_points), (2.0, 4.0, 8.0, 16.0)
         )
         self._assert_contraction(rep)
-        self._assert_naive_breakdown(rep)
+        self._assert_naive_diagnostics(rep)
+        self.assertTrue(rep.gauge_slice)
+        for point in (rep.euclidean_controlled_points[0], rep.lorentzian_controlled_points[0]):
+            self.assertEqual(point.status, "constrained-converged")
+            self.assertGreater(point.full_gradient_norm, 2e-8)
+            self.assertGreater(point.held_gradient_norm, 0.0)
+            assert point.solution is not None
+            self.assertEqual(point.solution.stationarity, "constrained")
+
+    def test_contraction_rejects_uncertified_reference(self) -> None:
+        ref = _contraction_report("2-to-4").carroll_reference
+        c24 = pachner_two_to_four_complex()
+        bad_ref = replace(ref, converged=False, fully_converged=False)
+        with patch("timelike_foam.bulk_dynamics.solve_complex_bulk", return_value=bad_ref) as solve:
+            with self.assertRaisesRegex(BulkDomainError, "reference did not certify"):
+                scan_carroll_bulk_contraction(c24, carroll_connected_coordinates(c24))
+            self.assertEqual(solve.call_count, 1)
+
+    def test_contraction_matches_initialization_and_budget(self) -> None:
+        fixture = _contraction_report("2-to-4")
+        ref = fixture.carroll_reference
+        good = fixture.euclidean_controlled_points[0].solution
+        assert good is not None
+        stalled = replace(good, converged=False, fully_converged=False)
+        c24 = pachner_two_to_four_complex()
+        outcomes = [ref, good, good, good, good, stalled,
+                    BulkDomainError("domain exit"), ValueError("numerical failure"), stalled]
+        with patch("timelike_foam.bulk_dynamics.solve_complex_bulk", side_effect=outcomes) as solve:
+            rep = scan_carroll_bulk_contraction(
+                c24, carroll_connected_coordinates(c24), speeds=(2.0, 4.0), max_iter=7,
+            )
+        for call in solve.call_args_list[1:]:
+            self.assertEqual(call.kwargs["max_iter"], 7)
+            self.assertFalse(call.kwargs["gauge_slice"])
+            np.testing.assert_array_equal(call.kwargs["initial_vars"], ref.variables)
+        self.assertEqual(
+            [p.status for p in (*rep.euclidean_naive_points, *rep.lorentzian_naive_points)],
+            ["not-converged", "domain-failure", "solver-error", "not-converged"],
+        )
+        self.assertTrue(all(math.isnan(p.var_residual) for p in (
+            *rep.euclidean_naive_points, *rep.lorentzian_naive_points,
+        )))
 
     def test_discretization_comparison_symmetric_hopping_vs_simplicial_dirac(self) -> None:
         c15 = one_to_five_complex()

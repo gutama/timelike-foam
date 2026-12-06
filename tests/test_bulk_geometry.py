@@ -13,6 +13,7 @@ from timelike_foam.bulk_geometry import (
     CarrollBulkGeometry,
     CarrollReggeContractionReport,
     _is_lorentzian_time_flipped,
+    _prepare_carroll_context,
     carroll_vacuum_hessian,
     complex_vacuum_hessian,
     evaluate_carroll_bulk_regge,
@@ -195,7 +196,7 @@ class BulkGeometryTests(unittest.TestCase):
             )
             np.testing.assert_allclose(ev19.gradient, fd19, atol=1e-7)
 
-        # 4. Off-flat intrinsic Carroll (kappa = 0) Gauss-Legendre path action vs gradient
+        # 4. Off-flat intrinsic Carroll (kappa = 0) exact path action vs gradient
         for cpx, scale_q in (
             (c15, 0.002),
             (pachner_two_to_four_complex(), 0.005),
@@ -230,6 +231,33 @@ class BulkGeometryTests(unittest.TestCase):
         self.assertLess(float(np.max(np.abs(ev_c.hinge_deficits))), 1e-12)
         ev_c0 = evaluate_carroll_bulk_regge(c_custom, cc_custom)
         self.assertLess(ev_c0.leading_carroll_schlafli_residual, 1e-12)
+
+    def test_carroll_action_gradient_near_volume_collapse(self) -> None:
+        # Approach the first simplex-collapse hyperplane along a radial ray.
+        # A fixed-order quadrature formerly gave percent-level force errors.
+        for cpx in (pachner_two_to_four_complex(), one_to_five_complex()):
+            with self.subTest(complex=cpx.name):
+                coords = carroll_connected_coordinates(cpx)
+                _, caches, _, _, q0, *_ = _prepare_carroll_context(cpx, coords)
+                direction = -q0 / np.linalg.norm(q0)
+                cutoffs = []
+                edge_index = {e: i for i, e in enumerate(cpx.interior_edges)}
+                for cache in caches:
+                    slope = sum(
+                        -cache.w[i] * cache.w[j] * direction[edge_index[e]]
+                        for i, j, e in cache.edge_pairs if e in edge_index
+                    )
+                    if slope < 0:
+                        cutoffs.append(-cache.v_ref / slope)
+                alpha = min(cutoffs)
+                for margin in (1e-3, 1e-4, 1e-5):
+                    q = q0 + alpha * (1.0 - margin) * direction
+                    step = alpha * margin * 1e-3
+                    ev = evaluate_carroll_bulk_regge(cpx, coords, q)
+                    plus = evaluate_carroll_bulk_regge(cpx, coords, q + step * direction)
+                    minus = evaluate_carroll_bulk_regge(cpx, coords, q - step * direction)
+                    fd = (plus.action - minus.action) / (2 * step)
+                    np.testing.assert_allclose(fd, ev.gradient @ direction, rtol=2e-6, atol=1e-7)
 
     def test_hessian_null_spaces_and_bulk_mode_sign_flip(self) -> None:
         for cpx, fd_reg, fd_car in (

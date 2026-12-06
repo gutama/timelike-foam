@@ -32,6 +32,10 @@ S = S_G + w (S_F + S_B)
 Here `S_G` is the Regge/Hartle–Sorkin action, `S_F = -log|det D|` is the graph
 fermion term, `S_B = log det F` is the `H(N)` focusing-boson term, and `w` is the
 matter weight.
+For `w = 0`, neither matter determinant enters the action or its
+admissibility conditions. Operator spectra remain available as diagnostics;
+an indefinite focusing matrix or a singular Dirac operator does not reject
+an otherwise admissible gravitational configuration.
 
 ## Incidence
 
@@ -91,8 +95,26 @@ action `I_Car^(3)(q)`. On an all-spacelike complex with
 - the first nonzero term is
   `I_HS(kappa) = kappa sqrt|kappa| I_Car^(3)(q) + O(|kappa|^{5/2})`.
 
+The Carroll scalar action is integrated exactly from its Schläfli gradient.
+For each simplex let `w_sigma` be its spatial affine relation (orthogonal to
+the constant vector and all three spatial-coordinate columns), and
+`V_sigma(q) = -sum_(a<b) w_a w_b q_ab`. In the fixed orientation branch
+`V_sigma > 0`, every signed dihedral is proportional to `sqrt(V_sigma)`.
+Along the radial segment from the reference `q0` to `q`, `V_sigma` is affine;
+the mean dihedral is its value at `q0` multiplied by
+
+```
+r = sqrt(V_sigma(q) / V_sigma(q0))
+integral_0^1 sqrt(1 + t*(r*r - 1)) dt = 2*(1 + r + r*r)/(3*(1 + r)).
+```
+
+This expression also holds at `r = 1` and approaches `2/3` as `r -> 0`.
+Thus the flat-subtracted action and Schläfli gradient have the same analytic
+primitive throughout the positive-volume domain. Regression tests approach
+the first simplex collapse on both `2-to-4` and `1-to-5` from the admissible side.
+
 On the Carroll `1-to-5` solution, the leading Carroll Schläfli residual is
-3.553e-15 (ledger section 3).
+1.332e-15 (ledger section 3).
 
 The controlled scaling is `S_G = raw / (8 pi G kappa sqrt|kappa|)`. Its
 gradients are:
@@ -134,7 +156,8 @@ fermion discretizations, `symmetric_hopping` and `simplicial_dirac`, plus
 ## Solver
 
 `solve_complex_bulk` (in `bulk_dynamics.py`) solves `dS/dx = 0` for every
-interior variable. It uses a curvilinear chart:
+interior variable by default, or a stated restricted set of equations when
+coordinates are explicitly held. It uses a curvilinear chart:
 
 ```
 x(y, u, z) = a + b Delta(y)^T M Delta(y) + L u + Q_perp z
@@ -176,10 +199,15 @@ The steps are:
    - `slice_gradient_norm` is the larger of the two, projected on the solved
      coordinates.
    - `held_gradient_norm` is the force along held coordinates.
-   - A solve is certified at `max(1e-8, 10 tol)`.
+   - A solve is certified at `max(1e-8, 10 tol)`. `converged` certifies the
+     requested solved subspace; `fully_converged` requires both full gradient
+     norms to pass as well. `stationarity` distinguishes `full`, `constrained`,
+     and `not-converged`.
 6. **Modes.**
-   - `gauge_slice` holds the Carroll spatial shifts (the default for `q` with
-     interior vertices; required at `kappa = 0`).
+   - `gauge_slice` holds the Carroll spatial shifts (the default and required
+     mode with interior vertices at `kappa = 0`). At finite `kappa` it is an
+     explicit constraint, not an established gauge symmetry of the full action.
+     Clock-variable solves default to the unrestricted equations there.
    - `pin_interior_vertices` keeps the vertices at their reference positions,
      solves only the bulk equations, and reports the displacement force as
      `held_gradient_norm`.
@@ -248,8 +276,8 @@ itself induces.
 | Morse inertia | (0, 0, 5) | (1, 0, 0) |
 | lifted spectrum | displacement 0.00431 to 0.0553; bulk 28.43 | bulk -12.49 |
 
-**Mixed-causal `1-to-5`.** Both elliptic (spacelike-hinge) and hyperbolic
-(timelike-hinge) deficits occur, and the holonomies do not commute.
+**Mixed-causal `1-to-5`.** Both elliptic (timelike-hinge) and hyperbolic
+(spacelike-hinge) deficits occur, and the holonomies do not commute.
 
 The free-vertex solve does not certify, so the vertex is pinned. The pinned
 reduced action falls along the steepest-descent ray of the interior vertex:
@@ -268,32 +296,38 @@ It has no interior vertex, so it certifies fully.
 
 ### 3. Carroll `kappa = 0` and the two-sided contraction
 
-**Intrinsic Carroll `1-to-5`.** The gauge-slice solve certifies at 1.053e-10,
-and the force along the held spatial shifts is 1.661e-10. The Morse inertia is
+**Intrinsic Carroll `1-to-5`.** The gauge-slice solve certifies full stationarity
+at 1.054e-10, and the force along the held spatial shifts is 1.590e-10. The Morse inertia is
 (1, 3, 1):
 
-- three exact spatial zero modes (largest magnitude 1.7e-08);
+- three exact spatial zero modes (largest numerical magnitude 9.2e-11);
 - one lifted clock mode (displacement-block eigenvalue -0.4336);
 - one bulk mode at 193.0.
 
 **Contraction scans.** Each point solves at `kappa = ±1/c^2` in clock variables
-(clock scale 0.25):
+(clock scale 0.25). Both controlled and naive scalings start from the same
+fully certified intrinsic Carroll reference and use the same budget of 12
+outer iterations, with an identical tolerance of `2e-8` for certification.
+An uncertified reference aborts the scan. The `2-to-4` solves are unrestricted;
+the `1-to-5` scan explicitly constrains the Carroll spatial shifts at finite
+`kappa`. A separate unrestricted continuation attempt at `c = 2, 4` uses
+eight outer iterations for each scaling. No constrained result is called a
+full stationary solution.
 
-- **Controlled points** are warm-started from the Carroll solution and must
-  certify at 2e-8, which is twice the dual-step noise floor of the clock
-  gradient at `c = 16` on `1-to-5`.
-- **Naive points** are cold-started with at most eight outer iterations.
+The ledger distinguishes `converged` (full), `constrained-converged`,
+`not-converged`, `domain-failure`, and `solver-error`. Uncertified points have
+NaN contraction residuals and are never fitted. The full and held residuals
+are preserved even when the projected equations certify. Slopes are log-log
+fits over the last three speeds; constrained slopes apply only to the
+restricted equations.
 
-Uncertified points keep their status with NaN residuals and are never fitted.
-Slopes are log-log fits over the last three speeds.
-
-| Slope (controlled) | `2-to-4`, `c = 2..32` | `1-to-5`, `c = 2..16` |
+| Slope (controlled) | `2-to-4` full, `c = 2..32` | `1-to-5` constrained, `c = 2..16` |
 | --- | --- | --- |
-| Euclidean variables | -1.998 | -2.054 |
-| Euclidean deficits | -1.999 | -1.997 |
-| Euclidean action | -2.038 | -2.000 |
+| Euclidean variables | -1.998 | -1.976 |
+| Euclidean deficits | -1.999 | -2.001 |
+| Euclidean action | -2.019 | -2.000 |
 | Euclidean focusing | -2.000 | -2.000 |
-| Lorentzian variables | -2.006 | -2.036 |
+| Lorentzian variables | -2.006 | -2.037 |
 | Lorentzian deficits | -2.007 | -2.027 |
 | Lorentzian action | -2.002 | -2.003 |
 | Lorentzian focusing | -1.007 | -1.037 |
@@ -301,12 +335,21 @@ Slopes are log-log fits over the last three speeds.
 The Lorentzian focusing residual is `O(1/c)`. The raw eigenvalues of `F`
 include the boost splitting `H(N) = I_4 + O(1/c)`.
 
-Every controlled point certifies. The naive scaling breaks down:
+All ten controlled `2-to-4` points certify full stationarity (largest full
+gradient 1.60e-9). All eight controlled `1-to-5` points certify only the
+constrained equations: their full gradients range from 1.15e-7 to 1.17e-5,
+above the 2e-8 threshold. None of the four controlled unrestricted attempts
+at `c = 2, 4` certifies; the full gradients range from 1.91e-6 to 3.95e-4.
+No unrestricted slopes are fitted.
 
-| Naive scaling | `2-to-4` | `1-to-5` |
+| Naive scaling | `2-to-4` full | `1-to-5` constrained |
 | --- | --- | --- |
-| Euclidean | certifies only at `c = 2`, with variable residual 0.01031; uncertified at `c >= 4` | uncertified at every `c` |
-| Lorentzian | certifies at `c = 2, 4`, with variable residuals 0.005877 and 0.02635 (growing); uncertified at `c >= 8` | certifies at `c = 2, 4`, with variable residuals 0.005995 and 0.02671 (growing); uncertified at `c >= 8` |
+| Euclidean | only `c = 2` certifies (variable residual 0.01031) | none certifies |
+| Lorentzian | `c = 2, 4` certify (variable residuals 0.005877 and 0.02635) | only `c = 2` certifies the slice (variable residual 0.005995) |
+
+All other points in these scans, and all unrestricted naive attempts, have
+status `not-converged`. Numerical nonconvergence under the matched budget is
+not a proof of physical instability or of nonexistence of a root.
 
 ### 4. Discretization comparison
 
@@ -374,8 +417,10 @@ where it failed:
 - **Lorentzian ladder.** On Carroll-connected coordinates, the pinned
   Lorentzian ladder does not certify, so `run_refinement_ladder` rejects
   `kappa <= 0`.
-- **Contraction fits.** Uncertified points carry NaN residuals and a status,
-  and slopes never use them.
+- **Contraction fits.** Uncertified points carry NaN contraction residuals and
+  a failure status; slopes never use them. Finite-kappa `1-to-5` constrained
+  fits are distinguished from unrestricted attempts, and never certify a
+  full stationary branch by themselves.
 
 ## Evidence boundaries
 
@@ -392,8 +437,8 @@ where it failed:
   - the dynamical contraction;
   - the refinement ladder.
 - **Open:**
-  - free-vertex stationary points on the mixed-causal Lorentzian `1-to-5` and
-    the nested Euclidean levels;
+  - free-vertex stationary points on the mixed-causal Lorentzian `1-to-5`,
+    the finite-kappa `1-to-5` contraction family, and the nested Euclidean levels;
   - the Lorentzian refinement ladder;
   - boundary response;
   - the spin-foam measure;

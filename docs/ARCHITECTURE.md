@@ -103,7 +103,7 @@ SimplicialTwoVertexComplex
   Lorentzian), and the exact vertex and Carroll displacement Jacobians.
 - `bulk_geometry.py`: three-geometry Regge/Hartle-Sorkin action on a complex
   with branch-tracked dihedral angles, the exact Schlaefli gradient, the
-  intrinsic `kappa = 0` Carroll action `I_Car^(3)(q)` and the two-sided
+  exact intrinsic `kappa = 0` Carroll action `I_Car^(3)(q)` and the two-sided
   `O(c^-2)` Regge contraction check.
 - `bulk_connection.py`: one spin connection per complex, lifted along a
   spanning tree of the dual graph (SVD polar lift for `kappa < 0`), `H(N)`
@@ -113,7 +113,8 @@ SimplicialTwoVertexComplex
   `unscaled`, `carroll` and `naive` scalings of the coupled action.
 - `bulk_dynamics.py`: the coupled stationary-point solver (curvilinear Schur
   complement over the flat displacement family and its bulk complement),
-  lifted displacement/bulk spectra, two-sided Carroll contraction scans,
+  lifted displacement/bulk spectra, two-sided Carroll contraction scans
+  with separate full/constrained certification and matched solver budgets,
   matter-discretization comparison, and the refinement ladder. See
   [BULK_GRAVITATIONAL_DYNAMICS.md](BULK_GRAVITATIONAL_DYNAMICS.md).
 - `stack.py`: a small end-to-end workflow proving that these layers can consume

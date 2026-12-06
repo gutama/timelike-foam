@@ -378,6 +378,8 @@ class ComplexBulkSolution:
     when nothing is held. ``hessian`` is the interior-edge Hessian obtained from
     the chart Hessian, and ``base_coordinates`` are the reference coordinates
     with the interior vertices moved to the flat base point of the solution.
+    ``converged`` certifies the requested solved subspace; ``fully_converged``
+    additionally requires both full gradients to pass the same tolerance.
     """
 
     evaluation: ComplexMatterEvaluation
@@ -395,9 +397,17 @@ class ComplexBulkSolution:
     lifted_modes: LiftedModeSpectrum
     iterations: int
     converged: bool
+    fully_converged: bool
     base_coordinates: np.ndarray
     fd_step: float
     evidence: EvidenceTier = EvidenceTier.MODEL
+
+    @property
+    def stationarity(self) -> str:
+        """Certification scope, including the distinction for pinned/sliced solves."""
+        if self.fully_converged:
+            return "full"
+        return "constrained" if self.converged else "not-converged"
 
 
 def solve_complex_bulk(
@@ -422,7 +432,7 @@ def solve_complex_bulk(
     at ``kappa == 0``). They are parametrized by the curvilinear chart
     ``x(y, z) = x_flat(y) + Q_perp z``: ``y`` moves the interior vertices along
     the exactly quadratic flat family and ``z`` spans the bulk complement. In
-    the gauge slice (default for ``q`` with interior vertices) ``y`` is only the
+    the gauge slice (default only at ``kappa == 0`` with interior vertices) ``y`` is only the
     clock shift and the linear Carroll spatial shifts are held at zero; at
     ``kappa == 0`` they are exact symmetries. With ``pin_interior_vertices``
     the interior vertices stay at ``reference_coords`` and only the bulk equations
@@ -459,7 +469,7 @@ def solve_complex_bulk(
 
     n_int = len(complex_data.interior_edges)
     n_vint = len(complex_data.interior_vertices)
-    slice_mode = (use_q and n_vint > 0) if gauge_slice is None else bool(gauge_slice)
+    slice_mode = (is_car and n_vint > 0) if gauge_slice is None else bool(gauge_slice)
     pinned = bool(pin_interior_vertices) and n_vint > 0
     if slice_mode and not use_q:
         raise ValueError("gauge_slice=True requires use_carroll_q=True")
@@ -531,6 +541,7 @@ def solve_complex_bulk(
             ),
             iterations=0,
             converged=True,
+            fully_converged=True,
             base_coordinates=coords.copy(),
             fd_step=step,
         )
@@ -876,14 +887,15 @@ def solve_complex_bulk(
     held_gradient_norm = (
         float(np.linalg.norm((tan_star.T @ gradient)[held_idx])) if held_idx.size > 0 else 0.0
     )
-    if (slice_mode and not is_car) or pinned:
-        converged = bool(slice_gradient_norm < cert_thresh)
-    else:
-        converged = bool(
-            slice_gradient_norm < cert_thresh
-            and gradient_norm < cert_thresh
-            and certified_gradient_norm < cert_thresh
-        )
+    fully_converged = bool(
+        slice_gradient_norm < cert_thresh
+        and gradient_norm < cert_thresh
+        and certified_gradient_norm < cert_thresh
+    )
+    converged = (
+        bool(slice_gradient_norm < cert_thresh)
+        if (slice_mode and not is_car) or pinned else fully_converged
+    )
 
     h_chart = _chart_hessian(w_cur, np.arange(chart.n_w), config)
     tan_inv = np.linalg.inv(tan_star)
@@ -913,6 +925,7 @@ def solve_complex_bulk(
         lifted_modes=lifted,
         iterations=total_iterations,
         converged=converged,
+        fully_converged=fully_converged,
         base_coordinates=base,
         fd_step=step,
     )
@@ -934,15 +947,18 @@ class CarrollBulkContractionPoint:
     focusing_residual: float
     gradient_norm: float
     full_gradient_norm: float
+    held_gradient_norm: float
     solution: ComplexBulkSolution | None = None
 
 
 @dataclass(frozen=True)
 class CarrollBulkContractionReport:
-    """Two-sided controlled ``O(c^-2)`` dynamical contraction vs naive scaling breakdown."""
+    """Two-sided contraction comparison in an explicitly chosen variational subspace."""
 
     carroll_reference: ComplexBulkSolution
     speeds: tuple[float, ...]
+    gauge_slice: bool
+    max_iter: int
     euclidean_controlled_points: tuple[CarrollBulkContractionPoint, ...]
     lorentzian_controlled_points: tuple[CarrollBulkContractionPoint, ...]
     euclidean_naive_points: tuple[CarrollBulkContractionPoint, ...]
@@ -961,12 +977,16 @@ class CarrollBulkContractionReport:
 def _fit_contraction_slope(
     points: Sequence[CarrollBulkContractionPoint],
     attr: str,
+    *,
+    allow_constrained: bool = False,
 ) -> float:
     tail = points[-3:] if len(points) >= 4 else points
     xs: list[float] = []
     ys: list[float] = []
     for pt in tail:
-        if pt.status != "converged":
+        if pt.status != "converged" and not (
+            allow_constrained and pt.status == "constrained-converged"
+        ):
             continue
         val = float(getattr(pt, attr))
         if np.isfinite(val) and val > 1e-13:
@@ -984,26 +1004,26 @@ def scan_carroll_bulk_contraction(
     *,
     speeds: Sequence[float] = (2.0, 4.0, 8.0, 16.0, 32.0),
     tol: float = 2e-9,
-    naive_max_iter: int = 8,
+    max_iter: int = 12,
+    gauge_slice: bool = False,
 ) -> CarrollBulkContractionReport:
     """Compare controlled ``O(c^-2)`` contraction against naive ``kappa -> 0`` scaling.
 
-    Each point solves in Carroll clock variables at ``kappa = +-1/c^2``, warm
-    started from the intrinsic ``kappa = 0`` solution (controlled) or cold
-    (naive, at most ``naive_max_iter`` outer iterations). A point counts only
-    if ``solve_complex_bulk`` certifies it, at ``max(1e-8, 10 tol)``: the
-    default ``tol`` gives ``2e-8``, twice the dual-step finite-difference noise
-    floor of the clock-variable gradient at ``c = 16`` on ``1-to-5``. Uncertified
-    points keep a status and failure reason, have NaN residuals, and are never
-    fitted; slopes are least-squares log-log fits over the last three speeds,
-    skipping uncertified ones.
+    Both scalings start from the same certified intrinsic ``kappa = 0``
+    solution at every speed, use the same iteration budget, and solve the full
+    equations by default. ``gauge_slice=True`` explicitly requests constrained
+    equations at nonzero kappa; their slopes describe only that constrained
+    model. Full and constrained certification are distinguished, using
+    ``max(1e-8, 10 tol)`` at both finite-difference steps. Uncertified points
+    keep a failure status and NaN residuals; numerical nonconvergence does not
+    imply physical instability. Fits use the last three speeds.
     """
     coords = complex_data.coords_array(reference_coords)
     tol_val = _validate_positive_scalar(tol, "tol")
     speed_vals = tuple(_validate_positive_scalar(c, "speed") for c in speeds)
-    naive_iter = _validate_positive_int(naive_max_iter, "naive_max_iter")
-    if len(speed_vals) < 2 or len(set(speed_vals)) < 2:
-        raise ValueError("speeds must contain at least two distinct finite positive values")
+    iter_budget = _validate_positive_int(max_iter, "max_iter")
+    if len(speed_vals) < 2 or any(a >= b for a, b in zip(speed_vals, speed_vals[1:])):
+        raise ValueError("speeds must contain at least two strictly increasing finite positive values")
 
     ctrl_cfg = replace(config, scaling_mode="carroll")
     naive_cfg = replace(config, scaling_mode="naive")
@@ -1016,6 +1036,8 @@ def scan_carroll_bulk_contraction(
         use_carroll_q=True,
         tol=tol_val,
     )
+    if not carroll_ref.fully_converged:
+        raise BulkDomainError("intrinsic Carroll reference did not certify full stationarity")
     ref_geom = carroll_ref.evaluation.geometry
     assert isinstance(ref_geom, CarrollBulkGeometry)
     q0 = carroll_ref.variables
@@ -1026,7 +1048,6 @@ def scan_carroll_bulk_contraction(
     def _run_point(sign: int, c_val: float, mode: str) -> CarrollBulkContractionPoint:
         k_val = float(sign) / (c_val * c_val)
         cfg_pt = ctrl_cfg if mode == "carroll" else naive_cfg
-        warm = q0 if mode == "carroll" else None
         try:
             sol = solve_complex_bulk(
                 complex_data,
@@ -1034,18 +1055,19 @@ def scan_carroll_bulk_contraction(
                 cfg_pt,
                 kappa=k_val,
                 use_carroll_q=True,
-                initial_vars=warm,
+                gauge_slice=gauge_slice,
+                initial_vars=q0,
                 tol=tol_val,
-                max_iter=40 if mode == "carroll" else naive_iter,
+                max_iter=iter_budget,
             )
-        except (BulkDomainError, ValueError) as exc:
+        except (BulkDomainError, ValueError, np.linalg.LinAlgError) as exc:
             nan_val = float("nan")
             return CarrollBulkContractionPoint(
                 sign=sign,
                 speed=c_val,
                 kappa=k_val,
                 scaling_mode=mode,
-                status="unstable-naive-limit" if mode == "naive" else "domain-failure",
+                status="domain-failure" if isinstance(exc, BulkDomainError) else "solver-error",
                 failure_reason=str(exc),
                 var_residual=nan_val,
                 deficit_residual=nan_val,
@@ -1053,13 +1075,14 @@ def scan_carroll_bulk_contraction(
                 focusing_residual=nan_val,
                 gradient_norm=nan_val,
                 full_gradient_norm=nan_val,
+                held_gradient_norm=nan_val,
                 solution=None,
             )
 
         geom_k = sol.evaluation.geometry
         assert isinstance(geom_k, BulkComplexGeometry)
-        if sol.converged:
-            status = "converged"
+        if sol.fully_converged or (gauge_slice and sol.converged):
+            status = "converged" if sol.fully_converged else "constrained-converged"
             reason = None
             var_res = float(np.linalg.norm(sol.variables - q0))
             def_res = (
@@ -1071,7 +1094,7 @@ def scan_carroll_bulk_contraction(
             foc_res = abs(sol.evaluation.focusing_min_eigenvalue - f_min0)
         else:
             # Residuals of an uncertified point are not reported: NaN, never fitted.
-            status = "unstable-naive-limit" if mode == "naive" else "not-converged"
+            status = "not-converged"
             reason = (
                 f"solver did not converge (slice_grad={sol.slice_gradient_norm:.3e}, "
                 f"cert_grad={sol.certified_gradient_norm:.3e})"
@@ -1089,7 +1112,8 @@ def scan_carroll_bulk_contraction(
             action_residual=act_res,
             focusing_residual=foc_res,
             gradient_norm=sol.slice_gradient_norm,
-            full_gradient_norm=sol.certified_gradient_norm,
+            full_gradient_norm=max(sol.gradient_norm, sol.certified_gradient_norm),
+            held_gradient_norm=sol.held_gradient_norm,
             solution=sol,
         )
 
@@ -1101,18 +1125,20 @@ def scan_carroll_bulk_contraction(
     return CarrollBulkContractionReport(
         carroll_reference=carroll_ref,
         speeds=speed_vals,
+        gauge_slice=gauge_slice,
+        max_iter=iter_budget,
         euclidean_controlled_points=euc_ctrl,
         lorentzian_controlled_points=lor_ctrl,
         euclidean_naive_points=euc_naive,
         lorentzian_naive_points=lor_naive,
-        euclidean_var_slope=_fit_contraction_slope(euc_ctrl, "var_residual"),
-        euclidean_deficit_slope=_fit_contraction_slope(euc_ctrl, "deficit_residual"),
-        euclidean_action_slope=_fit_contraction_slope(euc_ctrl, "action_residual"),
-        euclidean_focusing_slope=_fit_contraction_slope(euc_ctrl, "focusing_residual"),
-        lorentzian_var_slope=_fit_contraction_slope(lor_ctrl, "var_residual"),
-        lorentzian_deficit_slope=_fit_contraction_slope(lor_ctrl, "deficit_residual"),
-        lorentzian_action_slope=_fit_contraction_slope(lor_ctrl, "action_residual"),
-        lorentzian_focusing_slope=_fit_contraction_slope(lor_ctrl, "focusing_residual"),
+        euclidean_var_slope=_fit_contraction_slope(euc_ctrl, "var_residual", allow_constrained=gauge_slice),
+        euclidean_deficit_slope=_fit_contraction_slope(euc_ctrl, "deficit_residual", allow_constrained=gauge_slice),
+        euclidean_action_slope=_fit_contraction_slope(euc_ctrl, "action_residual", allow_constrained=gauge_slice),
+        euclidean_focusing_slope=_fit_contraction_slope(euc_ctrl, "focusing_residual", allow_constrained=gauge_slice),
+        lorentzian_var_slope=_fit_contraction_slope(lor_ctrl, "var_residual", allow_constrained=gauge_slice),
+        lorentzian_deficit_slope=_fit_contraction_slope(lor_ctrl, "deficit_residual", allow_constrained=gauge_slice),
+        lorentzian_action_slope=_fit_contraction_slope(lor_ctrl, "action_residual", allow_constrained=gauge_slice),
+        lorentzian_focusing_slope=_fit_contraction_slope(lor_ctrl, "focusing_residual", allow_constrained=gauge_slice),
     )
 
 

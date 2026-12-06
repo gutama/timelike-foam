@@ -97,6 +97,7 @@ def _solution(sol: ComplexBulkSolution) -> dict[str, Any]:
     geom = ev.geometry
     out: dict[str, Any] = {
         "converged": sol.converged,
+        "stationarity": sol.stationarity,
         "pinned_vertices": sol.pinned_vertices,
         "gauge_slice": sol.gauge_slice,
         "use_carroll_q": sol.use_carroll_q,
@@ -145,15 +146,20 @@ def _point(p: CarrollBulkContractionPoint) -> dict[str, Any]:
         "action_residual": _f(p.action_residual),
         "focusing_residual": _f(p.focusing_residual),
     }
-    if p.status == "converged":
-        out["gradient_norm"] = _f(p.gradient_norm)
-    else:
-        out[f"{UNVERIFIED}final_gradient_norm"] = _f(p.gradient_norm)
+    prefix = "" if p.status in ("converged", "constrained-converged") else UNVERIFIED
+    out[f"{prefix}slice_gradient_norm"] = _f(p.gradient_norm)
+    out[f"{prefix}full_gradient_norm"] = _f(p.full_gradient_norm)
+    out[f"{prefix}held_gradient_norm"] = _f(p.held_gradient_norm)
     return out
 
 
 def _contraction(rep: CarrollBulkContractionReport) -> dict[str, Any]:
-    out: dict[str, Any] = {"speeds": list(rep.speeds)}
+    out: dict[str, Any] = {
+        "speeds": list(rep.speeds),
+        "gauge_slice": rep.gauge_slice,
+        "max_iter_per_point": rep.max_iter,
+        "initialization": "common-intrinsic-carroll-reference",
+    }
     for name in (
         "euclidean_controlled_points",
         "lorentzian_controlled_points",
@@ -291,12 +297,20 @@ def section_carroll() -> dict[str, Any]:
         carroll_connected_coordinates(c15, clock_scale=0.25),
         cfg,
         speeds=(2.0, 4.0, 8.0, 16.0),
+        gauge_slice=True,
+    )
+    # Independent unrestricted continuation attempt. Both scalings use the
+    # same reference and iteration budget; failures are not a no-root theorem.
+    rep15_full = scan_carroll_bulk_contraction(
+        c15, carroll_connected_coordinates(c15, clock_scale=0.25), cfg,
+        speeds=(2.0, 4.0), max_iter=8,
     )
     return {
         "config": {"clock_scale": 0.25, "scaling_mode": "carroll"},
         "intrinsic_one_to_five": _solution(sol0),
         "contraction_two_to_four": _contraction(rep24),
-        "contraction_one_to_five": _contraction(rep15),
+        "contraction_one_to_five_constrained": _contraction(rep15),
+        "contraction_one_to_five_unrestricted": _contraction(rep15_full),
     }
 
 

@@ -101,6 +101,7 @@ class ComplexMatterConfig:
             raise ValueError("scaling_mode must be 'unscaled', 'carroll', or 'naive'")
         if (
             self.fermion_discretization == "symmetric_hopping"
+            and w_matter > 0.0
             and self.include_fermion
             and m_val <= 4.0 * hop_val
         ):
@@ -326,10 +327,14 @@ def _finalize_matter_evaluation(
     f_min = float(focusing_eigs[0])
     n_min = float(norm_eigs[0])
 
-    if config.include_boson and f_min <= 1e-10 * float(focusing_eigs[-1]):
+    # Keep operator/spectrum diagnostics for vacuum evaluations, but do not
+    # require a log determinant of an inactive sector (0 * log(0) is undefined).
+    active_boson = config.matter_weight > 0.0 and config.include_boson
+    active_fermion = config.matter_weight > 0.0 and config.include_fermion
+    if active_boson and f_min <= 1e-10 * float(focusing_eigs[-1]):
         raise BulkDomainError("focusing matrix is not positive definite")
 
-    if config.include_fermion:
+    if active_fermion:
         sv = np.linalg.svd(dirac, compute_uv=False)
         if float(sv[0]) == 0.0 or float(sv[-1]) <= 1e-10 * float(sv[0]):
             raise BulkDomainError("Dirac operator is singular or unresolved")
@@ -338,7 +343,7 @@ def _finalize_matter_evaluation(
         fermion_action = 0.0
 
     boson_action = (
-        float(np.sum(np.log(focusing_eigs))) if config.include_boson else 0.0
+        float(np.sum(np.log(focusing_eigs))) if active_boson else 0.0
     )
     total_action = float(
         gravitational_action + config.matter_weight * (fermion_action + boson_action)

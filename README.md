@@ -79,7 +79,8 @@ The [bulk gravitational dynamics](docs/BULK_GRAVITATIONAL_DYNAMICS.md) engine
 solves coupled Regge + matter equations on finite 4D complexes in Euclidean,
 mixed-causal Lorentzian and intrinsic Carroll geometry. It covers the `1-to-5`
 and `2-to-4` moves, a nested `1-to-9`/`1-to-13` ladder, two fermion
-discretizations, and a two-sided `O(c^-2)` contraction to the Carroll solution.
+discretizations, and two-sided `O(c^-2)` contraction evidence (full `2-to-4`,
+constrained `1-to-5`, with separate unrestricted continuation attempts).
 
 ## Python API
 
@@ -258,7 +259,8 @@ to solve the full theory:
   minima or a continuum limit. Free-vertex stationary points on the
   mixed-causal Lorentzian `1-to-5` and the nested Euclidean levels are not
   certified, so those runs pin the interior vertices and report the residual
-  displacement force.
+  displacement force. Finite-kappa `1-to-5` contraction fits are likewise
+  explicitly restricted; they are not certificates of full stationarity.
 
 See [Research status](RESEARCH_STATUS.md),
 [Architecture](docs/ARCHITECTURE.md), [Conventions](docs/CONVENTIONS.md), and

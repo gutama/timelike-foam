@@ -13,7 +13,7 @@ geometries parameterized by ``kappa in R`` with metric
 * ``kappa = 0`` (**Intrinsic clocked Carroll**, inertia ``(0, 3, 1)``):
   reconstruction from spatial relations ``w`` and clock-sector variables
   ``q_e`` via ``s_e = s_e^(0) - kappa q_e``, leading Carroll Schlafli
-  cancellation, and 16-point Gauss-Legendre radial path integration of
+  cancellation, and exact radial path integration of
   ``I_Car^(3)(q)``.
 """
 
@@ -50,11 +50,6 @@ __all__ = [
     "verify_carroll_regge_contraction",
     "verify_complex_domain",
 ]
-
-_GAUSS_NODES_16, _GAUSS_WEIGHTS_16 = np.polynomial.legendre.leggauss(16)
-_UNIT_GAUSS_NODES_16: tuple[float, ...] = tuple(float(0.5 * (x + 1.0)) for x in _GAUSS_NODES_16)
-_UNIT_GAUSS_WEIGHTS_16: tuple[float, ...] = tuple(float(0.5 * w) for w in _GAUSS_WEIGHTS_16)
-
 
 def _adaptive_tolerance(kappa: float, tolerance: float | None = None) -> float:
     if tolerance is not None:
@@ -712,10 +707,10 @@ def _prepare_carroll_simplex_cache(
     )
 
 
-def _carroll_simplex_coordinates_for_q(
+def _carroll_simplex_volume_squared(
     cache: _CarrollSimplexCache,
     q_map: Mapping[Edge, float],
-) -> np.ndarray:
+) -> float:
     v_sigma = 0.0
     for a, b, edge in cache.edge_pairs:
         v_sigma -= float(cache.w[a]) * float(cache.w[b]) * float(q_map[edge])
@@ -723,7 +718,14 @@ def _carroll_simplex_coordinates_for_q(
         raise BulkDomainError(
             f"Carroll simplex {cache.labels} volume collapsed or inverted: V_sigma={v_sigma:.3e}"
         )
-    delta_sigma = sqrt(v_sigma)
+    return v_sigma
+
+
+def _carroll_simplex_coordinates_for_q(
+    cache: _CarrollSimplexCache,
+    q_map: Mapping[Edge, float],
+) -> np.ndarray:
+    delta_sigma = sqrt(_carroll_simplex_volume_squared(cache, q_map))
     sim_coords = cache.base_coords.copy()
     current_delta = float(np.dot(cache.w, sim_coords[:, 0]))
     sim_coords[cache.adjust_idx, 0] += (delta_sigma - current_delta) / float(cache.w[cache.adjust_idx])
@@ -1046,21 +1048,34 @@ def evaluate_carroll_bulk_regge(
                 / (16.0 * hinge_areas[h_idx])
             )
 
+    # Each signed facet-slope difference is proportional to sqrt(V_sigma).
+    # V_sigma(q) is affine in q, so its positive domain is convex and the
+    # radial integral of each dihedral is closed-form, even near collapse.
+    # With r = sqrt(V_1/V_0), integral_0^1 sqrt(1+t*(r*r-1)) dt
+    # = 2*(1+r+r*r)/(3*(1+r)); this has no cancellation at r=1.
     dq = q_arr - q_flat
     raw_carroll_action = 0.0
-    if float(np.linalg.norm(dq)) > 0.0:
-        for t_node, t_weight in zip(_UNIT_GAUSS_NODES_16, _UNIT_GAUSS_WEIGHTS_16, strict=True):
-            q_mid = q_flat + t_node * dq
-            g_mid = _carroll_raw_gradient_from_caches(
-                complex_data,
-                caches,
-                spatial_es,
-                q_flat_map,
-                q_mid,
-                hinge_areas,
-                hinge_index,
-            )
-            raw_carroll_action += t_weight * float(np.dot(dq, g_mid))
+    if np.any(dq):
+        mean_dihedrals: list[dict[Triangle, float]] = []
+        for cache in caches:
+            v0 = _carroll_simplex_volume_squared(cache, q_flat_map)
+            v1 = _carroll_simplex_volume_squared(cache, q_map)
+            r = sqrt(v1 / v0)
+            factor = 2.0 * (1.0 + r + r * r) / (3.0 * (1.0 + r))
+            mean_dihedrals.append({
+                h: factor * angle
+                for h, angle in _fast_carroll_simplex_dihedrals(cache, q_flat_map).items()
+            })
+        for e_idx, e in enumerate(complex_data.interior_edges):
+            u, v = e
+            for h in complex_data.edge_to_hinges[e]:
+                mean_deficit = sum(mean_dihedrals[j][h] for j in complex_data.hinge_to_simplices[h])
+                w_v = next(x for x in h if x not in e)
+                area_derivative = float((
+                    spatial_es[_canonical_edge(u, w_v)]
+                    + spatial_es[_canonical_edge(v, w_v)] - spatial_es[e]
+                ) / (16.0 * hinge_areas[hinge_index[h]]))
+                raw_carroll_action -= float(dq[e_idx]) * mean_deficit * area_derivative
 
     inv_8pi_g = 1.0 / (8.0 * pi * float(newton_constant))
     return CarrollBulkGeometry(

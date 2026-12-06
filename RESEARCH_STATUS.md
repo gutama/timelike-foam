@@ -80,7 +80,7 @@
 - General finite 4D complexes (`simplicial_complex.py`, `bulk_geometry.py`,
   `bulk_connection.py`) carry exact incidence checks, exact displacement
   Jacobians, the three-geometry Regge action with its exact Schlaefli
-  gradient, the interior Carroll Schlaefli cancellation (residual `3.6e-15`
+  gradient, the interior Carroll Schlaefli cancellation (residual `1.3e-15`
   on the Carroll `1-to-5` solution), the `O(c^-2)` Regge contraction, and one
   shared spin connection whose hinge-holonomy commutators scale as the squared
   deficit (see
@@ -171,15 +171,18 @@
   signs against the collapse or destabilization of the naive unrescaled limit
   (see [HINGE_STAR_BACKREACTION.md](docs/HINGE_STAR_BACKREACTION.md)).
 - Coupled bulk dynamics on finite complexes (`bulk_matter.py`,
-  `bulk_dynamics.py`) solves every interior equation with dual-step
-  certification. Results, all in `examples/bulk_dynamics_ledger.json`:
+  `bulk_dynamics.py`) solves unrestricted or explicitly constrained interior
+  equations with dual-step certification. Results, all in
+  `examples/bulk_dynamics_ledger.json`:
   - the asymmetric Euclidean `1-to-5` root has a split lifted spectrum and
     nonzero displacement/bulk mixing;
   - mixed-causal Lorentzian `2-to-4`, and `1-to-5` with the interior vertex
     pinned, have both deficit types on `1-to-5`;
   - the Carroll `1-to-5` root has three exact spatial zero modes;
-  - the stationary branch contracts at controlled `O(c^-2)` from both signs on
-    `2-to-4` and `1-to-5`, while the naive scaling breaks down;
+  - controlled `O(c^-2)` contraction from both signs is found on the full
+    `2-to-4` branch and on the constrained `1-to-5` family; unrestricted
+    finite-kappa `1-to-5` attempts are recorded separately. Controlled and
+    naive solves use matched initialization and iteration budgets;
   - two fermion discretizations are compared;
   - the fixed-boundary `1-to-5`, `1-to-9`, `1-to-13` ladder has bulk counts
     `(1, 2, 3)` and displacement ranks `(4, 8, 12)`.
