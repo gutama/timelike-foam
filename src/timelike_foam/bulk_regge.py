@@ -219,13 +219,13 @@ def bulk_spin_connection(geometry: BulkReggeGeometry) -> BulkSpinConnection:
         rot[i, j], rot[j, i] = R, R.T
         trans[i, j], trans[j, i] = t, -R.T@t
         links[i, j], links[j, i] = U, U.conj().T
-    for k, (a, b, _) in enumerate(HINGES):
-        i, j, l = (q for q in VERTICES if q not in (a, b))
+    for k, (va, vb, _) in enumerate(HINGES):
+        i, j, l = (q for q in VERTICES if q not in (va, vb))
         R = rot[i, j] @ rot[j, l] @ rot[l, i]
         t = trans[i, j]+rot[i, j]@trans[j, l]+rot[i, j]@rot[j, l]@trans[l, i]
         U = links[i, j] @ links[j, l] @ links[l, i]
         eps = geometry.deficits[k]
-        pts = np.array([geometry.embeddings[i][q] for q in (a,b,CENTER)])
+        pts = np.array([geometry.embeddings[i][q] for q in (va,vb,CENTER)])
         scale = float(np.max(np.linalg.norm(pts-pts[0], axis=1)))
         hinge = max(hinge, float(np.max(np.linalg.norm((R@pts.T).T+t-pts, axis=1))/scale),
             abs(float(np.trace(R))-2-2*np.cos(eps)),

@@ -92,6 +92,30 @@ SimplicialTwoVertexComplex
   action over all `n` rim edge squares, stationary backreaction solver,
   focusing/Gaussian positivity shifts, and controlled `O(c^-2)` vs naive
   unrescaled Carroll contraction scans.
+- `bulk_regge.py`: the fixed-boundary Euclidean `1-to-5` benchmark of PR #18
+  (five radial edge squares, exact Schlaefli gradient, one shared dual `K5`
+  `Spin(4)` connection, symmetric matter stationary root).
+- `simplicial_complex.py`: `SimplicialFourComplex` for general finite 4D
+  complexes (tetrahedron incidence 1 or 2, connected dual graph, cyclic hinge
+  links), the `1-to-5`, `2-to-4` and nested `1-to-9`/`1-to-13` builders, flat
+  reference coordinates in all three geometries (regular, asymmetric,
+  volume-balanced nested Euclidean, Carroll-connected, mixed-causal
+  Lorentzian), and the exact vertex and Carroll displacement Jacobians.
+- `bulk_geometry.py`: three-geometry Regge/Hartle-Sorkin action on a complex
+  with branch-tracked dihedral angles, the exact Schlaefli gradient, the
+  intrinsic `kappa = 0` Carroll action `I_Car^(3)(q)` and the two-sided
+  `O(c^-2)` Regge contraction check.
+- `bulk_connection.py`: one spin connection per complex, lifted along a
+  spanning tree of the dual graph (SVD polar lift for `kappa < 0`), `H(N)`
+  observer fiber metrics, hinge holonomies and Carroll shear links.
+- `bulk_matter.py`: gauge-covariant fermions (`symmetric_hopping` or
+  `simplicial_dirac`) and `H(N)` focusing bosons on the dual graph, with
+  `unscaled`, `carroll` and `naive` scalings of the coupled action.
+- `bulk_dynamics.py`: the coupled stationary-point solver (curvilinear Schur
+  complement over the flat displacement family and its bulk complement),
+  lifted displacement/bulk spectra, two-sided Carroll contraction scans,
+  matter-discretization comparison, and the refinement ladder. See
+  [BULK_GRAVITATIONAL_DYNAMICS.md](BULK_GRAVITATIONAL_DYNAMICS.md).
 - `stack.py`: a small end-to-end workflow proving that these layers can consume
   the same combinatorial carrier.
 
@@ -122,6 +146,11 @@ the equal-`k` paired-discrete slice.
 - Radial and principal-series cutoffs must grow together; production references
   separate common normalization drift from component-wise tensor-shape error.
 - Full bulk `l` sums remain exponential. Use `free_edges` and report all cutoffs.
+- Bulk dynamics on a complex costs one matter evaluation per finite-difference
+  stencil point; the chart Hessian needs `O(n_int^2)` of them. A matter
+  evaluation takes about 0.07 s on `1-to-9` and `1-to-13`, so the pinned
+  ladder solves take seconds to tens of seconds. Run with
+  `OPENBLAS_NUM_THREADS=1`.
 - Four independent internal-face grids add `(s+1)^4-s^4` configurations in
   shell `s`; each sector then contracts the complete shared-channel metric.
 - A generic K5 tensor contraction has high treewidth; bond dimensions must remain

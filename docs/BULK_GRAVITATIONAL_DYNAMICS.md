@@ -1,0 +1,414 @@
+# Bulk gravitational dynamics on finite 4D simplicial complexes
+
+This note generalizes the fixed-boundary [1-to-5 benchmark](BULK_REGGE_ONE_TO_FIVE.md)
+(PR #18) to coupled Regge + matter dynamics on general finite 4D simplicial
+complexes in three geometries. Every number quoted below comes from
+`examples/bulk_dynamics_ledger.json`, which
+`examples/bulk_dynamics_benchmark.py --verify` regenerates and checks.
+
+**Scope.** These are stationary points of a specified finite effective action
+on fixed small complexes. They are not minima of a path integral, not a
+continuum limit, and not derived from a spin-foam measure. The evidence tiers
+are separated in [Evidence boundaries](#evidence-boundaries).
+
+## Formulation
+
+The metric is `g_kappa = diag(-kappa, -1, -1, -1)`:
+
+| Geometry | `kappa` | Variables |
+| --- | --- | --- |
+| Euclidean | `> 0` | interior edge squares `s_e` |
+| Lorentzian, mixed causal | `< 0` | interior edge squares `s_e` |
+| Intrinsic clocked Carroll | `= 0` | interior clock squares `q_e` |
+
+Outer boundary edges are fixed. Near the Carroll limit an all-spacelike complex
+is written `s_e = s_e^(0) - kappa q_e`, and the solver can use the clock
+variables `q_e` at any `kappa` (`use_carroll_q`). The coupled action is
+
+```
+S = S_G + w (S_F + S_B)
+```
+
+Here `S_G` is the Regge/Hartle–Sorkin action, `S_F = -log|det D|` is the graph
+fermion term, `S_B = log det F` is the `H(N)` focusing-boson term, and `w` is the
+matter weight.
+
+## Incidence
+
+`SimplicialFourComplex` (in `simplicial_complex.py`) validates a finite complex:
+
+- every tetrahedron lies in one simplex (boundary) or two simplices (interior);
+- the dual graph is connected;
+- every interior hinge has a cyclic link.
+
+The builders are:
+
+- `one_to_five_complex`;
+- `pachner_two_to_four_complex`;
+- `nested_subdivision_complex` and `refinement_ladder`, which give `1-to-5`,
+  `1-to-9` and `1-to-13` with shared outer vertices `0..4`.
+
+Reference coordinates are flat:
+
+- regular and asymmetric `1-to-5`;
+- `euclidean_nested_coordinates`;
+- `carroll_connected_coordinates`, whose facets stay spacelike for `kappa` in
+  `[-1, 1]`;
+- `mixed_causal_lorentzian_coordinates`.
+
+`euclidean_nested_coordinates` places each subdivision vertex at barycentric
+weights proportional to the number of final simplices in each child, so all
+final simplices have comparable volume. The resulting interior edge-square
+ranges (ledger section 5) are:
+
+| Level | `min |s_e|` | `max |s_e|` |
+| --- | --- | --- |
+| `1-to-5` | 0.2809 | 0.3862 |
+| `1-to-9` | 0.06273 | 0.4232 |
+| `1-to-13` | 0.03683 | 0.4453 |
+
+With uniform barycentric weights instead, one edge per subdivision was about
+30 times shorter than the rest.
+
+`vertex_displacement_jacobian` and `carroll_displacement_jacobian` are the exact
+Jacobians of the flat family. Interior vertex displacements map to interior
+edge squares (or, at `kappa = 0`, to clock and spatial shifts).
+
+## Three-geometry Regge action and Carroll Schläfli cancellation
+
+`evaluate_complex_regge` (in `bulk_geometry.py`) reconstructs every simplex from
+its signed edge squares, with orthochronous branch tracking. It returns the
+flat-subtracted Hartle–Sorkin action, the unsubtracted action and the exact
+Schläfli gradient. The angle variations cancel, so the gradient is a sum of
+deficits times area derivatives.
+
+At `kappa = 0`, `evaluate_carroll_bulk_regge` evaluates the intrinsic Carroll
+action `I_Car^(3)(q)`. On an all-spacelike complex with
+`s = s^(0) - kappa q`:
+
+- the leading `O(sqrt|kappa|)` Regge sum vanishes identically, by the 4D
+  Carroll Schläfli identity;
+- the first nonzero term is
+  `I_HS(kappa) = kappa sqrt|kappa| I_Car^(3)(q) + O(|kappa|^{5/2})`.
+
+On the Carroll `1-to-5` solution, the leading Carroll Schläfli residual is
+3.553e-15 (ledger section 3).
+
+The controlled scaling is `S_G = raw / (8 pi G kappa sqrt|kappa|)`. Its
+gradients are:
+
+- in `q`: `dS/dq = +g_s / sqrt|kappa|`;
+- in `s`: `dS/ds = -g_s / (kappa sqrt|kappa|)`.
+
+The naive (unscaled) `q` gradient is `-kappa g_s`.
+
+At `kappa = 0`, the `3|V_int|` spatial displacement columns of the Carroll
+Jacobian are exact symmetries of the whole action.
+
+## Spin connection
+
+`build_complex_spin_connection` (in `bulk_connection.py`) lifts one gauge along
+a spanning tree of the dual graph. For `kappa < 0` it uses an SVD polar lift,
+and it transports positive `H(N)` observer fiber metrics. It provides:
+
+- hinge holonomies that do not commute;
+- Carroll parabolic shear links.
+
+Near flatness, holonomy commutators are second order in the deficits. The ratio
+of the largest commutator to `eps^2` (with `eps` the largest deficit) is:
+
+| Solution | Ratio |
+| --- | --- |
+| Regular Euclidean `1-to-5` | 0.9427 |
+| Asymmetric Euclidean `1-to-5` | 0.9261 |
+| Lorentzian `1-to-5` (pinned) | 1.107 |
+| Lorentzian `2-to-4` | 1.013 |
+
+## Matter discretizations
+
+`bulk_matter.py` puts one four-component fiber on each dual site. There are two
+fermion discretizations, `symmetric_hopping` and `simplicial_dirac`, plus
+`H(N)` focusing bosons sourced by hinge curvature. `scaling_mode` is one of
+`"unscaled"`, `"carroll"` (controlled) or `"naive"`.
+
+## Solver
+
+`solve_complex_bulk` (in `bulk_dynamics.py`) solves `dS/dx = 0` for every
+interior variable. It uses a curvilinear chart:
+
+```
+x(y, u, z) = a + b Delta(y)^T M Delta(y) + L u + Q_perp z
+```
+
+The chart is exactly quadratic in `y`, so its second derivatives are analytic
+constants. Its coordinates are:
+
+- `y` moves the interior vertices along the flat family (in the Carroll gauge
+  slice, only their clocks);
+- `u` are the linear Carroll spatial shifts, which are held at zero;
+- `Q_perp z` spans the bulk complement.
+
+The steps are:
+
+1. **Inner solve.** A damped Newton/Broyden iteration finds `z*(y)` from
+   `Q_perp^T dS/dx = 0`.
+2. **Outer solve.** A Broyden iteration with the full unsymmetric update and
+   Levenberg–Marquardt damping drives `R(y) = J_y^T dS/dx` at `(y, z*(y))` to
+   zero.
+   - It starts from the Schur complement of a chart Hessian. Each trial `y`
+     re-solves `z*(y)`, so the steps follow the curved valley.
+   - The damping matters because, at a flat point, the flat family is lifted
+     only at O(curvature). The reduced Jacobian therefore has near-null
+     directions, and an undamped step amplifies finite-difference noise along
+     them.
+3. **Chart Hessian.** The gravity part is a centered difference of the exact
+   Schläfli gradient pulled back to the chart. The matter part is a second
+   difference of the scalar matter action. The interior-edge Hessian is
+   recovered as `T^{-T} (H_w - curvature(g)) T^{-1}`. This keeps the soft
+   displacement block accurate; differencing in edge variables loses it to
+   cancellation.
+4. **Finite-difference steps.** Matter gradients are central differences.
+   - In `s`, they are second order, with steps relative to each `|s_e|`.
+   - In `q`, they are fourth order with a uniform step, because round-off is
+     amplified as `c^2`.
+5. **Certification.**
+   - The gradient is evaluated at steps `h` and `h/2`.
+   - `slice_gradient_norm` is the larger of the two, projected on the solved
+     coordinates.
+   - `held_gradient_norm` is the force along held coordinates.
+   - A solve is certified at `max(1e-8, 10 tol)`.
+6. **Modes.**
+   - `gauge_slice` holds the Carroll spatial shifts (the default for `q` with
+     interior vertices; required at `kappa = 0`).
+   - `pin_interior_vertices` keeps the vertices at their reference positions,
+     solves only the bulk equations, and reports the displacement force as
+     `held_gradient_norm`.
+
+`analyze_lifted_modes` splits the interior-edge Hessian into:
+
+- the displacement span (the Jacobian at the solution's base coordinates);
+- its orthogonal bulk complement.
+
+It reports the Morse inertia (zero tolerance `1e-9 max(1, max |lambda|)`
+unless one is given), the lifted displacement eigenvalues, the bulk
+eigenvalues and the displacement/bulk mixing norm.
+
+## Results
+
+### 1. Euclidean `1-to-5`
+
+Matter weight 0.01 and `kappa = 1`.
+
+**PR #18 match.** On the regular `1-to-5`, the largest differences from PR #18's
+`solve_regular_bulk` are:
+
+| Quantity | Difference |
+| --- | --- |
+| Variables | 2.07e-13 |
+| Deficits | 8.98e-12 |
+| Fermion action | 0 |
+| Boson action | 2.757e-12 |
+| Gradient | 8.51e-11 |
+| Total action | 4.774e-15 |
+
+All are well inside the 1e-7 acceptance threshold.
+
+| | Regular | Asymmetric |
+| --- | --- | --- |
+| certified gradient | 5.372e-11 | 4.965e-10 |
+| Morse inertia | (1, 0, 4) | (1, 0, 4) |
+| lifted displacement eigenvalues | 5.0056e-05 to 5.0068e-05 | 4.807e-05, 5.136e-05, 6.069e-05, 1.243e-04 |
+| bulk eigenvalue | -445.1 | -582.9 |
+| mixing norm | 5.212e-06 | 3.461e-02 |
+| max deficit | 2.596e-03 | 2.720e-03 |
+| holonomy commutator | 6.353e-06 | 6.852e-06 |
+| focusing margin | 9.0005 | 9.0004 |
+
+Asymmetric boundary data break the S5 symmetry:
+
+- the lifted spectrum splits;
+- the displacement/bulk mixing becomes nonzero;
+- the interior vertex moves by (-0.0408, -0.0374, -0.0243, -0.0241) along the
+  flat family.
+
+The lifted stiffness is real but small. At flatness, Euclidean matter is
+stationary along the flat family; the lift comes from the curvature the matter
+itself induces.
+
+### 2. Lorentzian mixed causal (`kappa = -1`)
+
+| | `1-to-5`, vertex pinned | `2-to-4` |
+| --- | --- | --- |
+| bulk / slice gradient | 3.15e-11 | 6.092e-12 (certified: 1.049e-12) |
+| held displacement force | 0.115 | — |
+| hinge causal types | 6 spacelike, 4 timelike | 4 timelike |
+| max deficit (spacelike / timelike) | 4.813e-04 / 4.522e-04 | — / 1.481e-04 |
+| holonomy commutator | 2.565e-07 | 2.224e-08 |
+| focusing margin | 8.163 | 7.438 |
+| Morse inertia | (0, 0, 5) | (1, 0, 0) |
+| lifted spectrum | displacement 0.00431 to 0.0553; bulk 28.43 | bulk -12.49 |
+
+**Mixed-causal `1-to-5`.** Both elliptic (spacelike-hinge) and hyperbolic
+(timelike-hinge) deficits occur, and the holonomies do not commute.
+
+The free-vertex solve does not certify, so the vertex is pinned. The pinned
+reduced action falls along the steepest-descent ray of the interior vertex:
+
+| `t` | Change in action | Held force |
+| --- | --- | --- |
+| 0.05 | -0.004831 | 0.08104 |
+| 0.1 | -0.0083 | 0.05927 |
+| 0.2 | -0.01276 | 0.03282 |
+
+The pinned bulk solve no longer certifies at `t = 0.3`. Whether a free
+stationary point exists is open.
+
+**Mixed-causal `2-to-4`.** All four hinges are timelike for these coordinates.
+It has no interior vertex, so it certifies fully.
+
+### 3. Carroll `kappa = 0` and the two-sided contraction
+
+**Intrinsic Carroll `1-to-5`.** The gauge-slice solve certifies at 1.053e-10,
+and the force along the held spatial shifts is 1.661e-10. The Morse inertia is
+(1, 3, 1):
+
+- three exact spatial zero modes (largest magnitude 1.7e-08);
+- one lifted clock mode (displacement-block eigenvalue -0.4336);
+- one bulk mode at 193.0.
+
+**Contraction scans.** Each point solves at `kappa = ±1/c^2` in clock variables
+(clock scale 0.25):
+
+- **Controlled points** are warm-started from the Carroll solution and must
+  certify at 2e-8, which is twice the dual-step noise floor of the clock
+  gradient at `c = 16` on `1-to-5`.
+- **Naive points** are cold-started with at most eight outer iterations.
+
+Uncertified points keep their status with NaN residuals and are never fitted.
+Slopes are log-log fits over the last three speeds.
+
+| Slope (controlled) | `2-to-4`, `c = 2..32` | `1-to-5`, `c = 2..16` |
+| --- | --- | --- |
+| Euclidean variables | -1.998 | -2.054 |
+| Euclidean deficits | -1.999 | -1.997 |
+| Euclidean action | -2.038 | -2.000 |
+| Euclidean focusing | -2.000 | -2.000 |
+| Lorentzian variables | -2.006 | -2.036 |
+| Lorentzian deficits | -2.007 | -2.027 |
+| Lorentzian action | -2.002 | -2.003 |
+| Lorentzian focusing | -1.007 | -1.037 |
+
+The Lorentzian focusing residual is `O(1/c)`. The raw eigenvalues of `F`
+include the boost splitting `H(N) = I_4 + O(1/c)`.
+
+Every controlled point certifies. The naive scaling breaks down:
+
+| Naive scaling | `2-to-4` | `1-to-5` |
+| --- | --- | --- |
+| Euclidean | certifies only at `c = 2`, with variable residual 0.01031; uncertified at `c >= 4` | uncertified at every `c` |
+| Lorentzian | certifies at `c = 2, 4`, with variable residuals 0.005877 and 0.02635 (growing); uncertified at `c >= 8` | certifies at `c = 2, 4`, with variable residuals 0.005995 and 0.02671 (growing); uncertified at `c >= 8` |
+
+### 4. Discretization comparison
+
+| | Euclidean asymmetric `1-to-5` | Lorentzian `2-to-4` | Lorentzian `1-to-5` (pinned) |
+| --- | --- | --- | --- |
+| both certified | yes | yes | yes |
+| variable difference | 1.414e-03 | 1.184e-09 | 1.903e-08 |
+| max deficit difference | 1.995e-05 | 7.183e-10 | 3.678e-08 |
+| action difference | 5.100e-03 | 1.868e-04 | 1.855e-03 |
+| fermion action difference | 0.5100 | 0.01868 | 0.1855 |
+| lifted eigenvalue difference | 5.033e-05 | 0 | 3.912e-06 |
+
+The two discretizations give different fermion actions everywhere. The
+geometry moves appreciably only where the flat family is free, that is,
+Euclidean with a free interior vertex.
+
+### 5. Refinement ladder
+
+Euclidean, matter weight 0.005, interior vertices pinned; the `2-to-4` control
+uses Carroll-connected coordinates with clock scale 0.25.
+
+| Level | Simplices | Bulk count | Displacement rank | Bulk gradient | Held force | Bulk eigenvalues | Max deficit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `1-to-5` | 5 | 1 | 4 | 7.92e-11 | 1.716e-06 | -674.8 | 1.868e-03 |
+| `1-to-9` | 9 | 2 | 8 | 2.353e-10 | 6.443e-06 | -1588, -1163 | 2.860e-03 |
+| `1-to-13` | 13 | 3 | 12 | 5.354e-10 | 1.644e-05 | -2056, -1544, -1378 | 4.199e-03 |
+| `2-to-4` control | 4 | 1 | 0 | 2.243e-09 (certified) | — | 13.77 | 9.273e-04 |
+
+The focusing margin is 9.0 on every nested level and 8.998 on the control.
+
+**Why the vertices are pinned.** The free-vertex `1-to-9` solve does not
+certify. Along the steepest-descent ray of the interior vertices, the pinned
+reduced action decreases monotonically while a simplex collapses:
+
+| `t` | Change in action | `min |s_e|` |
+| --- | --- | --- |
+| 0.02 | -1.082e-07 | 0.05073 |
+| 0.05 | -2.174e-07 | 0.03534 |
+| 0.1 | -3.231e-07 | 0.01664 |
+
+At `t = 0.2` (`min |s_e|` = 0.005331) a simplex reverses orientation. The free
+solver's own trajectory drifts the same way. No free stationary point exists
+along these paths; elsewhere the question is open.
+
+## Audit of the Checkpoint 2 draft
+
+The drafted `bulk_dynamics.py` was audited against the handoff and replaced
+where it failed:
+
+- **Full-space Newton.** A joint Newton step in `(y, z)` stalls against the
+  valley walls. It is replaced by the curvilinear Schur complement with the
+  full unsymmetric Broyden update, as the handoff prescribes, plus
+  Levenberg–Marquardt damping for the near-null flat directions.
+- **Interior-edge Hessian.** A finite-difference Hessian in interior-edge
+  variables loses the soft displacement block to cancellation. It is replaced
+  by the chart Hessian.
+- **Carroll `2-to-4`.** It used a `q` chart with a zero clock offset. It now
+  uses the clock chart whenever `kappa = 0`.
+- **Short-edge conditioning.** The nested ladder coordinates now balance
+  simplex volumes, and the edge-square steps are relative to each `|s_e|`.
+- **Lorentzian `1-to-5`.** The mixed-causal free-vertex problem and the nested
+  Euclidean free-vertex problems have no certified stationary point (see
+  above). `pin_interior_vertices` solves their bulk equations and reports the
+  held force.
+- **Lorentzian ladder.** On Carroll-connected coordinates, the pinned
+  Lorentzian ladder does not certify, so `run_refinement_ladder` rejects
+  `kappa <= 0`.
+- **Contraction fits.** Uncertified points carry NaN residuals and a status,
+  and slopes never use them.
+
+## Evidence boundaries
+
+- **Tier A (exact finite identities):**
+  - complex incidence and the displacement Jacobians;
+  - signed reconstruction and the Regge/Schläfli gradient in all three
+    geometries;
+  - the Carroll Schläfli cancellation and the `O(c^-2)` Regge contraction;
+  - spin-connection holonomy identities and gauge covariance.
+- **Tier C (model):**
+  - the matter couplings and both discretizations;
+  - stationary roots and their certification;
+  - lifted spectra;
+  - the dynamical contraction;
+  - the refinement ladder.
+- **Open:**
+  - free-vertex stationary points on the mixed-causal Lorentzian `1-to-5` and
+    the nested Euclidean levels;
+  - the Lorentzian refinement ladder;
+  - boundary response;
+  - the spin-foam measure;
+  - continuum and coarse-graining limits;
+  - global existence and stability;
+  - curvature outside the near-flat patch.
+
+## Reproduce
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -m unittest tests.test_bulk_dynamics -v
+OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --verify
+OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --write   # refresh the ledger
+```
+
+Both runs take several minutes. The ledger records slice, held and certified
+gradients separately. Values of uncertified solves are stored under
+`unverified_` keys, which `--verify` does not compare.

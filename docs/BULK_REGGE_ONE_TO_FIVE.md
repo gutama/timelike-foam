@@ -107,19 +107,32 @@ python examples/bulk_regge_one_to_five.py
 
 ## Research gates beyond this milestone
 
+The general-complex engine in
+[BULK_GRAVITATIONAL_DYNAMICS.md](BULK_GRAVITATIONAL_DYNAMICS.md) reproduces
+this benchmark on the regular `1-to-5` (ledger section 1) and takes up the
+open gates below. Numbers are in `examples/bulk_dynamics_ledger.json`.
+
 - **A / exact finite geometry:** incidence, signed areas, Schlaefli gradient,
   flat displacement family, common spin connection and covariance.
 - **C / specified effective model:** symmetric matter hopping, curvature source,
   near-flat symmetric stationary root. Numerically finite-differenced matter
   gradients and vacuum Hessians; no global existence/stability theorem.
-- **Open:** nonsymmetric coupled configurations with all interior equations;
-  quantify lifted displacement modes and boundary response, with no assumption
-  that off-flat displacement is a gauge symmetry.
-- **Open:** mixed Lorentzian child signatures and shared spin connection with
-  transported positive observer metrics or a consistent alternative.
-- **Open:** intrinsic rank-three Carroll limit. With fixed boundary clocks,
-  identify scaling and causality of every internal hinge, not just one.
-  Establish the interior Schlaefli/Regge cancellation and stationary-branch
-  contraction before making any generalization of the hinge-star theorem.
-- **Open:** compare different graph fermion discretizations and refinement;
-  derive spin-foam measures or physical evolution only as separate tasks.
+- **Closed (Tier C):** nonsymmetric coupled configurations with all interior
+  equations. The asymmetric `1-to-5` root certifies every interior equation,
+  and its lifted displacement spectrum and displacement/bulk mixing are
+  reported; off-flat displacement is not treated as gauge. The boundary
+  response (variation with the outer data) is still open.
+- **Closed at finite level (Tier C), with a caveat:** mixed Lorentzian child
+  signatures with one shared connection and transported positive `H(N)`
+  observer metrics. Both causal hinge types occur on the mixed-causal `1-to-5`,
+  whose bulk equation certifies with the interior vertex pinned; the
+  free-vertex problem has no certified stationary point (open).
+- **Closed (Tier A identity, Tier C dynamics):** intrinsic rank-three Carroll
+  limit. The interior Carroll Schlaefli cancellation holds to round-off, and
+  the stationary branch contracts at `O(c^-2)` from both signs on `2-to-4` and
+  `1-to-5`; the naive scaling breaks down.
+- **Closed (Tier C):** comparison of two graph fermion discretizations and a
+  fixed-boundary refinement ladder (`1-to-5`, `1-to-9`, `1-to-13`) with exact
+  mode counts. Free-vertex stationary points on the nested levels remain open.
+- **Open:** derive spin-foam measures or physical evolution only as separate
+  tasks.
