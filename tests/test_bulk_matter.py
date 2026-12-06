@@ -614,7 +614,10 @@ class BulkMatterTests(unittest.TestCase):
 
     def test_two_sided_carroll_contraction_slopes_and_naive_contrast(self) -> None:
         speeds = (2.0, 4.0, 8.0, 16.0, 32.0)
-        grad_speeds = (4.0, 8.0, 16.0, 32.0)
+        # The gradient slope is fitted on c >= 8 with a 1e-3 clock step: on mixed-sign
+        # simplicial_dirac 2-to-4 the O(c^-4) coefficient is ~3.5x the O(c^-2) one (pairwise slope
+        # -2.20 between c = 4 and 8), and a 1e-4 step leaves O(1e-7) round-off at c = 32.
+        grad_speeds = (8.0, 16.0, 32.0)
         c15 = one_to_five_complex()
         cc15 = carroll_connected_coordinates(c15)
         q15 = c15.flat_clock_squares(cc15) + np.array([0.01, -0.008, 0.006, -0.004, 0.005])
@@ -623,7 +626,7 @@ class BulkMatterTests(unittest.TestCase):
         cc24 = carroll_connected_coordinates(c24)
         q24 = c24.flat_clock_squares(cc24) + np.array([0.01])
 
-        step_q = 1e-4
+        step_q = 1e-3
         for disc in _DISCRETIZATIONS:
             cfg_car = ComplexMatterConfig(
                 matter_weight=0.05,

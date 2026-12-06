@@ -20,6 +20,19 @@ import numpy as np
 
 from .bulk_regge import regular_bulk_boundary
 
+__all__ = [
+    "SimplicialFourComplex",
+    "asymmetric_one_to_five_coordinates",
+    "carroll_connected_coordinates",
+    "euclidean_nested_coordinates",
+    "mixed_causal_lorentzian_coordinates",
+    "nested_subdivision_complex",
+    "one_to_five_complex",
+    "pachner_two_to_four_complex",
+    "refinement_ladder",
+    "regular_one_to_five_coordinates",
+]
+
 Edge = tuple[int, int]
 Triangle = tuple[int, int, int]
 Tetrahedron = tuple[int, int, int, int]
@@ -638,6 +651,60 @@ def asymmetric_one_to_five_coordinates() -> np.ndarray:
     weights = np.array([0.14, 0.17, 0.20, 0.23, 0.26], dtype=float)
     center = (weights @ outer)[None, :]
     return np.vstack([outer, center])
+
+
+def euclidean_nested_coordinates(
+    complex: SimplicialFourComplex,
+    *,
+    asymmetric: bool = True,
+) -> np.ndarray:
+    """Well-shaped flat Euclidean coordinates for ``1-to-5`` and nested ``1-to-5`` subdivisions.
+
+    The outer simplex is that of ``asymmetric_one_to_five_coordinates`` (or the
+    regular unit simplex), and each subdivision vertex sits at a strictly
+    interior barycentric point of its parent. The weight of parent vertex ``p``
+    is proportional to the number of final simplices inside the child opposite
+    ``p`` (so all final simplices have comparable volumes), times the shape
+    weights ``(0.14, 0.17, 0.20, 0.23, 0.26)`` rolled by the subdivision index
+    (uniform when ``asymmetric`` is false). On ``one_to_five_complex()`` with
+    ``asymmetric=True`` this reproduces ``asymmetric_one_to_five_coordinates()``.
+    Unlike ``carroll_connected_coordinates``, the clock direction is not
+    compressed, so the simplices stay well-shaped in Euclidean signature
+    along the refinement ladder.
+    """
+    peeled = _peel_nested_one_to_five(complex)
+    if peeled is None:
+        raise ValueError(f"complex {complex.name!r} is not a nested 1-to-5 subdivision")
+    base, steps = peeled
+    outer = (
+        asymmetric_one_to_five_coordinates()[:5]
+        if asymmetric
+        else regular_one_to_five_coordinates()[:5]
+    )
+    v_idx = complex.vertex_index
+    coords = np.zeros((len(complex.vertices), 4), dtype=float)
+    for loc_i, v in enumerate(base):
+        coords[v_idx[v]] = outer[loc_i]
+    subdivided = {frozenset(parent): v_new for v_new, parent in steps}
+
+    def _final_count(simplex: frozenset[int]) -> int:
+        v_sub = subdivided.get(simplex)
+        if v_sub is None:
+            return 1
+        return sum(_final_count((simplex - {p}) | {v_sub}) for p in simplex)
+
+    base_weights = np.array([0.14, 0.17, 0.20, 0.23, 0.26], dtype=float)
+    for step_idx, (v_new, parent) in enumerate(steps):
+        parent_pts = np.vstack([coords[v_idx[u]] for u in parent])
+        # The child opposite parent vertex p has volume fraction w_p; weight it
+        # by the number of final simplices it will contain (volume balance).
+        counts = np.array(
+            [_final_count((frozenset(parent) - {p}) | {v_new}) for p in parent], dtype=float
+        )
+        shape = np.roll(base_weights, step_idx) if asymmetric else np.full(5, 0.2)
+        weights = counts * shape
+        coords[v_idx[v_new]] = (weights / float(weights.sum())) @ parent_pts
+    return coords
 
 
 def _unit_carroll_outer_simplex(asymmetric: bool) -> np.ndarray:

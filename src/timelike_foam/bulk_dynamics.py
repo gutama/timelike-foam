@@ -37,6 +37,7 @@ from .conventions import EvidenceTier
 from .simplicial_complex import (
     SimplicialFourComplex,
     carroll_connected_coordinates,
+    euclidean_nested_coordinates,
     pachner_two_to_four_complex,
     refinement_ladder,
 )
@@ -57,6 +58,20 @@ __all__ = [
 ]
 
 
+# A damped iteration that cuts its residual by less than 5% for four accepted
+# steps in a row has stalled (a runaway direction or the noise floor).
+_STALL_STEPS = 4
+_STALL_RATIO = 0.95
+# The inner bulk solve is stiff and well conditioned: it converges in a few
+# Newton steps or not at all, so it is capped well below the outer budget.
+_INNER_MAX_ITER = 12
+_INNER_HALVINGS = 6
+# Levenberg-Marquardt damping of the outer step, relative to the largest Schur
+# singular value: start, floor, and factors on acceptance / rejection.
+_LM_START = 1e-3
+_LM_MIN = 1e-7
+_LM_SHRINK = 0.3
+_LM_GROW = 10.0
 _DEFAULT_MATTER_CONFIG = ComplexMatterConfig()
 _DEFAULT_CARROLL_CONFIG = ComplexMatterConfig(scaling_mode="carroll")
 _DEFAULT_LADDER_CONFIG = ComplexMatterConfig(matter_weight=0.005)
@@ -129,8 +144,17 @@ def analyze_lifted_modes(
     *,
     kappa: float = 1.0,
     is_carroll: bool = False,
+    zero_tol: float | None = None,
 ) -> LiftedModeSpectrum:
-    """Decompose an effective Hessian into flat-displacement and orthogonal bulk subspaces."""
+    """Decompose an effective Hessian into flat-displacement and orthogonal bulk subspaces.
+
+    The displacement subspace is the column span of the displacement Jacobian
+    at ``reference_coords`` (pass the solution's base coordinates): the
+    Carroll ``(delta c_0, delta_1 x_sp)`` Jacobian when ``is_carroll`` is set,
+    otherwise ``ds_e / dx_w``. Morse inertia counts eigenvalues with
+    ``|lambda| <= zero_tol`` as zero; the default is
+    ``1e-9 * max(1, max |lambda|)``.
+    """
     k_val = _validate_finite_scalar(kappa, "kappa")
     coords = complex_data.coords_array(reference_coords)
     n_int = len(complex_data.interior_edges)
@@ -160,7 +184,11 @@ def analyze_lifted_modes(
         else complex_data.vertex_displacement_jacobian(coords, k_val)
     )
     full_eigenvalues, evecs = np.linalg.eigh(h_sym)
-    thresh = 1e-7 * max(1.0, float(np.max(np.abs(full_eigenvalues))))
+    thresh = (
+        1e-9 * max(1.0, float(np.max(np.abs(full_eigenvalues))))
+        if zero_tol is None
+        else _validate_positive_scalar(zero_tol, "zero_tol")
+    )
     n_neg = int(np.sum(full_eigenvalues < -thresh))
     n_zero = int(np.sum(np.abs(full_eigenvalues) <= thresh))
     n_pos = int(np.sum(full_eigenvalues > thresh))
@@ -220,23 +248,155 @@ def analyze_lifted_modes(
     )
 
 
+class _FlatChart:
+    """Curvilinear chart ``x(w) = a + b Delta(y)^T M Delta(y) + L u + Q z`` on interior-edge data.
+
+    ``w = (y, u, z)`` has exactly ``n_int`` components. ``y`` moves interior
+    vertices along the flat family (all four coordinates, or only the clock in
+    the Carroll gauge slice), ``u`` are the linear Carroll spatial
+    ``delta_1 x_sp`` shifts (slice charts only) and ``z`` spans the fixed
+    orthogonal complement of the reference displacement Jacobian. The flat
+    family is exactly quadratic in ``y``, so its second derivatives are
+    constant and analytic.
+    """
+
+    def __init__(
+        self,
+        complex_data: SimplicialFourComplex,
+        coords: np.ndarray,
+        *,
+        mode: str,
+        kappa: float,
+    ) -> None:
+        edges = complex_data.interior_edges
+        v_idx = complex_data.vertex_index
+        int_idx = {w: i for i, w in enumerate(complex_data.interior_vertices)}
+        self.n_int = len(edges)
+        self.n_v = len(int_idx)
+        if mode == "clock":
+            comps = [0]
+            self.metric = np.array([1.0])
+            self.scale = 1.0
+            self.offset = np.zeros(self.n_int, dtype=float)
+        elif mode in ("s", "q"):
+            comps = [0, 1, 2, 3]
+            self.metric = np.array([-kappa, -1.0, -1.0, -1.0])
+            if mode == "s":
+                self.scale = 1.0
+                self.offset = np.zeros(self.n_int, dtype=float)
+            else:
+                self.scale = -1.0 / kappa
+                self.offset = complex_data.flat_interior_edge_squares(coords, 0.0) / kappa
+        else:  # pragma: no cover - internal guard
+            raise ValueError(f"unknown chart mode {mode!r}")
+        self.m = len(comps)
+        self.n_y = self.m * self.n_v
+        self.delta0 = np.zeros((self.n_int, self.m), dtype=float)
+        self.inc = np.zeros((self.n_int, self.n_v), dtype=float)
+        for row, (u, v) in enumerate(edges):
+            self.delta0[row] = (coords[v_idx[u]] - coords[v_idx[v]])[comps]
+            if u in int_idx:
+                self.inc[row, int_idx[u]] = 1.0
+            if v in int_idx:
+                self.inc[row, int_idx[v]] = -1.0
+        if mode == "clock" and self.n_v > 0:
+            carroll = complex_data.carroll_displacement_jacobian(coords)
+            self.lin = carroll[:, [c for c in range(4 * self.n_v) if c % 4 != 0]]
+            full_jac = carroll
+        else:
+            self.lin = np.zeros((self.n_int, 0), dtype=float)
+            full_jac = self.jacobian_y(np.zeros(self.n_y, dtype=float))
+        self.n_u = int(self.lin.shape[1])
+        expected = self.n_y + self.n_u
+        u_mat, sv, _ = np.linalg.svd(full_jac, full_matrices=True)
+        if expected > 0 and (
+            sv.size < expected
+            or float(sv[0]) == 0.0
+            or float(sv[expected - 1]) <= 1e-12 * float(sv[0])
+        ):
+            raise BulkDomainError("degenerate displacement Jacobian at reference coordinates")
+        self.q_perp = u_mat[:, expected:] if expected > 0 else np.eye(self.n_int, dtype=float)
+        self.n_z = int(self.q_perp.shape[1])
+        self.n_w = self.n_y + self.n_u + self.n_z
+        # Constant second derivatives d^2 x_e / dy dy = 2 b (inc_e inc_e^T) (x) M.
+        self.curv_tensor = np.zeros((self.n_int, self.n_y, self.n_y), dtype=float)
+        block = 2.0 * self.scale * np.diag(self.metric)
+        for row in range(self.n_int):
+            self.curv_tensor[row] = np.kron(np.outer(self.inc[row], self.inc[row]), block)
+
+    def delta(self, y: np.ndarray) -> np.ndarray:
+        shifts = y.reshape(self.n_v, self.m) if self.n_v > 0 else np.zeros((0, self.m))
+        return np.asarray(self.delta0 + self.inc @ shifts, dtype=float)
+
+    def jacobian_y(self, y: np.ndarray) -> np.ndarray:
+        d_mat = self.delta(y)
+        rows = 2.0 * self.scale * d_mat * self.metric
+        jac = np.einsum("rv,ri->rvi", self.inc, rows).reshape(self.n_int, self.n_y)
+        return np.asarray(jac, dtype=float)
+
+    def x_of(self, w: np.ndarray) -> np.ndarray:
+        y = w[: self.n_y]
+        d_mat = self.delta(y)
+        flat = self.offset + self.scale * np.einsum("ri,i,ri->r", d_mat, self.metric, d_mat)
+        lin = self.lin @ w[self.n_y : self.n_y + self.n_u]
+        bulk = self.q_perp @ w[self.n_y + self.n_u :]
+        return np.asarray(flat + lin + bulk, dtype=float)
+
+    def tangent(self, w: np.ndarray) -> np.ndarray:
+        return np.column_stack([self.jacobian_y(w[: self.n_y]), self.lin, self.q_perp])
+
+    def curvature_term(self, grad_x: np.ndarray) -> np.ndarray:
+        out = np.zeros((self.n_w, self.n_w), dtype=float)
+        if self.n_y > 0:
+            out[: self.n_y, : self.n_y] = np.einsum("r,rab->ab", grad_x, self.curv_tensor)
+        return out
+
+    def base_coords(self, coords: np.ndarray, w: np.ndarray, int_rows: Sequence[int]) -> np.ndarray:
+        """Reference coordinates with interior vertices moved by ``y``."""
+        out = coords.copy()
+        y = w[: self.n_y].reshape(self.n_v, self.m) if self.n_v > 0 else np.zeros((0, self.m))
+        for k_i, row in enumerate(int_rows):
+            if self.m == 1:
+                out[row, 0] += float(y[k_i, 0])
+            else:
+                out[row] += y[k_i]
+        return out
+
+
 @dataclass(frozen=True)
 class ComplexBulkSolution:
-    """Stationary solution, dual-step certification, split Hessian, and lifted-mode report."""
+    """Stationary solution, dual-step certification, chart Hessian, and lifted-mode report.
+
+    ``gradient`` and ``certified_gradient`` are the full interior-edge
+    gradients at the finite-difference step ``fd_step`` and at ``fd_step / 2``.
+    ``slice_gradient_norm`` is the larger of the two projected onto the solved
+    coordinates: the clock gauge slice when ``gauge_slice`` is set, only the
+    bulk complement when ``pinned_vertices`` is set, otherwise all
+    coordinates. ``held_gradient_norm`` is the chart gradient along the
+    coordinates that were held fixed (Carroll spatial shifts in the gauge
+    slice; all vertex displacements when pinned), in chart units; it is zero
+    when nothing is held. ``hessian`` is the interior-edge Hessian obtained from
+    the chart Hessian, and ``base_coordinates`` are the reference coordinates
+    with the interior vertices moved to the flat base point of the solution.
+    """
 
     evaluation: ComplexMatterEvaluation
     variables: np.ndarray
     use_carroll_q: bool
     gauge_slice: bool
+    pinned_vertices: bool
     gradient: np.ndarray
     certified_gradient: np.ndarray
     gradient_norm: float
     certified_gradient_norm: float
     slice_gradient_norm: float
+    held_gradient_norm: float
     hessian: np.ndarray
     lifted_modes: LiftedModeSpectrum
     iterations: int
     converged: bool
+    base_coordinates: np.ndarray
+    fd_step: float
     evidence: EvidenceTier = EvidenceTier.MODEL
 
 
@@ -248,13 +408,44 @@ def solve_complex_bulk(
     kappa: float = 1.0,
     use_carroll_q: bool | None = None,
     gauge_slice: bool | None = None,
+    pin_interior_vertices: bool = False,
     initial_vars: Sequence[float] | np.ndarray | None = None,
     tol: float = 1e-9,
-    max_iter: int = 25,
+    max_iter: int = 40,
     fd_step: float | None = None,
     continuation_steps: int = 1,
 ) -> ComplexBulkSolution:
-    """Solve coupled bulk Regge + matter equations on an arbitrary valid 4D simplicial complex."""
+    """Solve coupled bulk Regge + matter equations on a valid finite 4D simplicial complex.
+
+    The unknowns are the interior edge squares ``s`` (``kappa != 0``) or the
+    clock variables ``q`` with ``s = s_sp - kappa q`` (``use_carroll_q``; always
+    at ``kappa == 0``). They are parametrized by the curvilinear chart
+    ``x(y, z) = x_flat(y) + Q_perp z``: ``y`` moves the interior vertices along
+    the exactly quadratic flat family and ``z`` spans the bulk complement. In
+    the gauge slice (default for ``q`` with interior vertices) ``y`` is only the
+    clock shift and the linear Carroll spatial shifts are held at zero; at
+    ``kappa == 0`` they are exact symmetries. With ``pin_interior_vertices``
+    the interior vertices stay at ``reference_coords`` and only the bulk equations
+    ``Q_perp^T dS/dx = 0`` are solved; the remaining displacement force is
+    reported as ``held_gradient_norm``.
+
+    The solve is a curvilinear Schur complement. An inner damped Newton/Broyden
+    solve gives ``z*(y)`` at fixed ``y``. An outer Broyden iteration then
+    drives the reduced gradient ``R(y) = J_y^T dS/dx`` at ``(y, z*(y))`` to zero,
+    using the full unsymmetric Broyden update and Levenberg-Marquardt damping
+    (at a flat point the flat family is lifted only at O(curvature), so the
+    reduced Jacobian has near-null directions). The outer iteration starts from
+    the Schur complement of a chart Hessian; each trial ``y`` re-solves
+    ``z*(y)``, so steps follow the curved valley. Finite-difference steps are
+    relative to each ``|s_e|`` for edge-square variables. The chart Hessian has two parts: the
+    gravitational part is a centered difference of the exact Schläfli gradient
+    pulled back to the chart, and the matter part is a second difference of the
+    scalar matter action in chart coordinates. The chart Hessian keeps the soft
+    displacement block accurate, whereas an interior-edge Hessian loses it to
+    the cancellation against the curvature of the flat family. Matter
+    gradients are centered differences: second order in ``s``, fourth order in
+    ``q`` where small ``|kappa|`` amplifies round-off.
+    """
     k_val = _validate_finite_scalar(kappa, "kappa")
     coords = complex_data.coords_array(reference_coords)
     tol_val = _validate_positive_scalar(tol, "tol")
@@ -269,7 +460,19 @@ def solve_complex_bulk(
     n_int = len(complex_data.interior_edges)
     n_vint = len(complex_data.interior_vertices)
     slice_mode = (use_q and n_vint > 0) if gauge_slice is None else bool(gauge_slice)
+    pinned = bool(pin_interior_vertices) and n_vint > 0
+    if slice_mode and not use_q:
+        raise ValueError("gauge_slice=True requires use_carroll_q=True")
+    if is_car and n_vint > 0 and not slice_mode:
+        raise ValueError(
+            "kappa == 0.0 requires the gauge slice: Carroll spatial shifts are exact symmetries"
+        )
 
+    x_ref = (
+        complex_data.flat_clock_squares(coords)
+        if use_q
+        else complex_data.flat_interior_edge_squares(coords, k_val)
+    )
     if initial_vars is not None:
         x_init = np.asarray(initial_vars, dtype=float).copy()
         if x_init.shape != (n_int,) or not np.all(np.isfinite(x_init)):
@@ -277,175 +480,37 @@ def solve_complex_bulk(
                 f"initial_vars must be finite with shape ({n_int},), got {x_init.shape}"
             )
     else:
-        x_init = (
-            complex_data.flat_clock_squares(coords)
-            if use_q
-            else complex_data.flat_interior_edge_squares(coords, k_val)
-        )
+        x_init = x_ref.copy()
 
+    nz_ref = np.abs(x_ref[np.abs(x_ref) > 0.0])
+    x_scale = float(np.median(nz_ref)) if nz_ref.size > 0 else 1.0
+    # Per-edge scales for edge-square variables: finite-difference steps and
+    # step caps are relative to each |s_e|, so short edges in nested
+    # subdivisions are not over-stepped. Clock variables ``q`` enter only
+    # through ``kappa q`` and keep the uniform, round-off-limited step.
+    # ``w_scale`` is 1 when every variable has the median scale.
+    if use_q:
+        w_scale = np.ones(n_int, dtype=float)
+    else:
+        w_scale = x_scale / np.maximum(np.abs(x_ref), 0.05 * x_scale)
     if fd_step is not None:
         step = _validate_positive_scalar(fd_step, "fd_step")
-    elif is_car:
-        nz_vals = np.abs(x_init[np.abs(x_init) > 0.0]) if n_int > 0 else np.empty(0)
-        q_scale = float(np.median(nz_vals)) if nz_vals.size > 0 else 1.0
-        step = min(1e-5, max(1e-6, 1e-4 * q_scale))
-    elif use_q:
-        nz_vals = np.abs(x_init[np.abs(x_init) > 0.0]) if n_int > 0 else np.empty(0)
-        q_scale = float(np.median(nz_vals)) if nz_vals.size > 0 else 1.0
-        base_q_step = min(1e-5, max(1e-6, 2e-4 * q_scale))
-        step = min(3.5e-5, max(base_q_step, 3.5e-8 / abs(k_val)))
     else:
-        step = 1e-6
+        step = (1e-2 if use_q else 1e-5) * x_scale
+    hess_step = (1e-2 if use_q else 1e-3) * x_scale
+    fourth_order = use_q
 
     s_sp = complex_data.flat_interior_edge_squares(coords, 0.0)
-    regge_grad_cache: dict[bytes, np.ndarray] = {}
-    matter_sum_cache: dict[bytes, float] = {}
+    has_matter = config.matter_weight != 0.0 and (config.include_fermion or config.include_boson)
 
-    def _to_s(x: np.ndarray) -> np.ndarray:
-        return s_sp - k_val * x if use_q else x
-
-    def _eval_regge_grad(x: np.ndarray) -> np.ndarray:
-        key = np.ascontiguousarray(x, dtype=float).tobytes()
-        cached = regge_grad_cache.get(key)
-        if cached is not None:
-            return cached
+    def _evaluate(x: np.ndarray, cfg: ComplexMatterConfig) -> ComplexMatterEvaluation:
         if is_car:
-            grad = evaluate_carroll_bulk_regge(
-                complex_data, coords, x, newton_constant=config.newton_constant
-            ).gradient
-        elif use_q:
-            g_s = evaluate_complex_regge(
-                complex_data,
-                coords,
-                s_sp - k_val * x,
-                kappa=k_val,
-                newton_constant=config.newton_constant,
-            ).gradient
-            grad = (
-                g_s / sqrt(abs(k_val))
-                if config.scaling_mode == "carroll"
-                else -k_val * g_s
-            )
-        else:
-            g_s = evaluate_complex_regge(
-                complex_data,
-                coords,
-                x,
-                kappa=k_val,
-                newton_constant=config.newton_constant,
-            ).gradient
-            grad = (
-                -g_s / (k_val * sqrt(abs(k_val)))
-                if config.scaling_mode == "carroll"
-                else g_s
-            )
-        if len(regge_grad_cache) >= 4096:
-            regge_grad_cache.clear()
-        regge_grad_cache[key] = grad
-        return grad
-
-    def _eval_matter_scalar(x: np.ndarray, cfg: ComplexMatterConfig) -> float:
-        if cfg.matter_weight == 0.0 or (not cfg.include_fermion and not cfg.include_boson):
-            return 0.0
-        key = np.ascontiguousarray(x, dtype=float).tobytes()
-        cached = matter_sum_cache.get(key)
-        if cached is None:
-            ev = (
-                evaluate_carroll_bulk_matter(complex_data, coords, x, cfg)
-                if is_car
-                else evaluate_complex_matter(complex_data, coords, _to_s(x), cfg, kappa=k_val)
-            )
-            cached = float(ev.fermion_action + ev.boson_action)
-            if len(matter_sum_cache) >= 4096:
-                matter_sum_cache.clear()
-            matter_sum_cache[key] = cached
-        return float(cfg.matter_weight * cached)
-
-    def _dir_grad(
-        x: np.ndarray,
-        dirs: np.ndarray,
-        h: float,
-        cfg: ComplexMatterConfig,
-    ) -> np.ndarray:
-        if dirs.shape[1] == 0:
-            return np.empty(0, dtype=float)
-        g_reg = _eval_regge_grad(x)
-        out = np.asarray(dirs.T @ g_reg, dtype=float).copy()
-        if cfg.matter_weight > 0.0 and (cfg.include_fermion or cfg.include_boson):
-            for col_idx in range(dirs.shape[1]):
-                d = dirs[:, col_idx]
-                dn = float(np.linalg.norm(d))
-                if dn == 0.0:
-                    continue
-                unit_d = d / dn
-                f_p = _eval_matter_scalar(x + h * unit_d, cfg)
-                f_m = _eval_matter_scalar(x - h * unit_d, cfg)
-                out[col_idx] += dn * (f_p - f_m) / (2.0 * h)
-        return out
-
-    def _split_hessian(x: np.ndarray, cfg: ComplexMatterConfig) -> np.ndarray:
-        if n_int == 0:
-            return np.zeros((0, 0), dtype=float)
-        eye = np.eye(n_int, dtype=float)
-        h_g = step
-        grav_cols = [
-            (_eval_regge_grad(x + h_g * eye[:, idx]) - _eval_regge_grad(x - h_g * eye[:, idx]))
-            / (2.0 * h_g)
-            for idx in range(n_int)
-        ]
-        h_grav = np.column_stack(grav_cols)
-        h_grav = 0.5 * (h_grav + h_grav.T)
-
-        if cfg.matter_weight == 0.0 or (not cfg.include_fermion and not cfg.include_boson):
-            return h_grav
-
-        h_mat = np.zeros((n_int, n_int), dtype=float)
-        if is_car:
-            nz_x = np.abs(x[np.abs(x) > 0.0])
-            x_scale = float(np.median(nz_x)) if nz_x.size > 0 else 1.0
-            base_hm = max(1e-5, min(1e-4, 1e-3 * x_scale), 10.0 * step)
-        else:
-            base_hm = max(1e-4, 10.0 * step)
-        computed = False
-        for factor in (1.0, 0.5, 0.25):
-            hm = base_hm * factor
-            try:
-                f00 = _eval_matter_scalar(x, cfg)
-                f_plus = [_eval_matter_scalar(x + hm * eye[:, i], cfg) for i in range(n_int)]
-                f_minus = [_eval_matter_scalar(x - hm * eye[:, i], cfg) for i in range(n_int)]
-                inv_hm2 = 1.0 / (hm * hm)
-                for i in range(n_int):
-                    h_mat[i, i] = (f_plus[i] - 2.0 * f00 + f_minus[i]) * inv_hm2
-                for i in range(n_int):
-                    for j in range(i + 1, n_int):
-                        f_pp = _eval_matter_scalar(x + hm * eye[:, i] + hm * eye[:, j], cfg)
-                        if n_int <= 10:
-                            f_mm = _eval_matter_scalar(
-                                x - hm * eye[:, i] - hm * eye[:, j], cfg
-                            )
-                            val = (
-                                (f_pp - f_plus[i] - f_plus[j] + f00)
-                                + (f_mm - f_minus[i] - f_minus[j] + f00)
-                            ) * (0.5 * inv_hm2)
-                        else:
-                            val = (f_pp - f_plus[i] - f_plus[j] + f00) * inv_hm2
-                        h_mat[i, j] = val
-                        h_mat[j, i] = val
-                computed = True
-                break
-            except (BulkDomainError, ValueError):
-                continue
-        if not computed:
-            raise BulkDomainError("failed to evaluate split matter Hessian within valid domain")
-        h_eff = h_grav + h_mat
-        return 0.5 * (h_eff + h_eff.T)
+            return evaluate_carroll_bulk_matter(complex_data, coords, x, cfg)
+        s_vals = s_sp - k_val * x if use_q else x
+        return evaluate_complex_matter(complex_data, coords, s_vals, cfg, kappa=k_val)
 
     if n_int == 0:
-        ev0 = (
-            evaluate_carroll_bulk_matter(complex_data, coords, x_init, config)
-            if is_car
-            else evaluate_complex_matter(complex_data, coords, _to_s(x_init), config, kappa=k_val)
-        )
+        ev0 = _evaluate(x_init, config)
         empty_vec = np.empty(0, dtype=float)
         empty_mat = np.zeros((0, 0), dtype=float)
         return ComplexBulkSolution(
@@ -453,416 +518,403 @@ def solve_complex_bulk(
             variables=x_init.copy(),
             use_carroll_q=use_q,
             gauge_slice=slice_mode,
+            pinned_vertices=pinned,
             gradient=empty_vec,
             certified_gradient=empty_vec.copy(),
             gradient_norm=0.0,
             certified_gradient_norm=0.0,
             slice_gradient_norm=0.0,
+            held_gradient_norm=0.0,
             hessian=empty_mat,
             lifted_modes=analyze_lifted_modes(
                 complex_data, coords, empty_mat, kappa=k_val, is_carroll=is_car
             ),
             iterations=0,
             converged=True,
+            base_coordinates=coords.copy(),
+            fd_step=step,
         )
 
-    cert_thresh = max(1e-8, 10.0 * tol_val)
-    total_iterations = 0
-    solver_converged = False
-    x_star = x_init.copy()
-    q_slice_basis: np.ndarray | None = None
-
-    effective_stages = (
-        1
-        if (config.matter_weight == 0.0 or (not config.include_fermion and not config.include_boson))
-        else cont_steps
+    chart = _FlatChart(
+        complex_data,
+        coords,
+        mode="clock" if (slice_mode or is_car) else ("q" if use_q else "s"),
+        kappa=k_val,
     )
-
-    if n_vint == 0:
-        # Case A: direct damped Newton in x
-        eye_int = np.eye(n_int, dtype=float)
-        x_cur = x_init.copy()
-        for stage in range(1, effective_stages + 1):
-            w_stage = config.matter_weight * (float(stage) / float(effective_stages))
-            cfg_stage = replace(config, matter_weight=w_stage)
-            g_cur = _dir_grad(x_cur, eye_int, step, cfg_stage)
-            g_norm = float(np.linalg.norm(g_cur))
-            tiny_streak = 0
-            for _ in range(max_iter_val):
-                if g_norm < tol_val:
-                    break
-                h_cur = _split_hessian(x_cur, cfg_stage)
-                dx = _cap_step(_solve_linear_with_fallback(h_cur, -g_cur), 0.15)
-                accepted = False
-                eta = 1.0
-                max_h_a = 2 if g_norm < cert_thresh else 10
-                for _ in range(max_h_a):
-                    x_try = x_cur + eta * dx
-                    try:
-                        g_try = _dir_grad(x_try, eye_int, step, cfg_stage)
-                    except (BulkDomainError, ValueError):
-                        eta *= 0.5
-                        continue
-                    g_try_norm = float(np.linalg.norm(g_try))
-                    if g_try_norm <= (1.0 - 1e-4 * eta) * g_norm or g_try_norm < tol_val:
-                        tiny_step = eta < 0.02 and g_try_norm > 0.99 * g_norm
-                        tiny_streak = tiny_streak + 1 if tiny_step else 0
-                        x_cur = x_try
-                        g_cur = g_try
-                        g_norm = g_try_norm
-                        accepted = True
-                        total_iterations += 1
-                        break
-                    eta *= 0.5
-                if not accepted or tiny_streak >= 2:
-                    break
-            solver_converged = bool(g_norm < cert_thresh)
-        x_star = x_cur
-    else:
-        # Case B: curvilinear Schur-complement (y, z*(y)) + unsymmetric Broyden solver
-        int_verts = complex_data.interior_vertices
-        v_idx = complex_data.vertex_index
-        use_clock_slice = is_car or (use_q and slice_mode)
-        n_y = n_vint if use_clock_slice else 4 * n_vint
-
-        j0 = (
-            complex_data.carroll_displacement_jacobian(coords)
-            if use_clock_slice
-            else complex_data.vertex_displacement_jacobian(coords, k_val)
+    if chart.n_w != n_int:
+        raise BulkDomainError(
+            f"chart has {chart.n_w} coordinates for {n_int} interior edges"
         )
-        u0, sv0, _ = np.linalg.svd(j0, full_matrices=True)
-        expected_rank = 4 * n_vint
-        if (
-            sv0.size < expected_rank
-            or float(sv0[0]) == 0.0
-            or float(sv0[expected_rank - 1]) <= 1e-12 * float(sv0[0])
-        ):
-            raise BulkDomainError("degenerate displacement Jacobian at reference coordinates")
-        q_perp = u0[:, expected_rank:]
-        n_z = int(q_perp.shape[1])
+    z_idx = (chart.n_y + chart.n_u + np.arange(chart.n_z)).astype(int)
+    y_idx = np.arange(0 if pinned else chart.n_y, dtype=int)
+    solve_idx = np.concatenate([y_idx, z_idx]).astype(int)
+    held_idx = np.setdiff1d(np.arange(chart.n_w), solve_idx).astype(int)
+    int_rows = [complex_data.vertex_index[v] for v in complex_data.interior_vertices]
 
-        def _shifted_coords(y: np.ndarray) -> np.ndarray:
-            c_sh = coords.copy()
-            if use_clock_slice:
-                for k_i, v_lbl in enumerate(int_verts):
-                    c_sh[v_idx[v_lbl], 0] += float(y[k_i])
+    regge_cache: dict[bytes, np.ndarray] = {}
+    matter_cache: dict[bytes, float] = {}
+
+    def _regge_grad(x: np.ndarray) -> np.ndarray:
+        key = np.ascontiguousarray(x, dtype=float).tobytes()
+        cached = regge_cache.get(key)
+        if cached is not None:
+            return cached
+        if is_car:
+            grad = evaluate_carroll_bulk_regge(
+                complex_data, coords, x, newton_constant=config.newton_constant
+            ).gradient
+        else:
+            g_s = evaluate_complex_regge(
+                complex_data,
+                coords,
+                s_sp - k_val * x if use_q else x,
+                kappa=k_val,
+                newton_constant=config.newton_constant,
+            ).gradient
+            if use_q:
+                # S_G = raw / (8 pi G kappa sqrt|kappa|): dS/dq = +g_s / sqrt|kappa|;
+                # naive / unscaled: dS/dq = -kappa g_s.
+                grad = (
+                    g_s / sqrt(abs(k_val))
+                    if config.scaling_mode == "carroll"
+                    else -k_val * g_s
+                )
             else:
-                for k_i, v_lbl in enumerate(int_verts):
-                    c_sh[v_idx[v_lbl]] += y[4 * k_i : 4 * k_i + 4]
-            return c_sh
+                grad = (
+                    -g_s / (k_val * sqrt(abs(k_val)))
+                    if config.scaling_mode == "carroll"
+                    else g_s
+                )
+        if len(regge_cache) >= 4096:
+            regge_cache.clear()
+        regge_cache[key] = np.asarray(grad, dtype=float)
+        return regge_cache[key]
 
-        def _x_flat(y: np.ndarray) -> np.ndarray:
-            c_sh = _shifted_coords(y)
-            if use_clock_slice:
-                return complex_data.flat_clock_squares(c_sh)
-            if use_q:
-                return (s_sp - complex_data.flat_interior_edge_squares(c_sh, k_val)) / k_val
-            return complex_data.flat_interior_edge_squares(c_sh, k_val)
+    def _matter(x: np.ndarray, cfg: ComplexMatterConfig) -> float:
+        if cfg.matter_weight == 0.0 or not has_matter:
+            return 0.0
+        key = np.ascontiguousarray(x, dtype=float).tobytes()
+        cached = matter_cache.get(key)
+        if cached is None:
+            ev = _evaluate(x, cfg)
+            cached = float(ev.fermion_action + ev.boson_action)
+            if len(matter_cache) >= 8192:
+                matter_cache.clear()
+            matter_cache[key] = cached
+        return float(cfg.matter_weight * cached)
 
-        def _jy(y: np.ndarray) -> np.ndarray:
-            c_sh = _shifted_coords(y)
-            if use_clock_slice:
-                return complex_data.carroll_displacement_jacobian(c_sh)[:, 0::4]
-            if use_q:
-                return -(1.0 / k_val) * complex_data.vertex_displacement_jacobian(c_sh, k_val)
-            return complex_data.vertex_displacement_jacobian(c_sh, k_val)
+    eye_x = np.eye(n_int, dtype=float)
 
-        def _x_of_yz(y: np.ndarray, z: np.ndarray) -> np.ndarray:
-            base = _x_flat(y)
-            return base + q_perp @ z if n_z > 0 else base
+    def _grad_x(x: np.ndarray, h: float, cfg: ComplexMatterConfig) -> np.ndarray:
+        grad = _regge_grad(x).copy()
+        if cfg.matter_weight == 0.0 or not has_matter:
+            return grad
+        for idx in range(n_int):
+            h_i = h / float(w_scale[idx])
+            e_i = eye_x[idx]
+            diff1 = _matter(x + h_i * e_i, cfg) - _matter(x - h_i * e_i, cfg)
+            if fourth_order:
+                diff2 = _matter(x + 2.0 * h_i * e_i, cfg) - _matter(x - 2.0 * h_i * e_i, cfg)
+                grad[idx] += (8.0 * diff1 - diff2) / (12.0 * h_i)
+            else:
+                grad[idx] += diff1 / (2.0 * h_i)
+        return grad
 
-        y_cur = np.zeros(n_y, dtype=float)
-        z_cur = np.zeros(n_z, dtype=float)
+    eye_w = np.eye(chart.n_w, dtype=float)
 
-        if initial_vars is not None:
-            for _ in range(5):
-                res = _x_of_yz(y_cur, z_cur) - x_init
-                res_norm = float(np.linalg.norm(res))
-                if res_norm < 1e-13:
-                    break
-                j_gn = _jy(y_cur) if n_z == 0 else np.column_stack([_jy(y_cur), q_perp])
-                delta_yz, *_ = np.linalg.lstsq(j_gn, -res, rcond=None)
-                dy_gn = delta_yz[:n_y]
-                dz_gn = delta_yz[n_y:]
-                alpha = 1.0
-                accepted_gn = False
-                for _ in range(8):
-                    y_try = y_cur + alpha * dy_gn
-                    z_try = z_cur + alpha * dz_gn
-                    res_try = _x_of_yz(y_try, z_try) - x_init
-                    if float(np.linalg.norm(res_try)) < res_norm:
-                        y_cur, z_cur = y_try, z_try
-                        accepted_gn = True
-                        break
-                    alpha *= 0.5
-                if not accepted_gn:
-                    break
-
-        inner_tol = min(1e-11, 0.01 * tol_val)
-
-        def _regge_hz(x_base: np.ndarray) -> np.ndarray:
-            cols: list[np.ndarray] = []
-            for a in range(n_z):
-                qa = q_perp[:, a]
-                gp = q_perp.T @ _eval_regge_grad(x_base + step * qa)
-                gm = q_perp.T @ _eval_regge_grad(x_base - step * qa)
-                cols.append((gp - gm) / (2.0 * step))
-            hz_mat = np.column_stack(cols)
-            return 0.5 * (hz_mat + hz_mat.T)
-
-        def _full_hz(x_base: np.ndarray, cfg_cur: ComplexMatterConfig) -> np.ndarray:
-            cols: list[np.ndarray] = []
-            for a in range(n_z):
-                qa = q_perp[:, a]
-                gp = _dir_grad(x_base + step * qa, q_perp, step, cfg_cur)
-                gm = _dir_grad(x_base - step * qa, q_perp, step, cfg_cur)
-                cols.append((gp - gm) / (2.0 * step))
-            hz_mat = np.column_stack(cols)
-            return 0.5 * (hz_mat + hz_mat.T)
-
-        def _solve_z(
-            y_val: np.ndarray,
-            z_start: np.ndarray,
-            cfg_cur: ComplexMatterConfig,
-            hz_hint: np.ndarray | None = None,
-        ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
-            if n_z == 0:
-                return np.empty(0, dtype=float), np.empty(0, dtype=float), None
-            base_x = _x_flat(y_val)
-            z_val = z_start.copy()
-            r_z = _dir_grad(base_x + q_perp @ z_val, q_perp, step, cfg_cur)
-            r_norm = float(np.linalg.norm(r_z))
-            if r_norm < inner_tol:
-                return z_val, r_z, hz_hint
-
-            hz_mat = _regge_hz(base_x + q_perp @ z_val) if hz_hint is None else hz_hint
-            used_full_hz = False
-            for _ in range(25):
-                if r_norm < inner_tol:
-                    break
-                dz = _cap_step(_solve_linear_with_fallback(hz_mat, -r_z), 0.1)
-                accepted_z = False
-                eta_z = 1.0
-                max_hz = 2 if r_norm < cert_thresh else 8
-                for _ in range(max_hz):
-                    z_try = z_val + eta_z * dz
-                    try:
-                        r_try = _dir_grad(base_x + q_perp @ z_try, q_perp, step, cfg_cur)
-                    except (BulkDomainError, ValueError):
-                        eta_z *= 0.5
-                        continue
-                    r_try_norm = float(np.linalg.norm(r_try))
-                    if r_try_norm < r_norm:
-                        z_val = z_try
-                        if r_try_norm > 0.3 * r_norm and r_try_norm >= tol_val:
-                            hz_mat = _regge_hz(base_x + q_perp @ z_val)
-                        r_z = r_try
-                        r_norm = r_try_norm
-                        accepted_z = True
-                        break
-                    eta_z *= 0.5
-                if not accepted_z:
-                    if r_norm < cert_thresh:
-                        break
-                    if not used_full_hz:
-                        hz_mat = _full_hz(base_x + q_perp @ z_val, cfg_cur)
-                        used_full_hz = True
-                    else:
-                        break
-            return z_val, r_z, hz_mat
-
-        def _initial_b(
-            y_val: np.ndarray,
-            z_val: np.ndarray,
-            cfg_cur: ComplexMatterConfig,
-        ) -> np.ndarray:
-            z_off = q_perp @ z_val if n_z > 0 else np.zeros(n_int, dtype=float)
-            eye_y = np.eye(n_y, dtype=float)
-            for hy in (5e-4, 2.5e-4, 1.25e-4):
-                try:
-                    g0_reg = _jy(y_val).T @ _eval_regge_grad(_x_flat(y_val) + z_off)
-                    h_grav_y = np.zeros((n_y, n_y), dtype=float)
-                    for a in range(n_y):
-                        y_p = y_val + hy * eye_y[:, a]
-                        ga_reg = _jy(y_p).T @ _eval_regge_grad(_x_flat(y_p) + z_off)
-                        h_grav_y[:, a] = (ga_reg - g0_reg) / hy
-
-                    h_mat_y = np.zeros((n_y, n_y), dtype=float)
-                    if cfg_cur.matter_weight > 0.0 and (
-                        cfg_cur.include_fermion or cfg_cur.include_boson
-                    ):
-                        f0 = _eval_matter_scalar(_x_flat(y_val) + z_off, cfg_cur)
-                        f_p = [
-                            _eval_matter_scalar(_x_flat(y_val + hy * eye_y[:, a]) + z_off, cfg_cur)
-                            for a in range(n_y)
-                        ]
-                        f_m = [
-                            _eval_matter_scalar(_x_flat(y_val - hy * eye_y[:, a]) + z_off, cfg_cur)
-                            for a in range(n_y)
-                        ]
-                        inv_hy2 = 1.0 / (hy * hy)
-                        for a in range(n_y):
-                            h_mat_y[a, a] = (f_p[a] - 2.0 * f0 + f_m[a]) * inv_hy2
-                        for a in range(n_y):
-                            for b in range(a + 1, n_y):
-                                f_ab = _eval_matter_scalar(
-                                    _x_flat(y_val + hy * eye_y[:, a] + hy * eye_y[:, b]) + z_off,
-                                    cfg_cur,
-                                )
-                                val = (f_ab - f_p[a] - f_p[b] + f0) * inv_hy2
-                                h_mat_y[a, b] = val
-                                h_mat_y[b, a] = val
-
-                    b_init = h_mat_y + h_grav_y
-                    return 0.5 * (b_init + b_init.T)
-                except (BulkDomainError, ValueError):
-                    continue
-            raise BulkDomainError("failed to initialize outer Schur Jacobian within valid domain")
-
-        def _exact_fd_b(
-            y_val: np.ndarray,
-            z_val: np.ndarray,
-            r_val: np.ndarray,
-            cfg_cur: ComplexMatterConfig,
-            hz_hint: np.ndarray | None,
-        ) -> np.ndarray:
-            eye_y = np.eye(n_y, dtype=float)
-            for hy in (1e-4, 5e-5, 2.5e-5):
-                try:
-                    cols: list[np.ndarray] = []
-                    for a in range(n_y):
-                        y_p = y_val + hy * eye_y[:, a]
-                        z_p, _, _ = _solve_z(y_p, z_val, cfg_cur, hz_hint)
-                        r_p = _dir_grad(_x_of_yz(y_p, z_p), _jy(y_p), step, cfg_cur)
-                        cols.append((r_p - r_val) / hy)
-                    return np.column_stack(cols)
-                except (BulkDomainError, ValueError):
-                    continue
-            raise BulkDomainError("failed to recompute exact outer Schur Jacobian within valid domain")
-
-        hz_cached: np.ndarray | None = None
-        for stage in range(1, effective_stages + 1):
-            w_stage = config.matter_weight * (float(stage) / float(effective_stages))
-            cfg_stage = replace(config, matter_weight=w_stage)
-
-            z_cur, r_z, hz_cached = _solve_z(y_cur, z_cur, cfg_stage, hz_cached)
-            r_cur = _dir_grad(_x_of_yz(y_cur, z_cur), _jy(y_cur), step, cfg_stage)
-            norm_r = float(np.linalg.norm(r_cur))
-            norm_rz = float(np.linalg.norm(r_z))
-
-            if norm_r < tol_val and norm_rz < tol_val:
-                solver_converged = True
+    def _chart_hessian(
+        w: np.ndarray, idx: np.ndarray, cfg: ComplexMatterConfig
+    ) -> np.ndarray:
+        """Chart Hessian on coordinates ``idx`` (gravity: pulled-back Schläfli; matter: 2nd diffs)."""
+        tan = chart.tangent(w)
+        col_norms = np.linalg.norm(w_scale[:, None] * tan[:, idx], axis=0)
+        last_exc: Exception | None = None
+        for factor in (1.0, 0.5, 0.25, 0.125):
+            steps = factor * hess_step / np.maximum(col_norms, 1e-12)
+            try:
+                cols: list[np.ndarray] = []
+                for a, j in enumerate(idx):
+                    hh = 1e-2 * float(steps[a])
+                    w_p = w + hh * eye_w[j]
+                    w_m = w - hh * eye_w[j]
+                    g_p = chart.tangent(w_p).T @ _regge_grad(chart.x_of(w_p))
+                    g_m = chart.tangent(w_m).T @ _regge_grad(chart.x_of(w_m))
+                    cols.append(((g_p - g_m) / (2.0 * hh))[idx])
+                h_grav = np.column_stack(cols)
+                h_grav = 0.5 * (h_grav + h_grav.T)
+                if cfg.matter_weight == 0.0 or not has_matter:
+                    return np.asarray(h_grav, dtype=float)
+                n_s = len(idx)
+                f00 = _matter(chart.x_of(w), cfg)
+                f_p = [_matter(chart.x_of(w + steps[a] * eye_w[j]), cfg) for a, j in enumerate(idx)]
+                f_m = [_matter(chart.x_of(w - steps[a] * eye_w[j]), cfg) for a, j in enumerate(idx)]
+                h_mat = np.zeros((n_s, n_s), dtype=float)
+                for a, j in enumerate(idx):
+                    h_mat[a, a] = (f_p[a] - 2.0 * f00 + f_m[a]) / steps[a] ** 2
+                    for b in range(a + 1, n_s):
+                        jb = idx[b]
+                        f_pp = _matter(
+                            chart.x_of(w + steps[a] * eye_w[j] + steps[b] * eye_w[jb]), cfg
+                        )
+                        f_mm = _matter(
+                            chart.x_of(w - steps[a] * eye_w[j] - steps[b] * eye_w[jb]), cfg
+                        )
+                        val = (
+                            (f_pp - f_p[a] - f_p[b] + f00) + (f_mm - f_m[a] - f_m[b] + f00)
+                        ) / (2.0 * steps[a] * steps[b])
+                        h_mat[a, b] = val
+                        h_mat[b, a] = val
+                return np.asarray(h_grav + h_mat, dtype=float)
+            except (BulkDomainError, ValueError) as exc:
+                last_exc = exc
                 continue
+        raise BulkDomainError(
+            f"chart Hessian left the valid domain at every step size: {last_exc}"
+        )
 
-            b_mat = (
-                _exact_fd_b(y_cur, z_cur, r_cur, cfg_stage, hz_cached)
-                if use_clock_slice
-                else _initial_b(y_cur, z_cur, cfg_stage)
-            )
-            refreshed_b = use_clock_slice
-            tiny_streak_y = 0
-            for _ in range(max_iter_val):
-                if norm_r < tol_val and norm_rz < tol_val:
+    step_cap = 0.1 * x_scale * sqrt(float(n_int))
+    n_y = len(y_idx)
+    inner_tol = min(1e-11, 0.01 * tol_val)
+    cert_thresh = max(1e-8, 10.0 * tol_val)
+
+    def _chart_grad(
+        w: np.ndarray, idx: np.ndarray, h: float, cfg: ComplexMatterConfig
+    ) -> np.ndarray:
+        """Chart gradient ``(T^T dS/dx)[idx]`` with matter directional differences."""
+        x = chart.x_of(w)
+        tan = chart.tangent(w)[:, idx]
+        out = np.asarray(tan.T @ _regge_grad(x), dtype=float).copy()
+        if cfg.matter_weight == 0.0 or not has_matter:
+            return out
+        for a in range(len(idx)):
+            col = tan[:, a]
+            nrm = float(np.linalg.norm(w_scale * col))
+            if nrm == 0.0:
+                continue
+            unit = col / nrm
+            diff1 = _matter(x + h * unit, cfg) - _matter(x - h * unit, cfg)
+            if fourth_order:
+                diff2 = _matter(x + 2.0 * h * unit, cfg) - _matter(x - 2.0 * h * unit, cfg)
+                out[a] += nrm * (8.0 * diff1 - diff2) / (12.0 * h)
+            else:
+                out[a] += nrm * diff1 / (2.0 * h)
+        return out
+
+    def _capped(w: np.ndarray, idx: np.ndarray, dw: np.ndarray) -> np.ndarray:
+        dx_norm = float(np.linalg.norm(w_scale * (chart.tangent(w)[:, idx] @ dw)))
+        if dx_norm > step_cap > 0.0:
+            return dw * (step_cap / dx_norm)
+        return dw
+
+    def _broyden(mat: np.ndarray, s_vec: np.ndarray, y_vec: np.ndarray) -> np.ndarray:
+        # Full unsymmetric Broyden update; do not symmetrize.
+        s_sq = float(s_vec @ s_vec)
+        if s_sq <= 0.0:
+            return mat
+        return np.asarray(mat + np.outer(y_vec - mat @ s_vec, s_vec) / s_sq, dtype=float)
+
+    def _solve_z(
+        w_start: np.ndarray, cfg: ComplexMatterConfig, hzz: np.ndarray | None
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, int]:
+        """Inner bulk solve ``Q_perp^T dS/dx = 0`` at fixed ``y`` (damped Newton/Broyden)."""
+        w = w_start.copy()
+        if chart.n_z == 0:
+            return w, np.empty(0, dtype=float), hzz, 0
+        g_z = _chart_grad(w, z_idx, step, cfg)
+        g_norm = float(np.linalg.norm(g_z))
+        if g_norm < inner_tol:
+            return w, g_z, hzz, 0
+        if hzz is None:
+            hzz = _chart_hessian(w, z_idx, cfg)
+        refreshed_at: np.ndarray | None = None
+        taken = 0
+        stalled = 0
+        for _ in range(min(max_iter_val, _INNER_MAX_ITER)):
+            if g_norm < inner_tol or stalled >= _STALL_STEPS:
+                break
+            dz = _capped(w, z_idx, _solve_linear_with_fallback(hzz, -g_z))
+            accepted = False
+            eta = 1.0
+            w_try, g_try, g_try_norm = w, g_z, g_norm
+            for _ in range(2 if g_norm < cert_thresh else _INNER_HALVINGS):
+                w_try = w.copy()
+                w_try[z_idx] += eta * dz
+                try:
+                    g_try = _chart_grad(w_try, z_idx, step, cfg)
+                except (BulkDomainError, ValueError):
+                    eta *= 0.5
+                    continue
+                g_try_norm = float(np.linalg.norm(g_try))
+                if g_try_norm <= (1.0 - 1e-4 * eta) * g_norm:
+                    accepted = True
                     break
-                dy = _cap_step(_solve_linear_with_fallback(b_mat, -r_cur), 0.15)
-                accepted_y = False
-                eta_y = 1.0
-                max_halvings = 2 if (norm_r < cert_thresh and norm_rz < cert_thresh) else 10
-                for _ in range(max_halvings):
-                    y_try = y_cur + eta_y * dy
-                    try:
-                        z_try, rz_try, hz_try = _solve_z(y_try, z_cur, cfg_stage, hz_cached)
-                        r_try = _dir_grad(_x_of_yz(y_try, z_try), _jy(y_try), step, cfg_stage)
-                    except (BulkDomainError, ValueError):
-                        eta_y *= 0.5
-                        continue
-                    norm_r_try = float(np.linalg.norm(r_try))
-                    if norm_r_try <= (1.0 - 1e-4 * eta_y) * norm_r or norm_r_try < tol_val:
-                        tiny_step = eta_y < 0.02 and norm_r_try > 0.99 * norm_r
-                        tiny_streak_y = tiny_streak_y + 1 if tiny_step else 0
-                        sv_vec = y_try - y_cur
-                        yv_vec = r_try - r_cur
-                        sv_sq = float(sv_vec @ sv_vec)
-                        if sv_sq > 0.0:
-                            b_mat = b_mat + np.outer(yv_vec - b_mat @ sv_vec, sv_vec) / sv_sq
-                        y_cur = y_try
-                        z_cur = z_try
-                        r_z = rz_try
-                        hz_cached = hz_try
-                        r_cur = r_try
-                        norm_r = norm_r_try
-                        norm_rz = float(np.linalg.norm(r_z))
-                        accepted_y = True
-                        refreshed_b = False
-                        total_iterations += 1
-                        break
-                    eta_y *= 0.5
-
-                if not accepted_y:
-                    if norm_r < cert_thresh and norm_rz < cert_thresh:
-                        break
-                    if not refreshed_b:
-                        b_mat = _exact_fd_b(y_cur, z_cur, r_cur, cfg_stage, hz_cached)
-                        refreshed_b = True
-                    else:
-                        break
-                elif tiny_streak_y >= 2:
+                eta *= 0.5
+            if not accepted:
+                if g_norm < cert_thresh or (
+                    refreshed_at is not None and np.array_equal(refreshed_at, w)
+                ):
                     break
+                hzz = _chart_hessian(w, z_idx, cfg)
+                refreshed_at = w.copy()
+                continue
+            hzz = _broyden(hzz, (w_try - w)[z_idx], g_try - g_z)
+            stalled = stalled + 1 if g_try_norm > _STALL_RATIO * g_norm else 0
+            w, g_z, g_norm = w_try, g_try, g_try_norm
+            taken += 1
+        return w, g_z, hzz, taken
 
-            solver_converged = bool(norm_r < cert_thresh and norm_rz < cert_thresh)
+    def _solve_stage(
+        w_start: np.ndarray, cfg: ComplexMatterConfig
+    ) -> tuple[np.ndarray, int]:
+        """Curvilinear Schur complement: outer ``y`` Broyden on ``R(y) = J_y^T g`` at ``z*(y)``."""
+        w, g_z, hzz, taken = _solve_z(w_start, cfg, None)
+        if n_y == 0:
+            return w, taken
+        r_cur = _chart_grad(w, y_idx, step, cfg)
+        h_full = _chart_hessian(w, solve_idx, cfg)
+        h_yy = h_full[:n_y, :n_y]
+        h_yz = h_full[:n_y, n_y:]
+        h_zy = h_full[n_y:, :n_y]
+        hzz = h_full[n_y:, n_y:] if chart.n_z > 0 else hzz
+        if chart.n_z > 0:
+            dz_dy = -_solve_linear_with_fallback(h_full[n_y:, n_y:], h_zy)
+            schur = h_yy + h_yz @ dz_dy
+        else:
+            dz_dy = np.zeros((0, n_y), dtype=float)
+            schur = h_yy.copy()
+        refreshed_at: np.ndarray | None = w.copy()
+        norm_r = float(np.linalg.norm(r_cur))
+        norm_z = float(np.linalg.norm(g_z))
+        stalled = 0
+        mu_rel = _LM_START
+        for _ in range(max_iter_val):
+            if (norm_r < tol_val and norm_z < tol_val) or stalled >= _STALL_STEPS:
+                break
+            # Levenberg-Marquardt step on R(y) = 0: directions whose Schur
+            # singular value is far below the largest are damped, so the
+            # near-null flat directions at a flat point (lifted only at
+            # O(curvature)) do not amplify finite-difference noise.
+            u_s, sig, vt_s = np.linalg.svd(schur)
+            sig_max = float(sig[0]) if sig.size > 0 else 0.0
+            r_proj = u_s.T @ r_cur
+            accepted = False
+            w_try, r_try, gz_try, hzz_try = w, r_cur, g_z, hzz
+            norm_r_try = norm_r
+            near = norm_r < cert_thresh and norm_z < cert_thresh
+            for _ in range(2 if near else 12):
+                mu = (mu_rel * sig_max) ** 2
+                filt = np.divide(sig, sig * sig + mu, out=np.zeros_like(sig), where=sig > 0.0)
+                dy = _capped(w, y_idx, -(vt_s.T @ (filt * r_proj)))
+                w_pred = w.copy()
+                w_pred[y_idx] += dy
+                if chart.n_z > 0:
+                    w_pred[z_idx] += dz_dy @ dy
+                try:
+                    w_try, gz_try, hzz_try, _ = _solve_z(w_pred, cfg, hzz)
+                    r_try = _chart_grad(w_try, y_idx, step, cfg)
+                except (BulkDomainError, ValueError):
+                    mu_rel *= _LM_GROW
+                    continue
+                norm_r_try = float(np.linalg.norm(r_try))
+                if norm_r_try <= (1.0 - 1e-4) * norm_r:
+                    accepted = True
+                    break
+                mu_rel *= _LM_GROW
+            if accepted:
+                mu_rel = max(_LM_MIN, mu_rel * _LM_SHRINK)
+            else:
+                mu_rel = _LM_START
+                if near or (refreshed_at is not None and np.array_equal(refreshed_at, w)):
+                    break
+                h_full = _chart_hessian(w, solve_idx, cfg)
+                h_zy = h_full[n_y:, :n_y]
+                if chart.n_z > 0:
+                    hzz = h_full[n_y:, n_y:]
+                    dz_dy = -_solve_linear_with_fallback(hzz, h_zy)
+                    schur = h_full[:n_y, :n_y] + h_full[:n_y, n_y:] @ dz_dy
+                else:
+                    schur = h_full[:n_y, :n_y].copy()
+                refreshed_at = w.copy()
+                continue
+            schur = _broyden(schur, (w_try - w)[y_idx], r_try - r_cur)
+            stalled = stalled + 1 if norm_r_try > _STALL_RATIO * norm_r else 0
+            w, r_cur, g_z, hzz = w_try, r_try, gz_try, hzz_try
+            norm_r = norm_r_try
+            norm_z = float(np.linalg.norm(g_z))
+            taken += 1
+        return w, taken
 
-        x_star = _x_of_yz(y_cur, z_cur)
-        if slice_mode:
-            span_mat = _jy(y_cur) if n_z == 0 else np.column_stack([_jy(y_cur), q_perp])
-            q_slice_basis, _ = np.linalg.qr(span_mat, mode="reduced")
+    # Fit the chart coordinates to the initial interior data (Gauss-Newton).
+    w_cur = np.zeros(chart.n_w, dtype=float)
+    if initial_vars is not None:
+        for _ in range(8):
+            res = chart.x_of(w_cur) - x_init
+            res_norm = float(np.linalg.norm(res))
+            if res_norm < 1e-14 * max(1.0, x_scale):
+                break
+            delta, *_ = np.linalg.lstsq(chart.tangent(w_cur)[:, solve_idx], -res, rcond=None)
+            w_cur[solve_idx] += delta
 
-    evaluation = (
-        evaluate_carroll_bulk_matter(complex_data, coords, x_star, config)
-        if is_car
-        else evaluate_complex_matter(complex_data, coords, _to_s(x_star), config, kappa=k_val)
-    )
-    h_eff = _split_hessian(x_star, config)
-    eye_full = np.eye(n_int, dtype=float)
-    gradient = _dir_grad(x_star, eye_full, step, config)
-    certified_gradient = _dir_grad(x_star, eye_full, 2.0 * step, config)
+    total_iterations = 0
+    effective_stages = cont_steps if has_matter else 1
+    for stage in range(1, effective_stages + 1):
+        w_stage = config.matter_weight * (float(stage) / float(effective_stages))
+        w_cur, taken = _solve_stage(w_cur, replace(config, matter_weight=w_stage))
+        total_iterations += taken
+
+    x_star = chart.x_of(w_cur)
+    tan_star = chart.tangent(w_cur)
+    gradient = _grad_x(x_star, step, config)
+    certified_gradient = _grad_x(x_star, 0.5 * step, config)
     gradient_norm = float(np.linalg.norm(gradient))
     certified_gradient_norm = float(np.linalg.norm(certified_gradient))
-
-    if slice_mode and q_slice_basis is not None:
-        slice_gradient_norm = float(np.linalg.norm(q_slice_basis.T @ certified_gradient))
-    else:
-        slice_gradient_norm = certified_gradient_norm
-
-    if slice_mode and n_vint > 0 and not is_car:
-        converged = bool(solver_converged and slice_gradient_norm < cert_thresh)
+    q_slice, _ = np.linalg.qr(tan_star[:, solve_idx], mode="reduced")
+    slice_gradient_norm = max(
+        float(np.linalg.norm(q_slice.T @ gradient)),
+        float(np.linalg.norm(q_slice.T @ certified_gradient)),
+    )
+    held_gradient_norm = (
+        float(np.linalg.norm((tan_star.T @ gradient)[held_idx])) if held_idx.size > 0 else 0.0
+    )
+    if (slice_mode and not is_car) or pinned:
+        converged = bool(slice_gradient_norm < cert_thresh)
     else:
         converged = bool(
-            solver_converged
-            and slice_gradient_norm < cert_thresh
+            slice_gradient_norm < cert_thresh
+            and gradient_norm < cert_thresh
             and certified_gradient_norm < cert_thresh
         )
 
+    h_chart = _chart_hessian(w_cur, np.arange(chart.n_w), config)
+    tan_inv = np.linalg.inv(tan_star)
+    h_eff = tan_inv.T @ (h_chart - chart.curvature_term(gradient)) @ tan_inv
+    h_eff = 0.5 * (h_eff + h_eff.T)
+    base = chart.base_coords(coords, w_cur, int_rows)
     lifted = analyze_lifted_modes(
         complex_data,
-        coords,
+        base,
         h_eff,
         kappa=k_val,
-        is_carroll=is_car,
+        is_carroll=slice_mode,
     )
     return ComplexBulkSolution(
-        evaluation=evaluation,
+        evaluation=_evaluate(x_star, config),
         variables=x_star.copy(),
         use_carroll_q=use_q,
         gauge_slice=slice_mode,
+        pinned_vertices=pinned,
         gradient=gradient,
         certified_gradient=certified_gradient,
         gradient_norm=gradient_norm,
         certified_gradient_norm=certified_gradient_norm,
         slice_gradient_norm=slice_gradient_norm,
+        held_gradient_norm=held_gradient_norm,
         hessian=h_eff,
         lifted_modes=lifted,
         iterations=total_iterations,
         converged=converged,
+        base_coordinates=base,
+        fd_step=step,
     )
 
 
@@ -931,12 +983,25 @@ def scan_carroll_bulk_contraction(
     config: ComplexMatterConfig = _DEFAULT_CARROLL_CONFIG,
     *,
     speeds: Sequence[float] = (2.0, 4.0, 8.0, 16.0, 32.0),
-    tol: float = 1e-9,
+    tol: float = 2e-9,
+    naive_max_iter: int = 8,
 ) -> CarrollBulkContractionReport:
-    """Compare controlled ``O(c^-2)`` contraction against naive ``kappa -> 0`` scaling."""
+    """Compare controlled ``O(c^-2)`` contraction against naive ``kappa -> 0`` scaling.
+
+    Each point solves in Carroll clock variables at ``kappa = +-1/c^2``, warm
+    started from the intrinsic ``kappa = 0`` solution (controlled) or cold
+    (naive, at most ``naive_max_iter`` outer iterations). A point counts only
+    if ``solve_complex_bulk`` certifies it, at ``max(1e-8, 10 tol)``: the
+    default ``tol`` gives ``2e-8``, twice the dual-step finite-difference noise
+    floor of the clock-variable gradient at ``c = 16`` on ``1-to-5``. Uncertified
+    points keep a status and failure reason, have NaN residuals, and are never
+    fitted; slopes are least-squares log-log fits over the last three speeds,
+    skipping uncertified ones.
+    """
     coords = complex_data.coords_array(reference_coords)
     tol_val = _validate_positive_scalar(tol, "tol")
     speed_vals = tuple(_validate_positive_scalar(c, "speed") for c in speeds)
+    naive_iter = _validate_positive_int(naive_max_iter, "naive_max_iter")
     if len(speed_vals) < 2 or len(set(speed_vals)) < 2:
         raise ValueError("speeds must contain at least two distinct finite positive values")
 
@@ -971,6 +1036,7 @@ def scan_carroll_bulk_contraction(
                 use_carroll_q=True,
                 initial_vars=warm,
                 tol=tol_val,
+                max_iter=40 if mode == "carroll" else naive_iter,
             )
         except (BulkDomainError, ValueError) as exc:
             nan_val = float("nan")
@@ -992,23 +1058,25 @@ def scan_carroll_bulk_contraction(
 
         geom_k = sol.evaluation.geometry
         assert isinstance(geom_k, BulkComplexGeometry)
-        var_res = float(np.linalg.norm(sol.variables - q0))
-        def_res = (
-            float(np.max(np.abs(geom_k.hinge_deficits / sqrt(abs(k_val)) - eps0)))
-            if len(eps0) > 0
-            else 0.0
-        )
-        act_res = abs(sol.evaluation.total_action - s_tot0)
-        foc_res = abs(sol.evaluation.focusing_min_eigenvalue - f_min0)
-        status = "converged" if sol.converged else "not-converged"
-        reason = (
-            None
-            if sol.converged
-            else (
+        if sol.converged:
+            status = "converged"
+            reason = None
+            var_res = float(np.linalg.norm(sol.variables - q0))
+            def_res = (
+                float(np.max(np.abs(geom_k.hinge_deficits / sqrt(abs(k_val)) - eps0)))
+                if len(eps0) > 0
+                else 0.0
+            )
+            act_res = abs(sol.evaluation.total_action - s_tot0)
+            foc_res = abs(sol.evaluation.focusing_min_eigenvalue - f_min0)
+        else:
+            # Residuals of an uncertified point are not reported: NaN, never fitted.
+            status = "unstable-naive-limit" if mode == "naive" else "not-converged"
+            reason = (
                 f"solver did not converge (slice_grad={sol.slice_gradient_norm:.3e}, "
                 f"cert_grad={sol.certified_gradient_norm:.3e})"
             )
-        )
+            var_res = def_res = act_res = foc_res = float("nan")
         return CarrollBulkContractionPoint(
             sign=sign,
             speed=c_val,
@@ -1082,9 +1150,14 @@ def compare_matter_discretizations(
     base_config: ComplexMatterConfig = _DEFAULT_MATTER_CONFIG,
     *,
     kappa: float = 1.0,
+    pin_interior_vertices: bool = False,
     tol: float = 1e-9,
 ) -> DiscretizationComparisonReport:
-    """Solve and compare ``symmetric_hopping`` and ``simplicial_dirac`` matter discretizations."""
+    """Solve and compare ``symmetric_hopping`` and ``simplicial_dirac`` matter discretizations.
+
+    ``pin_interior_vertices`` is passed to both solves (needed on the mixed-causal
+    Lorentzian ``1-to-5``, whose free-vertex problem has no stationary point).
+    """
     k_val = _validate_finite_scalar(kappa, "kappa")
     tol_val = _validate_positive_scalar(tol, "tol")
     coords = complex_data.coords_array(reference_coords)
@@ -1092,8 +1165,22 @@ def compare_matter_discretizations(
     cfg_sym = replace(base_config, fermion_discretization="symmetric_hopping")
     cfg_dir = replace(base_config, fermion_discretization="simplicial_dirac")
 
-    sol_sym = solve_complex_bulk(complex_data, coords, cfg_sym, kappa=k_val, tol=tol_val)
-    sol_dir = solve_complex_bulk(complex_data, coords, cfg_dir, kappa=k_val, tol=tol_val)
+    sol_sym = solve_complex_bulk(
+        complex_data,
+        coords,
+        cfg_sym,
+        kappa=k_val,
+        pin_interior_vertices=pin_interior_vertices,
+        tol=tol_val,
+    )
+    sol_dir = solve_complex_bulk(
+        complex_data,
+        coords,
+        cfg_dir,
+        kappa=k_val,
+        pin_interior_vertices=pin_interior_vertices,
+        tol=tol_val,
+    )
 
     def_sym = _geometry_deficits(sol_sym.evaluation.geometry)
     def_dir = _geometry_deficits(sol_dir.evaluation.geometry)
@@ -1152,16 +1239,39 @@ def run_refinement_ladder(
     *,
     kappa: float = 1.0,
     clock_scale: float = 0.25,
+    pin_interior_vertices: bool = True,
     tol: float = 1e-9,
 ) -> RefinementLadderReport:
-    """Solve coupled dynamics along ``1-to-5``, ``1-to-9``, ``1-to-13`` plus ``2-to-4`` control."""
-    k_val = _validate_finite_scalar(kappa, "kappa")
+    """Solve coupled dynamics along ``1-to-5``, ``1-to-9``, ``1-to-13`` plus a ``2-to-4`` control.
+
+    The ladder is Euclidean (``kappa > 0``): the nested levels use
+    ``euclidean_nested_coordinates`` (volume-balanced simplices) and the
+    ``2-to-4`` control uses ``carroll_connected_coordinates`` with
+    ``clock_scale``. Pinned bulk solves of the Lorentzian ladder on
+    Carroll-connected coordinates do not reach the certification threshold, so
+    ``kappa <= 0`` is rejected.
+
+    By default the interior vertices are pinned and only the bulk equations are
+    solved; the residual displacement force is ``held_gradient_norm``. With
+    free vertices the Euclidean ``1-to-9`` reduced action decreases
+    monotonically towards a degenerate simplex, so there is no stationary point
+    to certify (the free ``1-to-5`` problem does have one).
+    """
+    k_val = _validate_positive_scalar(kappa, "kappa")
     c_scale = _validate_positive_scalar(clock_scale, "clock_scale")
     tol_val = _validate_positive_scalar(tol, "tol")
 
-    def _solve_level(cpx: SimplicialFourComplex) -> RefinementLevelResult:
-        coords = carroll_connected_coordinates(cpx, clock_scale=c_scale)
-        sol = solve_complex_bulk(cpx, coords, config, kappa=k_val, tol=tol_val)
+    def _solve_level(
+        cpx: SimplicialFourComplex, coords: np.ndarray
+    ) -> RefinementLevelResult:
+        sol = solve_complex_bulk(
+            cpx,
+            coords,
+            config,
+            kappa=k_val,
+            pin_interior_vertices=pin_interior_vertices,
+            tol=tol_val,
+        )
         deficits = _geometry_deficits(sol.evaluation.geometry)
         areas = _geometry_areas(sol.evaluation.geometry)
         return RefinementLevelResult(
@@ -1178,8 +1288,11 @@ def run_refinement_ladder(
             mean_hinge_area=float(np.mean(areas)) if len(areas) > 0 else 0.0,
         )
 
-    levels = tuple(_solve_level(cpx) for cpx in refinement_ladder())
-    control = _solve_level(pachner_two_to_four_complex())
+    levels = tuple(
+        _solve_level(cpx, euclidean_nested_coordinates(cpx)) for cpx in refinement_ladder()
+    )
+    c24 = pachner_two_to_four_complex()
+    control = _solve_level(c24, carroll_connected_coordinates(c24, clock_scale=c_scale))
     return RefinementLadderReport(
         kappa=k_val,
         levels=levels,

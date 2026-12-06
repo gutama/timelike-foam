@@ -113,7 +113,9 @@ class BulkGeometryTests(unittest.TestCase):
             self.assertEqual(ev0.raw_carroll_action, 0.0)
             self.assertLess(float(np.max(np.abs(ev0.gradient))), 1e-12)
 
-        # Explicit zero pi-cancellation check: flat deficit < 1e-12 even at kappa = +1/1024
+        # Explicit zero pi-cancellation check: flat deficits and turning angles stay at the
+        # round-off floor even at kappa = +1/1024 (same 5e-12 floor as the small-|kappa| loop
+        # above; the turning angles reach ~1.3e-12 on some BLAS/libm builds).
         c15 = one_to_five_complex()
         for cpx, pts in (
             (c15, regular_one_to_five_coordinates()),
@@ -121,8 +123,8 @@ class BulkGeometryTests(unittest.TestCase):
             (c24, carroll_connected_coordinates(c24)),
         ):
             ev_small = evaluate_complex_regge(cpx, pts, kappa=1.0 / 1024.0)
-            self.assertLess(float(np.max(np.abs(ev_small.hinge_deficits))), 1e-12)
-            self.assertLess(float(np.max(np.abs(ev_small.boundary_turning_angles))), 1e-12)
+            self.assertLess(float(np.max(np.abs(ev_small.hinge_deficits))), 5e-12)
+            self.assertLess(float(np.max(np.abs(ev_small.boundary_turning_angles))), 5e-12)
 
     def test_off_flat_schlafli_gradients_across_regimes_and_mixed_causal_hinges(self) -> None:
         # 1. Asymmetric Euclidean 1-to-5

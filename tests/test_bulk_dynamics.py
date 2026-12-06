@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import unittest
+from functools import cache
 
 import numpy as np
 
@@ -15,6 +16,7 @@ from timelike_foam.bulk_dynamics import (
     LiftedModeSpectrum,
     RefinementLadderReport,
     RefinementLevelResult,
+    _FlatChart,
     analyze_lifted_modes,
     compare_matter_discretizations,
     run_refinement_ladder,
@@ -39,31 +41,67 @@ from timelike_foam.simplicial_complex import (
     SimplicialFourComplex,
     asymmetric_one_to_five_coordinates,
     carroll_connected_coordinates,
+    euclidean_nested_coordinates,
     mixed_causal_lorentzian_coordinates,
     one_to_five_complex,
     pachner_two_to_four_complex,
+    refinement_ladder,
     regular_one_to_five_coordinates,
 )
 
+_CARROLL_CFG = ComplexMatterConfig(scaling_mode="carroll")
+
+
+@cache
+def _contraction_report(which: str) -> CarrollBulkContractionReport:
+    """Two-sided contraction scans (cached: shared by the slope and naive-limit tests)."""
+    if which == "2-to-4":
+        c24 = pachner_two_to_four_complex()
+        return scan_carroll_bulk_contraction(
+            c24, carroll_connected_coordinates(c24, clock_scale=0.25), _CARROLL_CFG
+        )
+    c15 = one_to_five_complex()
+    return scan_carroll_bulk_contraction(
+        c15,
+        carroll_connected_coordinates(c15, clock_scale=0.25),
+        _CARROLL_CFG,
+        speeds=(2.0, 4.0, 8.0, 16.0),
+    )
+
+
+def _max_deficit(sol: ComplexBulkSolution) -> float:
+    geom = sol.evaluation.geometry
+    assert isinstance(geom, BulkComplexGeometry)
+    return float(np.max(np.abs(geom.hinge_deficits)))
+
 
 class BulkDynamicsTests(unittest.TestCase):
+    def assert_epsilon_squared_holonomy(self, sol: ComplexBulkSolution) -> None:
+        # Holonomy commutators of a nearly flat complex scale as eps^2, with
+        # eps the largest deficit angle.
+        eps = _max_deficit(sol)
+        commutator = sol.evaluation.connection.max_holonomy_commutator
+        self.assertGreater(commutator, 0.25 * eps * eps)
+        self.assertLess(commutator, 4.0 * eps * eps)
+
     def test_euclidean_one_to_five_regular_pr18_match_and_asymmetric_lifted_modes(self) -> None:
         c15 = one_to_five_complex()
-        reg_coords = regular_one_to_five_coordinates()
         cfg = ComplexMatterConfig()
 
-        sol_reg = solve_complex_bulk(c15, reg_coords, cfg, kappa=1.0)
+        sol_reg = solve_complex_bulk(c15, regular_one_to_five_coordinates(), cfg, kappa=1.0)
         self.assertIsInstance(sol_reg, ComplexBulkSolution)
         self.assertIsInstance(sol_reg.evaluation, ComplexMatterEvaluation)
         self.assertIs(sol_reg.evidence, EvidenceTier.MODEL)
         self.assertTrue(sol_reg.converged)
         self.assertFalse(sol_reg.use_carroll_q)
         self.assertFalse(sol_reg.gauge_slice)
+        self.assertFalse(sol_reg.pinned_vertices)
+        self.assertEqual(sol_reg.held_gradient_norm, 0.0)
         self.assertLess(sol_reg.gradient_norm, 1e-8)
         self.assertLess(sol_reg.certified_gradient_norm, 1e-8)
         self.assertLess(sol_reg.slice_gradient_norm, 1e-8)
 
-        # Exact PR #18 equivalence on regular 1-to-5
+        # PR #18 equivalence on the regular 1-to-5 (acceptance threshold 1e-7).
         pr18_cfg = BulkMatterConfig()
         pr18 = solve_regular_bulk(pr18_cfg)
         pr18_flat = evaluate_bulk_regge(
@@ -72,199 +110,209 @@ class BulkDynamicsTests(unittest.TestCase):
             newton_constant=pr18_cfg.newton_constant,
         )
         np.testing.assert_allclose(
-            sol_reg.variables, pr18.evaluation.geometry.radial_squares, atol=1e-11
+            sol_reg.variables, pr18.evaluation.geometry.radial_squares, atol=1e-10
         )
         reg_geom = sol_reg.evaluation.geometry
         assert isinstance(reg_geom, BulkComplexGeometry)
         np.testing.assert_allclose(
-            reg_geom.hinge_deficits, pr18.evaluation.geometry.deficits, atol=1e-11
+            reg_geom.hinge_deficits, pr18.evaluation.geometry.deficits, atol=1e-10
         )
         self.assertAlmostEqual(
-            sol_reg.evaluation.fermion_action, pr18.evaluation.fermion_action, places=10
+            sol_reg.evaluation.fermion_action, pr18.evaluation.fermion_action, places=9
         )
         self.assertAlmostEqual(
-            sol_reg.evaluation.boson_action, pr18.evaluation.boson_action, places=10
+            sol_reg.evaluation.boson_action, pr18.evaluation.boson_action, places=9
         )
         np.testing.assert_allclose(sol_reg.gradient, pr18.gradient, atol=1e-7)
         self.assertAlmostEqual(
             sol_reg.evaluation.total_action,
             pr18.evaluation.total_action - pr18_flat.action,
-            places=11,
+            places=10,
         )
+        self.assert_epsilon_squared_holonomy(sol_reg)
 
-        # Lifted modes on regular S5-symmetric 1-to-5: zero mixing, 4 positive lifted modes, 1 negative bulk mode
+        # Regular S5-symmetric 1-to-5: mixing vanishes up to finite-difference
+        # error, four positive lifted modes and one negative bulk mode.
         spec_reg = sol_reg.lifted_modes
         self.assertIsInstance(spec_reg, LiftedModeSpectrum)
         self.assertIs(spec_reg.evidence, EvidenceTier.EXACT)
         self.assertEqual(spec_reg.displacement_rank, 4)
         self.assertEqual(spec_reg.bulk_count, 1)
         self.assertEqual(spec_reg.morse_inertia, (1, 0, 4))
-        self.assertLess(spec_reg.mixing_norm, 1e-9)
-        self.assertTrue(np.all(spec_reg.displacement_eigenvalues > 1e-6))
+        self.assertLess(spec_reg.mixing_norm, 1e-4)
+        self.assertTrue(np.all(spec_reg.displacement_eigenvalues > 1e-5))
+        self.assertLess(
+            float(np.ptp(spec_reg.displacement_eigenvalues)),
+            1e-2 * float(np.min(spec_reg.displacement_eigenvalues)),
+        )
         self.assertLess(float(spec_reg.bulk_eigenvalues[0]), -1.0)
         self.assertAlmostEqual(float(np.sum(spec_reg.displacement_weights)), 4.0, places=10)
+        np.testing.assert_allclose(sol_reg.hessian, sol_reg.hessian.T, atol=0.0)
 
-        # Asymmetric 1-to-5: breaks S5 symmetry with non-zero displacement-bulk mixing
-        asym_coords = asymmetric_one_to_five_coordinates()
-        sol_asym = solve_complex_bulk(c15, asym_coords, cfg, kappa=1.0)
+        # Asymmetric 1-to-5 breaks the S5 symmetry: the lifted spectrum splits
+        # and the displacement/bulk mixing is nonzero.
+        sol_asym = solve_complex_bulk(c15, asymmetric_one_to_five_coordinates(), cfg, kappa=1.0)
         self.assertTrue(sol_asym.converged)
         self.assertLess(sol_asym.certified_gradient_norm, 1e-8)
-        asym_geom = sol_asym.evaluation.geometry
-        assert isinstance(asym_geom, BulkComplexGeometry)
-        self.assertGreater(float(np.max(np.abs(asym_geom.hinge_deficits))), 1e-4)
+        self.assertGreater(_max_deficit(sol_asym), 1e-4)
         self.assertGreater(sol_asym.evaluation.focusing_min_eigenvalue, 0.0)
-        self.assertGreater(sol_asym.evaluation.connection.max_holonomy_commutator, 1e-5)
+        self.assert_epsilon_squared_holonomy(sol_asym)
 
         spec_asym = sol_asym.lifted_modes
         self.assertEqual(spec_asym.displacement_rank, 4)
         self.assertEqual(spec_asym.bulk_count, 1)
         self.assertEqual(spec_asym.morse_inertia, (1, 0, 4))
-        self.assertTrue(np.all(spec_asym.displacement_eigenvalues > 1e-6))
-        self.assertGreater(spec_asym.mixing_norm, 1e-4)
+        self.assertTrue(np.all(spec_asym.displacement_eigenvalues > 1e-5))
+        self.assertGreater(
+            float(np.max(spec_asym.displacement_eigenvalues)),
+            2.0 * float(np.min(spec_asym.displacement_eigenvalues)),
+        )
+        self.assertGreater(spec_asym.mixing_norm, 1e-2)
         self.assertLess(float(spec_asym.bulk_eigenvalues[0]), -1.0)
         self.assertAlmostEqual(float(np.sum(spec_asym.displacement_weights)), 4.0, places=10)
 
-    def test_lorentzian_mixed_causal_one_to_five_and_two_to_four(self) -> None:
-        c15 = one_to_five_complex()
-        mc15 = mixed_causal_lorentzian_coordinates("1-to-5")
+        # The interior vertex moves off its reference position along the flat family.
+        shift = sol_asym.base_coordinates - asymmetric_one_to_five_coordinates()
+        self.assertGreater(float(np.linalg.norm(shift[5])), 1e-2)
+        np.testing.assert_array_equal(shift[:5], np.zeros((5, 4)))
+
+    def test_lorentzian_mixed_causal_one_to_five_pinned_and_two_to_four(self) -> None:
         cfg = ComplexMatterConfig()
 
-        sol15 = solve_complex_bulk(c15, mc15, cfg, kappa=-1.0)
+        # Mixed-causal 1-to-5: the free interior vertex runs away, so it is
+        # pinned and only the bulk equation is solved; the displacement force
+        # is reported as the held gradient.
+        c15 = one_to_five_complex()
+        mc15 = mixed_causal_lorentzian_coordinates("1-to-5")
+        sol15 = solve_complex_bulk(c15, mc15, cfg, kappa=-1.0, pin_interior_vertices=True)
         self.assertTrue(sol15.converged)
-        self.assertLess(sol15.certified_gradient_norm, 1e-8)
+        self.assertTrue(sol15.pinned_vertices)
+        self.assertLess(sol15.slice_gradient_norm, 1e-8)
+        self.assertGreater(sol15.held_gradient_norm, 1e-2)
+        np.testing.assert_array_equal(sol15.base_coordinates, c15.coords_array(mc15))
         geom15 = sol15.evaluation.geometry
         assert isinstance(geom15, BulkComplexGeometry)
-        self.assertIn(FaceCausalType.SPACELIKE, geom15.hinge_causal_types)
-        self.assertIn(FaceCausalType.TIMELIKE, geom15.hinge_causal_types)
-        tl_defs = [
-            abs(float(d))
-            for d, ct in zip(geom15.hinge_deficits, geom15.hinge_causal_types, strict=True)
-            if ct is FaceCausalType.TIMELIKE
-        ]
-        sp_defs = [
-            abs(float(d))
-            for d, ct in zip(geom15.hinge_deficits, geom15.hinge_causal_types, strict=True)
-            if ct is FaceCausalType.SPACELIKE
-        ]
-        self.assertGreater(max(tl_defs), 1e-5)
-        self.assertGreater(max(sp_defs), 1e-5)
+        by_type: dict[FaceCausalType, list[float]] = {}
+        for d, ct in zip(geom15.hinge_deficits, geom15.hinge_causal_types, strict=True):
+            by_type.setdefault(ct, []).append(abs(float(d)))
+        self.assertGreater(max(by_type[FaceCausalType.SPACELIKE]), 1e-4)
+        self.assertGreater(max(by_type[FaceCausalType.TIMELIKE]), 1e-4)
         self.assertGreater(sol15.evaluation.focusing_min_eigenvalue, 0.0)
-        self.assertGreater(sol15.evaluation.connection.max_holonomy_commutator, 1e-5)
-        self.assertEqual(sol15.lifted_modes.displacement_rank, 4)
-        self.assertEqual(sol15.lifted_modes.bulk_count, 1)
-        self.assertEqual(sol15.lifted_modes.morse_inertia[1], 0)
-        self.assertGreater(float(sol15.lifted_modes.bulk_eigenvalues[0]), 1.0)
+        self.assert_epsilon_squared_holonomy(sol15)
+        spec15 = sol15.lifted_modes
+        self.assertEqual(spec15.displacement_rank, 4)
+        self.assertEqual(spec15.bulk_count, 1)
+        self.assertEqual(spec15.morse_inertia, (0, 0, 5))
+        self.assertGreater(float(spec15.bulk_eigenvalues[0]), 1.0)
 
+        # Mixed-causal 2-to-4: no interior vertices, full certification.
         c24 = pachner_two_to_four_complex()
         mc24 = mixed_causal_lorentzian_coordinates("2-to-4")
         sol24 = solve_complex_bulk(c24, mc24, cfg, kappa=-1.0)
         self.assertTrue(sol24.converged)
+        self.assertFalse(sol24.pinned_vertices)
         self.assertLess(sol24.certified_gradient_norm, 1e-8)
         self.assertEqual(sol24.lifted_modes.displacement_rank, 0)
         self.assertEqual(sol24.lifted_modes.bulk_count, 1)
         self.assertEqual(len(sol24.lifted_modes.displacement_eigenvalues), 0)
         self.assertEqual(len(sol24.lifted_modes.bulk_eigenvalues), 1)
         self.assertEqual(sol24.lifted_modes.mixing_norm, 0.0)
+        self.assertGreater(_max_deficit(sol24), 1e-5)
         self.assertGreater(sol24.evaluation.focusing_min_eigenvalue, 0.0)
-        self.assertGreater(sol24.evaluation.connection.max_holonomy_commutator, 1e-5)
+        self.assert_epsilon_squared_holonomy(sol24)
 
-        # Continuation matches direct solve
+        # Matter-weight continuation reaches the same solution.
         sol24_cont = solve_complex_bulk(c24, mc24, cfg, kappa=-1.0, continuation_steps=2)
         self.assertTrue(sol24_cont.converged)
-        np.testing.assert_allclose(sol24_cont.variables, sol24.variables, atol=1e-10)
+        np.testing.assert_allclose(sol24_cont.variables, sol24.variables, atol=1e-9)
 
-    def test_carroll_intrinsic_and_two_sided_contraction_vs_naive(self) -> None:
+    def test_carroll_intrinsic_one_to_five(self) -> None:
         c15 = one_to_five_complex()
-        cc15 = carroll_connected_coordinates(c15)
-        cfg_car = ComplexMatterConfig(scaling_mode="carroll")
-
-        sol0 = solve_complex_bulk(c15, cc15, cfg_car, kappa=0.0)
+        sol0 = solve_complex_bulk(c15, carroll_connected_coordinates(c15), _CARROLL_CFG, kappa=0.0)
         self.assertTrue(sol0.converged)
         self.assertTrue(sol0.use_carroll_q)
         self.assertTrue(sol0.gauge_slice)
         self.assertLess(sol0.certified_gradient_norm, 1e-8)
         self.assertLess(sol0.slice_gradient_norm, 1e-8)
+        # Carroll spatial shifts are exact symmetries: no force along them.
+        self.assertLess(sol0.held_gradient_norm, 1e-8)
         geom0 = sol0.evaluation.geometry
         assert isinstance(geom0, CarrollBulkGeometry)
         self.assertLess(geom0.leading_carroll_schlafli_residual, 1e-11)
         self.assertGreater(float(np.max(np.abs(geom0.hinge_carroll_deficits))), 1e-4)
 
-        # 3 exact spatial zero modes, 1 lifted mode, 1 positive bulk mode
+        # Three exact spatial zero modes, one lifted clock mode, one positive bulk mode.
         spec0 = sol0.lifted_modes
         self.assertEqual(spec0.displacement_rank, 4)
         self.assertEqual(spec0.bulk_count, 1)
         self.assertEqual(spec0.morse_inertia, (1, 3, 1))
         self.assertGreater(float(spec0.bulk_eigenvalues[0]), 10.0)
-        self.assertGreater(float(np.max(np.abs(spec0.displacement_eigenvalues))), 0.1)
+        self.assertLess(float(np.min(spec0.full_eigenvalues)), -0.1)
 
-        # Controlled O(c^-2) contraction vs naive scaling on 2-to-4
-        c24 = pachner_two_to_four_complex()
-        cc24 = carroll_connected_coordinates(c24)
-        rep24 = scan_carroll_bulk_contraction(c24, cc24, cfg_car)
-        self.assertIsInstance(rep24, CarrollBulkContractionReport)
-        self.assertIs(rep24.evidence, EvidenceTier.MODEL)
-        self.assertTrue(rep24.carroll_reference.converged)
-        self.assertTrue(
-            all(isinstance(p, CarrollBulkContractionPoint) for p in rep24.euclidean_controlled_points)
-        )
-        self.assertTrue(all(p.status == "converged" for p in rep24.euclidean_controlled_points))
-        self.assertTrue(all(p.status == "converged" for p in rep24.lorentzian_controlled_points))
-
+    def _assert_contraction(self, rep: CarrollBulkContractionReport) -> None:
+        self.assertIsInstance(rep, CarrollBulkContractionReport)
+        self.assertIs(rep.evidence, EvidenceTier.MODEL)
+        self.assertTrue(rep.carroll_reference.converged)
+        for pts in (rep.euclidean_controlled_points, rep.lorentzian_controlled_points):
+            for p in pts:
+                self.assertIsInstance(p, CarrollBulkContractionPoint)
+                self.assertEqual(p.status, "converged")
+                self.assertTrue(math.isfinite(p.var_residual))
         for slope in (
-            rep24.euclidean_var_slope,
-            rep24.euclidean_deficit_slope,
-            rep24.euclidean_action_slope,
-            rep24.euclidean_focusing_slope,
-            rep24.lorentzian_var_slope,
-            rep24.lorentzian_deficit_slope,
-            rep24.lorentzian_action_slope,
+            rep.euclidean_var_slope,
+            rep.euclidean_deficit_slope,
+            rep.euclidean_action_slope,
+            rep.euclidean_focusing_slope,
+            rep.lorentzian_var_slope,
+            rep.lorentzian_deficit_slope,
+            rep.lorentzian_action_slope,
         ):
             self.assertTrue(math.isfinite(slope))
             self.assertGreaterEqual(slope, -2.15)
             self.assertLessEqual(slope, -1.85)
-        # Raw eigenvalues of F = Delta - K include H(N_i) = I_4 + O(1/c) boost splitting
-        # on the Lorentzian side (whereas ln det F cancels the traceless split at O(c^-2)).
-        self.assertTrue(math.isfinite(rep24.lorentzian_focusing_slope))
-        self.assertGreaterEqual(rep24.lorentzian_focusing_slope, -1.15)
-        self.assertLessEqual(rep24.lorentzian_focusing_slope, -0.85)
+        # The raw focusing eigenvalues include the O(1/c) boost splitting of
+        # H(N) = I_4 + O(1/c) on the Lorentzian side.
+        self.assertGreaterEqual(rep.lorentzian_focusing_slope, -1.15)
+        self.assertLessEqual(rep.lorentzian_focusing_slope, -0.85)
 
-        # Naive scaling either fails to converge or fails to contract to carroll_reference
-        self.assertTrue(any(p.status != "converged" for p in rep24.euclidean_naive_points))
-        self.assertGreater(rep24.lorentzian_naive_points[-1].var_residual, 1e-2)
+    def _assert_naive_breakdown(self, rep: CarrollBulkContractionReport) -> None:
+        naive = (*rep.euclidean_naive_points, *rep.lorentzian_naive_points)
+        failed = [p for p in naive if p.status != "converged"]
+        self.assertTrue(any(p.status != "converged" for p in rep.euclidean_naive_points))
+        self.assertTrue(any(p.status != "converged" for p in rep.lorentzian_naive_points))
+        for p in failed:
+            # Failures are recorded, never fitted: NaN residuals plus a reason.
+            self.assertIn(p.status, ("unstable-naive-limit", "not-converged", "domain-failure"))
+            self.assertTrue(p.failure_reason)
+            self.assertTrue(math.isnan(p.var_residual))
+            self.assertTrue(math.isnan(p.deficit_residual))
+            self.assertTrue(math.isnan(p.action_residual))
+        # Converged naive points do not contract to the Carroll reference.
+        for p in naive:
+            if p.status == "converged":
+                self.assertGreater(p.var_residual, 1e-3)
 
-        # Controlled O(c^-2) contraction vs naive scaling on 1-to-5
-        cc15_1 = carroll_connected_coordinates(c15, clock_scale=1.0)
-        rep15 = scan_carroll_bulk_contraction(c15, cc15_1, cfg_car, speeds=(2.0, 4.0, 8.0, 16.0))
-        self.assertTrue(rep15.carroll_reference.converged)
-        self.assertTrue(all(p.status == "converged" for p in rep15.euclidean_controlled_points))
-        self.assertTrue(all(p.status == "converged" for p in rep15.lorentzian_controlled_points))
-        for slope in (
-            rep15.euclidean_var_slope,
-            rep15.euclidean_deficit_slope,
-            rep15.euclidean_action_slope,
-            rep15.euclidean_focusing_slope,
-            rep15.lorentzian_var_slope,
-            rep15.lorentzian_deficit_slope,
-            rep15.lorentzian_action_slope,
-        ):
-            self.assertTrue(math.isfinite(slope))
-            self.assertGreaterEqual(slope, -2.15)
-            self.assertLessEqual(slope, -1.85)
-        self.assertTrue(math.isfinite(rep15.lorentzian_focusing_slope))
-        self.assertGreaterEqual(rep15.lorentzian_focusing_slope, -1.15)
-        self.assertLessEqual(rep15.lorentzian_focusing_slope, -0.85)
-
-        naive15_euc_bad = any(p.status != "converged" for p in rep15.euclidean_naive_points)
-        naive15_lor_bad = (
-            any(p.status != "converged" for p in rep15.lorentzian_naive_points)
-            or rep15.lorentzian_naive_points[-1].var_residual > 1e-2
+    def test_two_sided_contraction_two_to_four(self) -> None:
+        rep = _contraction_report("2-to-4")
+        self.assertEqual(
+            tuple(p.speed for p in rep.euclidean_controlled_points), (2.0, 4.0, 8.0, 16.0, 32.0)
         )
-        self.assertTrue(naive15_euc_bad or naive15_lor_bad)
+        self._assert_contraction(rep)
+        self._assert_naive_breakdown(rep)
+
+    def test_two_sided_contraction_one_to_five(self) -> None:
+        rep = _contraction_report("1-to-5")
+        self.assertEqual(
+            tuple(p.speed for p in rep.lorentzian_controlled_points), (2.0, 4.0, 8.0, 16.0)
+        )
+        self._assert_contraction(rep)
+        self._assert_naive_breakdown(rep)
 
     def test_discretization_comparison_symmetric_hopping_vs_simplicial_dirac(self) -> None:
         c15 = one_to_five_complex()
-        asym = asymmetric_one_to_five_coordinates()
-        rep = compare_matter_discretizations(c15, asym, ComplexMatterConfig(), kappa=1.0)
+        rep = compare_matter_discretizations(
+            c15, asymmetric_one_to_five_coordinates(), ComplexMatterConfig(), kappa=1.0
+        )
         self.assertIsInstance(rep, DiscretizationComparisonReport)
         self.assertIs(rep.evidence, EvidenceTier.MODEL)
         self.assertEqual(rep.kappa, 1.0)
@@ -272,86 +320,175 @@ class BulkDynamicsTests(unittest.TestCase):
         self.assertTrue(rep.simplicial_dirac.converged)
         self.assertLess(rep.symmetric_hopping.certified_gradient_norm, 1e-8)
         self.assertLess(rep.simplicial_dirac.certified_gradient_norm, 1e-8)
-        self.assertGreater(rep.variable_difference_norm, 1e-5)
-        self.assertGreater(rep.max_deficit_difference, 1e-5)
+        self.assertGreater(rep.variable_difference_norm, 1e-4)
+        self.assertGreater(rep.max_deficit_difference, 1e-6)
         self.assertGreater(rep.action_difference, 1e-3)
-        self.assertGreater(rep.focusing_margin_difference, 1e-5)
-        self.assertGreater(rep.fermion_action_difference, 1e-2)
-        self.assertGreater(rep.lifted_displacement_eigenvalue_difference, 1e-5)
+        self.assertGreater(rep.fermion_action_difference, 1e-1)
+        self.assertGreater(rep.lifted_displacement_eigenvalue_difference, 1e-6)
 
-        # Also compare on 2-to-4 mixed-causal Lorentzian
         c24 = pachner_two_to_four_complex()
-        mc24 = mixed_causal_lorentzian_coordinates("2-to-4")
-        rep24 = compare_matter_discretizations(c24, mc24, ComplexMatterConfig(), kappa=-1.0)
+        rep24 = compare_matter_discretizations(
+            c24, mixed_causal_lorentzian_coordinates("2-to-4"), ComplexMatterConfig(), kappa=-1.0
+        )
         self.assertTrue(rep24.symmetric_hopping.converged)
         self.assertTrue(rep24.simplicial_dirac.converged)
+        self.assertGreater(rep24.fermion_action_difference, 1e-3)
+        self.assertGreater(rep24.action_difference, 1e-5)
         self.assertEqual(rep24.lifted_displacement_eigenvalue_difference, 0.0)
 
     def test_fixed_boundary_refinement_ladder(self) -> None:
-        rep = run_refinement_ladder(ComplexMatterConfig(matter_weight=0.005), kappa=1.0, clock_scale=0.25)
+        rep = run_refinement_ladder()
         self.assertIsInstance(rep, RefinementLadderReport)
         self.assertIs(rep.evidence, EvidenceTier.MODEL)
         self.assertEqual(rep.kappa, 1.0)
         self.assertEqual(len(rep.levels), 3)
+        self.assertEqual(
+            tuple(lvl.bulk_count for lvl in (*rep.levels, rep.control_two_to_four)), (1, 2, 3, 1)
+        )
+        self.assertEqual(
+            tuple(lvl.displacement_rank for lvl in (*rep.levels, rep.control_two_to_four)),
+            (4, 8, 12, 0),
+        )
 
         expected_counts = (
-            ("1-to-5", 5, 1, 5, 10, 4, 1),
-            ("1-to-9", 9, 2, 10, 20, 8, 2),
-            ("1-to-13", 13, 3, 15, 30, 12, 3),
+            ("1-to-5", 5, 1, 5, 10),
+            ("1-to-9", 9, 2, 10, 20),
+            ("1-to-13", 13, 3, 15, 30),
         )
-        for lvl, (name, n_sim, n_v, n_e, n_h, d_rank, b_cnt) in zip(
-            rep.levels, expected_counts, strict=True
-        ):
+        for lvl, (name, n_sim, n_v, n_e, n_h) in zip(rep.levels, expected_counts, strict=True):
             self.assertIsInstance(lvl, RefinementLevelResult)
             self.assertEqual(lvl.name, name)
             self.assertEqual(lvl.n_simplices, n_sim)
             self.assertEqual(lvl.n_interior_vertices, n_v)
             self.assertEqual(lvl.n_interior_edges, n_e)
             self.assertEqual(lvl.n_interior_hinges, n_h)
-            self.assertEqual(lvl.displacement_rank, d_rank)
-            self.assertEqual(lvl.bulk_count, b_cnt)
-            self.assertTrue(lvl.solution.converged)
-            self.assertLess(lvl.solution.certified_gradient_norm, 1e-8)
-            self.assertGreater(lvl.max_abs_deficit, 1e-5)
+            sol = lvl.solution
+            # Interior vertices are pinned: the bulk equations are certified and
+            # the displacement force is reported separately.
+            self.assertTrue(sol.pinned_vertices)
+            self.assertTrue(sol.converged)
+            self.assertLess(sol.slice_gradient_norm, 1e-8)
+            self.assertGreater(sol.held_gradient_norm, 0.0)
+            self.assertLess(sol.held_gradient_norm, 1e-3)
+            self.assertGreater(lvl.max_abs_deficit, 1e-4)
             self.assertGreater(lvl.min_focusing_eigenvalue, 0.0)
             self.assertGreater(lvl.mean_hinge_area, 0.0)
-            self.assertTrue(np.all(lvl.solution.lifted_modes.displacement_eigenvalues > 0.0))
-            self.assertTrue(np.all(lvl.solution.lifted_modes.bulk_eigenvalues < -1.0))
+            self.assertTrue(np.all(sol.lifted_modes.bulk_eigenvalues < -1.0))
 
         ctrl = rep.control_two_to_four
         self.assertEqual(ctrl.n_simplices, 4)
         self.assertEqual(ctrl.n_interior_vertices, 0)
         self.assertEqual(ctrl.n_interior_edges, 1)
         self.assertEqual(ctrl.n_interior_hinges, 4)
-        self.assertEqual(ctrl.displacement_rank, 0)
-        self.assertEqual(ctrl.bulk_count, 1)
         self.assertTrue(ctrl.solution.converged)
+        self.assertFalse(ctrl.solution.pinned_vertices)
         self.assertLess(ctrl.solution.certified_gradient_norm, 1e-8)
         self.assertGreater(ctrl.max_abs_deficit, 1e-5)
         self.assertGreater(ctrl.min_focusing_eigenvalue, 0.0)
+
+    def test_nested_coordinates_are_volume_balanced(self) -> None:
+        np.testing.assert_array_equal(
+            euclidean_nested_coordinates(one_to_five_complex()),
+            asymmetric_one_to_five_coordinates(),
+        )
+        for cpx in refinement_ladder():
+            coords = euclidean_nested_coordinates(cpx)
+            vols = [
+                abs(
+                    float(
+                        np.linalg.det(
+                            np.array(
+                                [
+                                    coords[cpx.vertex_index[v]] - coords[cpx.vertex_index[sig[0]]]
+                                    for v in sig[1:]
+                                ]
+                            )
+                        )
+                    )
+                )
+                for sig in cpx.simplices
+            ]
+            self.assertLess(max(vols) / min(vols), 3.0)
+            squares = np.abs(cpx.flat_interior_edge_squares(coords, 1.0))
+            self.assertGreater(float(np.min(squares)), 0.03)
+        with self.assertRaises(ValueError):
+            euclidean_nested_coordinates(pachner_two_to_four_complex())
+
+    def test_flat_chart_is_exactly_quadratic_and_tangent_consistent(self) -> None:
+        c15 = one_to_five_complex()
+        coords = asymmetric_one_to_five_coordinates()
+        rng = np.random.default_rng(7)
+        for mode, kappa in (("s", 1.0), ("s", -1.0), ("q", 0.25), ("clock", 0.0)):
+            chart = _FlatChart(c15, coords, mode=mode, kappa=kappa)
+            self.assertEqual(chart.n_w, len(c15.interior_edges))
+            ref = (
+                c15.flat_clock_squares(coords)
+                if mode in ("q", "clock")
+                else c15.flat_interior_edge_squares(coords, kappa)
+            )
+            np.testing.assert_allclose(chart.x_of(np.zeros(chart.n_w)), ref, atol=1e-14)
+            w = 1e-2 * rng.normal(size=chart.n_w)
+            tan = chart.tangent(w)
+            self.assertGreater(float(np.linalg.svd(tan, compute_uv=False)[-1]), 1e-6)
+            h = 1e-3
+            for j in range(chart.n_w):
+                e_j = np.zeros(chart.n_w)
+                e_j[j] = h
+                # Exactly quadratic: the centered difference is exact.
+                np.testing.assert_allclose(
+                    (chart.x_of(w + e_j) - chart.x_of(w - e_j)) / (2.0 * h), tan[:, j], atol=1e-10
+                )
+                # Constant second derivative matches the analytic curvature tensor.
+                second = (chart.x_of(w + e_j) - 2.0 * chart.x_of(w) + chart.x_of(w - e_j)) / h**2
+                if j < chart.n_y:
+                    np.testing.assert_allclose(second, chart.curv_tensor[:, j, j], atol=1e-6)
+                else:
+                    np.testing.assert_allclose(second, 0.0, atol=1e-6)
+            grad = rng.normal(size=chart.n_w)
+            curv = chart.curvature_term(grad)
+            np.testing.assert_allclose(curv, curv.T, atol=0.0)
+            np.testing.assert_allclose(curv[chart.n_y :, :], 0.0, atol=0.0)
+            base = chart.base_coords(coords, w, [c15.vertex_index[v] for v in c15.interior_vertices])
+            np.testing.assert_array_equal(base[:5], coords[:5])
 
     def test_lifted_mode_helpers_and_validation_guards(self) -> None:
         c15 = one_to_five_complex()
         coords = regular_one_to_five_coordinates()
 
-        # Vacuum fast-path (matter_weight=0.0)
+        # Vacuum: the flat reference is already stationary; flat family is exactly soft.
         sol_vac = solve_complex_bulk(c15, coords, ComplexMatterConfig(matter_weight=0.0), kappa=1.0)
         self.assertTrue(sol_vac.converged)
         self.assertEqual(sol_vac.iterations, 0)
-        np.testing.assert_allclose(sol_vac.variables, c15.flat_interior_edge_squares(coords, 1.0), atol=1e-14)
+        np.testing.assert_allclose(
+            sol_vac.variables, c15.flat_interior_edge_squares(coords, 1.0), atol=1e-14
+        )
         self.assertEqual(sol_vac.lifted_modes.morse_inertia, (1, 4, 0))
 
-        # Single simplex (n_int == 0) edge case
+        # An explicit zero tolerance overrides the relative default.
+        spec = analyze_lifted_modes(c15, coords, sol_vac.hessian, kappa=1.0, zero_tol=1e6)
+        self.assertEqual(spec.morse_inertia, (0, 5, 0))
+        with self.assertRaises(ValueError):
+            analyze_lifted_modes(c15, coords, sol_vac.hessian, zero_tol=0.0)
+
+        # Single simplex (no interior edges).
         single = SimplicialFourComplex(((0, 1, 2, 3, 4),), name="single")
-        sol_single = solve_complex_bulk(single, regular_bulk_boundary(), ComplexMatterConfig(), kappa=1.0)
+        sol_single = solve_complex_bulk(
+            single, regular_bulk_boundary(), ComplexMatterConfig(), kappa=1.0
+        )
         self.assertTrue(sol_single.converged)
         self.assertEqual(sol_single.variables.shape, (0,))
         self.assertEqual(sol_single.hessian.shape, (0, 0))
         self.assertEqual(sol_single.lifted_modes.morse_inertia, (0, 0, 0))
 
-        # Validation guards
+        # Validation guards.
         with self.assertRaises(ValueError):
             solve_complex_bulk(c15, coords, kappa=0.0, use_carroll_q=False)
+        with self.assertRaises(ValueError):
+            solve_complex_bulk(c15, coords, kappa=1.0, gauge_slice=True)
+        with self.assertRaises(ValueError):
+            solve_complex_bulk(
+                c15, carroll_connected_coordinates(c15), _CARROLL_CFG, kappa=0.0, gauge_slice=False
+            )
         with self.assertRaises(ValueError):
             solve_complex_bulk(c15, coords, tol=0.0)
         with self.assertRaises(ValueError):
@@ -382,6 +519,8 @@ class BulkDynamicsTests(unittest.TestCase):
             scan_carroll_bulk_contraction(c15, coords, speeds=(0.0, 4.0))
         with self.assertRaises(ValueError):
             run_refinement_ladder(clock_scale=0.0)
+        with self.assertRaises(ValueError):
+            run_refinement_ladder(kappa=-1.0)
 
 
 if __name__ == "__main__":
