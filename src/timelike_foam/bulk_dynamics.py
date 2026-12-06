@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from math import sqrt
 
 import numpy as np
@@ -1022,7 +1023,7 @@ def scan_carroll_bulk_contraction(
     tol_val = _validate_positive_scalar(tol, "tol")
     speed_vals = tuple(_validate_positive_scalar(c, "speed") for c in speeds)
     iter_budget = _validate_positive_int(max_iter, "max_iter")
-    if len(speed_vals) < 2 or any(a >= b for a, b in zip(speed_vals, speed_vals[1:])):
+    if len(speed_vals) < 2 or any(a >= b for a, b in pairwise(speed_vals)):
         raise ValueError("speeds must contain at least two strictly increasing finite positive values")
 
     ctrl_cfg = replace(config, scaling_mode="carroll")
