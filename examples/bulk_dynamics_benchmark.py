@@ -29,10 +29,10 @@ takes several minutes.
 from __future__ import annotations
 
 import argparse
-from copy import deepcopy
 import json
 import math
 import sys
+from copy import deepcopy
 from itertools import pairwise
 from pathlib import Path
 from typing import Any

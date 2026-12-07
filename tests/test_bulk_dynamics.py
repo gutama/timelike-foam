@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import math
 import json
+import math
 import unittest
 from dataclasses import replace
 from functools import cache
@@ -12,7 +12,6 @@ from unittest.mock import patch
 import numpy as np
 
 from examples import bulk_dynamics_benchmark as ledger_benchmark
-
 from timelike_foam.bulk_dynamics import (
     CarrollBulkContractionPoint,
     CarrollBulkContractionReport,
