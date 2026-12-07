@@ -817,6 +817,8 @@ def solve_complex_bulk(
                 mu = (mu_rel * sig_max) ** 2
                 filt = np.divide(sig, sig * sig + mu, out=np.zeros_like(sig), where=sig > 0.0)
                 dy = _capped(w, y_idx, -(vt_s.T @ (filt * r_proj)))
+                if float(np.linalg.norm(dy)) <= 1e-14 * max(1.0, x_scale):
+                    break
                 w_pred = w.copy()
                 w_pred[y_idx] += dy
                 if chart.n_z > 0:

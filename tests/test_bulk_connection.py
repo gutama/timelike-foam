@@ -7,11 +7,16 @@ import unittest
 from dataclasses import replace
 
 import numpy as np
-from scipy.linalg import block_diag, expm
+from scipy.linalg import block_diag, expm, logm
 
 from timelike_foam.bulk_connection import (
+    _EUCLIDEAN_GAMMA,
+    _LORENTZIAN_GAMMA_UP,
     BulkDomainError,
     ComplexSpinConnection,
+    _near_flat_principal_spin_lift,
+    _spin4_from_skew,
+    _spin13_from_lorentz_generator,
     build_complex_spin_connection,
     canonical_simplex_observer,
     carroll_spin_matrix,
@@ -704,6 +709,61 @@ class BulkConnectionTests(unittest.TestCase):
             max(conn_l_curv.shape_residual, conn_l_curv.spin_residual, conn_l_curv.hinge_residual),
             1e-12,
         )
+
+    def test_near_flat_spin_lift_matches_logm_including_parabolic_and_tiny_angles(self) -> None:
+        rng = np.random.default_rng(123)
+        for _ in range(15):
+            raw = 0.15 * rng.normal(size=(4, 4))
+            w4 = 0.5 * (raw - raw.T)
+            m4 = expm(w4)
+            u_fast = _near_flat_principal_spin_lift(
+                m4, kappa=1.0, gamma_e=_EUCLIDEAN_GAMMA, gamma_up=_LORENTZIAN_GAMMA_UP
+            )
+            log4 = np.real(np.asarray(logm(m4), dtype=complex))
+            u_ref = _spin4_from_skew(0.5 * (log4 - log4.T), _EUCLIDEAN_GAMMA)
+            np.testing.assert_allclose(u_fast, u_ref, atol=1e-13)
+
+            raw_l = 0.15 * rng.normal(size=(4, 4))
+            c_l = 0.5 * (raw_l - raw_l.T)
+            m13 = expm(MINKOWSKI_METRIC @ c_l)
+            u_l_fast = _near_flat_principal_spin_lift(
+                m13, kappa=-1.0, gamma_e=_EUCLIDEAN_GAMMA, gamma_up=_LORENTZIAN_GAMMA_UP
+            )
+            log13 = np.real(np.asarray(logm(m13), dtype=complex))
+            u_l_ref = _spin13_from_lorentz_generator(log13, _LORENTZIAN_GAMMA_UP)
+            np.testing.assert_allclose(u_l_fast, u_l_ref, atol=1e-13)
+
+        # Parabolic (null) Lorentz transformation in the near-flat patch.
+        theta = 0.2
+        omega_para = np.array(
+            [
+                [0.0, theta, 0.0, 0.0],
+                [theta, 0.0, -theta, 0.0],
+                [0.0, theta, 0.0, 0.0],
+                [0.0, 0.0, 0.0, 0.0],
+            ],
+            dtype=float,
+        )
+        m_para = expm(omega_para)
+        u_para = _near_flat_principal_spin_lift(
+            m_para, kappa=-1.0, gamma_e=_EUCLIDEAN_GAMMA, gamma_up=_LORENTZIAN_GAMMA_UP
+        )
+        u_para_ref = _spin13_from_lorentz_generator(
+            np.real(np.asarray(logm(m_para), dtype=complex)), _LORENTZIAN_GAMMA_UP
+        )
+        np.testing.assert_allclose(u_para, u_para_ref, atol=1e-13)
+
+        # Sub-1e-12 SO(4) rotation remains smooth without threshold truncation.
+        eps = 5e-13
+        w_tiny = np.zeros((4, 4), dtype=float)
+        w_tiny[0, 1] = eps
+        w_tiny[1, 0] = -eps
+        m_tiny = expm(w_tiny)
+        u_tiny = _near_flat_principal_spin_lift(
+            m_tiny, kappa=1.0, gamma_e=_EUCLIDEAN_GAMMA, gamma_up=_LORENTZIAN_GAMMA_UP
+        )
+        u_tiny_ref = _spin4_from_skew(w_tiny, _EUCLIDEAN_GAMMA)
+        np.testing.assert_allclose(u_tiny, u_tiny_ref, atol=1e-15)
 
 
 if __name__ == "__main__":

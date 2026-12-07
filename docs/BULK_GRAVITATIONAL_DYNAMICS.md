@@ -232,22 +232,22 @@ Matter weight 0.01 and `kappa = 1`.
 
 | Quantity | Difference |
 | --- | --- |
-| Variables | 2.07e-13 |
-| Deficits | 8.98e-12 |
+| Variables | 5.551e-15 |
+| Deficits | 2.318e-13 |
 | Fermion action | 0 |
-| Boson action | 2.757e-12 |
-| Gradient | 8.51e-11 |
-| Total action | 4.774e-15 |
+| Boson action | 5.684e-14 |
+| Gradient | 4.037e-11 |
+| Total action | 1.177e-14 |
 
 All are well inside the 1e-7 acceptance threshold.
 
 | | Regular | Asymmetric |
 | --- | --- | --- |
-| certified gradient | 5.372e-11 | 4.965e-10 |
+| certified gradient | 5.945e-11 | 4.749e-10 |
 | Morse inertia | (1, 0, 4) | (1, 0, 4) |
-| lifted displacement eigenvalues | 5.0056e-05 to 5.0068e-05 | 4.807e-05, 5.136e-05, 6.069e-05, 1.243e-04 |
+| lifted displacement eigenvalues | 5.0056e-05 to 5.0069e-05 | 4.807e-05, 5.137e-05, 6.069e-05, 1.243e-04 |
 | bulk eigenvalue | -445.1 | -582.9 |
-| mixing norm | 5.212e-06 | 3.461e-02 |
+| mixing norm | 5.221e-06 | 3.461e-02 |
 | max deficit | 2.596e-03 | 2.720e-03 |
 | holonomy commutator | 6.353e-06 | 6.852e-06 |
 | focusing margin | 9.0005 | 9.0004 |
@@ -267,7 +267,7 @@ itself induces.
 
 | | `1-to-5`, vertex pinned | `2-to-4` |
 | --- | --- | --- |
-| bulk / slice gradient | 3.15e-11 | 6.092e-12 (certified: 1.049e-12) |
+| bulk / slice gradient | 4.247e-11 | 7.476e-12 (certified: 4.955e-12) |
 | held displacement force | 0.115 | — |
 | hinge causal types | 6 spacelike, 4 timelike | 4 timelike |
 | max deficit (spacelike / timelike) | 4.813e-04 / 4.522e-04 | — / 1.481e-04 |
@@ -356,11 +356,11 @@ not a proof of physical instability or of nonexistence of a root.
 | | Euclidean asymmetric `1-to-5` | Lorentzian `2-to-4` | Lorentzian `1-to-5` (pinned) |
 | --- | --- | --- | --- |
 | both certified | yes | yes | yes |
-| variable difference | 1.414e-03 | 1.184e-09 | 1.903e-08 |
-| max deficit difference | 1.995e-05 | 7.183e-10 | 3.678e-08 |
+| variable difference | 1.414e-03 | 1.185e-09 | 1.903e-08 |
+| max deficit difference | 1.994e-05 | 7.185e-10 | 3.678e-08 |
 | action difference | 5.100e-03 | 1.868e-04 | 1.855e-03 |
 | fermion action difference | 0.5100 | 0.01868 | 0.1855 |
-| lifted eigenvalue difference | 5.033e-05 | 0 | 3.912e-06 |
+| lifted eigenvalue difference | 5.035e-05 | 0 | 3.913e-06 |
 
 The two discretizations give different fermion actions everywhere. The
 geometry moves appreciably only where the flat family is free, that is,
@@ -373,10 +373,10 @@ uses Carroll-connected coordinates with clock scale 0.25.
 
 | Level | Simplices | Bulk count | Displacement rank | Bulk gradient | Held force | Bulk eigenvalues | Max deficit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `1-to-5` | 5 | 1 | 4 | 7.92e-11 | 1.716e-06 | -674.8 | 1.868e-03 |
-| `1-to-9` | 9 | 2 | 8 | 2.353e-10 | 6.443e-06 | -1588, -1163 | 2.860e-03 |
-| `1-to-13` | 13 | 3 | 12 | 5.354e-10 | 1.644e-05 | -2056, -1544, -1378 | 4.199e-03 |
-| `2-to-4` control | 4 | 1 | 0 | 2.243e-09 (certified) | — | 13.77 | 9.273e-04 |
+| `1-to-5` | 5 | 1 | 4 | 6.533e-11 | 1.716e-06 | -674.8 | 1.868e-03 |
+| `1-to-9` | 9 | 2 | 8 | 9.200e-11 | 6.443e-06 | -1588, -1163 | 2.860e-03 |
+| `1-to-13` | 13 | 3 | 12 | 6.440e-10 | 1.644e-05 | -2056, -1544, -1378 | 4.199e-03 |
+| `2-to-4` control | 4 | 1 | 0 | 2.246e-09 (certified) | — | 13.77 | 9.273e-04 |
 
 The focusing margin is 9.0 on every nested level and 8.998 on the control.
 

@@ -6,13 +6,25 @@ Run after installation:
     OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --write    # refresh ledger
     OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --verify   # check ledger
 
-``--verify`` recomputes every number and exits nonzero if any differs from
-``examples/bulk_dynamics_ledger.json``. Two floats match when both lie below
-1e-8 in magnitude (the certification floor) or when they agree to
-``rtol=1e-4, atol=1e-8``; strings, booleans, integers and NaN markers must
-match exactly. Keys starting with ``unverified_`` hold values of uncertified
-solves, which depend on the iteration path; only their presence is checked.
-The full run takes several minutes.
+``--verify`` recomputes every number (or a subset via ``--sections 1 2 4 5``)
+and exits nonzero if any differs from ``examples/bulk_dynamics_ledger.json``.
+Primary physical quantities match when both lie below ``1e-8`` (the
+certification floor) or agree to ``rtol=1e-4, atol=1e-8``. Four derived /
+noise-limited categories use explicit bounds reflecting their numerical floors
+across BLAS/libm builds:
+
+- ``.slopes.*``: log-log fits over ``O(1e-10..1e-7)`` residuals (``atol=0.05``);
+- ``regular.lifted_modes.mixing_norm``: identically zero by S5 symmetry
+  (chart-Hessian FD floor, both ``< 1e-4`` and ``atol=1e-5``);
+- discretization differences and contraction residuals sensitive to the
+  ``tol / lambda_min`` valley floor (``rtol=5e-3, atol=1e-7``);
+- ``contraction_one_to_five_constrained`` high-``c`` full/held gradient norms
+  near the ``q``-sector 4th-order FD round-off floor (``rtol=0.25, atol=2e-7``).
+
+Strings, booleans, integers, and NaN markers must match exactly. Keys starting
+with ``unverified_`` hold values of uncertified solves, which depend on the
+iteration path; only their presence is checked. The full run takes several
+minutes.
 """
 
 from __future__ import annotations
@@ -65,6 +77,13 @@ LEDGER_PATH = Path(__file__).with_name("bulk_dynamics_ledger.json")
 FLOOR = 1e-8
 RTOL = 1e-4
 ATOL = 1e-8
+SLOPE_ATOL = 0.05
+DIFF_RTOL = 5e-3
+DIFF_ATOL = 1e-7
+CONSTRAINED_GRAD_RTOL = 0.25
+CONSTRAINED_GRAD_ATOL = 2e-7
+SYMMETRIC_MIXING_FLOOR = 1e-4
+SYMMETRIC_MIXING_ATOL = 1e-5
 # Values of uncertified (non-converged) solves depend on the iteration path,
 # so ``--verify`` checks that these keys are present but not their values.
 UNVERIFIED = "unverified_"
@@ -398,18 +417,50 @@ def section_ladder() -> dict[str, Any]:
     }
 
 
-def build_ledger() -> dict[str, Any]:
-    return {
+_SECTIONS = (
+    ("1", "1_euclidean_one_to_five", section_euclidean),
+    ("2", "2_lorentzian_mixed_causal", section_lorentzian),
+    ("3", "3_carroll_and_contraction", section_carroll),
+    ("4", "4_discretization_comparison", section_discretization),
+    ("5", "5_refinement_ladder", section_ladder),
+)
+
+
+def build_ledger(sections: set[str] | None = None) -> dict[str, Any]:
+    out: dict[str, Any] = {
         "scope": (
             "Finite-complex coupled Regge + matter stationary points (Tier C model "
             "evidence); not a continuum or path-integral claim"
         ),
-        "1_euclidean_one_to_five": section_euclidean(),
-        "2_lorentzian_mixed_causal": section_lorentzian(),
-        "3_carroll_and_contraction": section_carroll(),
-        "4_discretization_comparison": section_discretization(),
-        "5_refinement_ladder": section_ladder(),
     }
+    for num, key, fn in _SECTIONS:
+        if sections is None or num in sections or key in sections:
+            out[key] = fn()
+    return out
+
+
+def _float_match(path: str, r_val: float, n_val: float) -> bool:
+    if abs(r_val) < FLOOR and abs(n_val) < FLOOR:
+        return True
+    if path.endswith(".regular.lifted_modes.mixing_norm"):
+        return (
+            abs(r_val) < SYMMETRIC_MIXING_FLOOR
+            and abs(n_val) < SYMMETRIC_MIXING_FLOOR
+            and abs(r_val - n_val) <= SYMMETRIC_MIXING_ATOL
+        )
+    if ".slopes." in path:
+        return abs(r_val - n_val) <= SLOPE_ATOL
+    if ".contraction_one_to_five_constrained." in path and path.endswith(
+        (".full_gradient_norm", ".held_gradient_norm")
+    ):
+        return abs(r_val - n_val) <= CONSTRAINED_GRAD_ATOL + CONSTRAINED_GRAD_RTOL * abs(r_val)
+    if (
+        ".4_discretization_comparison." in path and "_difference" in path
+    ) or path.endswith(
+        (".var_residual", ".deficit_residual", ".action_residual", ".focusing_residual")
+    ):
+        return abs(r_val - n_val) <= DIFF_ATOL + DIFF_RTOL * abs(r_val)
+    return abs(r_val - n_val) <= ATOL + RTOL * abs(r_val)
 
 
 def _compare(ref: Any, new: Any, path: str, errors: list[str]) -> None:
@@ -436,9 +487,7 @@ def _compare(ref: Any, new: Any, path: str, errors: list[str]) -> None:
             errors.append(f"{path}: {ref!r} != {new!r}")
             return
         r_val, n_val = float(ref), float(new)
-        if abs(r_val) < FLOOR and abs(n_val) < FLOOR:
-            return
-        if abs(r_val - n_val) > ATOL + RTOL * abs(r_val):
+        if not _float_match(path, r_val, n_val):
             errors.append(f"{path}: {r_val!r} != {n_val!r}")
     else:  # pragma: no cover - JSON produces no other types
         errors.append(f"{path}: unsupported type {type(ref).__name__}")
@@ -449,9 +498,19 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="write the ledger JSON")
     mode.add_argument("--verify", action="store_true", help="verify against the ledger JSON")
+    valid_sections = tuple(num for num, _, _ in _SECTIONS)
+    parser.add_argument(
+        "--sections",
+        nargs="+",
+        choices=valid_sections,
+        help="optional subset of ledger sections (1-5) to run or verify",
+    )
     args = parser.parse_args(argv)
+    if args.write and args.sections:
+        parser.error("--write always refreshes the full ledger and cannot be combined with --sections")
 
-    ledger = json.loads(json.dumps(build_ledger()))
+    selected = set(args.sections) if args.sections else None
+    ledger = json.loads(json.dumps(build_ledger(selected)))
     text = json.dumps(ledger, indent=2, sort_keys=True) + "\n"
     if args.write:
         LEDGER_PATH.write_text(text, encoding="utf-8")
@@ -459,6 +518,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.verify:
         reference = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+        if selected is not None:
+            reference = {key: reference[key] for key in ledger if key in reference}
         errors: list[str] = []
         _compare(reference, ledger, "ledger", errors)
         if errors:

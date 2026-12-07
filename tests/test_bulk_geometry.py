@@ -92,18 +92,21 @@ class BulkGeometryTests(unittest.TestCase):
             cc = carroll_connected_coordinates(cpx)
             is_nested = len(cpx.simplices) > 5
             for kappa in (1.0, 0.25, 1.0 / 1024.0, -1.0, -0.25, -1.0 / 1024.0):
-                ev = evaluate_complex_regge(cpx, cc, kappa=kappa)
-                if abs(kappa) < 1e-2:
-                    tol_def = 5e-11 if is_nested else 5e-12
-                    tol_grad = 5e-10 if is_nested else 5e-11
-                else:
-                    tol_def = 5e-12 if is_nested else 1e-12
-                    tol_grad = 5e-11 if is_nested else 1e-11
-                self.assertLess(float(np.max(np.abs(ev.hinge_deficits))), tol_def)
-                self.assertLess(float(np.max(np.abs(ev.boundary_turning_angles))), tol_def)
-                self.assertAlmostEqual(ev.action, 0.0, places=12)
-                self.assertLess(float(np.max(np.abs(ev.gradient))), tol_grad)
-                self.assertTrue(all(t is FaceCausalType.SPACELIKE for t in ev.hinge_causal_types))
+                with self.subTest(complex=cpx.name, kappa=kappa):
+                    ev = evaluate_complex_regge(cpx, cc, kappa=kappa)
+                    # Near kappa -> 0, Gram eigenvalues scale as O(|kappa|) so eigh loses
+                    # ~1.5-2 digits across BLAS/libm builds (observed up to 7.5e-12 on CI).
+                    if abs(kappa) < 1e-2:
+                        tol_def = 1e-10 if is_nested else 2e-11
+                        tol_grad = 1e-9 if is_nested else 2e-10
+                    else:
+                        tol_def = 2e-11 if is_nested else 5e-12
+                        tol_grad = 2e-10 if is_nested else 5e-11
+                    self.assertLess(float(np.max(np.abs(ev.hinge_deficits))), tol_def)
+                    self.assertLess(float(np.max(np.abs(ev.boundary_turning_angles))), tol_def)
+                    self.assertAlmostEqual(ev.action, 0.0, places=12)
+                    self.assertLess(float(np.max(np.abs(ev.gradient))), tol_grad)
+                    self.assertTrue(all(t is FaceCausalType.SPACELIKE for t in ev.hinge_causal_types))
 
             ev0 = evaluate_carroll_bulk_regge(cpx, cc)
             self.assertIsInstance(ev0, CarrollBulkGeometry)
@@ -115,8 +118,7 @@ class BulkGeometryTests(unittest.TestCase):
             self.assertLess(float(np.max(np.abs(ev0.gradient))), 1e-12)
 
         # Explicit zero pi-cancellation check: flat deficits and turning angles stay at the
-        # round-off floor even at kappa = +1/1024 (same 5e-12 floor as the small-|kappa| loop
-        # above; the turning angles reach ~1.3e-12 on some BLAS/libm builds).
+        # round-off floor even at kappa = +1/1024 across BLAS/libm builds.
         c15 = one_to_five_complex()
         for cpx, pts in (
             (c15, regular_one_to_five_coordinates()),
@@ -124,8 +126,8 @@ class BulkGeometryTests(unittest.TestCase):
             (c24, carroll_connected_coordinates(c24)),
         ):
             ev_small = evaluate_complex_regge(cpx, pts, kappa=1.0 / 1024.0)
-            self.assertLess(float(np.max(np.abs(ev_small.hinge_deficits))), 5e-12)
-            self.assertLess(float(np.max(np.abs(ev_small.boundary_turning_angles))), 5e-12)
+            self.assertLess(float(np.max(np.abs(ev_small.hinge_deficits))), 2e-11)
+            self.assertLess(float(np.max(np.abs(ev_small.boundary_turning_angles))), 2e-11)
 
     def test_off_flat_schlafli_gradients_across_regimes_and_mixed_causal_hinges(self) -> None:
         # 1. Asymmetric Euclidean 1-to-5

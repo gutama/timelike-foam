@@ -31,13 +31,12 @@ from math import cos, cosh, pi, sqrt
 from typing import cast
 
 import numpy as np
-from scipy.linalg import block_diag, expm, logm, schur
+from scipy.linalg import block_diag, expm, schur
 
 from .bulk_geometry import BulkComplexGeometry, CarrollBulkGeometry
 from .bulk_regge import BulkDomainError
 from .conventions import EvidenceTier, FaceCausalType
 from .curvature import (
-    dirac_fiber_metric,
     euclidean_gamma_matrices,
     holonomy_metric_defect,
     lorentzian_gamma_matrices,
@@ -56,6 +55,25 @@ __all__ = [
     "carroll_spin_matrix",
     "global_spin_lift",
 ]
+
+
+def _frozen_matrices(mats: Sequence[np.ndarray]) -> tuple[np.ndarray, ...]:
+    out = tuple(np.array(m, dtype=complex, copy=True) for m in mats)
+    for arr in out:
+        arr.setflags(write=False)
+    return out
+
+
+_EUCLIDEAN_GAMMA: tuple[np.ndarray, ...] = _frozen_matrices(euclidean_gamma_matrices())
+_LORENTZIAN_GAMMA: tuple[np.ndarray, ...] = _frozen_matrices(lorentzian_gamma_matrices())
+_LORENTZIAN_GAMMA_UP: tuple[np.ndarray, ...] = _frozen_matrices(
+    tuple(float(MINKOWSKI_METRIC[mu, mu]) * _LORENTZIAN_GAMMA[mu] for mu in range(4))
+)
+_EUCLIDEAN_GAMMA_STACK: np.ndarray = np.stack(_EUCLIDEAN_GAMMA, axis=0)
+_LORENTZIAN_GAMMA_STACK: np.ndarray = np.stack(_LORENTZIAN_GAMMA, axis=0)
+_PAULI_STACK: np.ndarray = np.stack(PAULI, axis=0)
+for _cached in (_EUCLIDEAN_GAMMA_STACK, _LORENTZIAN_GAMMA_STACK, _PAULI_STACK):
+    _cached.setflags(write=False)
 
 
 @dataclass(frozen=True)
@@ -199,7 +217,7 @@ def _so_skew_log(orth_mat: np.ndarray) -> np.ndarray:
     neg_ones: list[int] = []
     idx = 0
     while idx < dim:
-        if idx + 1 < dim and abs(float(t_mat[idx + 1, idx])) > 1e-12:
+        if idx + 1 < dim and abs(float(t_mat[idx + 1, idx])) > 0.0:
             c_val = 0.5 * (float(t_mat[idx, idx]) + float(t_mat[idx + 1, idx + 1]))
             s_val = 0.5 * (float(t_mat[idx + 1, idx]) - float(t_mat[idx, idx + 1]))
             angle = float(np.arctan2(s_val, c_val))
@@ -246,6 +264,29 @@ def _spin13_from_lorentz_generator(
     return np.asarray(expm(gen), dtype=complex)
 
 
+def _lorentz_polar_spin_lift(
+    mat: np.ndarray,
+    gamma_up: Sequence[np.ndarray],
+) -> np.ndarray:
+    """Continuous Cartan polar lift of ``M in SO^+(1,3)`` to ``Spin^+(1,3)``."""
+    u_svd, sig_vals, vh_svd = np.linalg.svd(mat)
+    if float(sig_vals[-1]) <= 0.0:
+        raise BulkDomainError("polar decomposition encountered non-positive eigenvalue")
+    omega_b = u_svd @ np.diag(np.log(sig_vals)) @ u_svd.T
+    r_mat = u_svd @ vh_svd
+    if (
+        abs(float(r_mat[0, 0]) - 1.0) > 1e-7
+        or float(np.linalg.norm(r_mat[0, 1:])) > 1e-7
+        or float(np.linalg.norm(r_mat[1:, 0])) > 1e-7
+    ):
+        raise BulkDomainError("polar rotation factor is not purely spatial")
+    omega_r = np.zeros((4, 4), dtype=float)
+    omega_r[1:, 1:] = _so_skew_log(r_mat[1:, 1:])
+    u_b = _spin13_from_lorentz_generator(omega_b, gamma_up)
+    u_r = _spin13_from_lorentz_generator(omega_r, gamma_up)
+    return np.asarray(u_b @ u_r, dtype=complex)
+
+
 def _spin3_from_skew(omega3: np.ndarray) -> np.ndarray:
     theta_0 = float(omega3[2, 1])
     theta_1 = float(omega3[0, 2])
@@ -289,7 +330,7 @@ def global_spin_lift(matrix: np.ndarray, *, kappa: float) -> np.ndarray:
             or abs(float(np.linalg.det(mat)) - 1.0) > 1e-8
         ):
             raise BulkDomainError("matrix is not in SO(4)")
-        return _spin4_from_skew(_so_skew_log(mat), euclidean_gamma_matrices())
+        return _spin4_from_skew(_so_skew_log(mat), _EUCLIDEAN_GAMMA)
 
     if k_val < 0.0:
         eta = MINKOWSKI_METRIC
@@ -299,25 +340,7 @@ def global_spin_lift(matrix: np.ndarray, *, kappa: float) -> np.ndarray:
             or float(mat[0, 0]) <= 0.0
         ):
             raise BulkDomainError("matrix is not in SO^+(1,3)")
-        u_svd, sig_vals, vh_svd = np.linalg.svd(mat)
-        if float(sig_vals[-1]) <= 0.0:
-            raise BulkDomainError("polar decomposition encountered non-positive eigenvalue")
-        omega_b = u_svd @ np.diag(np.log(sig_vals)) @ u_svd.T
-        r_mat = u_svd @ vh_svd
-        if (
-            abs(float(r_mat[0, 0]) - 1.0) > 1e-7
-            or float(np.linalg.norm(r_mat[0, 1:])) > 1e-7
-            or float(np.linalg.norm(r_mat[1:, 0])) > 1e-7
-        ):
-            raise BulkDomainError("polar rotation factor is not purely spatial")
-        omega_r = np.zeros((4, 4), dtype=float)
-        omega_r[1:, 1:] = _so_skew_log(r_mat[1:, 1:])
-
-        gamma_l = lorentzian_gamma_matrices()
-        gamma_up = tuple(float(eta[mu, mu]) * gamma_l[mu] for mu in range(4))
-        u_b = _spin13_from_lorentz_generator(omega_b, gamma_up)
-        u_r = _spin13_from_lorentz_generator(omega_r, gamma_up)
-        return np.asarray(u_b @ u_r, dtype=complex)
+        return _lorentz_polar_spin_lift(mat, _LORENTZIAN_GAMMA_UP)
 
     e0 = np.array([1.0, 0.0, 0.0, 0.0], dtype=float)
     g0 = _unit_signature_metric(0.0)
@@ -339,23 +362,28 @@ def _near_flat_principal_spin_lift(
     gamma_e: Sequence[np.ndarray],
     gamma_up: Sequence[np.ndarray],
 ) -> np.ndarray:
-    if float(np.linalg.norm(m_aligned - np.eye(4, dtype=float), ord=2)) >= 1.0:
+    diff = m_aligned - np.eye(4, dtype=float)
+    if float(np.linalg.norm(diff, ord=2)) >= 1.0:
         raise BulkDomainError("gluing is outside the regular near-flat spin patch")
-
-    log_raw = np.asarray(logm(m_aligned), dtype=complex)
-    if float(np.max(np.abs(np.imag(log_raw)))) > 1e-8:
-        raise BulkDomainError("spin logarithm is unresolved")
-    log_real = np.real(log_raw).astype(float)
+    if float(np.linalg.norm(diff)) <= 1e-13:
+        return np.eye(4, dtype=complex)
 
     if kappa > 0.0:
-        if float(np.linalg.norm(log_real + log_real.T)) > 1e-8:
+        if (
+            float(np.linalg.norm(m_aligned.T @ m_aligned - np.eye(4))) > 1e-8
+            or abs(float(np.linalg.det(m_aligned)) - 1.0) > 1e-8
+        ):
             raise BulkDomainError("spin logarithm is not skew-symmetric")
-        return _spin4_from_skew(0.5 * (log_real - log_real.T), gamma_e)
+        return _spin4_from_skew(_so_skew_log(m_aligned), gamma_e)
 
-    c_raw = MINKOWSKI_METRIC @ log_real
-    if float(np.linalg.norm(c_raw + c_raw.T)) > 1e-8:
+    eta = MINKOWSKI_METRIC
+    if (
+        float(np.linalg.norm(m_aligned.T @ eta @ m_aligned - eta)) > 1e-8
+        or abs(float(np.linalg.det(m_aligned)) - 1.0) > 1e-8
+        or float(m_aligned[0, 0]) <= 0.0
+    ):
         raise BulkDomainError("Lorentzian spin logarithm is not metric-skew")
-    return _spin13_from_lorentz_generator(log_real, gamma_up)
+    return _lorentz_polar_spin_lift(m_aligned, gamma_up)
 
 
 def _align_unit_signature_pair(
@@ -501,10 +529,10 @@ def build_complex_spin_connection(
 
     s_diag = _s_diag(kappa)
     eta = _unit_signature_metric(kappa)
-    gamma_e = euclidean_gamma_matrices()
-    gamma_l = lorentzian_gamma_matrices()
-    gamma_up = tuple(float(MINKOWSKI_METRIC[mu, mu]) * gamma_l[mu] for mu in range(4))
-    gamma_cur = gamma_l if kappa < 0.0 else gamma_e
+    gamma_e = _EUCLIDEAN_GAMMA
+    gamma_l = _LORENTZIAN_GAMMA
+    gamma_up = _LORENTZIAN_GAMMA_UP
+    gamma_stack = _LORENTZIAN_GAMMA_STACK if kappa < 0.0 else _EUCLIDEAN_GAMMA_STACK
 
     observers: dict[int, np.ndarray] = {}
     fiber_list: list[np.ndarray] = []
@@ -512,7 +540,8 @@ def build_complex_spin_connection(
         obs = canonical_simplex_observer(sim)
         observers[s_idx] = obs
         if kappa < 0.0:
-            fiber_list.append(dirac_fiber_metric([float(x) for x in obs]))
+            raw_h = gamma_l[0] @ np.tensordot(obs, _LORENTZIAN_GAMMA_STACK, axes=([0], [0]))
+            fiber_list.append(0.5 * (raw_h + raw_h.conj().T))
         else:
             fiber_list.append(np.eye(4, dtype=complex))
     fiber_metrics = tuple(fiber_list)
@@ -582,6 +611,7 @@ def build_complex_spin_connection(
         tilde_g_tree_inv = {
             s_idx: np.linalg.inv(mat) for s_idx, mat in tilde_g_tree.items()
         }
+        eye4 = np.eye(4, dtype=complex)
 
         for i, j in cpx.dual_edges:
             m_ij = rotations[(i, j)]
@@ -596,18 +626,17 @@ def build_complex_spin_connection(
             u_ij = tilde_g_tree_inv[i] @ u_aligned @ tilde_g_tree[j]
             u_ji = np.linalg.inv(u_ij)
 
-            for mat_m, mat_u in ((m_ij, u_ij), (m_ji, u_ji)):
-                mat_u_inv = np.linalg.inv(mat_u)
-                for k in range(4):
-                    moved = mat_u @ gamma_cur[k] @ mat_u_inv
-                    target = sum(
-                        (float(mat_m[row, k]) * gamma_cur[row] for row in range(4)),
-                        start=np.zeros((4, 4), dtype=complex),
-                    )
-                    spin_res = max(spin_res, float(np.linalg.norm(moved - target)))
+            for mat_m, mat_u, mat_u_inv in ((m_ij, u_ij, u_ji), (m_ji, u_ji, u_ij)):
+                moved_all = mat_u @ gamma_stack @ mat_u_inv
+                target_all = np.einsum("rk,rij->kij", mat_m, gamma_stack)
+                diff_all = moved_all - target_all
+                spin_res = max(
+                    spin_res,
+                    float(np.max(np.linalg.norm(diff_all.reshape(4, 16), axis=1))),
+                )
                 if kappa > 0.0:
                     spin_res = max(
-                        spin_res, float(np.linalg.norm(mat_u.conj().T @ mat_u - np.eye(4)))
+                        spin_res, float(np.linalg.norm(mat_u.conj().T @ mat_u - eye4))
                     )
                 else:
                     spin_res = max(
@@ -616,7 +645,7 @@ def build_complex_spin_connection(
                             np.linalg.norm(mat_u.conj().T @ gamma_l[0] @ mat_u - gamma_l[0])
                         ),
                     )
-            spin_res = max(spin_res, float(np.linalg.norm(u_ij @ u_ji - np.eye(4))))
+            spin_res = max(spin_res, float(np.linalg.norm(u_ij @ u_ji - eye4)))
 
             links[(i, j)] = u_ij
             links[(j, i)] = u_ji
@@ -638,37 +667,38 @@ def build_complex_spin_connection(
             tilde_g_invs.append(u3_i.conj().T)
 
         assert carroll_shear_links is not None
+        eye2 = np.eye(2, dtype=complex)
+        eye3 = np.eye(3, dtype=float)
         for i, j in cpx.dual_edges:
             m_ij = rotations[(i, j)]
             m_ji = rotations[(j, i)]
             r3_ij = m_ij[1:, 1:]
             r3_aligned = g_mats[i] @ r3_ij @ g_mats[j].T
-            if float(np.linalg.norm(r3_aligned - np.eye(3), ord=2)) >= 1.0:
+            if float(np.linalg.norm(r3_aligned - eye3, ord=2)) >= 1.0:
                 raise BulkDomainError("gluing is outside the regular near-flat spin patch")
-            if float(np.linalg.norm(r3_aligned - np.eye(3))) <= 1e-14 and float(
-                np.linalg.norm(r3_ij - np.eye(3))
+            if float(np.linalg.norm(r3_aligned - eye3)) <= 1e-14 and float(
+                np.linalg.norm(r3_ij - eye3)
             ) <= 1e-14:
-                u3_ij = np.eye(2, dtype=complex)
+                u3_ij = eye2.copy()
             else:
-                log_r3 = np.asarray(logm(r3_aligned), dtype=complex)
-                if float(np.max(np.abs(np.imag(log_r3)))) > 1e-8:
-                    raise BulkDomainError("Carroll spatial spin logarithm is unresolved")
-                log_r3_real = np.real(log_r3).astype(float)
-                if float(np.linalg.norm(log_r3_real + log_r3_real.T)) > 1e-8:
+                if (
+                    float(np.linalg.norm(r3_aligned.T @ r3_aligned - eye3)) > 1e-8
+                    or abs(float(np.linalg.det(r3_aligned)) - 1.0) > 1e-8
+                ):
                     raise BulkDomainError("Carroll spatial spin logarithm is not skew-symmetric")
-                u3_aligned = _spin3_from_skew(0.5 * (log_r3_real - log_r3_real.T))
+                u3_aligned = _spin3_from_skew(_so_skew_log(r3_aligned))
                 u3_ij = tilde_g_invs[i] @ u3_aligned @ tilde_g_mats[j]
             u3_ji = u3_ij.conj().T
 
             for r3_mat, u3_mat in ((r3_ij, u3_ij), (m_ji[1:, 1:], u3_ji)):
-                for a in range(3):
-                    moved3 = u3_mat @ PAULI[a] @ u3_mat.conj().T
-                    target3 = sum(
-                        (float(r3_mat[b, a]) * PAULI[b] for b in range(3)),
-                        start=np.zeros((2, 2), dtype=complex),
-                    )
-                    spin_res = max(spin_res, float(np.linalg.norm(moved3 - target3)))
-                spin_res = max(spin_res, float(np.linalg.norm(u3_mat.conj().T @ u3_mat - np.eye(2))))
+                moved3_all = u3_mat @ _PAULI_STACK @ u3_mat.conj().T
+                target3_all = np.einsum("ba,bij->aij", r3_mat, _PAULI_STACK)
+                diff3_all = moved3_all - target3_all
+                spin_res = max(
+                    spin_res,
+                    float(np.max(np.linalg.norm(diff3_all.reshape(3, 4), axis=1))),
+                )
+                spin_res = max(spin_res, float(np.linalg.norm(u3_mat.conj().T @ u3_mat - eye2)))
 
             u_ij = cast(np.ndarray, block_diag(u3_ij, u3_ij))
             u_ji = cast(np.ndarray, block_diag(u3_ji, u3_ji))
