@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import unittest
 from dataclasses import replace
@@ -10,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from examples import bulk_dynamics_benchmark as ledger_benchmark
 from timelike_foam.bulk_dynamics import (
     CarrollBulkContractionPoint,
     CarrollBulkContractionReport,
@@ -29,6 +31,7 @@ from timelike_foam.bulk_geometry import (
     BulkComplexGeometry,
     BulkDomainError,
     CarrollBulkGeometry,
+    evaluate_complex_regge,
 )
 from timelike_foam.bulk_matter import ComplexMatterConfig, ComplexMatterEvaluation
 from timelike_foam.bulk_regge import (
@@ -323,6 +326,86 @@ class BulkDynamicsTests(unittest.TestCase):
             self.assertGreater(point.held_gradient_norm, 0.0)
             assert point.solution is not None
             self.assertEqual(point.solution.stationarity, "constrained")
+
+    def test_constrained_clock_contraction_is_stable_under_step_change(self) -> None:
+        """Independent 25% step change on the sensitive Euclidean clock fit."""
+        cpx = one_to_five_complex()
+        coords = carroll_connected_coordinates(cpx)
+        nominal = 0.04 * float(np.median(np.abs(cpx.flat_clock_squares(coords))))
+        speeds = (4.0, 8.0, 16.0)
+        fits = []
+        residuals = []
+        for factor in (1.0, 0.75):
+            h = factor * nominal
+            ref = solve_complex_bulk(cpx, coords, _CARROLL_CFG, kappa=0.0, tol=2e-9, fd_step=h)
+            self.assertTrue(ref.fully_converged)
+            values = []
+            for speed in speeds:
+                sol = solve_complex_bulk(
+                    cpx, coords, _CARROLL_CFG, kappa=1.0 / speed**2,
+                    use_carroll_q=True, gauge_slice=True, initial_vars=ref.variables,
+                    tol=2e-9, max_iter=12, fd_step=h,
+                )
+                self.assertEqual(sol.stationarity, "constrained")
+                self.assertLess(sol.slice_gradient_norm, 2e-8)
+                values.append(float(np.linalg.norm(sol.variables - ref.variables)))
+            self.assertTrue(all(v > 0.0 for v in values))
+            fits.append(float(np.polyfit(np.log(speeds), np.log(values), 1)[0]))
+            residuals.append(np.asarray(values))
+        self.assertLess(abs(fits[0] - fits[1]), 0.05)
+        np.testing.assert_allclose(residuals[0], residuals[1], rtol=0.08, atol=1e-12)
+
+    def test_euclidean_high_speed_action_matches_schlafli_integral(self) -> None:
+        """Check the c^3-amplified raw action against its radial gradient primitive."""
+        report = _contraction_report("2-to-4")
+        point = report.euclidean_controlled_points[-1]
+        self.assertEqual(point.speed, 32.0)
+        self.assertEqual(point.status, "converged")
+        sol = point.solution
+        assert sol is not None
+        geom = sol.evaluation.geometry
+        assert isinstance(geom, BulkComplexGeometry)
+        cpx, coords, kappa = geom.complex, geom.reference_coords, geom.kappa
+        s_flat = cpx.flat_interior_edge_squares(coords, kappa)
+        delta = geom.interior_edge_squares - s_flat
+        integrals = []
+        for order in (8, 16):
+            nodes, weights = np.polynomial.legendre.leggauss(order)
+            integral = 0.0
+            for node, weight in zip(nodes, weights, strict=True):
+                s = s_flat + 0.5 * (1.0 + node) * delta
+                gradient = evaluate_complex_regge(
+                    cpx, coords, s, kappa=kappa, newton_constant=_CARROLL_CFG.newton_constant,
+                ).gradient
+                integral += 0.5 * float(weight) * float(gradient @ delta)
+            integrals.append(-integral / (kappa * math.sqrt(kappa)))
+        bound = ledger_benchmark.EUCLIDEAN_24_ACTION_ATOL
+        self.assertLess(abs(integrals[0] - integrals[1]), bound / 4)
+        for integral in integrals:
+            self.assertLess(abs(integral - sol.evaluation.gravitational_action), bound)
+            total = integral + _CARROLL_CFG.matter_weight * (
+                sol.evaluation.fermion_action + sol.evaluation.boson_action
+            )
+            residual = abs(total - report.carroll_reference.evaluation.total_action)
+            self.assertLess(abs(residual - point.action_residual), bound)
+
+    def test_sensitive_carroll_ledger_matches_current_backend(self) -> None:
+        """CI replays the formerly omitted cases using the shared scan cache."""
+        section = json.loads(ledger_benchmark.LEDGER_PATH.read_text(encoding="utf-8"))["3_carroll_and_contraction"]
+        errors = []
+        for label, fixture in (("contraction_one_to_five_constrained", "1-to-5"), ("contraction_two_to_four", "2-to-4")):
+            actual = ledger_benchmark._contraction(_contraction_report(fixture))
+            ledger_benchmark._validate_contraction(actual, required=True)
+            ledger_benchmark._compare(section[label], actual, f"ledger.3_carroll_and_contraction.{label}", errors)
+        cpx = one_to_five_complex()
+        sol = solve_complex_bulk(cpx, carroll_connected_coordinates(cpx), _CARROLL_CFG, kappa=0.0)
+        intrinsic = ledger_benchmark._solution(sol)
+        intrinsic["gauge_null_check"] = ledger_benchmark._carroll_gauge_probe(sol, _CARROLL_CFG)
+        expected = section["intrinsic_one_to_five"]
+        ledger_benchmark._validate_and_normalize_gauge(expected)
+        ledger_benchmark._validate_and_normalize_gauge(intrinsic)
+        ledger_benchmark._compare(expected, intrinsic, "ledger.3_carroll_and_contraction.intrinsic_one_to_five", errors)
+        self.assertEqual(errors, [])
 
     def test_contraction_rejects_uncertified_reference(self) -> None:
         ref = _contraction_report("2-to-4").carroll_reference

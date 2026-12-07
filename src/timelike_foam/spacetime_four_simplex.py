@@ -161,6 +161,49 @@ def _blade_product_4d(left: int, right: int, metric_diag: tuple[float, float, fl
     return sign, result
 
 
+def _build_4d_product_tables() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, tuple[np.ndarray, ...]]:
+    outer_t = np.zeros((_FOUR_DIM, _FOUR_DIM, _FOUR_DIM), dtype=float)
+    gp_const_t = np.zeros((_FOUR_DIM, _FOUR_DIM, _FOUR_DIM), dtype=float)
+    gp_kappa_t = np.zeros((_FOUR_DIM, _FOUR_DIM, _FOUR_DIM), dtype=float)
+    unit_diag = (1.0, 1.0, 1.0, 1.0)
+    spatial_diag = (0.0, -1.0, -1.0, -1.0)
+    neg_unit_diag = (-1.0, -1.0, -1.0, -1.0)
+    for i in range(_FOUR_DIM):
+        for j in range(_FOUR_DIM):
+            if not (i & j):
+                sgn, mask = _blade_product_4d(i, j, unit_diag)
+                outer_t[i, mask, j] = sgn
+            if (i & 1) and (j & 1):
+                sgn, mask = _blade_product_4d(i, j, neg_unit_diag)
+                gp_kappa_t[i, mask, j] = sgn
+            else:
+                sgn, mask = _blade_product_4d(i, j, spatial_diag)
+                gp_const_t[i, mask, j] = sgn
+    outer_2d = outer_t.reshape(_FOUR_DIM, _FOUR_DIM * _FOUR_DIM)
+    gp_const_2d = gp_const_t.reshape(_FOUR_DIM, _FOUR_DIM * _FOUR_DIM)
+    gp_kappa_2d = gp_kappa_t.reshape(_FOUR_DIM, _FOUR_DIM * _FOUR_DIM)
+    rev_signs = np.array(
+        [-1.0 if ((g * (g - 1) // 2) & 1) else 1.0 for g in _GRADES_4D],
+        dtype=float,
+    )
+    grade_masks = tuple(
+        np.array([1.0 if g == k else 0.0 for g in _GRADES_4D], dtype=float)
+        for k in range(5)
+    )
+    for arr in (outer_2d, gp_const_2d, gp_kappa_2d, rev_signs, *grade_masks):
+        arr.setflags(write=False)
+    return outer_2d, gp_const_2d, gp_kappa_2d, rev_signs, grade_masks
+
+
+(
+    _OUTER_4D_TABLE,
+    _GP_4D_CONST_TABLE,
+    _GP_4D_KAPPA_TABLE,
+    _REV_4D_SIGNS,
+    _GRADE_4D_MASKS,
+) = _build_4d_product_tables()
+
+
 def _vec4_mv(vec: Sequence[float] | np.ndarray) -> np.ndarray:
     arr = np.asarray(vec, dtype=float)
     if arr.shape != (4,):
@@ -173,43 +216,24 @@ def _vec4_mv(vec: Sequence[float] | np.ndarray) -> np.ndarray:
 def _outer_4d(left: np.ndarray, right: np.ndarray) -> np.ndarray:
     """Metric-free exterior product on 16-component 4D multivectors."""
 
-    out = np.zeros(_FOUR_DIM, dtype=float)
-    unit_diag = (1.0, 1.0, 1.0, 1.0)
-    for i in np.flatnonzero(left):
-        for j in np.flatnonzero(right):
-            if i & j:
-                continue
-            sgn, mask = _blade_product_4d(int(i), int(j), unit_diag)
-            out[mask] += sgn * left[i] * right[j]
-    return out
+    return np.asarray((left @ _OUTER_4D_TABLE).reshape(_FOUR_DIM, _FOUR_DIM) @ right, dtype=float)
 
 
 def _gp_4d(left: np.ndarray, right: np.ndarray, kappa: float) -> np.ndarray:
     """Geometric product in 4D ``Cl_kappa`` with ``g_kappa = diag(-kappa, -1, -1, -1)``."""
 
-    diag = (-float(kappa), -1.0, -1.0, -1.0)
-    out = np.zeros(_FOUR_DIM, dtype=float)
-    for i in np.flatnonzero(left):
-        for j in np.flatnonzero(right):
-            sgn, mask = _blade_product_4d(int(i), int(j), diag)
-            out[mask] += sgn * left[i] * right[j]
-    return out
+    mat = (left @ _GP_4D_CONST_TABLE) + float(kappa) * (left @ _GP_4D_KAPPA_TABLE)
+    return np.asarray(mat.reshape(_FOUR_DIM, _FOUR_DIM) @ right, dtype=float)
 
 
 def _rev_4d(mv: np.ndarray) -> np.ndarray:
-    out = np.asarray(mv, dtype=float).copy()
-    for mask, blade_grade in enumerate(_GRADES_4D):
-        if (blade_grade * (blade_grade - 1) // 2) & 1:
-            out[mask] *= -1.0
-    return out
+    return np.asarray(mv, dtype=float) * _REV_4D_SIGNS
 
 
 def _grade_4d(mv: np.ndarray, k: int) -> np.ndarray:
-    out = np.zeros(_FOUR_DIM, dtype=float)
-    for mask, blade_grade in enumerate(_GRADES_4D):
-        if blade_grade == k:
-            out[mask] = mv[mask]
-    return out
+    if 0 <= k <= 4:
+        return np.asarray(mv, dtype=float) * _GRADE_4D_MASKS[k]
+    return np.zeros(_FOUR_DIM, dtype=float)
 
 
 def _reversion_scalar_4d(left: np.ndarray, right: np.ndarray, kappa: float) -> float:
