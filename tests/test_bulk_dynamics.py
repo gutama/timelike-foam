@@ -352,8 +352,8 @@ class BulkDynamicsTests(unittest.TestCase):
             self.assertTrue(all(v > 0.0 for v in values))
             fits.append(float(np.polyfit(np.log(speeds), np.log(values), 1)[0]))
             residuals.append(np.asarray(values))
-        self.assertLess(abs(fits[0] - fits[1]), 0.05)
-        np.testing.assert_allclose(residuals[0], residuals[1], rtol=0.08, atol=1e-12)
+        self.assertLess(abs(fits[0] - fits[1]), 5e-3)
+        np.testing.assert_allclose(residuals[0], residuals[1], rtol=1e-3, atol=1e-12)
 
     def test_euclidean_high_speed_action_matches_schlafli_integral(self) -> None:
         """Check the c^3-amplified raw action against its radial gradient primitive."""

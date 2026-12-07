@@ -566,10 +566,17 @@ class SpacetimeFourSimplex:
             rev3 = -sp3_sq - k_val * t3_sq
             simp3 = float(np.linalg.norm(_outer_4d(triv, triv)))
 
-            # GL(4)-covariant outward affine conormal alpha_a: alpha_a(e_k) = 0, alpha_a(x_opp - x_0) < 0
-            _, _, vh_aff = np.linalg.svd(fe)
-            conormal = vh_aff[-1]
-            conormal = conormal / float(np.linalg.norm(conormal))
+            # GL(4)-covariant outward affine conormal alpha_a: alpha_a(e_k) = 0, alpha_a(x_opp - x_0) < 0.
+            # Extract directly from the facet 3-blade components (exact 3x3 minors of fe) so
+            # rescaling time by sqrt(|kappa|) never mixes scales across components.
+            alpha_raw = np.array([triv[14], -triv[13], triv[11], -triv[7]], dtype=float)
+            alpha_norm = float(np.linalg.norm(alpha_raw))
+            if not np.isfinite(alpha_norm) or alpha_norm == 0.0:
+                _, _, vh_aff = np.linalg.svd(fe)
+                conormal = vh_aff[-1]
+                conormal = conormal / float(np.linalg.norm(conormal))
+            else:
+                conormal = alpha_raw / alpha_norm
             if float(conormal @ (coords[opp] - f_pts[0])) > 0.0:
                 conormal = -conormal
 
@@ -579,11 +586,19 @@ class SpacetimeFourSimplex:
                 # Euclidean: negative-definite g_kappa guarantees every facet is spacelike (0, 3, 0).
                 fp, fn, fz = 0, 3, 0
                 f_causal = TetrahedronCausalType.SPACELIKE
+                sk = float(s_diag[0])
+                if k_val <= 1.0:
+                    raw_hat = np.array(
+                        [-conormal[0], -sk * conormal[1], -sk * conormal[2], -sk * conormal[3]],
+                        dtype=float,
+                    )
+                else:
+                    raw_hat = np.array(
+                        [-conormal[0] / sk, -conormal[1], -conormal[2], -conormal[3]],
+                        dtype=float,
+                    )
+                hat_n = raw_hat / float(np.linalg.norm(raw_hat))
                 hat_f_pts = hat_coords[list(f_idxs)]
-                hat_fe = hat_f_pts[1:] - hat_f_pts[0]
-                _, _, vh = np.linalg.svd(hat_fe)
-                hat_n = vh[-1]
-                hat_n = hat_n / float(np.linalg.norm(hat_n))
                 hat_inward = hat_coords[opp] - hat_f_pts[0]
                 if float(hat_n @ (eta_unit @ hat_inward)) > 0.0:
                     hat_n = -hat_n
@@ -602,9 +617,18 @@ class SpacetimeFourSimplex:
                     f_causal = TetrahedronCausalType.SPACELIKE
                 else:
                     raise ValueError(f"unexpected facet Gram inertia {(fp, fn, fz)}")
-                _, _, vh = np.linalg.svd(hat_fe @ eta_unit)
-                hat_n = vh[-1]
-                hat_n = hat_n / float(np.linalg.norm(hat_n))
+                sk = float(s_diag[0])
+                if abs(k_val) <= 1.0:
+                    raw_hat = np.array(
+                        [conormal[0], -sk * conormal[1], -sk * conormal[2], -sk * conormal[3]],
+                        dtype=float,
+                    )
+                else:
+                    raw_hat = np.array(
+                        [conormal[0] / sk, -conormal[1], -conormal[2], -conormal[3]],
+                        dtype=float,
+                    )
+                hat_n = raw_hat / float(np.linalg.norm(raw_hat))
                 n_sq = float(hat_n @ eta_unit @ hat_n)
                 if fz == 0 and abs(n_sq) > tolerance:
                     hat_n = hat_n / sqrt(abs(n_sq))

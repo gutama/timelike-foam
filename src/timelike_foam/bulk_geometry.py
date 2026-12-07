@@ -31,7 +31,7 @@ import numpy as np
 from .bulk_regge import BulkDomainError
 from .conventions import EvidenceTier, FaceCausalType
 from .hinge_backreaction import carroll_simplex_dihedrals
-from .reconstruction import Edge, _canonical_edge
+from .reconstruction import Edge, _canonical_edge, _edge_gram, _normalized_edge_data
 from .simplicial_complex import FourSimplex, SimplicialFourComplex, Triangle
 from .spacetime_four_simplex import SpacetimeFourSimplex
 from .spacetime_tetrahedron import TetrahedronCausalType
@@ -150,6 +150,172 @@ def reconstruct_simplex_orthochronous(
             raise BulkDomainError(f"simplex {labels} orthochronous rebuild failed: {exc}") from exc
 
     return recon
+
+
+@dataclass(frozen=True)
+class _SpatialClockBasis:
+    """Cached spatial QR basis of a reference 4-simplex for cancellation-free clock reconstruction."""
+
+    e_sp: np.ndarray
+    u3: np.ndarray
+    u_perp: np.ndarray
+    r3_inv: np.ndarray
+    full_rank: bool
+
+
+@lru_cache(maxsize=64)
+def _cached_spatial_clock_bases(
+    simplices: tuple[FourSimplex, ...],
+    vertices: tuple[int, ...],
+    coords_bytes: bytes,
+    shape: tuple[int, int],
+) -> tuple[_SpatialClockBasis, ...]:
+    coords = np.frombuffer(coords_bytes, dtype=float).reshape(shape)
+    v_index = {v: idx for idx, v in enumerate(vertices)}
+    bases: list[_SpatialClockBasis] = []
+    for sigma in simplices:
+        pts = coords[[v_index[v] for v in sigma]]
+        e_sp = np.ascontiguousarray(pts[1:, 1:] - pts[0, 1:], dtype=float)
+        ref_dt = np.ascontiguousarray(pts[1:, 0] - pts[0, 0], dtype=float)
+        sv = np.linalg.svd(e_sp, compute_uv=False)
+        full_rank = bool(sv.size == 3 and float(sv[0]) > 0.0 and float(sv[-1]) > 1e-10 * float(sv[0]))
+        if full_rank:
+            q4, r4 = np.linalg.qr(e_sp, mode="complete")
+            u3 = np.ascontiguousarray(q4[:, :3], dtype=float)
+            u_perp = np.ascontiguousarray(q4[:, 3], dtype=float)
+            if float(u_perp @ ref_dt) < 0.0:
+                u_perp = -u_perp
+            r3_inv = np.ascontiguousarray(np.linalg.inv(r4[:3, :3]), dtype=float)
+        else:
+            u3 = np.zeros((4, 3), dtype=float)
+            u_perp = np.zeros(4, dtype=float)
+            r3_inv = np.zeros((3, 3), dtype=float)
+        for arr in (e_sp, u3, u_perp, r3_inv):
+            arr.setflags(write=False)
+        bases.append(
+            _SpatialClockBasis(
+                e_sp=e_sp,
+                u3=u3,
+                u_perp=u_perp,
+                r3_inv=r3_inv,
+                full_rank=full_rank,
+            )
+        )
+    return tuple(bases)
+
+
+def _chol_delta_3x3(k_delta: np.ndarray) -> np.ndarray | None:
+    """Compute lower-triangular ``dC`` such that ``(I + dC)(I + dC)^T = I + k_delta``.
+
+    Returns ``None`` if ``I + k_delta`` is not strictly positive definite.
+    Avoids forming ``I + k_delta`` before factoring so ``O(kappa)`` spatial
+    deformations keep full precision when ``|kappa| << 1``.
+    """
+    if not np.all(np.isfinite(k_delta)):
+        return None
+    d00 = float(k_delta[0, 0])
+    if not (1.0 + d00 > 0.0):
+        return None
+    c00 = d00 / (1.0 + sqrt(1.0 + d00))
+    l00 = 1.0 + c00
+    c10 = float(k_delta[1, 0]) / l00
+    c20 = float(k_delta[2, 0]) / l00
+    r11 = float(k_delta[1, 1]) - c10 * c10
+    if not (1.0 + r11 > 0.0):
+        return None
+    c11 = r11 / (1.0 + sqrt(1.0 + r11))
+    l11 = 1.0 + c11
+    c21 = (float(k_delta[2, 1]) - c20 * c10) / l11
+    r22 = float(k_delta[2, 2]) - c20 * c20 - c21 * c21
+    if not (1.0 + r22 > 0.0):
+        return None
+    c22 = r22 / (1.0 + sqrt(1.0 + r22))
+    out = np.array(
+        [[c00, 0.0, 0.0], [c10, c11, 0.0], [c20, c21, c22]],
+        dtype=float,
+    )
+    return out if np.all(np.isfinite(out)) else None
+
+
+def _reconstruct_simplex_from_clock_squares(
+    labels: FourSimplex,
+    q_map: Mapping[Edge, float],
+    edge_squares: Mapping[Edge, float],
+    ref_simplex: SpacetimeFourSimplex,
+    basis: _SpatialClockBasis,
+    *,
+    kappa: float,
+    tolerance: float,
+) -> SpacetimeFourSimplex:
+    """Reconstruct a 4-simplex from separated spatial edges and clock squares without small-|kappa| cancellation.
+
+    Factors ``G_sigma(kappa) = -E_sp E_sp^T - kappa Q_sigma`` in the orthonormal
+    basis ``[U_3, u_perp]`` of ``E_sp``, canceling the common factor ``kappa``
+    analytically from the clock-height and clock-tilt blocks so ``t`` and ``X``
+    retain full precision down to arbitrarily small ``|kappa|``.
+    """
+    k_val = float(kappa)
+    if basis.full_rank:
+        sub_q: dict[Edge, float] = {}
+        for i in range(5):
+            for j in range(i + 1, 5):
+                e = _canonical_edge(labels[i], labels[j])
+                sub_q[e] = float(q_map[e])
+        q_mat = _edge_gram(labels, _normalized_edge_data(labels, sub_q))
+        q_pp = float(basis.u_perp @ q_mat @ basis.u_perp)
+        if q_pp > 0.0:
+            tau_p = sqrt(q_pp)
+            tau_3 = (basis.u3.T @ (q_mat @ basis.u_perp)) / tau_p
+            t_col = basis.u3 @ tau_3 + tau_p * basis.u_perp
+            d_3 = basis.u3.T @ q_mat @ basis.u3 - np.outer(tau_3, tau_3)
+            delta_sp = basis.r3_inv @ d_3 @ basis.r3_inv.T
+            d_c = _chol_delta_3x3(k_val * (0.5 * (delta_sp + delta_sp.T)))
+            if d_c is None:
+                if k_val > 0.0:
+                    raise BulkDomainError(
+                        f"simplex {labels} clock-sector spatial Schur block is not positive definite"
+                    )
+            else:
+                pts = ref_simplex.coordinates
+                sim_coords = pts.copy()
+                sim_coords[1:, 0] = pts[0, 0] + t_col
+                sim_coords[1:, 1:] = pts[1:, 1:] + basis.e_sp @ d_c
+                orientation = 1 if ref_simplex.oriented_four_volume >= 0.0 else -1
+                if np.sign(np.linalg.det(sim_coords[1:] - sim_coords[0])) != orientation:
+                    sim_coords[1:, -1] = pts[0, -1] - (sim_coords[1:, -1] - pts[0, -1])
+                try:
+                    recon = SpacetimeFourSimplex.from_coordinates(
+                        sim_coords,
+                        kappa=k_val,
+                        labels=labels,
+                        tolerance=tolerance,
+                    )
+                except ValueError as exc:
+                    raise BulkDomainError(
+                        f"simplex {labels} clock-sector reconstruction failed: {exc}"
+                    ) from exc
+                if k_val < 0.0 and _is_lorentzian_time_flipped(ref_simplex, recon):
+                    flip = np.diag([-1.0, -1.0, 1.0, 1.0])
+                    try:
+                        recon = SpacetimeFourSimplex.from_coordinates(
+                            recon.coordinates @ flip,
+                            kappa=k_val,
+                            labels=labels,
+                            tolerance=tolerance,
+                        )
+                    except ValueError as exc:
+                        raise BulkDomainError(
+                            f"simplex {labels} orthochronous rebuild failed: {exc}"
+                        ) from exc
+                return recon
+        elif k_val > 0.0:
+            raise BulkDomainError(
+                f"simplex {labels} clock-sector height squared is nonpositive ({q_pp:.3e})"
+            )
+
+    return reconstruct_simplex_orthochronous(
+        labels, edge_squares, ref_simplex, kappa=k_val, tolerance=tolerance
+    )
 
 
 def verify_complex_domain(
@@ -464,12 +630,16 @@ def evaluate_complex_regge(
     kappa: float = 1.0,
     newton_constant: float = 0.005,
     tolerance: float | None = None,
+    is_carroll_q: bool = False,
 ) -> BulkComplexGeometry:
     """Reconstruct a finite 4-complex from interior edge squares and evaluate Hartle-Sorkin Regge action.
 
     Uses fixed reference branches and cancellation-free half-angle ``atan2``/``asinh``
     dihedrals so flat deficits and boundary turning differences retain full precision
-    down to ``|kappa| ~ 1e-4`` and below.
+    down to ``|kappa| ~ 1e-4`` and below. When ``is_carroll_q=True``,
+    ``interior_edge_squares`` supplies interior clock squares ``q`` with
+    ``s = s_spatial - kappa q`` and reconstruction factors ``G_sigma`` in the
+    spatial QR basis without forming the ill-conditioned sum first.
     """
     k_val = float(kappa)
     if not np.isfinite(k_val) or k_val == 0.0:
@@ -482,20 +652,63 @@ def evaluate_complex_regge(
     ref_simplices = _build_reference_simplices(complex_data, coords, kappa=k_val, tolerance=rec_tol)
 
     n_int = len(complex_data.interior_edges)
-    if interior_edge_squares is None:
-        s_int = complex_data.flat_interior_edge_squares(coords, k_val)
-    else:
-        s_int = np.asarray(interior_edge_squares, dtype=float).copy()
-        if s_int.shape != (n_int,) or not np.all(np.isfinite(s_int)):
-            raise ValueError(f"interior_edge_squares must be a finite length-{n_int} array")
-
-    edge_squares = complex_data.edge_squares_from_interior(coords, s_int, k_val, is_carroll_q=False)
-    simplices = tuple(
-        reconstruct_simplex_orthochronous(
-            sigma, edge_squares, ref_s, kappa=k_val, tolerance=rec_tol
+    if is_carroll_q:
+        if interior_edge_squares is None:
+            q_int = complex_data.flat_clock_squares(coords)
+        else:
+            q_int = np.asarray(interior_edge_squares, dtype=float).copy()
+            if q_int.shape != (n_int,) or not np.all(np.isfinite(q_int)):
+                raise ValueError(f"interior_edge_squares must be a finite length-{n_int} array")
+        s_sp_int = complex_data.flat_interior_edge_squares(coords, 0.0)
+        s_int = s_sp_int - k_val * q_int
+        edge_squares = complex_data.edge_squares_from_interior(
+            coords, q_int, k_val, is_carroll_q=True
         )
-        for sigma, ref_s in zip(complex_data.simplices, ref_simplices, strict=True)
-    )
+        v_idx = complex_data.vertex_index
+        q_map: dict[Edge, float] = {
+            (u, v): float((coords[v_idx[u], 0] - coords[v_idx[v], 0]) ** 2)
+            for u, v in complex_data.edges
+        }
+        for idx, edge in enumerate(complex_data.interior_edges):
+            q_map[edge] = float(q_int[idx])
+        coords_arr = np.ascontiguousarray(coords, dtype=float)
+        bases = _cached_spatial_clock_bases(
+            complex_data.simplices,
+            complex_data.vertices,
+            coords_arr.tobytes(),
+            (int(coords_arr.shape[0]), int(coords_arr.shape[1])),
+        )
+        simplices = tuple(
+            _reconstruct_simplex_from_clock_squares(
+                sigma,
+                q_map,
+                edge_squares,
+                ref_s,
+                basis,
+                kappa=k_val,
+                tolerance=rec_tol,
+            )
+            for sigma, ref_s, basis in zip(
+                complex_data.simplices, ref_simplices, bases, strict=True
+            )
+        )
+    else:
+        if interior_edge_squares is None:
+            s_int = complex_data.flat_interior_edge_squares(coords, k_val)
+        else:
+            s_int = np.asarray(interior_edge_squares, dtype=float).copy()
+            if s_int.shape != (n_int,) or not np.all(np.isfinite(s_int)):
+                raise ValueError(f"interior_edge_squares must be a finite length-{n_int} array")
+
+        edge_squares = complex_data.edge_squares_from_interior(
+            coords, s_int, k_val, is_carroll_q=False
+        )
+        simplices = tuple(
+            reconstruct_simplex_orthochronous(
+                sigma, edge_squares, ref_s, kappa=k_val, tolerance=rec_tol
+            )
+            for sigma, ref_s in zip(complex_data.simplices, ref_simplices, strict=True)
+        )
     verify_complex_domain(
         complex_data,
         simplices,
@@ -1245,10 +1458,13 @@ def verify_carroll_regge_contraction(
         for c_val in speed_vals:
             k_val = float(sign) / (c_val * c_val)
             sk = sqrt(abs(k_val))
-            es_map = complex_data.edge_squares_from_interior(coords, q_arr, k_val, is_carroll_q=True)
-            s_int_k = np.array([es_map[e] for e in complex_data.interior_edges], dtype=float)
             regge = evaluate_complex_regge(
-                complex_data, coords, s_int_k, kappa=k_val, newton_constant=newton_constant
+                complex_data,
+                coords,
+                q_arr,
+                kappa=k_val,
+                newton_constant=newton_constant,
+                is_carroll_q=True,
             )
             rescaled_action = regge.raw_hs_action / (k_val * sk)
             grad_hs = scale_g * regge.gradient

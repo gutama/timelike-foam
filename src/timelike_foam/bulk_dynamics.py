@@ -511,14 +511,14 @@ def solve_complex_bulk(
         step = (4e-2 if use_q else 1e-5) * x_scale
     hess_step = (1e-2 if use_q else 1e-3) * x_scale
 
-    s_sp = complex_data.flat_interior_edge_squares(coords, 0.0)
     has_matter = config.matter_weight != 0.0 and (config.include_fermion or config.include_boson)
 
     def _evaluate(x: np.ndarray, cfg: ComplexMatterConfig) -> ComplexMatterEvaluation:
         if is_car:
             return evaluate_carroll_bulk_matter(complex_data, coords, x, cfg)
-        s_vals = s_sp - k_val * x if use_q else x
-        return evaluate_complex_matter(complex_data, coords, s_vals, cfg, kappa=k_val)
+        return evaluate_complex_matter(
+            complex_data, coords, x, cfg, kappa=k_val, is_carroll_q=use_q
+        )
 
     if n_int == 0:
         ev0 = _evaluate(x_init, config)
@@ -579,9 +579,10 @@ def solve_complex_bulk(
             g_s = evaluate_complex_regge(
                 complex_data,
                 coords,
-                s_sp - k_val * x if use_q else x,
+                x,
                 kappa=k_val,
                 newton_constant=config.newton_constant,
+                is_carroll_q=use_q,
             ).gradient
             if use_q:
                 # S_G = raw / (8 pi G kappa sqrt|kappa|): dS/dq = +g_s / sqrt|kappa|;
