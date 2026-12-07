@@ -64,6 +64,16 @@ class BulkLedgerTests(unittest.TestCase):
         point["full_gradient_norm"] *= 1.25
         self.assertTrue(self.errors(actual))
 
+    def test_high_speed_action_allowance_is_scoped_and_rejects_erasure(self) -> None:
+        path = "ledger.3_carroll_and_contraction.contraction_two_to_four.euclidean_controlled_points[4]"
+        reference = 9.312906001923693e-10
+        other_backend = 9.04941566126638e-10
+        self.assertTrue(benchmark._float_match(f"{path}.action_residual", reference, other_backend, speed=32.0))
+        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, 0.0, speed=32.0))
+        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, 0.9 * reference, speed=32.0))
+        self.assertFalse(benchmark._float_match(f"{path}.var_residual", reference, other_backend, speed=32.0))
+        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, other_backend, speed=16.0))
+
     def test_discrete_mode_count_must_not_be_a_boolean(self) -> None:
         actual = self.partial()
         actual["3_carroll_and_contraction"]["intrinsic_one_to_five"]["lifted_modes"]["bulk_count"] = True

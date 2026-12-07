@@ -31,6 +31,7 @@ from timelike_foam.bulk_geometry import (
     BulkComplexGeometry,
     BulkDomainError,
     CarrollBulkGeometry,
+    evaluate_complex_regge,
 )
 from timelike_foam.bulk_matter import ComplexMatterConfig, ComplexMatterEvaluation
 from timelike_foam.bulk_regge import (
@@ -353,6 +354,40 @@ class BulkDynamicsTests(unittest.TestCase):
             residuals.append(np.asarray(values))
         self.assertLess(abs(fits[0] - fits[1]), 0.05)
         np.testing.assert_allclose(residuals[0], residuals[1], rtol=0.08, atol=1e-12)
+
+    def test_euclidean_high_speed_action_matches_schlafli_integral(self) -> None:
+        """Check the c^3-amplified raw action against its radial gradient primitive."""
+        report = _contraction_report("2-to-4")
+        point = report.euclidean_controlled_points[-1]
+        self.assertEqual(point.speed, 32.0)
+        self.assertEqual(point.status, "converged")
+        sol = point.solution
+        assert sol is not None
+        geom = sol.evaluation.geometry
+        assert isinstance(geom, BulkComplexGeometry)
+        cpx, coords, kappa = geom.complex, geom.reference_coords, geom.kappa
+        s_flat = cpx.flat_interior_edge_squares(coords, kappa)
+        delta = geom.interior_edge_squares - s_flat
+        integrals = []
+        for order in (8, 16):
+            nodes, weights = np.polynomial.legendre.leggauss(order)
+            integral = 0.0
+            for node, weight in zip(nodes, weights, strict=True):
+                s = s_flat + 0.5 * (1.0 + node) * delta
+                gradient = evaluate_complex_regge(
+                    cpx, coords, s, kappa=kappa, newton_constant=_CARROLL_CFG.newton_constant,
+                ).gradient
+                integral += 0.5 * float(weight) * float(gradient @ delta)
+            integrals.append(-integral / (kappa * math.sqrt(kappa)))
+        bound = ledger_benchmark.EUCLIDEAN_24_ACTION_ATOL
+        self.assertLess(abs(integrals[0] - integrals[1]), bound / 4)
+        for integral in integrals:
+            self.assertLess(abs(integral - sol.evaluation.gravitational_action), bound)
+            total = integral + _CARROLL_CFG.matter_weight * (
+                sol.evaluation.fermion_action + sol.evaluation.boson_action
+            )
+            residual = abs(total - report.carroll_reference.evaluation.total_action)
+            self.assertLess(abs(residual - point.action_residual), bound)
 
     def test_sensitive_carroll_ledger_matches_current_backend(self) -> None:
         """CI replays the formerly omitted cases using the shared scan cache."""

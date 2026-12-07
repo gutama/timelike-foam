@@ -481,7 +481,16 @@ the 2-to-4 controls the other positive contraction residuals changed by
 less than 0.24%. This is a finite numerical sensitivity check, not a formal
 round-off bound for arbitrary complexes. The verifier uses 2% relative
 tolerance (absolute 1e-12) on positive contraction residuals, with 8% only
-on the soft constrained 1-to-5 variable residual for `c >= 8`. Relative
+on the soft constrained 1-to-5 variable residual for `c >= 8`. The Euclidean
+controlled 2-to-4 action residual at `c=32` is about 9.31e-10. A Python 3.12
+CI backend gave 9.05e-10: the difference 2.63e-11 corresponds to about
+1.01e-16 in the raw Regge sum before multiplication by `c^3/(8 pi G)`.
+Only this action entry uses the calibrated absolute allowance
+`epsilon_machine * 32^3/(8 pi G) = 5.79e-11`. Independent 8- and 16-point
+Gauss-Legendre integrals of the radial Schlaefli gradient agree with the
+local direct gravitational action within 2.31e-12; a CI regression requires
+agreement within that amplified-epsilon allowance on each backend. This
+does not change the solver or permit deletion of a positive residual. Relative
 full/held-gradient allowances (10%, plus small absolute FD floors) apply
 only to that constrained branch at `c >= 8`; lower speeds retain the
 ordinary tolerance. The stationarity threshold remains 2e-8, enforced
