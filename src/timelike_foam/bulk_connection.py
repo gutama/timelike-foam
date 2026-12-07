@@ -363,10 +363,9 @@ def _near_flat_principal_spin_lift(
     gamma_up: Sequence[np.ndarray],
 ) -> np.ndarray:
     diff = m_aligned - np.eye(4, dtype=float)
-    if float(np.linalg.norm(diff, ord=2)) >= 1.0:
+    distance = float(np.linalg.norm(diff, ord=2))
+    if distance >= 1.0:
         raise BulkDomainError("gluing is outside the regular near-flat spin patch")
-    if float(np.linalg.norm(diff)) <= 1e-13:
-        return np.eye(4, dtype=complex)
 
     if kappa > 0.0:
         if (
@@ -374,6 +373,9 @@ def _near_flat_principal_spin_lift(
             or abs(float(np.linalg.det(m_aligned)) - 1.0) > 1e-8
         ):
             raise BulkDomainError("spin logarithm is not skew-symmetric")
+        if distance <= 0.25:
+            omega = _small_cayley_log(m_aligned, diff)
+            return _spin4_from_skew(0.5 * (omega - omega.T), gamma_e)
         return _spin4_from_skew(_so_skew_log(m_aligned), gamma_e)
 
     eta = MINKOWSKI_METRIC
@@ -383,7 +385,30 @@ def _near_flat_principal_spin_lift(
         or float(m_aligned[0, 0]) <= 0.0
     ):
         raise BulkDomainError("Lorentzian spin logarithm is not metric-skew")
+    if distance <= 0.25:
+        return _spin13_from_lorentz_generator(_small_cayley_log(m_aligned, diff), gamma_up)
     return _lorentz_polar_spin_lift(m_aligned, gamma_up)
+
+
+def _small_cayley_log(mat: np.ndarray, diff: np.ndarray) -> np.ndarray:
+    """Principal log via 2 atanh((M-I)(M+I)^-1) for ||M-I||_2 <= 1/4.
+
+    The Cayley norm is at most 1/7, so the odd-power tail converges rapidly.
+    Evaluation relative to the first nonzero term preserves tiny rotations
+    and boosts instead of rounding them to an identity based on angle size.
+    """
+    cayley = np.linalg.solve((mat + np.eye(mat.shape[0])).T, diff.T).T
+    cayley_sq = cayley @ cayley
+    term = cayley.copy()
+    result = term.copy()
+    threshold = np.finfo(float).eps * float(np.linalg.norm(cayley))
+    for order in range(3, 41, 2):
+        term = term @ cayley_sq
+        increment = term / order
+        result += increment
+        if float(np.linalg.norm(increment)) <= threshold:
+            break
+    return 2.0 * result
 
 
 def _align_unit_signature_pair(
@@ -588,6 +613,7 @@ def build_complex_spin_connection(
 
         g_tree: dict[int, np.ndarray] = {0: np.eye(4, dtype=float)}
         tilde_g_tree: dict[int, np.ndarray] = {0: np.eye(4, dtype=complex)}
+        tree_edges: set[tuple[int, int]] = set()
         visited = {0}
         queue: deque[int] = deque([0])
         while queue:
@@ -596,6 +622,7 @@ def build_complex_spin_connection(
                 if child in visited:
                     continue
                 visited.add(child)
+                tree_edges.add((min(parent, child), max(parent, child)))
                 queue.append(child)
                 m_pc = rotations[(parent, child)]
                 g_tree[child] = g_tree[parent] @ m_pc
@@ -617,12 +644,19 @@ def build_complex_spin_connection(
             m_ij = rotations[(i, j)]
             m_ji = rotations[(j, i)]
             m_aligned = g_tree[i] @ m_ij @ g_tree_inv[j]
-            u_aligned = _near_flat_principal_spin_lift(
-                m_aligned,
-                kappa=kappa,
-                gamma_e=gamma_e,
-                gamma_up=gamma_up,
-            )
+            if (i, j) in tree_edges:
+                # The spanning-tree gauge makes this link exactly identity,
+                # independently of the size of a floating-point residual.
+                if float(np.linalg.norm(m_aligned - np.eye(4))) > 1e-8:
+                    raise BulkDomainError("spanning-tree alignment is not identity")
+                u_aligned = eye4
+            else:
+                u_aligned = _near_flat_principal_spin_lift(
+                    m_aligned,
+                    kappa=kappa,
+                    gamma_e=gamma_e,
+                    gamma_up=gamma_up,
+                )
             u_ij = tilde_g_tree_inv[i] @ u_aligned @ tilde_g_tree[j]
             u_ji = np.linalg.inv(u_ij)
 

@@ -753,17 +753,25 @@ class BulkConnectionTests(unittest.TestCase):
         )
         np.testing.assert_allclose(u_para, u_para_ref, atol=1e-13)
 
-        # Sub-1e-12 SO(4) rotation remains smooth without threshold truncation.
-        eps = 5e-13
-        w_tiny = np.zeros((4, 4), dtype=float)
-        w_tiny[0, 1] = eps
-        w_tiny[1, 0] = -eps
-        m_tiny = expm(w_tiny)
-        u_tiny = _near_flat_principal_spin_lift(
-            m_tiny, kappa=1.0, gamma_e=_EUCLIDEAN_GAMMA, gamma_up=_LORENTZIAN_GAMMA_UP
-        )
-        u_tiny_ref = _spin4_from_skew(w_tiny, _EUCLIDEAN_GAMMA)
-        np.testing.assert_allclose(u_tiny, u_tiny_ref, atol=1e-15)
+        # Genuine rotations/boosts below and above the former identity cutoff
+        # must retain the correct principal lift. Check absolute error with
+        # no relative tolerance that could obscure a small generator.
+        for eps in (2e-14, 7e-14, 8e-14, 5e-13):
+            for kappa in (1.0, -1.0):
+                w_tiny = np.zeros((4, 4), dtype=float)
+                w_tiny[0, 1] = eps
+                w_tiny[1, 0] = -eps if kappa > 0.0 else eps
+                m_tiny = expm(w_tiny)
+                u_tiny = _near_flat_principal_spin_lift(
+                    m_tiny, kappa=kappa, gamma_e=_EUCLIDEAN_GAMMA,
+                    gamma_up=_LORENTZIAN_GAMMA_UP,
+                )
+                u_tiny_ref = (
+                    _spin4_from_skew(w_tiny, _EUCLIDEAN_GAMMA) if kappa > 0.0
+                    else _spin13_from_lorentz_generator(w_tiny, _LORENTZIAN_GAMMA_UP)
+                )
+                self.assertFalse(np.array_equal(u_tiny, np.eye(4)))
+                np.testing.assert_allclose(u_tiny, u_tiny_ref, rtol=0.0, atol=1e-15)
 
 
 if __name__ == "__main__":

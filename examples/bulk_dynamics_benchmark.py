@@ -6,33 +6,34 @@ Run after installation:
     OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --write    # refresh ledger
     OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --verify   # check ledger
 
-``--verify`` recomputes every number (or a subset via ``--sections 1 2 4 5``)
-and exits nonzero if any differs from ``examples/bulk_dynamics_ledger.json``.
-Primary physical quantities match when both lie below ``1e-8`` (the
-certification floor) or agree to ``rtol=1e-4, atol=1e-8``. Four derived /
-noise-limited categories use explicit bounds reflecting their numerical floors
-across BLAS/libm builds:
+``--verify`` recomputes every number (or a subset via ``--sections 1 2 4 5``),
+checks the requested schema and scientific invariants on both ledgers, and
+exits nonzero on failure. Primary physical quantities use ``rtol=1e-4,
+atol=1e-8``. Positive contraction residuals use relative comparison (2%,
+absolute floor 1e-12), not the general absolute certification floor; the
+noise-sensitive constrained 1-to-5 variable residual at c >= 8 allows 8%.
+Only constrained full/held gradient norms at c >= 8 receive their explicit
+clock-stencil error allowance. Exact symmetry-null eigenvalues are compared
+as a cluster only after an independent finite-displacement probe and a raw
+Hessian null test at the existing Morse classification threshold. Raw
+values are always stored. Slopes must use the complete certified tail and
+match their recomputed values. See the bulk dynamics documentation for the
+step-size study motivating these bounds.
 
-- ``.slopes.*``: log-log fits over ``O(1e-10..1e-7)`` residuals (``atol=0.05``);
-- ``regular.lifted_modes.mixing_norm``: identically zero by S5 symmetry
-  (chart-Hessian FD floor, both ``< 1e-4`` and ``atol=1e-5``);
-- discretization differences and contraction residuals sensitive to the
-  ``tol / lambda_min`` valley floor (``rtol=5e-3, atol=1e-7``);
-- ``contraction_one_to_five_constrained`` high-``c`` full/held gradient norms
-  near the ``q``-sector 4th-order FD round-off floor (``rtol=0.25, atol=2e-7``).
-
-Strings, booleans, integers, and NaN markers must match exactly. Keys starting
-with ``unverified_`` hold values of uncertified solves, which depend on the
-iteration path; only their presence is checked. The full run takes several
-minutes.
+Uncertified solves retain their failure status and NaN residuals. Their
+``unverified_`` diagnostic gradients are checked for schema, nonnegativity
+and consistency, but are not numerical reference targets. The full replay
+takes several minutes.
 """
 
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import json
 import math
 import sys
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +54,7 @@ from timelike_foam.bulk_geometry import (
     BulkDomainError,
     CarrollBulkGeometry,
 )
-from timelike_foam.bulk_matter import ComplexMatterConfig
+from timelike_foam.bulk_matter import ComplexMatterConfig, evaluate_carroll_bulk_matter
 from timelike_foam.bulk_regge import (
     BulkMatterConfig,
     evaluate_bulk_regge,
@@ -80,8 +81,19 @@ ATOL = 1e-8
 SLOPE_ATOL = 0.05
 DIFF_RTOL = 5e-3
 DIFF_ATOL = 1e-7
-CONSTRAINED_GRAD_RTOL = 0.25
-CONSTRAINED_GRAD_ATOL = 2e-7
+# Detector and action residuals are small *differences*, not zero modes.
+# Do not apply the general absolute certification floor to them.
+CONTRACTION_RTOL = 0.02
+CONTRACTION_ATOL = 1e-12
+HIGH_C_VAR_RTOL = 0.08
+HIGH_C_GRAD_RTOL = 0.10
+HIGH_C_FULL_ATOL = 5e-9
+HIGH_C_HELD_ATOL = 5e-8
+CERTIFICATION_THRESHOLD = 2e-8
+_RESIDUALS = ("var_residual", "deficit_residual", "action_residual", "focusing_residual")
+_GRADIENTS = ("slice_gradient_norm", "full_gradient_norm", "held_gradient_norm")
+_CERTIFIED = ("converged", "constrained-converged")
+_FAILED = ("not-converged", "domain-failure", "solver-error")
 SYMMETRIC_MIXING_FLOOR = 1e-4
 SYMMETRIC_MIXING_ATOL = 1e-5
 # Values of uncertified (non-converged) solves depend on the iteration path,
@@ -177,6 +189,7 @@ def _contraction(rep: CarrollBulkContractionReport) -> dict[str, Any]:
         "speeds": list(rep.speeds),
         "gauge_slice": rep.gauge_slice,
         "max_iter_per_point": rep.max_iter,
+        "certification_threshold": rep.certification_threshold,
         "initialization": "common-intrinsic-carroll-reference",
     }
     for name in (
@@ -200,6 +213,56 @@ def _contraction(rep: CarrollBulkContractionReport) -> dict[str, Any]:
         )
     }
     return out
+
+
+def _carroll_gauge_probe(sol: ComplexBulkSolution, cfg: ComplexMatterConfig) -> dict[str, Any]:
+    """Check the raw Hessian and independent finite displacements along exact gauge directions.
+
+    The existing Morse threshold bounds the raw null residual. Do not round
+    eigenvalues before recording them; the verifier checks the entire gauge
+    cluster only after this independent symmetry probe has passed.
+    """
+    geom = sol.evaluation.geometry
+    assert isinstance(geom, CarrollBulkGeometry)
+    cpx = geom.complex
+    jac = cpx.carroll_displacement_jacobian(sol.base_coordinates)
+    spatial = jac[:, [i for i in range(jac.shape[1]) if i % 4 != 0]]
+    basis, sv, _ = np.linalg.svd(spatial, full_matrices=False)
+    rank = int(np.sum(sv > 1e-10 * sv[0])) if sv.size else 0
+    if rank != 3:
+        raise ValueError(f"intrinsic 1-to-5 expected 3 spatial gauge directions, found {rank}")
+    basis = basis[:, :rank]
+    hessian_scale = max(1.0, float(np.linalg.norm(sol.hessian, ord=2)))
+    bound = 1e-9 * hessian_scale  # same scale as analyze_lifted_modes
+    hessian_residual = float(np.linalg.norm(sol.hessian @ basis, ord=2))
+
+    def components(ev: Any) -> np.ndarray:
+        return np.asarray([ev.total_action, ev.gravitational_action, ev.fermion_action, ev.boson_action])
+
+    base = components(sol.evaluation)
+    action_scale = max(1.0, float(np.max(np.abs(base))))
+    action_bound = 1e-12 * action_scale
+    # Much larger than the solver's finite differences; sample two amplitudes
+    # on each of the three independent symmetry directions.
+    probe_step = 0.1 * float(np.median(np.abs(sol.variables)))
+    action_defect = second_defect = 0.0
+    for direction in basis.T:
+        for h in (probe_step, 2.0 * probe_step):
+            plus = components(evaluate_carroll_bulk_matter(cpx, geom.reference_coords, sol.variables + h * direction, cfg))
+            minus = components(evaluate_carroll_bulk_matter(cpx, geom.reference_coords, sol.variables - h * direction, cfg))
+            action_defect = max(action_defect, float(np.max(np.abs(plus - base))), float(np.max(np.abs(minus - base))))
+            second_defect = max(second_defect, float(np.max(np.abs(plus + minus - 2.0 * base))) / h**2)
+    return {
+        "rank": rank,
+        "hessian_scale": hessian_scale,
+        "spectral_zero_bound": bound,
+        "raw_hessian_residual": hessian_residual,
+        "probe_step": probe_step,
+        "probe_action_scale": action_scale,
+        "probe_action_bound": action_bound,
+        "probe_action_defect": action_defect,
+        "probe_second_defect": second_defect,
+    }
 
 
 def _runaway_ray(
@@ -324,9 +387,11 @@ def section_carroll() -> dict[str, Any]:
         c15, carroll_connected_coordinates(c15, clock_scale=0.25), cfg,
         speeds=(2.0, 4.0), max_iter=8,
     )
+    intrinsic = _solution(sol0)
+    intrinsic["gauge_null_check"] = _carroll_gauge_probe(sol0, cfg)
     return {
         "config": {"clock_scale": 0.25, "scaling_mode": "carroll"},
-        "intrinsic_one_to_five": _solution(sol0),
+        "intrinsic_one_to_five": intrinsic,
         "contraction_two_to_four": _contraction(rep24),
         "contraction_one_to_five_constrained": _contraction(rep15),
         "contraction_one_to_five_unrestricted": _contraction(rep15_full),
@@ -439,7 +504,24 @@ def build_ledger(sections: set[str] | None = None) -> dict[str, Any]:
     return out
 
 
-def _float_match(path: str, r_val: float, n_val: float) -> bool:
+def _float_match(path: str, r_val: float, n_val: float, *, speed: float | None = None) -> bool:
+    if not math.isfinite(r_val) or not math.isfinite(n_val):
+        return False
+    constrained_high_c = (
+        ".contraction_one_to_five_constrained." in path and speed is not None and speed >= 8.0
+    )
+    if path.endswith(tuple(f".{key}" for key in _RESIDUALS)):
+        # Never erase one of the positive residuals merely because it is
+        # close to the absolute solver certification floor.
+        if min(r_val, n_val) < 0.0 or (r_val == 0.0) != (n_val == 0.0):
+            return False
+        rtol = HIGH_C_VAR_RTOL if constrained_high_c and path.endswith(".var_residual") else CONTRACTION_RTOL
+        return abs(r_val - n_val) <= CONTRACTION_ATOL + rtol * abs(r_val)
+    if constrained_high_c and path.endswith((".full_gradient_norm", ".held_gradient_norm")):
+        if min(r_val, n_val) < 0.0 or (r_val == 0.0) != (n_val == 0.0):
+            return False
+        atol = HIGH_C_FULL_ATOL if path.endswith(".full_gradient_norm") else HIGH_C_HELD_ATOL
+        return abs(r_val - n_val) <= atol + HIGH_C_GRAD_RTOL * abs(r_val)
     if abs(r_val) < FLOOR and abs(n_val) < FLOOR:
         return True
     if path.endswith(".regular.lifted_modes.mixing_norm"):
@@ -450,47 +532,172 @@ def _float_match(path: str, r_val: float, n_val: float) -> bool:
         )
     if ".slopes." in path:
         return abs(r_val - n_val) <= SLOPE_ATOL
-    if ".contraction_one_to_five_constrained." in path and path.endswith(
-        (".full_gradient_norm", ".held_gradient_norm")
-    ):
-        return abs(r_val - n_val) <= CONSTRAINED_GRAD_ATOL + CONSTRAINED_GRAD_RTOL * abs(r_val)
-    if (
-        ".4_discretization_comparison." in path and "_difference" in path
-    ) or path.endswith(
-        (".var_residual", ".deficit_residual", ".action_residual", ".focusing_residual")
-    ):
+    if ".4_discretization_comparison." in path and "_difference" in path:
         return abs(r_val - n_val) <= DIFF_ATOL + DIFF_RTOL * abs(r_val)
     return abs(r_val - n_val) <= ATOL + RTOL * abs(r_val)
 
 
-def _compare(ref: Any, new: Any, path: str, errors: list[str]) -> None:
+def _compare(ref: Any, new: Any, path: str, errors: list[str], *, speed: float | None = None) -> None:
     if isinstance(ref, dict):
         if not isinstance(new, dict) or set(ref) != set(new):
             errors.append(f"{path}: keys differ")
             return
+        if "speed" in ref and "status" in ref:
+            speed = float(ref["speed"])
         for key in ref:
             if not key.startswith(UNVERIFIED):
-                _compare(ref[key], new[key], f"{path}.{key}", errors)
+                _compare(ref[key], new[key], f"{path}.{key}", errors, speed=speed)
     elif isinstance(ref, list):
         if not isinstance(new, list) or len(ref) != len(new):
             errors.append(f"{path}: length differs")
             return
         for i, (r_val, n_val) in enumerate(zip(ref, new, strict=True)):
-            _compare(r_val, n_val, f"{path}[{i}]", errors)
-    elif isinstance(ref, (bool, str)) or ref is None or (
-        isinstance(ref, int) and not isinstance(new, float)
-    ):
-        if ref != new:
+            _compare(r_val, n_val, f"{path}[{i}]", errors, speed=speed)
+    elif isinstance(ref, (bool, str, int)) or ref is None:
+        if type(ref) is not type(new) or ref != new:
             errors.append(f"{path}: {ref!r} != {new!r}")
     elif isinstance(ref, (int, float)):
         if not isinstance(new, (int, float)) or isinstance(new, bool):
             errors.append(f"{path}: {ref!r} != {new!r}")
             return
         r_val, n_val = float(ref), float(new)
-        if not _float_match(path, r_val, n_val):
+        if not _float_match(path, r_val, n_val, speed=speed):
             errors.append(f"{path}: {r_val!r} != {n_val!r}")
     else:  # pragma: no cover - JSON produces no other types
         errors.append(f"{path}: unsupported type {type(ref).__name__}")
+
+
+def _number(value: Any, *, nonnegative: bool = False) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError(f"expected finite number, got {value!r}")
+    if nonnegative and value < 0.0:
+        raise ValueError(f"expected nonnegative number, got {value!r}")
+    return float(value)
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _validate_contraction(report: dict[str, Any], *, required: bool) -> None:
+    """Validate status, norms, residuals and the actual samples behind each fit."""
+    speeds = [_number(c) for c in report["speeds"]]
+    _require(len(speeds) >= 2 and all(0 < a < b for a, b in pairwise(speeds)), "invalid speed sequence")
+    threshold = _number(report["certification_threshold"])
+    _require(threshold == CERTIFICATION_THRESHOLD, "unexpected certification threshold")
+    _require(isinstance(report["gauge_slice"], bool), "invalid constraint flag")
+    sliced = report["gauge_slice"]
+    for side, sign in (("euclidean", 1), ("lorentzian", -1)):
+        for mode in ("controlled", "naive"):
+            points = report[f"{side}_{mode}_points"]
+            _require(len(points) == len(speeds), "missing contraction points")
+            for point, speed in zip(points, speeds, strict=True):
+                context = f"{side} {mode} c={speed}"
+                _require(_number(point["speed"]) == speed, f"{context}: speed mismatch")
+                _require(math.isclose(_number(point["kappa"]), sign / speed**2, rel_tol=1e-13), f"{context}: kappa mismatch")
+                status = point["status"]
+                _require(status in (*_CERTIFIED, *_FAILED), f"{context}: invalid status")
+                _require(not (required and mode == "controlled" and status not in _CERTIFIED), f"{context}: controlled point not certified")
+                if status in _CERTIFIED:
+                    _require(point["failure_reason"] == "", f"{context}: certified point has failure reason")
+                    for key in (*_RESIDUALS, *_GRADIENTS):
+                        _number(point[key], nonnegative=True)
+                    sl, full, held = (float(point[key]) for key in _GRADIENTS)
+                    _require(sl <= full + 1e-15, f"{context}: slice gradient exceeds full gradient")
+                    _require(sl < threshold, f"{context}: slice gradient uncertified")
+                    _require((status == "converged") == (full < threshold), f"{context}: full gradient contradicts status")
+                    _require(status != "constrained-converged" or sliced, f"{context}: constrained status without gauge slice")
+                    _require(sliced or held == 0.0, f"{context}: held force in unrestricted solve")
+                else:
+                    _require(isinstance(point["failure_reason"], str) and bool(point["failure_reason"]), f"{context}: missing failure reason")
+                    _require(all(point[key] == "nan" for key in _RESIDUALS), f"{context}: failed point has contraction residual")
+                    for key in _GRADIENTS:
+                        value = point[UNVERIFIED + key]
+                        if value != "nan":
+                            _number(value, nonnegative=True)
+                    if status == "not-converged":
+                        sl, full = (_number(point[UNVERIFIED + key], nonnegative=True) for key in _GRADIENTS[:2])
+                        _require((sl if sliced else max(sl, full)) >= threshold, f"{context}: failed status contradicts gradients")
+
+            if mode != "controlled":
+                continue
+            tail = points[-3:] if len(points) >= 4 else points
+            for key in _RESIDUALS:
+                name = f"{side}_{key.removesuffix('_residual')}_slope"
+                reported = report["slopes"][name]
+                complete = all(p["status"] in _CERTIFIED and isinstance(p[key], (int, float)) and p[key] > 0 for p in tail)
+                if not complete:
+                    _require(reported == "nan", f"{name}: fit omitted a required tail sample")
+                    _require(not required, f"{name}: missing required fit")
+                    continue
+                fit = float(np.polyfit(np.log([p["speed"] for p in tail]), np.log([p[key] for p in tail]), 1)[0])
+                _require(math.isclose(_number(reported), fit, rel_tol=1e-12, abs_tol=1e-12), f"{name}: inconsistent fit")
+                if required:
+                    expected = -1.0 if side == "lorentzian" and key == "focusing_residual" else -2.0
+                    _require(abs(fit - expected) <= 0.15, f"{name}: outside pre-existing contraction acceptance band")
+
+
+def _validate_and_normalize_gauge(intrinsic: dict[str, Any]) -> None:
+    """Normalize only independently certified exact null noise for comparison.
+
+    This function receives a copy, leaving all raw eigenvalues in the ledger.
+    """
+    probe = intrinsic["gauge_null_check"]
+    _require(probe["rank"] == 3, "intrinsic spatial gauge rank changed")
+    spec = intrinsic["lifted_modes"]
+    full = [_number(x) for x in spec["full_eigenvalues"]]
+    scale = max(1.0, max(abs(x) for x in full))
+    bound = 1e-9 * scale
+    _require(math.isclose(_number(probe["hessian_scale"]), scale, rel_tol=1e-12), "gauge Hessian scale mismatch")
+    _require(math.isclose(_number(probe["spectral_zero_bound"]), bound, rel_tol=1e-12), "gauge bound mismatch")
+    action_scale = max(1.0, *(abs(_number(intrinsic[k])) for k in ("total_action", "fermion_action", "boson_action")))
+    _require(math.isclose(_number(probe["probe_action_scale"]), action_scale, rel_tol=1e-12), "gauge action scale mismatch")
+    action_bound = 1e-12 * action_scale
+    _require(math.isclose(_number(probe["probe_action_bound"]), action_bound, rel_tol=1e-12), "gauge action bound mismatch")
+    step = 0.1 * float(np.median(np.abs([_number(v) for v in intrinsic["variables"]])))
+    _require(step > 0.0 and math.isclose(_number(probe["probe_step"]), step, rel_tol=1e-12), "wrong gauge probe step")
+    for name, limit in (("raw_hessian_residual", bound), ("probe_action_defect", action_bound), ("probe_second_defect", bound)):
+        _require(_number(probe[name], nonnegative=True) <= limit, f"{name} exceeds its independently specified gauge bound")
+        probe[name] = "within-bound"
+    _require(spec["morse_inertia"] == [1, 3, 1], "intrinsic gauge Morse inertia changed")
+    for key in ("full_eigenvalues", "displacement_eigenvalues"):
+        vals = [_number(x) for x in spec[key]]
+        _require(sum(abs(x) <= bound for x in vals) == 3, f"{key}: gauge-null eigenvalue count changed")
+        spec[key] = ["gauge-null" if abs(x) <= bound else x for x in vals]
+
+
+def _expected_keys(sections: set[str] | None) -> set[str]:
+    return {"scope", *(key for num, key, _ in _SECTIONS if sections is None or num in sections or key in sections)}
+
+
+def _validated_ledger(ledger: dict[str, Any], expected: set[str], *, allow_extra: bool = False) -> dict[str, Any]:
+    _require(expected <= ledger.keys(), f"missing required ledger sections: {sorted(expected - ledger.keys())}")
+    _require(allow_extra or set(ledger) == expected, "unexpected generated ledger sections")
+    out = deepcopy({key: ledger[key] for key in expected})
+    if "3_carroll_and_contraction" in out:
+        sec = out["3_carroll_and_contraction"]
+        _validate_and_normalize_gauge(sec["intrinsic_one_to_five"])
+        for key in ("contraction_two_to_four", "contraction_one_to_five_constrained", "contraction_one_to_five_unrestricted"):
+            _validate_contraction(sec[key], required=not key.endswith("_unrestricted"))
+    return out
+
+
+def _verify_ledgers(reference: dict[str, Any], ledger: dict[str, Any], sections: set[str] | None) -> list[str]:
+    expected = _expected_keys(sections)
+    errors: list[str] = []
+    try:
+        ref = _validated_ledger(reference, expected, allow_extra=sections is not None)
+    except (KeyError, TypeError, ValueError) as exc:
+        errors.append(f"reference: {exc}")
+        return errors
+    try:
+        actual = _validated_ledger(ledger, expected)
+    except (KeyError, TypeError, ValueError) as exc:
+        errors.append(f"generated: {exc}")
+        return errors
+    _compare(ref, actual, "ledger", errors)
+    return errors
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -513,15 +720,18 @@ def main(argv: list[str] | None = None) -> int:
     ledger = json.loads(json.dumps(build_ledger(selected)))
     text = json.dumps(ledger, indent=2, sort_keys=True) + "\n"
     if args.write:
+        # Do not overwrite the reference with a semantically invalid result.
+        try:
+            _validated_ledger(ledger, _expected_keys(None))
+        except (KeyError, TypeError, ValueError) as exc:
+            print(f"refusing invalid ledger: {exc}", file=sys.stderr)
+            return 1
         LEDGER_PATH.write_text(text, encoding="utf-8")
         print(f"wrote {LEDGER_PATH}")
         return 0
     if args.verify:
         reference = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
-        if selected is not None:
-            reference = {key: reference[key] for key in ledger if key in reference}
-        errors: list[str] = []
-        _compare(reference, ledger, "ledger", errors)
+        errors = _verify_ledgers(reference, ledger, selected)
         if errors:
             print(f"{len(errors)} ledger mismatches:", file=sys.stderr)
             for err in errors:

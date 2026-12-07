@@ -114,7 +114,7 @@ primitive throughout the positive-volume domain. Regression tests approach
 the first simplex collapse on both `2-to-4` and `1-to-5` from the admissible side.
 
 On the Carroll `1-to-5` solution, the leading Carroll Schläfli residual is
-1.332e-15 (ledger section 3).
+1.998e-15 (ledger section 3).
 
 The controlled scaling is `S_G = raw / (8 pi G kappa sqrt|kappa|)`. Its
 gradients are:
@@ -192,8 +192,11 @@ The steps are:
    cancellation.
 4. **Finite-difference steps.** Matter gradients are central differences.
    - In `s`, they are second order, with steps relative to each `|s_e|`.
-   - In `q`, they are fourth order with a uniform step, because round-off is
-     amplified as `c^2`.
+   - In `q`, reconstruction round-off is amplified as `c^2`. Use the
+     sixth-order central stencil `(45 Δ_h - 9 Δ_2h + Δ_3h)/(60 h)`,
+     where `Δ_ah = f(x+ahd)-f(x-ahd)`, with `h = 0.04 median(|q_ref|)`.
+     This wider stencil lowers the reconstruction noise without increasing
+     fourth-order truncation error; both scaling modes use the same rule.
 5. **Certification.**
    - The gradient is evaluated at steps `h` and `h/2`.
    - `slice_gradient_norm` is the larger of the two, projected on the solved
@@ -232,22 +235,22 @@ Matter weight 0.01 and `kappa = 1`.
 
 | Quantity | Difference |
 | --- | --- |
-| Variables | 5.551e-15 |
-| Deficits | 2.318e-13 |
+| Variables | 1.954e-14 |
+| Deficits | 8.349e-13 |
 | Fermion action | 0 |
-| Boson action | 5.684e-14 |
-| Gradient | 4.037e-11 |
-| Total action | 1.177e-14 |
+| Boson action | 2.558e-13 |
+| Gradient | 3.991e-11 |
+| Total action | 9.381e-15 |
 
 All are well inside the 1e-7 acceptance threshold.
 
 | | Regular | Asymmetric |
 | --- | --- | --- |
-| certified gradient | 5.945e-11 | 4.749e-10 |
+| certified gradient | 3.681e-11 | 4.685e-10 |
 | Morse inertia | (1, 0, 4) | (1, 0, 4) |
-| lifted displacement eigenvalues | 5.0056e-05 to 5.0069e-05 | 4.807e-05, 5.137e-05, 6.069e-05, 1.243e-04 |
+| lifted displacement eigenvalues | 5.0054e-05 to 5.0063e-05 | 4.807e-05, 5.135e-05, 6.069e-05, 1.243e-04 |
 | bulk eigenvalue | -445.1 | -582.9 |
-| mixing norm | 5.221e-06 | 3.461e-02 |
+| mixing norm | 5.224e-06 | 3.461e-02 |
 | max deficit | 2.596e-03 | 2.720e-03 |
 | holonomy commutator | 6.353e-06 | 6.852e-06 |
 | focusing margin | 9.0005 | 9.0004 |
@@ -267,7 +270,7 @@ itself induces.
 
 | | `1-to-5`, vertex pinned | `2-to-4` |
 | --- | --- | --- |
-| bulk / slice gradient | 4.247e-11 | 7.476e-12 (certified: 4.955e-12) |
+| bulk / slice gradient | 3.427e-11 | 7.476e-12 (certified: 4.955e-12) |
 | held displacement force | 0.115 | — |
 | hinge causal types | 6 spacelike, 4 timelike | 4 timelike |
 | max deficit (spacelike / timelike) | 4.813e-04 / 4.522e-04 | — / 1.481e-04 |
@@ -297,10 +300,12 @@ It has no interior vertex, so it certifies fully.
 ### 3. Carroll `kappa = 0` and the two-sided contraction
 
 **Intrinsic Carroll `1-to-5`.** The gauge-slice solve certifies full stationarity
-at 1.054e-10, and the force along the held spatial shifts is 1.590e-10. The Morse inertia is
+at 9.523e-11, and the force along the held spatial shifts is 1.209e-10. The Morse inertia is
 (1, 3, 1):
 
-- three exact spatial zero modes (largest numerical magnitude 9.2e-11);
+- three exact spatial zero modes (largest numerical magnitude 1.24e-14;
+  raw Hessian gauge residual 5.91e-9 against the 1.93e-7 Morse bound,
+  independent action probe defect 7.11e-15);
 - one lifted clock mode (displacement-block eigenvalue -0.4336);
 - one bulk mode at 193.0.
 
@@ -317,17 +322,18 @@ full stationary solution.
 The ledger distinguishes `converged` (full), `constrained-converged`,
 `not-converged`, `domain-failure`, and `solver-error`. Uncertified points have
 NaN contraction residuals and are never fitted. The full and held residuals
-are preserved even when the projected equations certify. Slopes are log-log
-fits over the last three speeds; constrained slopes apply only to the
-restricted equations.
+are preserved even when the projected equations certify. Slopes require all
+three last-speed samples (both samples in a two-speed scan) to be certified
+and strictly positive, or the fit is undefined; constrained slopes apply
+only to the restricted equations.
 
 | Slope (controlled) | `2-to-4` full, `c = 2..32` | `1-to-5` constrained, `c = 2..16` |
 | --- | --- | --- |
-| Euclidean variables | -1.998 | -1.976 |
-| Euclidean deficits | -1.999 | -2.001 |
-| Euclidean action | -2.019 | -2.000 |
+| Euclidean variables | -1.999 | -1.982 |
+| Euclidean deficits | -2.000 | -2.000 |
+| Euclidean action | -2.000 | -2.000 |
 | Euclidean focusing | -2.000 | -2.000 |
-| Lorentzian variables | -2.006 | -2.037 |
+| Lorentzian variables | -2.006 | -2.036 |
 | Lorentzian deficits | -2.007 | -2.027 |
 | Lorentzian action | -2.002 | -2.003 |
 | Lorentzian focusing | -1.007 | -1.037 |
@@ -336,10 +342,10 @@ The Lorentzian focusing residual is `O(1/c)`. The raw eigenvalues of `F`
 include the boost splitting `H(N) = I_4 + O(1/c)`.
 
 All ten controlled `2-to-4` points certify full stationarity (largest full
-gradient 1.60e-9). All eight controlled `1-to-5` points certify only the
-constrained equations: their full gradients range from 1.15e-7 to 1.17e-5,
+gradient 7.78e-10). All eight controlled `1-to-5` points certify only the
+constrained equations: their full gradients range from 1.08e-7 to 1.17e-5,
 above the 2e-8 threshold. None of the four controlled unrestricted attempts
-at `c = 2, 4` certifies; the full gradients range from 1.91e-6 to 3.95e-4.
+at `c = 2, 4` certifies; the full gradients range from 1.93e-6 to 3.99e-4.
 No unrestricted slopes are fitted.
 
 | Naive scaling | `2-to-4` full | `1-to-5` constrained |
@@ -356,11 +362,11 @@ not a proof of physical instability or of nonexistence of a root.
 | | Euclidean asymmetric `1-to-5` | Lorentzian `2-to-4` | Lorentzian `1-to-5` (pinned) |
 | --- | --- | --- | --- |
 | both certified | yes | yes | yes |
-| variable difference | 1.414e-03 | 1.185e-09 | 1.903e-08 |
-| max deficit difference | 1.994e-05 | 7.185e-10 | 3.678e-08 |
+| variable difference | 1.413e-03 | 1.184e-09 | 1.903e-08 |
+| max deficit difference | 1.992e-05 | 7.182e-10 | 3.678e-08 |
 | action difference | 5.100e-03 | 1.868e-04 | 1.855e-03 |
 | fermion action difference | 0.5100 | 0.01868 | 0.1855 |
-| lifted eigenvalue difference | 5.035e-05 | 0 | 3.913e-06 |
+| lifted eigenvalue difference | 5.033e-05 | 0 | 3.912e-06 |
 
 The two discretizations give different fermion actions everywhere. The
 geometry moves appreciably only where the flat family is free, that is,
@@ -373,10 +379,10 @@ uses Carroll-connected coordinates with clock scale 0.25.
 
 | Level | Simplices | Bulk count | Displacement rank | Bulk gradient | Held force | Bulk eigenvalues | Max deficit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `1-to-5` | 5 | 1 | 4 | 6.533e-11 | 1.716e-06 | -674.8 | 1.868e-03 |
-| `1-to-9` | 9 | 2 | 8 | 9.200e-11 | 6.443e-06 | -1588, -1163 | 2.860e-03 |
-| `1-to-13` | 13 | 3 | 12 | 6.440e-10 | 1.644e-05 | -2056, -1544, -1378 | 4.199e-03 |
-| `2-to-4` control | 4 | 1 | 0 | 2.246e-09 (certified) | — | 13.77 | 9.273e-04 |
+| `1-to-5` | 5 | 1 | 4 | 7.180e-11 | 1.716e-06 | -674.8 | 1.868e-03 |
+| `1-to-9` | 9 | 2 | 8 | 1.357e-10 | 6.443e-06 | -1588, -1163 | 2.860e-03 |
+| `1-to-13` | 13 | 3 | 12 | 6.194e-10 | 1.644e-05 | -2056, -1544, -1378 | 4.199e-03 |
+| `2-to-4` control | 4 | 1 | 0 | 2.243e-09 (certified) | — | 13.77 | 9.273e-04 |
 
 The focusing margin is 9.0 on every nested level and 8.998 on the control.
 
@@ -456,4 +462,41 @@ OPENBLAS_NUM_THREADS=1 python examples/bulk_dynamics_benchmark.py --write   # re
 
 Both runs take several minutes. The ledger records slice, held and certified
 gradients separately. Values of uncertified solves are stored under
-`unverified_` keys, which `--verify` does not compare.
+`unverified_` keys; the verifier validates their status, shape and nonnegative
+norms but does not require numerical reproduction of an uncertified path.
+`--sections` checks that every explicitly requested section is present in
+both the reference and the generated result. A release/merge verification
+must run the full replay without `--sections`.
+
+### Numerical error controls for verification
+
+The clock reconstruction subtracts `kappa q` from spatial edge squares;
+small `|kappa|` amplifies absolute floating-point noise in the soft clock
+directions. An independent 25% step reduction (`0.04` to `0.03` times the
+reference median) on the constrained Euclidean 1-to-5 tail `c=4,8,16`
+is tested by the unit suite. On the calibration run the variable slopes
+were approximately -1.9823 and -1.9658, and the largest relative change of
+the variable residual was 2.29% (at `c=16`). Across both sign branches and
+the 2-to-4 controls the other positive contraction residuals changed by
+less than 0.24%. This is a finite numerical sensitivity check, not a formal
+round-off bound for arbitrary complexes. The verifier uses 2% relative
+tolerance (absolute 1e-12) on positive contraction residuals, with 8% only
+on the soft constrained 1-to-5 variable residual for `c >= 8`. Relative
+full/held-gradient allowances (10%, plus small absolute FD floors) apply
+only to that constrained branch at `c >= 8`; lower speeds retain the
+ordinary tolerance. The stationarity threshold remains 2e-8, enforced
+independently of these comparison allowances. A positive fitted residual
+cannot be replaced by zero or a negative number.
+
+The intrinsic Carroll spatial-displacement directions are exact symmetries
+of the action. The ledger therefore retains raw Hessian eigenvalues and a
+`gauge_null_check`: the Euclidean-orthonormalized spatial Jacobian has rank
+three, `||H Q_g||_2` is checked against the existing Morse threshold
+`1e-9 max(1,||H||_2)`, and independent ± displacements along each gauge
+direction at two finite amplitudes check the invariance of the separate
+gravitational, fermion, boson and total actions. The gauge action difference
+must be at most `1e-12 max(1,|actions|)` and the centered directional second
+difference at most the Morse threshold. Only after these checks do the
+three exact-zero eigenvalues compare as a null cluster, while nonzero
+eigenvalues and the discrete inertia still have to reproduce. Raw numerical
+gauge scatter is not interpreted as additional physical modes.

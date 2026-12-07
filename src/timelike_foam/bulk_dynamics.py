@@ -454,8 +454,9 @@ def solve_complex_bulk(
     scalar matter action in chart coordinates. The chart Hessian keeps the soft
     displacement block accurate, whereas an interior-edge Hessian loses it to
     the cancellation against the curvature of the flat family. Matter
-    gradients are centered differences: second order in ``s``, fourth order in
-    ``q`` where small ``|kappa|`` amplifies round-off.
+    gradients are centered differences: second order in ``s``, sixth order in
+    ``q``. The wider clock stencil reduces small-``|kappa|`` reconstruction
+    round-off without the truncation error of a wider fourth-order stencil.
     """
     k_val = _validate_finite_scalar(kappa, "kappa")
     coords = complex_data.coords_array(reference_coords)
@@ -507,9 +508,8 @@ def solve_complex_bulk(
     if fd_step is not None:
         step = _validate_positive_scalar(fd_step, "fd_step")
     else:
-        step = (1e-2 if use_q else 1e-5) * x_scale
+        step = (4e-2 if use_q else 1e-5) * x_scale
     hess_step = (1e-2 if use_q else 1e-3) * x_scale
-    fourth_order = use_q
 
     s_sp = complex_data.flat_interior_edge_squares(coords, 0.0)
     has_matter = config.matter_weight != 0.0 and (config.include_fermion or config.include_boson)
@@ -617,6 +617,14 @@ def solve_complex_bulk(
 
     eye_x = np.eye(n_int, dtype=float)
 
+    def _matter_directional(x: np.ndarray, h: float, direction: np.ndarray, cfg: ComplexMatterConfig) -> float:
+        diff1 = _matter(x + h * direction, cfg) - _matter(x - h * direction, cfg)
+        if not use_q:
+            return diff1 / (2.0 * h)
+        diff2 = _matter(x + 2.0 * h * direction, cfg) - _matter(x - 2.0 * h * direction, cfg)
+        diff3 = _matter(x + 3.0 * h * direction, cfg) - _matter(x - 3.0 * h * direction, cfg)
+        return (45.0 * diff1 - 9.0 * diff2 + diff3) / (60.0 * h)
+
     def _grad_x(x: np.ndarray, h: float, cfg: ComplexMatterConfig) -> np.ndarray:
         grad = _regge_grad(x).copy()
         if cfg.matter_weight == 0.0 or not has_matter:
@@ -624,12 +632,7 @@ def solve_complex_bulk(
         for idx in range(n_int):
             h_i = h / float(w_scale[idx])
             e_i = eye_x[idx]
-            diff1 = _matter(x + h_i * e_i, cfg) - _matter(x - h_i * e_i, cfg)
-            if fourth_order:
-                diff2 = _matter(x + 2.0 * h_i * e_i, cfg) - _matter(x - 2.0 * h_i * e_i, cfg)
-                grad[idx] += (8.0 * diff1 - diff2) / (12.0 * h_i)
-            else:
-                grad[idx] += diff1 / (2.0 * h_i)
+            grad[idx] += _matter_directional(x, h_i, e_i, cfg)
         return grad
 
     eye_w = np.eye(chart.n_w, dtype=float)
@@ -704,12 +707,7 @@ def solve_complex_bulk(
             if nrm == 0.0:
                 continue
             unit = col / nrm
-            diff1 = _matter(x + h * unit, cfg) - _matter(x - h * unit, cfg)
-            if fourth_order:
-                diff2 = _matter(x + 2.0 * h * unit, cfg) - _matter(x - 2.0 * h * unit, cfg)
-                out[a] += nrm * (8.0 * diff1 - diff2) / (12.0 * h)
-            else:
-                out[a] += nrm * diff1 / (2.0 * h)
+            out[a] += nrm * _matter_directional(x, h, unit, cfg)
         return out
 
     def _capped(w: np.ndarray, idx: np.ndarray, dw: np.ndarray) -> np.ndarray:
@@ -817,7 +815,7 @@ def solve_complex_bulk(
                 mu = (mu_rel * sig_max) ** 2
                 filt = np.divide(sig, sig * sig + mu, out=np.zeros_like(sig), where=sig > 0.0)
                 dy = _capped(w, y_idx, -(vt_s.T @ (filt * r_proj)))
-                if float(np.linalg.norm(dy)) <= 1e-14 * max(1.0, x_scale):
+                if np.array_equal(w[y_idx] + dy, w[y_idx]):
                     break
                 w_pred = w.copy()
                 w_pred[y_idx] += dy
@@ -962,6 +960,7 @@ class CarrollBulkContractionReport:
     speeds: tuple[float, ...]
     gauge_slice: bool
     max_iter: int
+    certification_threshold: float
     euclidean_controlled_points: tuple[CarrollBulkContractionPoint, ...]
     lorentzian_controlled_points: tuple[CarrollBulkContractionPoint, ...]
     euclidean_naive_points: tuple[CarrollBulkContractionPoint, ...]
@@ -990,11 +989,12 @@ def _fit_contraction_slope(
         if pt.status != "converged" and not (
             allow_constrained and pt.status == "constrained-converged"
         ):
-            continue
+            return float("nan")
         val = float(getattr(pt, attr))
-        if np.isfinite(val) and val > 1e-13:
-            xs.append(float(pt.speed))
-            ys.append(val)
+        if not np.isfinite(val) or val <= 0.0:
+            return float("nan")
+        xs.append(float(pt.speed))
+        ys.append(val)
     if len(xs) < 2:
         return float("nan")
     return float(np.polyfit(np.log(xs), np.log(ys), 1)[0])
@@ -1019,7 +1019,9 @@ def scan_carroll_bulk_contraction(
     model. Full and constrained certification are distinguished, using
     ``max(1e-8, 10 tol)`` at both finite-difference steps. Uncertified points
     keep a failure status and NaN residuals; numerical nonconvergence does not
-    imply physical instability. Fits use the last three speeds.
+    imply physical instability. Fits require every point in the last three
+    speeds (or both speeds for a two-point scan) to be certified with strictly
+    positive finite residuals; a missing sample never silently shortens a fit.
     """
     coords = complex_data.coords_array(reference_coords)
     tol_val = _validate_positive_scalar(tol, "tol")
@@ -1130,6 +1132,7 @@ def scan_carroll_bulk_contraction(
         speeds=speed_vals,
         gauge_slice=gauge_slice,
         max_iter=iter_budget,
+        certification_threshold=max(1e-8, 10.0 * tol_val),
         euclidean_controlled_points=euc_ctrl,
         lorentzian_controlled_points=lor_ctrl,
         euclidean_naive_points=euc_naive,
