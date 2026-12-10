@@ -477,6 +477,32 @@ class SpacetimeFourSimplexBoundaryAndAlgebraTests(unittest.TestCase):
         self.assertIsNone(sch_disabled.finite_difference_residual)
         self.assertEqual(sch_disabled.finite_difference_status, "disabled")
 
+    def test_affine_conormal_source_splits_at_kappa_zero(self):
+        # kappa != 0 reads the conormal off the facet 3-blade (no sqrt|kappa| scale mixing);
+        # kappa = 0 keeps the SVD null covector so the intrinsic Carroll path is unchanged.
+        coords = np.array(
+            [
+                [0.0, 0.0, 0.0, 0.0],
+                [0.13, 1.0, 0.1, -0.2],
+                [-0.07, 0.2, 1.1, 0.3],
+                [0.11, -0.1, 0.25, 0.9],
+                [0.05, 0.35, 0.4, 0.45],
+            ]
+        )
+        for kappa in (1.0, 1.0 / 256.0, 0.0, -1.0 / 256.0, -1.0):
+            sim = SpacetimeFourSimplex.from_coordinates(coords, kappa=kappa)
+            for facet in sim.facets:
+                idxs = [i for i in range(5) if i != facet.index]
+                if kappa == 0.0:
+                    expected = np.linalg.svd(coords[idxs[1:]] - coords[idxs[0]])[2][-1]
+                else:
+                    blade = facet.trivector
+                    expected = np.array([blade[14], -blade[13], blade[11], -blade[7]])
+                expected = expected / float(np.linalg.norm(expected))
+                if float(expected @ (coords[facet.index] - coords[idxs[0]])) > 0.0:
+                    expected = -expected
+                np.testing.assert_array_equal(facet.outward_conormal, expected)
+
     def test_4d_cw_algebra_both_casimirs_bargmann_lift_and_five_facet_closure(self):
         for kappa in (1.0, 0.0, -1.0):
             for bargmann in (False, True):

@@ -567,11 +567,15 @@ class SpacetimeFourSimplex:
             simp3 = float(np.linalg.norm(_outer_4d(triv, triv)))
 
             # GL(4)-covariant outward affine conormal alpha_a: alpha_a(e_k) = 0, alpha_a(x_opp - x_0) < 0.
-            # Extract directly from the facet 3-blade components (exact 3x3 minors of fe) so
-            # rescaling time by sqrt(|kappa|) never mixes scales across components.
+            # For kappa != 0, extract it directly from the facet 3-blade components (exact 3x3
+            # minors of fe) so rescaling time by sqrt(|kappa|) never mixes scales across
+            # components. At kappa = 0 there is no rescaling, so keep the SVD null vector: with
+            # the blade minors, ulp-level jitter of the Carroll slopes along the exact spatial
+            # gauge shifts reaches the matter action, and the solver's second differences
+            # amplify it into a larger gauge-null Hessian residual.
             alpha_raw = np.array([triv[14], -triv[13], triv[11], -triv[7]], dtype=float)
             alpha_norm = float(np.linalg.norm(alpha_raw))
-            if not np.isfinite(alpha_norm) or alpha_norm == 0.0:
+            if k_val == 0.0 or not np.isfinite(alpha_norm) or alpha_norm == 0.0:
                 _, _, vh_aff = np.linalg.svd(fe)
                 conormal = vh_aff[-1]
                 conormal = conormal / float(np.linalg.norm(conormal))

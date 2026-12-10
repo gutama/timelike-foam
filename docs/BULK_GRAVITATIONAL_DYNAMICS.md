@@ -198,9 +198,13 @@ The steps are:
      QR basis of `reference_coords` (canceling the common factor `kappa`
      analytically from the clock-height and clock-tilt blocks and using a
      cancellation-free 3×3 delta-Cholesky update anchored to `reference_coords`),
-     while `SpacetimeFourSimplex.from_coordinates` derives facet normals
-     directly from the facet 3-blade so `sqrt(|kappa|)` scaling never mixes
-     across SVD components. Combined with the sixth-order central stencil
+     while `SpacetimeFourSimplex.from_coordinates` derives facet normals at
+     `kappa != 0` directly from the facet 3-blade so `sqrt(|kappa|)` scaling
+     never mixes across SVD components. At `kappa = 0` it keeps the SVD
+     conormal, so the intrinsic Carroll path is unchanged: the blade there let
+     ulp-level jitter along the exact spatial gauge shifts reach the matter
+     action, and the solver's second differences amplified it into a roughly
+     threefold larger gauge-null Hessian residual. Combined with the sixth-order central stencil
      `(45 Δ_h - 9 Δ_2h + Δ_3h)/(60 h)` at `h = 0.04 median(|q_ref|)`, this
      eliminates the `O(c^2)` clock-reconstruction round-off that previously
      corrupted small-`|kappa|` matter gradients; both scaling modes use the
