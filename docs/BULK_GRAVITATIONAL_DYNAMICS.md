@@ -190,13 +190,25 @@ The steps are:
    recovered as `T^{-T} (H_w - curvature(g)) T^{-1}`. This keeps the soft
    displacement block accurate; differencing in edge variables loses it to
    cancellation.
-4. **Finite-difference steps.** Matter gradients are central differences.
+4. **Finite-difference steps and clock-sector conditioning.** Matter gradients
+   are central differences.
    - In `s`, they are second order, with steps relative to each `|s_e|`.
-   - In `q`, reconstruction round-off is amplified as `c^2`. Use the
-     sixth-order central stencil `(45 Δ_h - 9 Δ_2h + Δ_3h)/(60 h)`,
-     where `Δ_ah = f(x+ahd)-f(x-ahd)`, with `h = 0.04 median(|q_ref|)`.
-     This wider stencil lowers the reconstruction noise without increasing
-     fourth-order truncation error; both scaling modes use the same rule.
+   - In `q`, `evaluate_complex_regge(..., is_carroll_q=True)` factors each
+     simplex Gram matrix `G = -E_sp E_sp^T - kappa Q` directly in the spatial
+     QR basis of `reference_coords` (canceling the common factor `kappa`
+     analytically from the clock-height and clock-tilt blocks and using a
+     cancellation-free 3×3 delta-Cholesky update anchored to `reference_coords`),
+     while `SpacetimeFourSimplex.from_coordinates` derives facet normals at
+     `kappa != 0` directly from the facet 3-blade so `sqrt(|kappa|)` scaling
+     never mixes across SVD components. At `kappa = 0` it keeps the SVD
+     conormal, so the intrinsic Carroll path is unchanged: the blade there let
+     ulp-level jitter along the exact spatial gauge shifts reach the matter
+     action, and the solver's second differences amplified it into a roughly
+     threefold larger gauge-null Hessian residual. Combined with the sixth-order central stencil
+     `(45 Δ_h - 9 Δ_2h + Δ_3h)/(60 h)` at `h = 0.04 median(|q_ref|)`, this
+     eliminates the `O(c^2)` clock-reconstruction round-off that previously
+     corrupted small-`|kappa|` matter gradients; both scaling modes use the
+     same rule.
 5. **Certification.**
    - The gradient is evaluated at steps `h` and `h/2`.
    - `slice_gradient_norm` is the larger of the two, projected on the solved
@@ -329,23 +341,24 @@ only to the restricted equations.
 
 | Slope (controlled) | `2-to-4` full, `c = 2..32` | `1-to-5` constrained, `c = 2..16` |
 | --- | --- | --- |
-| Euclidean variables | -1.999 | -1.982 |
+| Euclidean variables | -2.000 | -2.000 |
 | Euclidean deficits | -2.000 | -2.000 |
-| Euclidean action | -2.000 | -2.000 |
+| Euclidean action | -1.992 | -2.000 |
 | Euclidean focusing | -2.000 | -2.000 |
 | Lorentzian variables | -2.006 | -2.036 |
 | Lorentzian deficits | -2.007 | -2.027 |
 | Lorentzian action | -2.002 | -2.003 |
-| Lorentzian focusing | -1.007 | -1.037 |
+| Lorentzian focusing | -1.006 | -1.045 |
 
 The Lorentzian focusing residual is `O(1/c)`. The raw eigenvalues of `F`
-include the boost splitting `H(N) = I_4 + O(1/c)`.
+include the boost splitting `H(N) = I_4 + O(1/c)` in the reference-anchored
+simplex frame.
 
 All ten controlled `2-to-4` points certify full stationarity (largest full
-gradient 7.78e-10). All eight controlled `1-to-5` points certify only the
-constrained equations: their full gradients range from 1.08e-7 to 1.17e-5,
+gradient 3.73e-10). All eight controlled `1-to-5` points certify only the
+constrained equations: their full gradients range from 1.09e-7 to 1.17e-5,
 above the 2e-8 threshold. None of the four controlled unrestricted attempts
-at `c = 2, 4` certifies; the full gradients range from 1.93e-6 to 3.99e-4.
+at `c = 2, 4` certifies; the full gradients range from 1.95e-6 to 3.97e-4.
 No unrestricted slopes are fitted.
 
 | Naive scaling | `2-to-4` full | `1-to-5` constrained |
@@ -470,25 +483,29 @@ must run the full replay without `--sections`.
 
 ### Numerical error controls for verification
 
-The clock reconstruction subtracts `kappa q` from spatial edge squares;
-small `|kappa|` amplifies absolute floating-point noise in the soft clock
-directions. An independent 25% step reduction (`0.04` to `0.03` times the
-reference median) on the constrained Euclidean 1-to-5 tail `c=4,8,16`
-is tested by the unit suite. On the calibration run the variable slopes
-were approximately -1.9823 and -1.9658, and the largest relative change of
-the variable residual was 2.29% (at `c=16`). Across both sign branches and
-the 2-to-4 controls the other positive contraction residuals changed by
-less than 0.24%. This is a finite numerical sensitivity check, not a formal
-round-off bound for arbitrary complexes. The verifier uses 2% relative
-tolerance (absolute 1e-12) on positive contraction residuals, with 8% only
-on the soft constrained 1-to-5 variable residual for `c >= 8`. The Euclidean
-controlled 2-to-4 action residual at `c=32` is about 9.31e-10. A Python 3.12
-CI backend gave 9.05e-10: the difference 2.63e-11 corresponds to about
-1.01e-16 in the raw Regge sum before multiplication by `c^3/(8 pi G)`.
-Only this action entry uses the calibrated absolute allowance
+Previously, clock-sector solves formed `s = s^(0) - kappa q` before calling
+`from_edge_squares`, creating an `O(1/|kappa|)` edge-Gram condition number
+(`~1.8e6` on `1-to-5` at `c=16`) that amplified BLAS/SIMD round-off in
+`hinge_deficits` into `~5e-9` boson-gradient noise and up to `~0.06` slope
+drift across backends. Factoring `G = -E_sp E_sp^T - kappa Q` directly in the
+spatial QR basis (`is_carroll_q=True`) with trivector-derived facet normals
+removes that cancellation at the source. On the independent 25% step reduction
+(`0.04` to `0.03` times the reference median) on the constrained Euclidean
+1-to-5 tail `c=4,8,16`, the variable slopes are now -1.999909 and -1.999900
+(difference `9.2e-6`, largest relative variable-residual change `0.0013%` at
+`c=16`), and varying `OPENBLAS_CORETYPE` across `Prescott`, `Sandybridge`, and
+`Haswell` shifts the slope by at most `3.0e-6` (`0.0004%` in `var_residual`).
+The unit suite enforces `< 5e-3` slope difference and `rtol=1e-3` on that step
+check. This is a finite numerical sensitivity check, not a formal round-off
+bound for arbitrary complexes. The verifier keeps 2% relative tolerance
+(absolute 1e-12) on positive contraction residuals, with 8% retained on the
+soft constrained 1-to-5 variable residual for `c >= 8`. The Euclidean
+controlled 2-to-4 action residual at `c=32` is about 9.42e-10; raw Regge sum
+rounding at `O(eps_machine)` is still amplified by `c^3/(8 pi G)`, so only
+this action entry uses the calibrated absolute allowance
 `epsilon_machine * 32^3/(8 pi G) = 5.79e-11`. Independent 8- and 16-point
 Gauss-Legendre integrals of the radial Schlaefli gradient agree with the
-local direct gravitational action within 2.31e-12; a CI regression requires
+local direct gravitational action within 1.08e-11; a CI regression requires
 agreement within that amplified-epsilon allowance on each backend. This
 does not change the solver or permit deletion of a positive residual. Relative
 full/held-gradient allowances (10%, plus small absolute FD floors) apply

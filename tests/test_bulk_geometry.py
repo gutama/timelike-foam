@@ -486,6 +486,59 @@ class BulkGeometryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_carroll_regge_contraction(c15, cc15, q0, speeds=(2.0,))
 
+    def test_clock_sector_reconstruction_preserves_small_kappa_precision(self) -> None:
+        """Clock-sector Schur reconstruction matches edge-square form and avoids c^2 FD noise."""
+        c15 = one_to_five_complex()
+        coords = carroll_connected_coordinates(c15)
+        q_flat = c15.flat_clock_squares(coords)
+        s_sp = c15.flat_interior_edge_squares(coords, 0.0)
+        q_curv = q_flat + np.array([0.005, -0.003, 0.002, -0.002, 0.004])
+
+        # Exact equivalence with edge-square reconstruction at moderate |kappa|
+        for kappa in (0.25, -0.25, 1.0 / 16.0, -1.0 / 16.0):
+            g_q = evaluate_complex_regge(c15, coords, q_curv, kappa=kappa, is_carroll_q=True)
+            g_s = evaluate_complex_regge(
+                c15, coords, s_sp - kappa * q_curv, kappa=kappa, is_carroll_q=False
+            )
+            np.testing.assert_allclose(g_q.hinge_areas, g_s.hinge_areas, rtol=1e-11, atol=1e-12)
+            np.testing.assert_allclose(
+                g_q.hinge_deficits, g_s.hinge_deficits, rtol=1e-9, atol=1e-12
+            )
+            np.testing.assert_allclose(g_q.gradient, g_s.gradient, rtol=1e-9, atol=1e-12)
+            self.assertAlmostEqual(g_q.action, g_s.action, places=10)
+
+        # At c = 16 (kappa = +/-1/256), 6th-order FD of eps/sqrt(|kappa|) stays
+        # stable to < 1e-8 under halving the step (previously ~1e-7 noise).
+        e0 = np.zeros_like(q_curv)
+        e0[0] = 1.0
+        h0 = 0.04 * float(np.median(np.abs(q_flat)))
+        for kappa in (1.0 / 256.0, -1.0 / 256.0):
+            sk = np.sqrt(abs(kappa))
+
+            def rescaled_deficits(q_vec: np.ndarray, k_val: float = kappa, s_k: float = sk) -> np.ndarray:
+                return (
+                    evaluate_complex_regge(c15, coords, q_vec, kappa=k_val, is_carroll_q=True).hinge_deficits
+                    / s_k
+                )
+
+            def fd6(h: float) -> np.ndarray:
+                d1 = rescaled_deficits(q_curv + h * e0) - rescaled_deficits(q_curv - h * e0)
+                d2 = rescaled_deficits(q_curv + 2.0 * h * e0) - rescaled_deficits(q_curv - 2.0 * h * e0)
+                d3 = rescaled_deficits(q_curv + 3.0 * h * e0) - rescaled_deficits(q_curv - 3.0 * h * e0)
+                return (45.0 * d1 - 9.0 * d2 + d3) / (60.0 * h)
+
+            g_full = fd6(h0)
+            g_half = fd6(0.5 * h0)
+            self.assertLess(float(np.max(np.abs(g_full - g_half))), 1e-8)
+
+        # Collapsed Euclidean clock height raises BulkDomainError explicitly
+        with self.assertRaises(BulkDomainError):
+            evaluate_complex_regge(c15, coords, q_flat - 1.0, kappa=1.0 / 256.0, is_carroll_q=True)
+
+        # Wrong length with is_carroll_q=True raises ValueError
+        with self.assertRaises(ValueError):
+            evaluate_complex_regge(c15, coords, [0.0, 1.0], kappa=1.0 / 256.0, is_carroll_q=True)
+
 
 if __name__ == "__main__":
     unittest.main()

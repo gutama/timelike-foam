@@ -371,6 +371,7 @@ def evaluate_complex_matter(
     config: ComplexMatterConfig = ComplexMatterConfig(),
     *,
     kappa: float = 1.0,
+    is_carroll_q: bool = False,
 ) -> ComplexMatterEvaluation:
     """Evaluate geometry, spin connection, and matter effective action for ``kappa != 0``."""
     k_val = _validate_finite_scalar(kappa, "kappa")
@@ -385,6 +386,7 @@ def evaluate_complex_matter(
         interior_edge_squares,
         kappa=k_val,
         newton_constant=config.newton_constant,
+        is_carroll_q=is_carroll_q,
     )
     connection = build_complex_spin_connection(geometry)
 

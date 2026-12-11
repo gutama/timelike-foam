@@ -333,56 +333,56 @@
       "certification_threshold": 2e-08,
       "euclidean_controlled_points": [
         {
-          "action_residual": 8.873786419005825e-07,
-          "deficit_residual": 5.033870395559914e-05,
+          "action_residual": 8.873785435903336e-07,
+          "deficit_residual": 5.0338695162577274e-05,
           "failure_reason": "",
-          "focusing_residual": 9.94525471895713e-05,
-          "full_gradient_norm": 6.96349738288408e-06,
-          "held_gradient_norm": 4.916838621916943e-05,
+          "focusing_residual": 9.945254733700892e-05,
+          "full_gradient_norm": 6.963454142159903e-06,
+          "held_gradient_norm": 4.916818314718804e-05,
           "kappa": 0.25,
-          "slice_gradient_norm": 1.4552347360493263e-10,
+          "slice_gradient_norm": 1.0266676184168363e-10,
           "speed": 2.0,
           "status": "constrained-converged",
-          "var_residual": 8.156199374419333e-06
+          "var_residual": 8.156226486707059e-06
         },
         {
-          "action_residual": 2.2182104308932082e-07,
-          "deficit_residual": 1.2609693778697917e-05,
+          "action_residual": 2.2182086095723363e-07,
+          "deficit_residual": 1.2609822619247257e-05,
           "failure_reason": "",
-          "focusing_residual": 2.4864620925768577e-05,
-          "full_gradient_norm": 1.7420406948674266e-06,
-          "held_gradient_norm": 1.230027183452623e-05,
+          "focusing_residual": 2.4864627043541532e-05,
+          "full_gradient_norm": 1.7420761457034382e-06,
+          "held_gradient_norm": 1.230055314684141e-05,
           "kappa": 0.0625,
-          "slice_gradient_norm": 2.3040015041349288e-10,
+          "slice_gradient_norm": 9.18672525638581e-11,
           "speed": 4.0,
           "status": "constrained-converged",
-          "var_residual": 2.0403307488304734e-06
+          "var_residual": 2.039935291548995e-06
         },
         {
-          "action_residual": 5.545429238029698e-08,
-          "deficit_residual": 3.1540093697324245e-06,
+          "action_residual": 5.545309339494153e-08,
+          "deficit_residual": 3.154037575614499e-06,
           "failure_reason": "",
-          "focusing_residual": 6.2162355956019155e-06,
-          "full_gradient_norm": 4.3565115843172055e-07,
-          "held_gradient_norm": 3.0747110932736567e-06,
+          "focusing_residual": 6.216249811785701e-06,
+          "full_gradient_norm": 4.3560485122881725e-07,
+          "held_gradient_norm": 3.075737398231404e-06,
           "kappa": 0.015625,
-          "slice_gradient_norm": 1.2625197430530852e-09,
+          "slice_gradient_norm": 9.099772883788972e-11,
           "speed": 8.0,
           "status": "constrained-converged",
-          "var_residual": 5.101274503195056e-07
+          "var_residual": 5.100363070852591e-07
         },
         {
-          "action_residual": 1.3867775094933421e-08,
-          "deficit_residual": 7.876016780428152e-07,
+          "action_residual": 1.3858026115531885e-08,
+          "deficit_residual": 7.886085374164686e-07,
           "failure_reason": "",
-          "focusing_residual": 1.5541263085339097e-06,
-          "full_gradient_norm": 1.084763796898242e-07,
-          "held_gradient_norm": 7.647811983127127e-07,
+          "focusing_residual": 1.5540684774606461e-06,
+          "full_gradient_norm": 1.0891742140048835e-07,
+          "held_gradient_norm": 7.69044645192495e-07,
           "kappa": 0.00390625,
-          "slice_gradient_norm": 2.979335200166225e-09,
+          "slice_gradient_norm": 9.077700920086563e-11,
           "speed": 16.0,
           "status": "constrained-converged",
-          "var_residual": 1.3068472375337896e-07
+          "var_residual": 1.2751204906512863e-07
         }
       ],
       "euclidean_naive_points": [
@@ -394,9 +394,9 @@
           "kappa": 0.25,
           "speed": 2.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.11156725442211017,
-          "unverified_held_gradient_norm": 0.00043369138240958186,
-          "unverified_slice_gradient_norm": 0.11156217655911471,
+          "unverified_full_gradient_norm": 0.11156726099826308,
+          "unverified_held_gradient_norm": 0.0004336911944332856,
+          "unverified_slice_gradient_norm": 0.11156218313526119,
           "var_residual": "nan"
         },
         {
@@ -407,9 +407,9 @@
           "kappa": 0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.10695141058756878,
-          "unverified_held_gradient_norm": 1.171789053298501e-05,
-          "unverified_slice_gradient_norm": 0.10694687558793838,
+          "unverified_full_gradient_norm": 0.10695123671732085,
+          "unverified_held_gradient_norm": 1.1718368415602918e-05,
+          "unverified_slice_gradient_norm": 0.10694670144229897,
           "var_residual": "nan"
         },
         {
@@ -420,9 +420,9 @@
           "kappa": 0.015625,
           "speed": 8.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.03373495400415325,
-          "unverified_held_gradient_norm": 2.577031596986497e-06,
-          "unverified_slice_gradient_norm": 0.033728617890183075,
+          "unverified_full_gradient_norm": 0.033734955788684594,
+          "unverified_held_gradient_norm": 2.577075465198702e-06,
+          "unverified_slice_gradient_norm": 0.033728619676024495,
           "var_residual": "nan"
         },
         {
@@ -433,9 +433,9 @@
           "kappa": 0.00390625,
           "speed": 16.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.012955795228551515,
-          "unverified_held_gradient_norm": 2.88448735497619e-07,
-          "unverified_slice_gradient_norm": 0.012953512155236489,
+          "unverified_full_gradient_norm": 0.012955788309185156,
+          "unverified_held_gradient_norm": 2.8863162282869004e-07,
+          "unverified_slice_gradient_norm": 0.012953505237397977,
           "var_residual": "nan"
         }
       ],
@@ -443,71 +443,71 @@
       "initialization": "common-intrinsic-carroll-reference",
       "lorentzian_controlled_points": [
         {
-          "action_residual": 8.045098139447537e-05,
-          "deficit_residual": 0.00043313217951673755,
+          "action_residual": 8.045098132081208e-05,
+          "deficit_residual": 0.0004331322034759333,
           "failure_reason": "",
-          "focusing_residual": 0.36003530708967446,
-          "full_gradient_norm": 1.172820655696178e-05,
-          "held_gradient_norm": 8.274251227461829e-05,
+          "focusing_residual": 0.16906659910287836,
+          "full_gradient_norm": 1.1728169127208119e-05,
+          "held_gradient_norm": 8.274260019220468e-05,
           "kappa": -0.25,
-          "slice_gradient_norm": 6.490774230155977e-10,
+          "slice_gradient_norm": 6.038268060657066e-10,
           "speed": 2.0,
           "status": "constrained-converged",
-          "var_residual": 0.0009016560270461976
+          "var_residual": 0.0009016560921869839
         },
         {
-          "action_residual": 1.9797875524751873e-05,
-          "deficit_residual": 9.535027653645445e-05,
+          "action_residual": 1.979787566197544e-05,
+          "deficit_residual": 9.534843518618774e-05,
           "failure_reason": "",
-          "focusing_residual": 0.16862873161309544,
-          "full_gradient_norm": 2.021547828868115e-06,
-          "held_gradient_norm": 1.4269476786090135e-05,
+          "focusing_residual": 0.0769150011910682,
+          "full_gradient_norm": 2.021591292618299e-06,
+          "held_gradient_norm": 1.4270053424486906e-05,
           "kappa": -0.0625,
-          "slice_gradient_norm": 2.1986974310940595e-09,
+          "slice_gradient_norm": 8.680488528754634e-11,
           "speed": 4.0,
           "status": "constrained-converged",
-          "var_residual": 0.0001901040973307924
+          "var_residual": 0.0001900993013891357
         },
         {
-          "action_residual": 4.931109211958606e-06,
-          "deficit_residual": 2.31362020468584e-05,
+          "action_residual": 4.93111097887855e-06,
+          "deficit_residual": 2.3137112689336492e-05,
           "failure_reason": "",
-          "focusing_residual": 0.08149033500413694,
-          "full_gradient_norm": 4.5294066071970885e-07,
-          "held_gradient_norm": 3.196417741859837e-06,
+          "focusing_residual": 0.03685741629381667,
+          "full_gradient_norm": 4.527933160443058e-07,
+          "held_gradient_norm": 3.1968711316101566e-06,
           "kappa": -0.015625,
-          "slice_gradient_norm": 1.614336334895599e-09,
+          "slice_gradient_norm": 4.926205707277101e-10,
           "speed": 8.0,
           "status": "constrained-converged",
-          "var_residual": 4.566538897515099e-05
+          "var_residual": 4.566768992386628e-05
         },
         {
-          "action_residual": 1.231650632704806e-06,
-          "deficit_residual": 5.742842946798721e-06,
+          "action_residual": 1.2316428819048042e-06,
+          "deficit_residual": 5.741903583350583e-06,
           "failure_reason": "",
-          "focusing_residual": 0.04003349554729674,
-          "full_gradient_norm": 1.1215683553392077e-07,
-          "held_gradient_norm": 7.736955272581111e-07,
+          "focusing_residual": 0.018056529855250858,
+          "full_gradient_norm": 1.0997268224085719e-07,
+          "held_gradient_norm": 7.764016744430721e-07,
           "kappa": -0.00390625,
-          "slice_gradient_norm": 2.2882043876613192e-09,
+          "slice_gradient_norm": 1.1377533810475046e-10,
           "speed": 16.0,
           "status": "constrained-converged",
-          "var_residual": 1.130721953434416e-05
+          "var_residual": 1.1305214009835902e-05
         }
       ],
       "lorentzian_naive_points": [
         {
-          "action_residual": 0.00027860090944908933,
-          "deficit_residual": 0.05364197382170459,
+          "action_residual": 0.0002786009094509767,
+          "deficit_residual": 0.05364197387990985,
           "failure_reason": "",
-          "focusing_residual": 0.419562867102405,
-          "full_gradient_norm": 1.4761048257639441e-05,
-          "held_gradient_norm": 0.00010407786847876727,
+          "focusing_residual": 0.22481921231142366,
+          "full_gradient_norm": 1.47610322680544e-05,
+          "held_gradient_norm": 0.00010407782436118893,
           "kappa": -0.25,
-          "slice_gradient_norm": 6.229645115907464e-10,
+          "slice_gradient_norm": 5.805736836099063e-10,
           "speed": 2.0,
           "status": "constrained-converged",
-          "var_residual": 0.0059946614737949955
+          "var_residual": 0.005994661457854794
         },
         {
           "action_residual": "nan",
@@ -517,9 +517,9 @@
           "kappa": -0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.008269964052538293,
-          "unverified_held_gradient_norm": 1.6241326695725742e-05,
-          "unverified_slice_gradient_norm": 0.008269458158430765,
+          "unverified_full_gradient_norm": 0.00826996403364528,
+          "unverified_held_gradient_norm": 1.6241387651569525e-05,
+          "unverified_slice_gradient_norm": 0.00826945813940534,
           "var_residual": "nan"
         },
         {
@@ -530,9 +530,9 @@
           "kappa": -0.015625,
           "speed": 8.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.007088717977696324,
-          "unverified_held_gradient_norm": 2.2649927016166646e-06,
-          "unverified_slice_gradient_norm": 0.007087950342477491,
+          "unverified_full_gradient_norm": 0.007088724113284708,
+          "unverified_held_gradient_norm": 2.2649391235938614e-06,
+          "unverified_slice_gradient_norm": 0.007087956477636339,
           "var_residual": "nan"
         },
         {
@@ -543,22 +543,22 @@
           "kappa": -0.00390625,
           "speed": 16.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.009116230103565326,
-          "unverified_held_gradient_norm": 2.839663977616296e-07,
-          "unverified_slice_gradient_norm": 0.00911467179443836,
+          "unverified_full_gradient_norm": 0.009116219006357675,
+          "unverified_held_gradient_norm": 2.839752426228548e-07,
+          "unverified_slice_gradient_norm": 0.009114660699423278,
           "var_residual": "nan"
         }
       ],
       "max_iter_per_point": 12,
       "slopes": {
-        "euclidean_action_slope": -1.9997939919513437,
-        "euclidean_deficit_slope": -2.0004616227961267,
-        "euclidean_focusing_slope": -1.999959385430678,
-        "euclidean_var_slope": -1.9823203130474603,
-        "lorentzian_action_slope": -2.0033403190249506,
-        "lorentzian_deficit_slope": -2.0267000548003478,
-        "lorentzian_focusing_slope": -1.0372854365464497,
-        "lorentzian_var_slope": -2.0357367550583065
+        "euclidean_action_slope": -2.0003006818471487,
+        "euclidean_deficit_slope": -1.9995474211701,
+        "euclidean_focusing_slope": -1.9999864056978065,
+        "euclidean_var_slope": -1.9999089527144707,
+        "lorentzian_action_slope": -2.003344863492222,
+        "lorentzian_deficit_slope": -2.026804125710553,
+        "lorentzian_focusing_slope": -1.045372171990162,
+        "lorentzian_var_slope": -2.0358465110863433
       },
       "speeds": [
         2.0,
@@ -578,9 +578,9 @@
           "kappa": 0.25,
           "speed": 2.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 7.035306536740053e-06,
+          "unverified_full_gradient_norm": 7.799148989422617e-06,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 7.035306536740052e-06,
+          "unverified_slice_gradient_norm": 7.799148989422617e-06,
           "var_residual": "nan"
         },
         {
@@ -591,9 +591,9 @@
           "kappa": 0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 1.9313396495552333e-06,
+          "unverified_full_gradient_norm": 1.951819486368636e-06,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 1.9313396495552337e-06,
+          "unverified_slice_gradient_norm": 1.951819486368636e-06,
           "var_residual": "nan"
         }
       ],
@@ -606,9 +606,9 @@
           "kappa": 0.25,
           "speed": 2.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.09774606175868547,
+          "unverified_full_gradient_norm": 0.09946926013746532,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.09774606175868544,
+          "unverified_slice_gradient_norm": 0.0994692601374653,
           "var_residual": "nan"
         },
         {
@@ -619,9 +619,9 @@
           "kappa": 0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.10693362085628424,
+          "unverified_full_gradient_norm": 0.10604208688655653,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.10693362085628424,
+          "unverified_slice_gradient_norm": 0.10604208688655652,
           "var_residual": "nan"
         }
       ],
@@ -636,9 +636,9 @@
           "kappa": -0.25,
           "speed": 2.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.00039890180865631087,
+          "unverified_full_gradient_norm": 0.0003968249235640518,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.00039890180865631087,
+          "unverified_slice_gradient_norm": 0.00039682492356405194,
           "var_residual": "nan"
         },
         {
@@ -649,9 +649,9 @@
           "kappa": -0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 8.7769844388891e-05,
+          "unverified_full_gradient_norm": 7.519245304166165e-05,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 8.776984438889098e-05,
+          "unverified_slice_gradient_norm": 7.519245304166165e-05,
           "var_residual": "nan"
         }
       ],
@@ -664,9 +664,9 @@
           "kappa": -0.25,
           "speed": 2.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 3.264418064751083e-05,
+          "unverified_full_gradient_norm": 8.440280114596196e-05,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 3.2644180647510833e-05,
+          "unverified_slice_gradient_norm": 8.440280114596194e-05,
           "var_residual": "nan"
         },
         {
@@ -677,9 +677,9 @@
           "kappa": -0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.0005472522341278762,
+          "unverified_full_gradient_norm": 0.0005457173942511449,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.0005472522341278761,
+          "unverified_slice_gradient_norm": 0.0005457173942511449,
           "var_residual": "nan"
         }
       ],
@@ -703,84 +703,84 @@
       "certification_threshold": 2e-08,
       "euclidean_controlled_points": [
         {
-          "action_residual": 2.3897349271662094e-07,
-          "deficit_residual": 1.0824079209936777e-05,
+          "action_residual": 2.3897360698632575e-07,
+          "deficit_residual": 1.0824079060306468e-05,
           "failure_reason": "",
-          "focusing_residual": 3.5078388719966824e-05,
-          "full_gradient_norm": 3.729674208363676e-10,
+          "focusing_residual": 3.507838844640787e-05,
+          "full_gradient_norm": 3.7193302951377127e-10,
           "held_gradient_norm": 0.0,
           "kappa": 0.25,
-          "slice_gradient_norm": 3.729674208363676e-10,
+          "slice_gradient_norm": 3.7193302951377127e-10,
           "speed": 2.0,
           "status": "converged",
-          "var_residual": 9.170025728338915e-06
+          "var_residual": 9.17002567893399e-06
         },
         {
-          "action_residual": 5.963402249786753e-08,
-          "deficit_residual": 2.7034433262296265e-06,
+          "action_residual": 5.963462723634905e-08,
+          "deficit_residual": 2.7034430739591997e-06,
           "failure_reason": "",
-          "focusing_residual": 8.752998599703687e-06,
-          "full_gradient_norm": 3.872036927199396e-10,
+          "focusing_residual": 8.752998146732693e-06,
+          "full_gradient_norm": 3.728459103957693e-10,
           "held_gradient_norm": 0.0,
           "kappa": 0.0625,
-          "slice_gradient_norm": 3.872036927199396e-10,
+          "slice_gradient_norm": 3.728459103957693e-10,
           "speed": 4.0,
           "status": "converged",
-          "var_residual": 2.291829863748651e-06
+          "var_residual": 2.2918294450141596e-06
         },
         {
-          "action_residual": 1.4901901351782598e-08,
-          "deficit_residual": 6.756982982025761e-07,
+          "action_residual": 1.4904041611973895e-08,
+          "deficit_residual": 6.75699747709757e-07,
           "failure_reason": "",
-          "focusing_residual": 2.187212066573352e-06,
-          "full_gradient_norm": 3.350845642624556e-10,
+          "focusing_residual": 2.187212619020329e-06,
+          "full_gradient_norm": 3.7299026367509924e-10,
           "held_gradient_norm": 0.0,
           "kappa": 0.015625,
-          "slice_gradient_norm": 3.350845642624556e-10,
+          "slice_gradient_norm": 3.7299026367509924e-10,
           "speed": 8.0,
           "status": "converged",
-          "var_residual": 5.729173961216416e-07
+          "var_residual": 5.729150758249091e-07
         },
         {
-          "action_residual": 3.724880792699281e-09,
-          "deficit_residual": 1.68909891351543e-07,
+          "action_residual": 3.71828415279829e-09,
+          "deficit_residual": 1.689146450212231e-07,
           "failure_reason": "",
-          "focusing_residual": 5.467292290006753e-07,
-          "full_gradient_norm": 3.9936610962687524e-10,
+          "focusing_residual": 5.467378478840601e-07,
+          "full_gradient_norm": 3.694104362683692e-10,
           "held_gradient_norm": 0.0,
           "kappa": 0.00390625,
-          "slice_gradient_norm": 3.9936610962687524e-10,
+          "slice_gradient_norm": 3.694104362683692e-10,
           "speed": 16.0,
           "status": "converged",
-          "var_residual": 1.4323372322933015e-07
+          "var_residual": 1.4322586845694207e-07
         },
         {
-          "action_residual": 9.312906001923693e-10,
-          "deficit_residual": 4.2224918672673084e-08,
+          "action_residual": 9.420435820306494e-10,
+          "deficit_residual": 4.222804841913508e-08,
           "failure_reason": "",
-          "focusing_residual": 1.3667146170348587e-07,
-          "full_gradient_norm": 2.584051583820468e-10,
+          "focusing_residual": 1.3668045006909324e-07,
+          "full_gradient_norm": 3.724238556435111e-10,
           "held_gradient_norm": 0.0,
           "kappa": 0.0009765625,
-          "slice_gradient_norm": 2.584051583820468e-10,
+          "slice_gradient_norm": 3.724238556435111e-10,
           "speed": 32.0,
           "status": "converged",
-          "var_residual": 3.586322740167791e-08
+          "var_residual": 3.58063213801163e-08
         }
       ],
       "euclidean_naive_points": [
         {
-          "action_residual": 8.44648298776729e-05,
-          "deficit_residual": 0.009719706914943768,
+          "action_residual": 8.44648298614914e-05,
+          "deficit_residual": 0.009719706915340035,
           "failure_reason": "",
-          "focusing_residual": 0.012626194017142822,
-          "full_gradient_norm": 4.853486206685131e-10,
+          "focusing_residual": 0.012626194017697046,
+          "full_gradient_norm": 4.853340906246784e-10,
           "held_gradient_norm": 0.0,
           "kappa": 0.25,
-          "slice_gradient_norm": 4.853486206685131e-10,
+          "slice_gradient_norm": 4.853340906246784e-10,
           "speed": 2.0,
           "status": "converged",
-          "var_residual": 0.010311273273121466
+          "var_residual": 0.010311273273776358
         },
         {
           "action_residual": "nan",
@@ -790,9 +790,9 @@
           "kappa": 0.0625,
           "speed": 4.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.0012269556094427758,
+          "unverified_full_gradient_norm": 0.0012269556090868834,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.0012269556094427758,
+          "unverified_slice_gradient_norm": 0.0012269556090868834,
           "var_residual": "nan"
         },
         {
@@ -803,9 +803,9 @@
           "kappa": 0.015625,
           "speed": 8.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.0032692238701700926,
+          "unverified_full_gradient_norm": 0.0032692238726211367,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.0032692238701700926,
+          "unverified_slice_gradient_norm": 0.0032692238726211367,
           "var_residual": "nan"
         },
         {
@@ -816,9 +816,9 @@
           "kappa": 0.00390625,
           "speed": 16.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.0012638255005992002,
+          "unverified_full_gradient_norm": 0.0012638254996546541,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.0012638255005992002,
+          "unverified_slice_gradient_norm": 0.0012638254996546541,
           "var_residual": "nan"
         },
         {
@@ -829,9 +829,9 @@
           "kappa": 0.0009765625,
           "speed": 32.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.0005375407100078085,
+          "unverified_full_gradient_norm": 0.0005375407024959931,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.0005375407100078085,
+          "unverified_slice_gradient_norm": 0.0005375407024959931,
           "var_residual": "nan"
         }
       ],
@@ -839,97 +839,97 @@
       "initialization": "common-intrinsic-carroll-reference",
       "lorentzian_controlled_points": [
         {
-          "action_residual": 3.498462579254458e-05,
-          "deficit_residual": 1.9988669187065433e-05,
+          "action_residual": 3.4984625816025794e-05,
+          "deficit_residual": 1.9988669211157273e-05,
           "failure_reason": "",
-          "focusing_residual": 0.28934748840756264,
-          "full_gradient_norm": 3.58242612658044e-10,
+          "focusing_residual": 0.36555799728731486,
+          "full_gradient_norm": 3.6369620509679734e-10,
           "held_gradient_norm": 0.0,
           "kappa": -0.25,
-          "slice_gradient_norm": 3.58242612658044e-10,
+          "slice_gradient_norm": 3.6369620509679734e-10,
           "speed": 2.0,
           "status": "converged",
-          "var_residual": 2.56059805719272e-05
+          "var_residual": 2.560598054364427e-05
         },
         {
-          "action_residual": 8.375354949990976e-06,
-          "deficit_residual": 4.413257321256303e-06,
+          "action_residual": 8.375355389556027e-06,
+          "deficit_residual": 4.413256488144945e-06,
           "failure_reason": "",
-          "focusing_residual": 0.13899916655618227,
-          "full_gradient_norm": 4.071258087601226e-10,
+          "focusing_residual": 0.17709348818616988,
+          "full_gradient_norm": 3.7246821252279183e-10,
           "held_gradient_norm": 0.0,
           "kappa": -0.0625,
-          "slice_gradient_norm": 4.071258087601226e-10,
+          "slice_gradient_norm": 3.7246821252279183e-10,
           "speed": 4.0,
           "status": "converged",
-          "var_residual": 5.73411084807407e-06
+          "var_residual": 5.734111076016735e-06
         },
         {
-          "action_residual": 2.072302782762936e-06,
-          "deficit_residual": 1.0705414839884408e-06,
+          "action_residual": 2.072298683236662e-06,
+          "deficit_residual": 1.070541308767492e-06,
           "failure_reason": "",
-          "focusing_residual": 0.06845509874208311,
-          "full_gradient_norm": 3.6524985466690474e-10,
+          "focusing_residual": 0.0874034595583133,
+          "full_gradient_norm": 3.7281564987945437e-10,
           "held_gradient_norm": 0.0,
           "kappa": -0.015625,
-          "slice_gradient_norm": 3.6524985466690474e-10,
+          "slice_gradient_norm": 3.7281564987945437e-10,
           "speed": 8.0,
           "status": "converged",
-          "var_residual": 1.3960878186281e-06
+          "var_residual": 1.3960858847306135e-06
         },
         {
-          "action_residual": 5.167496514302261e-07,
-          "deficit_residual": 2.656323731808907e-07,
+          "action_residual": 5.167542081740972e-07,
+          "deficit_residual": 2.656390394872865e-07,
           "failure_reason": "",
-          "focusing_residual": 0.03400376248816528,
-          "full_gradient_norm": 5.723218912678796e-10,
+          "focusing_residual": 0.04343969575647577,
+          "full_gradient_norm": 3.7302797309402003e-10,
           "held_gradient_norm": 0.0,
           "kappa": -0.00390625,
-          "slice_gradient_norm": 5.723218912678796e-10,
+          "slice_gradient_norm": 3.7302797309402003e-10,
           "speed": 16.0,
           "status": "converged",
-          "var_residual": 3.467201902668249e-07
+          "var_residual": 3.467410129576187e-07
         },
         {
-          "action_residual": 1.290733143144429e-07,
-          "deficit_residual": 6.626616141924835e-08,
+          "action_residual": 1.2916937497386982e-07,
+          "deficit_residual": 6.628567011945918e-08,
           "failure_reason": "",
-          "focusing_residual": 0.016950172329744717,
-          "full_gradient_norm": 7.779247870876027e-10,
+          "focusing_residual": 0.021656749018838184,
+          "full_gradient_norm": 3.7122667786992913e-10,
           "held_gradient_norm": 0.0,
           "kappa": -0.0009765625,
-          "slice_gradient_norm": 7.779247870876027e-10,
+          "slice_gradient_norm": 3.7122667786992913e-10,
           "speed": 32.0,
           "status": "converged",
-          "var_residual": 8.650369416607351e-08
+          "var_residual": 8.654350470982397e-08
         }
       ],
       "lorentzian_naive_points": [
         {
-          "action_residual": 6.18904800615272e-05,
-          "deficit_residual": 0.005041120487105144,
+          "action_residual": 6.189048005669773e-05,
+          "deficit_residual": 0.005041120486618644,
           "failure_reason": "",
-          "focusing_residual": 0.29672393089099636,
-          "full_gradient_norm": 1.1105313370285419e-10,
+          "focusing_residual": 0.3795799621355851,
+          "full_gradient_norm": 1.10212691403766e-10,
           "held_gradient_norm": 0.0,
           "kappa": -0.25,
-          "slice_gradient_norm": 1.1105313370285419e-10,
+          "slice_gradient_norm": 1.10212691403766e-10,
           "speed": 2.0,
           "status": "converged",
-          "var_residual": 0.0058770775861459595
+          "var_residual": 0.005877077585649773
         },
         {
-          "action_residual": 7.384932823431556e-05,
-          "deficit_residual": 0.020585086128081798,
+          "action_residual": 7.384932824092139e-05,
+          "deficit_residual": 0.020585086131962416,
           "failure_reason": "",
-          "focusing_residual": 0.15173460896687807,
-          "full_gradient_norm": 1.012163703545399e-11,
+          "focusing_residual": 0.20396887282129939,
+          "full_gradient_norm": 1.2222327316901982e-11,
           "held_gradient_norm": 0.0,
           "kappa": -0.0625,
-          "slice_gradient_norm": 1.012163703545399e-11,
+          "slice_gradient_norm": 1.2222327316901982e-11,
           "speed": 4.0,
           "status": "converged",
-          "var_residual": 0.026353067976566558
+          "var_residual": 0.026353067982140183
         },
         {
           "action_residual": "nan",
@@ -939,9 +939,9 @@
           "kappa": -0.015625,
           "speed": 8.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 5.197625065296932e-05,
+          "unverified_full_gradient_norm": 5.1976249236960516e-05,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 5.197625065296932e-05,
+          "unverified_slice_gradient_norm": 5.1976249236960516e-05,
           "var_residual": "nan"
         },
         {
@@ -952,9 +952,9 @@
           "kappa": -0.00390625,
           "speed": 16.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.0006750944037053883,
+          "unverified_full_gradient_norm": 0.0006750944013077721,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.0006750944037053883,
+          "unverified_slice_gradient_norm": 0.0006750944013077721,
           "var_residual": "nan"
         },
         {
@@ -965,22 +965,22 @@
           "kappa": -0.0009765625,
           "speed": 32.0,
           "status": "not-converged",
-          "unverified_full_gradient_norm": 0.00043552313572337205,
+          "unverified_full_gradient_norm": 0.0004355231430790354,
           "unverified_held_gradient_norm": 0.0,
-          "unverified_slice_gradient_norm": 0.00043552313572337205,
+          "unverified_slice_gradient_norm": 0.0004355231430790354,
           "var_residual": "nan"
         }
       ],
       "max_iter_per_point": 12,
       "slopes": {
-        "euclidean_action_slope": -2.0000605952038297,
-        "euclidean_deficit_slope": -2.000106336074502,
-        "euclidean_focusing_slope": -2.0001545880695337,
-        "euclidean_var_slope": -1.9988749572377416,
-        "lorentzian_action_slope": -2.002486073877158,
-        "lorentzian_deficit_slope": -2.0069622702196552,
-        "lorentzian_focusing_slope": -1.0069290303348797,
-        "lorentzian_var_slope": -2.006242069884446
+        "euclidean_action_slope": -1.9918829959863336,
+        "euclidean_deficit_slope": -2.0000544186035785,
+        "euclidean_focusing_slope": -2.000107331526969,
+        "euclidean_var_slope": -2.000017543949612,
+        "lorentzian_action_slope": -2.0019479956945196,
+        "lorentzian_deficit_slope": -2.006749819325006,
+        "lorentzian_focusing_slope": -1.0064368471905591,
+        "lorentzian_var_slope": -2.0059091700200153
       },
       "speeds": [
         2.0,
