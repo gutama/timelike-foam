@@ -1,0 +1,20 @@
+gutama/timelike-foam e58d5b5efd00cc8210d4fcdba6b8eba2461a4cde
+
+Unit suite
+test_live_production_backend_matches_committed_archive (test_sl2cfoam_validation.SL2CfoamExternalBackendTests.test_live_production_backend_matches_committed_archive) ... skipped 'set SL2CFOAM_LIBRARY and SL2CFOAM_DATA_ROOT for production integration'
+Ran 310 tests in 279.870s
+OK (skipped=1)
+
+Hinge paper
+PASS: all published converged stationary, differentiation, weak-response, contraction, flux-curvature and local-root examples; max comparison deficit error 7.64e-14
+
+Hypercomplex paper
+(1, 1, 1, 1) {'1': 3, '-1': 3, '0': 6} jet 9 liftable 3 monomial cross-check passed
+(2, 2, 2, 2) {'1': 5, '-1': 5, '0': 12} jet 20 liftable 8 monomial cross-check passed
+(3, 3, 3, 3) {'1': 7, '-1': 7, '0': 18} jet 31 liftable 13 monomial cross-check passed
+(4, 4, 4, 4) {'1': 9, '-1': 9, '0': 24} jet 42 liftable 18 monomial cross-check passed
+(5, 5, 5, 5) {'1': 11, '-1': 11, '0': 30} jet 54 liftable 24 monomial cross-check passed
+(1, 1, 1, 2) {'1': 2, '-1': 2, '0': 6} jet 9 liftable 3 monomial cross-check passed
+(0, 1, 1, 1) {'1': 1, '-1': 1, '0': 2} jet 4 liftable 2 monomial cross-check passed
+(2, 0, 0, 0) {'1': 0, '-1': 0, '0': 1} jet 1 liftable 0 monomial cross-check passed
+All non-runtime JSON fields matched the original exact verification ledger.

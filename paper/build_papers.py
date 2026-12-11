@@ -1,8 +1,8 @@
 """Build every manuscript PDF from source into ``output/pdf/``.
 
-PDFs are generated, never committed. For each manuscript this script first
-regenerates its figure from the committed numerical ledger (no
-recomputation of the ledger), then runs ``latexmk``. It needs the package
+PDFs are generated, never committed. This script regenerates figures where
+applicable from the committed numerical ledgers, then runs ``latexmk``.
+It does not recompute the ledgers. It needs the package
 importable (``pip install .`` or ``PYTHONPATH=src``), NumPy, SciPy,
 Matplotlib, and a TeX distribution with ``latexmk``.
 
@@ -10,6 +10,7 @@ Usage from the repository root::
 
     python paper/build_papers.py                 # all manuscripts
     python paper/build_papers.py --only hypercomplex_clifford_weyl
+    python paper/build_papers.py --only timelike-foam-review
     python paper/build_papers.py --skip-figures  # reuse figures already on disk
 """
 
@@ -60,6 +61,12 @@ MANUSCRIPTS = (
         PAPER / "causal_four_simplex_dynamics",
         "causal_four_simplex_dynamics.tex",
     ),
+    Manuscript(
+        "timelike-foam-review",
+        (),
+        PAPER / "theory_review",
+        "timelike-foam-review.tex",
+    ),
 )
 
 
@@ -73,7 +80,7 @@ def _environment() -> dict[str, str]:
 
 def build(manuscript: Manuscript, *, skip_figures: bool) -> Path:
     env = _environment()
-    if not skip_figures:
+    if manuscript.figure_command and not skip_figures:
         subprocess.run([sys.executable, *manuscript.figure_command], cwd=REPO, env=env, check=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     subprocess.run(

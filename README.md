@@ -284,6 +284,10 @@ git push -u origin main
 - [Hypercomplex Clifford–Weyl Quantization](paper/hypercomplex_clifford_weyl/hypercomplex_clifford_weyl.tex)
 - [Clifford–Weyl Dynamics of Causal Four-Simplices](paper/causal_four_simplex_dynamics/causal_four_simplex_dynamics.tex)
 
+The [theory structure review](paper/theory_review/README.md) assesses how the
+four manuscripts fit together, gives two proposed proofs, and provides
+reproducible checks of gluing, orientation and matter response.
+
 PDFs are generated, not committed. Build all of them into `output/pdf/` with
 `python paper/build_papers.py` (needs the package, Matplotlib and a TeX
 distribution with `latexmk`), or download the `papers-pdf` artifact from the

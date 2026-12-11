@@ -1,0 +1,23 @@
+\startpage{02\quad / \quad MATHEMATICAL RESULT}{A dimension formula for null closure}
+\textbf{Proposition.} Take the four complex harmonic polynomial carriers $V_{\ell_i}(0)$ of the coherent-tetrahedra paper, with nonnegative integer spins. Put $m=\min_i\ell_i$ and let $a$ count the positive spins. The joint kernel of total rotation and both translations has dimension
+\[
+ \boxed{\dim_\C\Inv_0(\boldsymbol\ell)=
+ \begin{cases}6m & a=4,\\ 2 & a=3,\\ 1 & a\le 2.\end{cases}}
+\]
+For four equal $\ell\ge1$ this proves the paper's observed $6\ell$ pattern. The excess over the $(2\ell+1)$-dimensional limit from either nonzero sign is $4\ell-1$.
+
+\textbf{Proof.} On $w_i\ne0$ write a multihomogeneous state as $\prod_i w_i^{\ell_i}P(x,y)$ with $x_i=z_i/w_i$, $y_i=\bar z_i/w_i$. This is a polynomial identity after restoring the powers of $w_i$. Harmonicity excludes $x_i y_i$ from every monomial. Each face has degree at most $\ell_i$. The two translations become $\sum_i\partial_{x_i}$ and $\sum_i\partial_{y_i}$ up to nonzero scalars. Rotation selects equal bidegrees $(h,h)$, which can be solved separately.
+
+\textbf{1. Count without the degree caps.} Translation invariance gives variables $u_i=x_i-x_4$, $v_i=y_i-y_4$ for $i=1,2,3$. Impose the first three harmonic equations. In bidegree $(h,h)$ the remaining monomials have disjoint $u,v$ supports. Their space $B_h$ has dimension $6h$ for $h\ge1$. There are six choices with singleton supports and $6(h-1)$ with a split on one side. Also $\dim B_0=1$.
+
+The fourth equation is $T=(\sum_i\partial_{u_i})(\sum_j\partial_{v_j})$. It maps $B_h$ onto $B_{h-1}$. Indeed, under factorial monomial pairing its transpose multiplies by $(\sum u_i)(\sum v_j)$ modulo $(u_i v_i)_{i=1}^3$. This is injective on $B_{h-1}$ for $h\ge2$. Restrict to each coordinate plane retaining $u_i$ on a nonempty proper subset and $v_j$ on its complement. The multiplier is a nonzero polynomial there. These restrictions detect every mixed monomial, so a kernel element must vanish. For $h=1$, $T(u_1v_2)=1$. The kernel dimensions are therefore $1,5,6,6,\ldots$ starting at $h=0$.
+
+\textbf{2. Restore the caps.} For $h\ge2$ a basis consists of the six choices of a pair $\{i,j\}$ in
+\[
+  (x_i-x_j)^h(y_k-y_r)^h,\qquad \{k,r\}=\{1,2,3,4\}\setminus\{i,j\}.
+\]
+Each solves both translation constraints by differences and is harmonic on every face by disjoint support. The monomial $x_i^{h-1}x_jy_k^{h-1}y_r$ distinguishes it from the other five. If $\ell_i<h$, the coefficient of $x_i^h$ must vanish. Its three complementary $y$-differences to power $h$ are independent by their mixed monomials. The coefficient of $y_i^h$ kills the other three. Thus these six states survive precisely for $h\le m$.
+
+At $h=1$ write $P=x^T A y$ on the active faces. The diagonal vanishes and row and column sums are zero. Four active faces give five dimensions as above, three give one antisymmetric cycle and fewer give zero. The constant survives in every case. Summing gives the formula. \hfill$\square$
+\callout{\textbf{Connection to the scalar paper.} This count gives the first term $a_1$ of the geometric jet sequence. At $\ell=2$, the exact sequence is $12,8,5$. Four modes fail at first order and three more fail at second order. This geometric excess is independent of the spurious kernel created by multiplying constraints by a nilpotent scalar.}
+\trail{\filelink{paper/coherent_quantum_tetrahedra/coherent_quantum_tetrahedra.tex\#L262-L357}{Harmonic carrier and observed pattern} \enspace / \enspace \src{closure_invariants}{Exact rational kernel}. This result concerns polynomial invariants. Unitary null states and higher jet orders require separate arguments.}
