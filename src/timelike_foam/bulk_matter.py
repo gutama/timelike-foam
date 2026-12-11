@@ -471,8 +471,17 @@ def complex_effective_gradient(
     *,
     kappa: float = 1.0,
     step: float = 1e-6,
+    is_carroll_q: bool = False,
 ) -> np.ndarray:
-    """Exact Schlafli gravitational gradient plus centered matter-action differences."""
+    """Exact Schlafli gravitational gradient plus centered matter-action differences.
+
+    With ``is_carroll_q=True`` the variables are the interior clock squares
+    ``q`` (``s = s_spatial - kappa q``), every evaluation uses the
+    cancellation-free clock-sector reconstruction, ``step`` is a step in ``q``,
+    and the result is ``dS/dq = -kappa dS/ds``. Prefer it at small ``|kappa|``:
+    differencing formed edge squares there differences the ``O(c^2)``
+    round-off of the ``s_spatial - kappa q`` sum.
+    """
     k_val = _validate_finite_scalar(kappa, "kappa")
     if k_val == 0.0:
         raise ValueError(
@@ -484,26 +493,32 @@ def complex_effective_gradient(
 
     coords = complex_data.coords_array(reference_coords)
     n_int = len(complex_data.interior_edges)
+    name = "interior clock squares q" if is_carroll_q else "interior_edge_squares"
     if interior_edge_squares is None:
-        s_arr = complex_data.flat_interior_edge_squares(coords, k_val)
+        x_arr = (
+            complex_data.flat_clock_squares(coords)
+            if is_carroll_q
+            else complex_data.flat_interior_edge_squares(coords, k_val)
+        )
     else:
-        s_arr = np.asarray(interior_edge_squares, dtype=float).copy()
-        if s_arr.shape != (n_int,) or not np.all(np.isfinite(s_arr)):
-            raise ValueError(
-                f"interior_edge_squares must be a finite length-{n_int} array"
-            )
+        x_arr = np.asarray(interior_edge_squares, dtype=float).copy()
+        if x_arr.shape != (n_int,) or not np.all(np.isfinite(x_arr)):
+            raise ValueError(f"{name} must be a finite length-{n_int} array")
 
     base_geom = evaluate_complex_regge(
         complex_data,
         coords,
-        s_arr,
+        x_arr,
         kappa=k_val,
         newton_constant=config.newton_constant,
+        is_carroll_q=is_carroll_q,
     )
     if config.scaling_mode == "carroll":
         grad = -base_geom.gradient / (k_val * sqrt(abs(k_val)))
     else:
         grad = base_geom.gradient.copy()
+    if is_carroll_q:
+        grad = -k_val * grad
 
     if config.matter_weight == 0.0 or (
         not config.include_fermion and not config.include_boson
@@ -512,10 +527,20 @@ def complex_effective_gradient(
 
     for idx, unit_vec in enumerate(np.eye(n_int, dtype=float)):
         plus = evaluate_complex_matter(
-            complex_data, coords, s_arr + fd_step * unit_vec, config, kappa=k_val
+            complex_data,
+            coords,
+            x_arr + fd_step * unit_vec,
+            config,
+            kappa=k_val,
+            is_carroll_q=is_carroll_q,
         )
         minus = evaluate_complex_matter(
-            complex_data, coords, s_arr - fd_step * unit_vec, config, kappa=k_val
+            complex_data,
+            coords,
+            x_arr - fd_step * unit_vec,
+            config,
+            kappa=k_val,
+            is_carroll_q=is_carroll_q,
         )
         grad[idx] += (
             config.matter_weight

@@ -9,19 +9,20 @@ Run after installation:
 ``--verify`` recomputes every number (or a subset via ``--sections 1 2 4 5``),
 checks the requested schema and scientific invariants on both ledgers, and
 exits nonzero on failure. Primary physical quantities use ``rtol=1e-4,
-atol=1e-8``. Positive contraction residuals use relative comparison (2%,
-absolute floor 1e-12), not the general absolute certification floor; the
-noise-sensitive constrained 1-to-5 variable residual at c >= 8 allows 8%.
-The Euclidean controlled 2-to-4 action residual at c=32 additionally
-allows one raw Regge epsilon amplified by the c^3 normalization; an
-independent Schlaefli quadrature regression tests that bound.
-Only constrained full/held gradient norms at c >= 8 receive their explicit
-clock-stencil error allowance. Exact symmetry-null eigenvalues are compared
+atol=1e-8``. Positive contraction residuals use relative comparison (0.1%,
+absolute floor 1e-12), not the general absolute certification floor; so do
+full and held gradient norms of contraction points above the certification
+threshold (the forces a constrained solve leaves). Action
+residuals additionally allow four raw Regge-sum rounding units
+``eps c^3 / (8 pi G)``, the Carroll normalization's amplification of
+machine epsilon; an independent Schlaefli quadrature regression tests one
+unit at c=32. A fitted slope is compared within the deviation that its
+tail residuals' allowances imply. Exact symmetry-null eigenvalues are compared
 as a cluster only after an independent finite-displacement probe and a raw
 Hessian null test at the existing Morse classification threshold. Raw
 values are always stored. Slopes must use the complete certified tail and
 match their recomputed values. See the bulk dynamics documentation for the
-step-size study motivating these bounds.
+cross-backend spread motivating these bounds.
 
 Uncertified solves retain their failure status and NaN residuals. Their
 ``unverified_`` diagnostic gradients are checked for schema, nonnegativity
@@ -81,22 +82,21 @@ LEDGER_PATH = Path(__file__).with_name("bulk_dynamics_ledger.json")
 FLOOR = 1e-8
 RTOL = 1e-4
 ATOL = 1e-8
-SLOPE_ATOL = 0.05
 DIFF_RTOL = 5e-3
 DIFF_ATOL = 1e-7
 # Detector and action residuals are small *differences*, not zero modes.
-# Do not apply the general absolute certification floor to them.
-CONTRACTION_RTOL = 0.02
+# Do not apply the general absolute certification floor to them. Across the
+# OpenBLAS Prescott, Sandybridge, Haswell and SkylakeX kernels their largest
+# relative spread is 1.6e-5 (constrained 1-to-5 variables at c=16); that of
+# the constrained full and held gradient norms is 3.5e-6.
+CONTRACTION_RTOL = 1e-3
 CONTRACTION_ATOL = 1e-12
-HIGH_C_VAR_RTOL = 0.08
-# One raw action epsilon, amplified by c^3/(8 pi G). This is a calibrated
-# bound for the c=32 Euclidean 2-to-4 fixture only, not a general error bound.
-EUCLIDEAN_24_ACTION_ATOL = (
-    float(np.finfo(float).eps) * 32.0**3 / (8.0 * math.pi * ComplexMatterConfig().newton_constant)
-)
-HIGH_C_GRAD_RTOL = 0.10
-HIGH_C_FULL_ATOL = 5e-9
-HIGH_C_HELD_ATOL = 5e-8
+# Raw Regge-sum rounding enters the Carroll-normalized action as an absolute
+# error of order one unit eps * c^3 / (8 pi G) (see action_roundoff_unit).
+# The largest cross-kernel spread at c >= 16 is 1.5 units.
+ACTION_ROUNDOFF_UNITS = 4.0
+# Floor on a slope comparison, for the arithmetic of the fit itself.
+SLOPE_FIT_ATOL = 1e-9
 CERTIFICATION_THRESHOLD = 2e-8
 _RESIDUALS = ("var_residual", "deficit_residual", "action_residual", "focusing_residual")
 _GRADIENTS = ("slice_gradient_norm", "full_gradient_norm", "held_gradient_norm")
@@ -189,6 +189,11 @@ def _point(p: CarrollBulkContractionPoint) -> dict[str, Any]:
     out[f"{prefix}slice_gradient_norm"] = _f(p.gradient_norm)
     out[f"{prefix}full_gradient_norm"] = _f(p.full_gradient_norm)
     out[f"{prefix}held_gradient_norm"] = _f(p.held_gradient_norm)
+    # Geometry evaluations in the solve that fell back from the cancellation-free
+    # clock-sector reconstruction to formed edge squares.
+    out[f"{prefix}clock_fallback_evaluations"] = (
+        p.solution.clock_fallback_evaluations if p.solution is not None else "nan"
+    )
     return out
 
 
@@ -512,30 +517,37 @@ def build_ledger(sections: set[str] | None = None) -> dict[str, Any]:
     return out
 
 
+def action_roundoff_unit(speed: float) -> float:
+    """Machine epsilon amplified by the Carroll action normalization ``c^3 / (8 pi G)``."""
+    newton_constant = ComplexMatterConfig().newton_constant
+    return float(np.finfo(float).eps) * float(speed) ** 3 / (8.0 * math.pi * newton_constant)
+
+
+def _residual_allowance(path: str, r_val: float, speed: float | None) -> float:
+    """Allowed deviation of a positive contraction residual from its reference value."""
+    atol = CONTRACTION_ATOL
+    if path.endswith(".action_residual") and speed is not None:
+        atol += ACTION_ROUNDOFF_UNITS * action_roundoff_unit(speed)
+    return atol + CONTRACTION_RTOL * abs(r_val)
+
+
 def _float_match(path: str, r_val: float, n_val: float, *, speed: float | None = None) -> bool:
     if not math.isfinite(r_val) or not math.isfinite(n_val):
         return False
-    constrained_high_c = (
-        ".contraction_one_to_five_constrained." in path and speed is not None and speed >= 8.0
-    )
     if path.endswith(tuple(f".{key}" for key in _RESIDUALS)):
         # Never erase one of the positive residuals merely because it is
         # close to the absolute solver certification floor.
         if min(r_val, n_val) < 0.0 or (r_val == 0.0) != (n_val == 0.0):
             return False
-        rtol = HIGH_C_VAR_RTOL if constrained_high_c and path.endswith(".var_residual") else CONTRACTION_RTOL
-        atol = CONTRACTION_ATOL
-        if (
-            speed == 32.0 and ".contraction_two_to_four.euclidean_controlled_points[" in path
-            and path.endswith(".action_residual")
-        ):
-            atol = EUCLIDEAN_24_ACTION_ATOL
-        return abs(r_val - n_val) <= atol + rtol * abs(r_val)
-    if constrained_high_c and path.endswith((".full_gradient_norm", ".held_gradient_norm")):
-        if min(r_val, n_val) < 0.0 or (r_val == 0.0) != (n_val == 0.0):
-            return False
-        atol = HIGH_C_FULL_ATOL if path.endswith(".full_gradient_norm") else HIGH_C_HELD_ATOL
-        return abs(r_val - n_val) <= atol + HIGH_C_GRAD_RTOL * abs(r_val)
+        return abs(r_val - n_val) <= _residual_allowance(path, r_val, speed)
+    if (
+        "_points[" in path
+        and path.endswith((".full_gradient_norm", ".held_gradient_norm"))
+        and min(r_val, n_val) >= CERTIFICATION_THRESHOLD
+    ):
+        # A force above the certification threshold (the full or held gradient
+        # of a constrained solve) is a reproducible diagnostic, not solver noise.
+        return abs(r_val - n_val) <= CONTRACTION_ATOL + CONTRACTION_RTOL * abs(r_val)
     if abs(r_val) < FLOOR and abs(n_val) < FLOOR:
         return True
     if path.endswith(".regular.lifted_modes.mixing_norm"):
@@ -544,11 +556,55 @@ def _float_match(path: str, r_val: float, n_val: float, *, speed: float | None =
             and abs(n_val) < SYMMETRIC_MIXING_FLOOR
             and abs(r_val - n_val) <= SYMMETRIC_MIXING_ATOL
         )
-    if ".slopes." in path:
-        return abs(r_val - n_val) <= SLOPE_ATOL
     if ".4_discretization_comparison." in path and "_difference" in path:
         return abs(r_val - n_val) <= DIFF_ATOL + DIFF_RTOL * abs(r_val)
     return abs(r_val - n_val) <= ATOL + RTOL * abs(r_val)
+
+
+def _slope_tolerances(report: dict[str, Any], path: str) -> dict[str, float]:
+    """Slope deviations implied by the allowed deviations of the fitted tail residuals.
+
+    A least-squares slope over ``ln c`` is ``sum_i w_i ln r_i``, so residuals
+    within their allowances ``a_i`` move it by at most
+    ``sum_i |w_i| |ln(1 - a_i / r_i)|``.
+    """
+    speeds = [float(c) for c in report["speeds"]]
+    tols: dict[str, float] = {}
+    for side in ("euclidean", "lorentzian"):
+        points = report[f"{side}_controlled_points"]
+        tail = list(range(len(points) - 3, len(points))) if len(points) >= 4 else list(range(len(points)))
+        x_vals = np.log([speeds[i] for i in tail])
+        weights = (x_vals - x_vals.mean()) / float(np.sum((x_vals - x_vals.mean()) ** 2))
+        for key in _RESIDUALS:
+            bound = SLOPE_FIT_ATOL
+            for weight, idx in zip(weights, tail, strict=True):
+                value = points[idx][key]
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0.0:
+                    bound = math.inf
+                    break
+                point_path = f"{path}.{side}_controlled_points[{idx}].{key}"
+                rel = _residual_allowance(point_path, float(value), speeds[idx]) / float(value)
+                bound += abs(float(weight)) * (-math.log1p(-rel) if rel < 1.0 else math.inf)
+            tols[f"{side}_{key.removesuffix('_residual')}_slope"] = bound
+    return tols
+
+
+def _compare_slopes(ref: Any, new: Any, path: str, tols: dict[str, float], errors: list[str]) -> None:
+    if not isinstance(new, dict) or set(ref) != set(new):
+        errors.append(f"{path}: keys differ")
+        return
+    for name, r_val in ref.items():
+        n_val = new[name]
+        if isinstance(r_val, str) or isinstance(n_val, str):
+            if r_val != n_val:
+                errors.append(f"{path}.{name}: {r_val!r} != {n_val!r}")
+        elif not (
+            isinstance(n_val, (int, float))
+            and not isinstance(n_val, bool)
+            and math.isfinite(float(n_val))
+            and abs(float(r_val) - float(n_val)) <= tols[name]
+        ):
+            errors.append(f"{path}.{name}: {r_val!r} != {n_val!r} (allowed {tols[name]:.3g})")
 
 
 def _compare(ref: Any, new: Any, path: str, errors: list[str], *, speed: float | None = None) -> None:
@@ -558,8 +614,17 @@ def _compare(ref: Any, new: Any, path: str, errors: list[str], *, speed: float |
             return
         if "speed" in ref and "status" in ref:
             speed = float(ref["speed"])
+        slope_tols = (
+            _slope_tolerances(ref, path)
+            if "slopes" in ref and "euclidean_controlled_points" in ref
+            else None
+        )
         for key in ref:
-            if not key.startswith(UNVERIFIED):
+            if key.startswith(UNVERIFIED):
+                continue
+            if key == "slopes" and slope_tols is not None:
+                _compare_slopes(ref[key], new[key], f"{path}.{key}", slope_tols, errors)
+            else:
                 _compare(ref[key], new[key], f"{path}.{key}", errors, speed=speed)
     elif isinstance(ref, list):
         if not isinstance(new, list) or len(ref) != len(new):
@@ -623,10 +688,13 @@ def _validate_contraction(report: dict[str, Any], *, required: bool) -> None:
                     _require((status == "converged") == (full < threshold), f"{context}: full gradient contradicts status")
                     _require(status != "constrained-converged" or sliced, f"{context}: constrained status without gauge slice")
                     _require(sliced or held == 0.0, f"{context}: held force in unrestricted solve")
+                    fallbacks = point["clock_fallback_evaluations"]
+                    _require(isinstance(fallbacks, int) and not isinstance(fallbacks, bool) and fallbacks >= 0, f"{context}: invalid fallback count")
+                    _require(mode != "controlled" or fallbacks == 0, f"{context}: controlled solve left the clock-sector reconstruction")
                 else:
                     _require(isinstance(point["failure_reason"], str) and bool(point["failure_reason"]), f"{context}: missing failure reason")
                     _require(all(point[key] == "nan" for key in _RESIDUALS), f"{context}: failed point has contraction residual")
-                    for key in _GRADIENTS:
+                    for key in (*_GRADIENTS, "clock_fallback_evaluations"):
                         value = point[UNVERIFIED + key]
                         if value != "nan":
                             _number(value, nonnegative=True)
@@ -648,8 +716,7 @@ def _validate_contraction(report: dict[str, Any], *, required: bool) -> None:
                 fit = float(np.polyfit(np.log([p["speed"] for p in tail]), np.log([p[key] for p in tail]), 1)[0])
                 _require(math.isclose(_number(reported), fit, rel_tol=1e-12, abs_tol=1e-12), f"{name}: inconsistent fit")
                 if required:
-                    expected = -1.0 if side == "lorentzian" and key == "focusing_residual" else -2.0
-                    _require(abs(fit - expected) <= 0.15, f"{name}: outside pre-existing contraction acceptance band")
+                    _require(abs(fit + 2.0) <= 0.15, f"{name}: outside the O(c^-2) contraction acceptance band")
 
 
 def _validate_and_normalize_gauge(intrinsic: dict[str, Any]) -> None:

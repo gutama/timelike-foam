@@ -209,6 +209,23 @@ The steps are:
      eliminates the `O(c^2)` clock-reconstruction round-off that previously
      corrupted small-`|kappa|` matter gradients; both scaling modes use the
      same rule.
+   - The factorization keeps the reference 4-volume sign and clock direction
+     by construction. It needs a positive clock height `u_perp^T Q u_perp` and
+     a positive definite `I + kappa delta_sp`. Outside that branch,
+     `kappa > 0` raises `BulkDomainError`. At `kappa < 0` the simplex is
+     rebuilt from the formed edge squares, which brings the `O(c^2)` round-off
+     back, so the guarantee above holds only on the factorized branch. Such
+     simplices are listed in `BulkComplexGeometry.clock_fallback_simplices`.
+     `ComplexBulkSolution.clock_fallback_evaluations` counts the geometry
+     evaluations of a solve (stencil points included) that used one, and the
+     ledger requires zero for every controlled contraction point. The
+     geometry keeps the clock squares in `interior_clock_squares`, next to
+     the formed `interior_edge_squares`.
+   - `complex_effective_gradient` and `complex_vacuum_hessian` take
+     `is_carroll_q=True` for the same reconstruction, differentiating with
+     respect to `q`. On `1-to-5` at `c = 32` the clock-variable gradient
+     matches a sixth-order reference to about `3e-9` at the default step,
+     while differencing formed edge squares is off by up to `5e-5`.
 5. **Certification.**
    - The gradient is evaluated at steps `h` and `h/2`.
    - `slice_gradient_norm` is the larger of the two, projected on the solved
@@ -312,12 +329,12 @@ It has no interior vertex, so it certifies fully.
 ### 3. Carroll `kappa = 0` and the two-sided contraction
 
 **Intrinsic Carroll `1-to-5`.** The gauge-slice solve certifies full stationarity
-at 9.523e-11, and the force along the held spatial shifts is 1.209e-10. The Morse inertia is
+at 9.293e-11, and the force along the held spatial shifts is 1.189e-10. The Morse inertia is
 (1, 3, 1):
 
-- three exact spatial zero modes (largest numerical magnitude 1.24e-14;
-  raw Hessian gauge residual 5.91e-9 against the 1.93e-7 Morse bound,
-  independent action probe defect 7.11e-15);
+- three exact spatial zero modes (largest numerical magnitude 3.51e-10;
+  raw Hessian gauge residual 9.77e-9 against the 1.93e-7 Morse bound,
+  independent action probe defect 1.25e-17);
 - one lifted clock mode (displacement-block eigenvalue -0.4336);
 - one bulk mode at 193.0.
 
@@ -339,26 +356,42 @@ three last-speed samples (both samples in a two-speed scan) to be certified
 and strictly positive, or the fit is undefined; constrained slopes apply
 only to the restricted equations.
 
-| Slope (controlled) | `2-to-4` full, `c = 2..32` | `1-to-5` constrained, `c = 2..16` |
+| Slope (controlled) | `2-to-4` full, tail fit `c = 8, 16, 32` | `1-to-5` constrained, tail fit `c = 4, 8, 16` |
 | --- | --- | --- |
 | Euclidean variables | -2.000 | -2.000 |
 | Euclidean deficits | -2.000 | -2.000 |
-| Euclidean action | -1.992 | -2.000 |
+| Euclidean action | -2.015 | -2.000 |
 | Euclidean focusing | -2.000 | -2.000 |
 | Lorentzian variables | -2.006 | -2.036 |
 | Lorentzian deficits | -2.007 | -2.027 |
 | Lorentzian action | -2.002 | -2.003 |
-| Lorentzian focusing | -1.006 | -1.045 |
+| Lorentzian focusing | -2.002 | -2.003 |
 
-The Lorentzian focusing residual is `O(1/c)`. The raw eigenvalues of `F`
-include the boost splitting `H(N) = I_4 + O(1/c)` in the reference-anchored
-simplex frame.
+Every point is solved at all five (four) speeds; the slope is the
+least-squares fit to the last three. The Euclidean `2-to-4` action residual
+at `c = 32` is 9.1e-10, about sixteen round-off units of the Regge sum (see
+Numerical error controls), so that slope varies between BLAS kernels: it
+ranged from -1.969 to -2.021 across four replays.
+
+The focusing residual is `|ln|det F(c)| - ln|det F_0||`. The determinant is
+invariant under the local `Spin(4)` / `Spin^+(1,3)` gauge transformations,
+because each simplex's boost has unit determinant. The raw eigenvalues of `F`
+are not: they transform by congruence under those boosts. On the Lorentzian
+side their minimum depends on each simplex's reconstruction frame, and it
+contracts only as `O(1/c)` (fitted slopes -1.006 and -1.045). A change of
+reconstruction frame alone moved that minimum residual at `c = 2` from 0.360
+to 0.169 (`1-to-5`) and from 0.289 to 0.366 (`2-to-4`), while the variable,
+deficit and action residuals agreed to about 1e-7. The spectrum whitened by
+the reference, `F_0^(-1/2) F F_0^(-1/2)`, is also frame dependent. Its
+Lorentzian deviation is tiny (1e-7 to 6e-6) but irregular in `c`, with
+fitted slopes -0.80 and -0.51. The log-determinant residual contracts as
+`O(1/c^2)` on both sides and on both complexes.
 
 All ten controlled `2-to-4` points certify full stationarity (largest full
 gradient 3.73e-10). All eight controlled `1-to-5` points certify only the
 constrained equations: their full gradients range from 1.09e-7 to 1.17e-5,
 above the 2e-8 threshold. None of the four controlled unrestricted attempts
-at `c = 2, 4` certifies; the full gradients range from 1.95e-6 to 3.97e-4.
+at `c = 2, 4` certifies; the full gradients range from 1.95e-6 to 3.96e-4.
 No unrestricted slopes are fitted.
 
 | Naive scaling | `2-to-4` full | `1-to-5` constrained |
@@ -497,22 +530,40 @@ removes that cancellation at the source. On the independent 25% step reduction
 `Haswell` shifts the slope by at most `3.0e-6` (`0.0004%` in `var_residual`).
 The unit suite enforces `< 5e-3` slope difference and `rtol=1e-3` on that step
 check. This is a finite numerical sensitivity check, not a formal round-off
-bound for arbitrary complexes. The verifier keeps 2% relative tolerance
-(absolute 1e-12) on positive contraction residuals, with 8% retained on the
-soft constrained 1-to-5 variable residual for `c >= 8`. The Euclidean
-controlled 2-to-4 action residual at `c=32` is about 9.42e-10; raw Regge sum
-rounding at `O(eps_machine)` is still amplified by `c^3/(8 pi G)`, so only
-this action entry uses the calibrated absolute allowance
-`epsilon_machine * 32^3/(8 pi G) = 5.79e-11`. Independent 8- and 16-point
-Gauss-Legendre integrals of the radial Schlaefli gradient agree with the
-local direct gravitational action within 1.08e-11; a CI regression requires
-agreement within that amplified-epsilon allowance on each backend. This
-does not change the solver or permit deletion of a positive residual. Relative
-full/held-gradient allowances (10%, plus small absolute FD floors) apply
-only to that constrained branch at `c >= 8`; lower speeds retain the
-ordinary tolerance. The stationarity threshold remains 2e-8, enforced
-independently of these comparison allowances. A positive fitted residual
-cannot be replaced by zero or a negative number.
+bound for arbitrary complexes.
+
+The verifier tolerances are sized from replays of the Carroll section under
+the OpenBLAS `Prescott`, `Sandybridge` and `Haswell` kernels and this
+machine's default AVX-512 kernel:
+
+- Positive contraction residuals compare with 0.1% relative tolerance
+  (absolute 1e-12). Outside the action residuals the largest relative spread
+  is 1.6e-5 (constrained `1-to-5` variables at `c = 16`).
+- Full and held gradient norms of contraction points above the 2e-8
+  certification threshold (the forces a constrained solve leaves) compare
+  with the same 0.1%; their spread is 3.5e-6. The former 8% and 10%
+  high-speed allowances are gone.
+- Raw Regge-sum rounding enters the Carroll-normalized action as an absolute
+  error of about one unit `eps_machine c^3/(8 pi G)` (5.79e-11 at `c = 32`).
+  The largest cross-kernel spread at `c >= 16` is 1.5 units, so every action
+  residual also allows four units. Only the Euclidean `2-to-4` action
+  residual at `c = 32` is round-off limited: it varies by 7.5% across
+  kernels, and its allowance is about a quarter of its value. Independent 8-
+  and 16-point Gauss-Legendre integrals of the radial Schlaefli gradient
+  agree with the local direct gravitational action within 1.08e-11; a CI
+  regression requires agreement within one unit on each backend.
+- A fitted slope is compared within the deviation that its tail residuals'
+  allowances imply, `sum_i |w_i| |ln(1 - a_i / r_i)|` for least-squares
+  weights `w_i`. That is about 1.5e-3 for most slopes, up to 3e-3 for the
+  other action slopes, and 0.21 for the round-off-limited Euclidean `2-to-4` action slope,
+  whose cross-kernel spread (0.052) exceeded the former flat 0.05. Every
+  required slope must still lie within 0.15 of -2.
+
+The worst cross-kernel pair uses a third of any allowance. None of this
+changes the solver or permits deletion of a positive residual. The
+stationarity threshold remains 2e-8, enforced independently of these
+comparison allowances. A positive fitted residual cannot be replaced by zero
+or a negative number.
 
 The intrinsic Carroll spatial-displacement directions are exact symmetries
 of the action. The ledger therefore retains raw Hessian eigenvalues and a

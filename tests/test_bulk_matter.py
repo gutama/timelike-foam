@@ -584,6 +584,12 @@ class BulkMatterTests(unittest.TestCase):
                     fd_q.append((val_p - val_m) / (2.0 * fd_q_step))
                 np.testing.assert_allclose(grad_q, np.array(fd_q), atol=1e-6, rtol=1e-5)
 
+                # The clock-variable path returns dS/dq directly
+                grad_q_direct = complex_effective_gradient(
+                    c15, cc15, q15, cfg_car, kappa=k_val, is_carroll_q=True
+                )
+                np.testing.assert_allclose(grad_q_direct, np.array(fd_q), atol=1e-6, rtol=1e-5)
+
             # Intrinsic kappa = 0 Carroll on 1-to-5, 2-to-4, and 1-to-9
             for cpx, coords, dq_scale in ((c15, cc15, 0.002), (c24, cc24, 0.005), (c19, cc19, 5e-5)):
                 q0 = cpx.flat_clock_squares(coords)
@@ -611,6 +617,35 @@ class BulkMatterTests(unittest.TestCase):
                 np.testing.assert_allclose(
                     grad0[list(check_indices)], fd0, atol=1e-6, rtol=1e-5
                 )
+
+    def test_clock_variable_effective_gradient_at_small_kappa(self) -> None:
+        """At c = 32 the clock-variable gradient avoids the c^2 round-off of formed edge squares."""
+        c15 = one_to_five_complex()
+        cc15 = carroll_connected_coordinates(c15)
+        q_flat = c15.flat_clock_squares(cc15)
+        q15 = q_flat + np.array([0.004, -0.003, 0.002, -0.001, 0.0015])
+        cfg = ComplexMatterConfig(matter_weight=0.2, scaling_mode="carroll")
+        grav_cfg = ComplexMatterConfig(matter_weight=0.0, scaling_mode="carroll")
+        h_ref = 0.04 * float(np.median(np.abs(q_flat)))
+        for k_val in (1.0 / 1024.0, -1.0 / 1024.0):
+
+            def matter(q_vec: np.ndarray, kappa: float = k_val) -> float:
+                ev = evaluate_complex_matter(c15, cc15, q_vec, cfg, kappa=kappa, is_carroll_q=True)
+                return cfg.matter_weight * (ev.fermion_action + ev.boson_action)
+
+            # Exact Schlafli gravity plus a sixth-order clock stencil with a wide step
+            reference = complex_effective_gradient(
+                c15, cc15, q15, grav_cfg, kappa=k_val, is_carroll_q=True
+            )
+            for idx, unit in enumerate(np.eye(len(q15))):
+                diffs = [
+                    matter(q15 + j * h_ref * unit) - matter(q15 - j * h_ref * unit)
+                    for j in (1.0, 2.0, 3.0)
+                ]
+                reference[idx] += (45.0 * diffs[0] - 9.0 * diffs[1] + diffs[2]) / (60.0 * h_ref)
+
+            grad = complex_effective_gradient(c15, cc15, q15, cfg, kappa=k_val, is_carroll_q=True)
+            self.assertLess(float(np.max(np.abs(grad - reference))), 2e-8)
 
     def test_two_sided_carroll_contraction_slopes_and_naive_contrast(self) -> None:
         speeds = (2.0, 4.0, 8.0, 16.0, 32.0)
