@@ -283,6 +283,7 @@ def shell_probe():
     )
 
     cfg = paired_ch_internal_configurations(tuple(1.5 + 0.5 * k for k in range(22)))
+    last_shell = cfg[-1].shell
     backend = reference_paired_ch_internal_backend(
         section_cutoff=8, face_amplitude_power=0.0
     )
@@ -292,11 +293,13 @@ def shell_probe():
         name = backend.name
         formulation = backend.formulation
         face_amplitude_convention = backend.face_amplitude_convention
+        transformed = False
 
         def evaluate(self, conf):
             a = backend.evaluate(conf)
-            if conf.shell != 21:
+            if conf.shell != last_shell:
                 return a
+            self.transformed = True
             inv = np.linalg.inv(S)
             return replace(
                 a,
@@ -305,10 +308,10 @@ def shell_probe():
                 gram_inverse=inv @ a.gram_inverse @ inv.T,
             )
 
-    a, b = [
-        sum_internal_sectors(cfg, source, relative_tolerance=1e-2)
-        for source in (backend, Transported())
-    ]
+    transported = Transported()
+    a = sum_internal_sectors(cfg, backend, relative_tolerance=1e-2)
+    b = sum_internal_sectors(cfg, transported, relative_tolerance=1e-2)
+    assert transported.transformed, "The final shell was never transported"
     diff = max(
         abs(x.contribution - y.contribution)
         for x, y in zip(a.sectors, b.sectors, strict=True)

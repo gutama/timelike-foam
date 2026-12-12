@@ -17,15 +17,22 @@ the stated representations and remain open to independent scrutiny.
 | --- | --- | --- |
 | How large is the null closure space? | For four positive integer spins its dimension is six times the smallest spin. With three positive spins it is two, and with fewer it is one. | [Polynomial proof](null-closure.tex) and 135 exact checks |
 | Why do two paired channels persist? | The common hard magnetic cutoff forces a two-dimensional kernel for the equal-label paired section. Increasing that cutoff alone cannot recover all unitary channels. | [Truncated generator proof](paired-channels.tex) and 18 finite cases |
-| What does the two-vertex sum vary? | There is one internal tetrahedron and no internal triangles. All four shared triangle spins belong to the boundary. Three default face types disagree with the discrete source. | Review page 4 and JSON key `carrier` |
-| Which orientation results survive a basis change? | Transporting both coefficient vectors and the inverse Gram matrix preserves the contraction. Re-evaluating the weighted source can change the contrast. The shell convergence flag can also change at fixed amplitude. | Page 5 and keys `orientation`, `shell` |
-| What drives the measured matter force? | The intrinsic benchmarks isolate the bosonic curvature source. A spin-frame boost changes the raw focusing spectrum while preserving the generalized spectrum with the observer metric. | Page 6 and keys `2_to_4`, `1_to_5` |
+| What does the two-vertex sum vary? | There is one internal tetrahedron and no internal triangles. All four shared triangle spins belong to the boundary. Three default face types disagree with the discrete source. | Geometry and gluing, JSON key `carrier` |
+| Which orientation results survive a basis change? | Transporting both coefficient vectors and the inverse Gram matrix preserves the contraction. Re-evaluating the weighted source can change the contrast. The shell convergence flag can also change at fixed amplitude. | Numerical controls, keys `orientation`, `shell` |
+| What drives the measured matter force? | The intrinsic benchmarks isolate the bosonic curvature source. A spin-frame boost changes the raw focusing spectrum while preserving the generalized spectrum with the observer metric. | Bulk dynamics, keys `2_to_4`, `1_to_5` |
+
+**Update, 12 December 2026.** [PR #24](https://github.com/gutama/timelike-foam/pull/24)
+changed the contraction scan to fit the absolute change in $\ln|\det F|$
+from the intrinsic reference. The [updated scan](https://github.com/gutama/timelike-foam/blob/a75864558de433c0a1214a62ee0ea64943879645/docs/BULK_GRAVITATIONAL_DYNAMICS.md#L359-L380)
+reports Lorentzian slopes of −2.002 for the full 2-to-4 solve and −2.003
+for the constrained 1-to-5 solve. The review ledger retains the original
+spectral diagnostics for comparison.
 
 **Proposed next calculation.** Match the causal types, areas and shape of
 the boundary data to the vertex source. Then use three four-simplices around
 one internal triangle and compare spin-foam phase differences with changes
-of the Regge action under the same boundary deformation. Page 7 gives the
-controls for that comparison.
+of the Regge action under the same boundary deformation. The section
+“The next decisive calculation” gives the controls for that comparison.
 
 ## Build the review
 
@@ -53,8 +60,17 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export PYTHONPATH="$PWD/src"
 mkdir -p output
 python paper/theory_review/review_timelike_foam.py --null --bulk > output/review-rerun.json
-diff -u paper/theory_review/data/timelike-foam-results.json output/review-rerun.json
+python paper/theory_review/compare_results.py output/review-rerun.json
 ```
+
+The [comparison](compare_results.py) ignores the values of the top-level
+`python`, `numpy` and `scipy` version fields. It requires matching keys,
+types, list lengths and ordering. Integers, flags and strings must agree
+exactly. For floating-point results it uses `math.isclose` with relative
+tolerance `1e-6` and absolute tolerance `1e-11` for near-zero residuals.
+These tolerances apply only to the comparison. The diagnostic assertions
+still run at their original thresholds. A mismatch prints the affected
+JSON paths and returns a nonzero exit code.
 
 Without flags the script checks incidence, the disphenoid control, paired
 generators, orientation and shell convergence. The `--null` option checks
