@@ -240,12 +240,12 @@ coefficient routines with WIGXJPF 3j, 6j and 9j symbols and retains the
 network contraction. Across all 22 sectors at $J=28$ the relative
 componentwise $L^1$ difference was below $10^{-13}$ for each shape.
 
-## Next test
+## Orientation selection
 
-Use a boundary packet peaked on extrinsic curvature to select a gravitational
-orientation. Check the selection first on a single vertex, then compare
-the selected and unfiltered neighboring ratios on this complex. That would
-help separate branch interference from errors in the local expansion.
+The [boundary packet test](DELTA3_PACKET.md) checks the selected
+orientation on a single vertex and on the glued complex. At J = 112
+the neighboring phases approach the signed Regge step. Filtering the
+remaining frequency bands leaves a magnitude discrepancy.
 A length Regge bulk equation still requires a complex with a free internal
 edge. Lorentzian timelike gluing remains a separate test.
 

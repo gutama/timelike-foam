@@ -42,7 +42,9 @@ control, and tests the internal spin variation separately. The
 [finite-spin calculation](../../docs/DELTA3_INTEGRALS.md)
 contracts the internal intertwiners and sums all allowed spins for four
 shapes at four scales. The resulting interference depends on both shape
-and scale. The large-spin limit remains open.
+and scale. The [extrinsic-curvature packet](../../docs/DELTA3_PACKET.md)
+selects the target frequency band and tests the signed internal phase.
+The large-spin limit remains open.
 
 ## Build the review
 
