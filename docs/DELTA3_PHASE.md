@@ -217,12 +217,14 @@ OPENBLAS_NUM_THREADS=1 PYTHONPATH=src python -m unittest discover -s tests -p te
 
 Omit `--verify` to print the [numerical ledger](../examples/delta3_stationary_phase.json).
 Verification checks keys and discrete results exactly, with relative
-tolerance $10^{-7}$ and absolute tolerance $10^{-9}$ on floats. The tests
-also check independent physical invariants. The reference run used
-Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0.
+tolerance $10^{-7}$ and absolute tolerance $10^{-9}$ on floats.
+Residuals, and values that are zero up to round-off on the reference run,
+must instead stay below 100 times their reference value or $10^{-13}$,
+whichever is larger. The tests also check independent physical invariants.
+The reference run used Python 3.12.16, NumPy 2.3.5 and SciPy 1.17.0.
 
 ## Primary references
 
 - [Barrett et al., Asymptotic analysis of the EPRL four-simplex amplitude](https://arxiv.org/abs/0902.1170) develops the coherent Regge phase convention and the Euclidean critical branches.
-- [Oliveira, EPRL/FK asymptotics and the flatness problem](https://arxiv.org/abs/1704.04817) studies the three-simplex example.
+- [Oliveira, EPRL/FK asymptotics and the flatness problem](https://arxiv.org/abs/1704.04817) studies the same complex of three four-simplices around one triangle.
 - [Engle, Kamiński and Oliveira, Addendum](https://arxiv.org/abs/2012.14822) distinguishes the single-spin saddle from the summed amplitude. Its integral parametrization and spin lattice differ from the explicit coherent resolution and parity sector used here.

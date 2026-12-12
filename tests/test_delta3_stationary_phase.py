@@ -1,5 +1,6 @@
 """Checks on the one-face Euclidean EPRL benchmark."""
 
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -165,6 +166,17 @@ class Delta3Tests(unittest.TestCase):
         ref["same_spins"][0]["deficit"] = 0.0
         with self.assertRaises(ValueError):
             foam.verify(ref, self.result)
+        # A residual that loses precision must fail, even below atol.
+        ref = json.loads(Path(foam.__file__).with_suffix(".json").read_text())
+        for path in (("same_spins", 0, "gradient_max"), ("flat_continuous", "deficit")):
+            bad = copy.deepcopy(self.result)
+            *parents, leaf = path
+            node = bad
+            for key in parents:
+                node = node[key]
+            node[leaf] = 5e-10
+            with self.assertRaises(ValueError):
+                foam.verify(ref, bad)
 
     def test_hessian_and_spin_coupling_against_finite_displacements(self):
         edges = foam.lengths(self.result["same_spins"][0]["rim"])

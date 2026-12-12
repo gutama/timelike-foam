@@ -435,6 +435,21 @@ def main():
     print("Delta3 critical phase, response and spin diagnostics reproduced.")
 
 
+# Residual fields sit at round-off on the reference run. An absolute
+# tolerance would hide a loss of precision, so they get an upper bound.
+RESIDUALS = {
+    "gradient_max",
+    "max_face_error",
+    "gauge_null_max",
+    "mixed_gauge_error",
+    "magnitude_error",
+    "conjugacy_error",
+    "step_error",
+    "product_error",
+    "closure",
+}
+
+
 def verify(reference, actual, path="root"):
     if (
         isinstance(reference, dict)
@@ -451,7 +466,11 @@ def verify(reference, actual, path="root"):
         for i, (x, y) in enumerate(zip(reference, actual, strict=True)):
             verify(x, y, f"{path}[{i}]")
     elif isinstance(reference, float) and isinstance(actual, (float, np.floating)):
-        if not np.isclose(reference, actual, rtol=1e-7, atol=1e-9):
+        if path.rsplit(".", 1)[-1] in RESIDUALS or abs(reference) < 1e-12:
+            ok = abs(actual) <= max(100 * abs(reference), 1e-13)
+        else:
+            ok = np.isclose(reference, actual, rtol=1e-7, atol=1e-9)
+        if not ok:
             raise ValueError(f"{path} expected {reference}, got {actual}")
     elif type(reference) is not type(actual) or reference != actual:
         raise ValueError(f"Mismatch at {path}")
