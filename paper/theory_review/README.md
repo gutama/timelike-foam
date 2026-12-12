@@ -34,6 +34,14 @@ one internal triangle and compare spin-foam phase differences with changes
 of the Regge action under the same boundary deformation. The section
 “The next decisive calculation” gives the controls for that comparison.
 
+**Follow-up.** The [three-vertex benchmark](../../docs/DELTA3_PHASE.md)
+carries out the fixed-spin stationary-phase part of this test in the
+Euclidean EPRL sector. It compares branch-resolved phase differences and a
+boundary derivative with the Regge action, includes a non-geometric
+control, and tests the internal spin variation separately. The sum over
+the internal spin and the contraction of the internal intertwiners remain
+open.
+
 ## Build the review
 
 Run the following from the repository root with `latexmk` and TeX Live.

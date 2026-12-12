@@ -88,6 +88,11 @@
 
 ## Tier B: controlled truncations
 
+- [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
+  reproduce the Regge phase difference and boundary response on a selected
+  Euclidean EPRL branch. Both curved examples fail the internal spin-step
+  stationarity test. The local Gaussian estimate leaves the full amplitude open.
+
 - `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
   away from their cutoff boundaries.
 - `C_s^epsilon` is a symmetric finite section with explicit boundary defects,
