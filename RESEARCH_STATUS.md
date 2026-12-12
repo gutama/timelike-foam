@@ -91,7 +91,10 @@
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected
   Euclidean EPRL branch. Both curved examples fail the internal spin-step
-  stationarity test. The local Gaussian estimate leaves the full amplitude open.
+  stationarity test. The [finite-spin sum](docs/DELTA3_INTEGRALS.md)
+  contracts the internal intertwiners and includes every allowed spin.
+  Cancellation weakens from J = 56 to 84 on all four shapes. The asymptotic
+  behavior and the contribution of each orientation remain open.
 
 - `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
   away from their cutoff boundaries.

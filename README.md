@@ -19,6 +19,7 @@ construction, or an open research target.
 | CH | `D+`, `D-`, principal continuous sections, Plancherel quadrature, timelike intertwiners, K5 tensor contraction, external archives, dual-integrator mixed-causal coherent coefficients | cutoff explicit / internally benchmarked |
 | EPRL | SU(2) recoupling, cycle-space 15j, normalized radial `B4`, complete four-booster tensors, pinned `sl2cfoam-next` validation | cutoff explicit / production cross-validated |
 | [One internal triangle](docs/DELTA3_PHASE.md) | Euclidean EPRL critical phase on three glued four-simplices compared with the Regge action and its boundary response | fixed-spin phase agreement / independent spin-step obstruction on curved examples |
+| [Direct internal spin sum](docs/DELTA3_INTEGRALS.md) | Same complex, four equal-area shapes and four scales, all allowed internal spins and intertwiners | cancellation varies nonmonotonically with scale and deficit |
 | Internal sums | four-label EPRL shells, equal-`k` paired CH shells, complete inverse-Gram intertwiner sums, L1/tail/regulator diagnostics | cutoff explicit / no bundled fully converged point |
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
 | Curvature | Regge deficits, spin holonomies, hinge-link Dirac spectra, two-hinge determinant interaction, parity-odd pairing | finite-complex model |
