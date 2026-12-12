@@ -381,6 +381,11 @@ class ComplexBulkSolution:
     with the interior vertices moved to the flat base point of the solution.
     ``converged`` certifies the requested solved subspace; ``fully_converged``
     additionally requires both full gradients to pass the same tolerance.
+    ``clock_fallback_evaluations`` counts the geometry evaluations during the
+    solve (finite-difference stencil points included) in which some simplex
+    could not use the cancellation-free clock-sector reconstruction and was
+    rebuilt from the formed edge squares; it is always zero for edge-square
+    variables and at ``kappa == 0``.
     """
 
     evaluation: ComplexMatterEvaluation
@@ -401,6 +406,7 @@ class ComplexBulkSolution:
     fully_converged: bool
     base_coordinates: np.ndarray
     fd_step: float
+    clock_fallback_evaluations: int = 0
     evidence: EvidenceTier = EvidenceTier.MODEL
 
     @property
@@ -513,12 +519,21 @@ def solve_complex_bulk(
 
     has_matter = config.matter_weight != 0.0 and (config.include_fermion or config.include_boson)
 
+    fallback_count = [0]
+
+    def _note_clock_fallbacks(geom: BulkComplexGeometry) -> None:
+        if geom.clock_fallback_simplices:
+            fallback_count[0] += 1
+
     def _evaluate(x: np.ndarray, cfg: ComplexMatterConfig) -> ComplexMatterEvaluation:
         if is_car:
             return evaluate_carroll_bulk_matter(complex_data, coords, x, cfg)
-        return evaluate_complex_matter(
+        ev = evaluate_complex_matter(
             complex_data, coords, x, cfg, kappa=k_val, is_carroll_q=use_q
         )
+        assert isinstance(ev.geometry, BulkComplexGeometry)
+        _note_clock_fallbacks(ev.geometry)
+        return ev
 
     if n_int == 0:
         ev0 = _evaluate(x_init, config)
@@ -545,6 +560,7 @@ def solve_complex_bulk(
             fully_converged=True,
             base_coordinates=coords.copy(),
             fd_step=step,
+            clock_fallback_evaluations=fallback_count[0],
         )
 
     chart = _FlatChart(
@@ -576,14 +592,16 @@ def solve_complex_bulk(
                 complex_data, coords, x, newton_constant=config.newton_constant
             ).gradient
         else:
-            g_s = evaluate_complex_regge(
+            geom_x = evaluate_complex_regge(
                 complex_data,
                 coords,
                 x,
                 kappa=k_val,
                 newton_constant=config.newton_constant,
                 is_carroll_q=use_q,
-            ).gradient
+            )
+            _note_clock_fallbacks(geom_x)
+            g_s = geom_x.gradient
             if use_q:
                 # S_G = raw / (8 pi G kappa sqrt|kappa|): dS/dq = +g_s / sqrt|kappa|;
                 # naive / unscaled: dS/dq = -kappa g_s.
@@ -911,8 +929,9 @@ def solve_complex_bulk(
         kappa=k_val,
         is_carroll=slice_mode,
     )
+    final_evaluation = _evaluate(x_star, config)
     return ComplexBulkSolution(
-        evaluation=_evaluate(x_star, config),
+        evaluation=final_evaluation,
         variables=x_star.copy(),
         use_carroll_q=use_q,
         gauge_slice=slice_mode,
@@ -930,12 +949,19 @@ def solve_complex_bulk(
         fully_converged=fully_converged,
         base_coordinates=base,
         fd_step=step,
+        clock_fallback_evaluations=fallback_count[0],
     )
 
 
 @dataclass(frozen=True)
 class CarrollBulkContractionPoint:
-    """Single ``kappa = sign / c^2`` dynamical solution point compared against intrinsic ``kappa = 0``."""
+    """Single ``kappa = sign / c^2`` dynamical solution point compared against intrinsic ``kappa = 0``.
+
+    ``focusing_residual`` compares the gauge-invariant focusing determinant
+    ``ln |det F|``. The raw eigenvalues of ``F`` transform by congruence under
+    local boosts, so on the Lorentzian side their minimum depends on each
+    simplex's reconstruction frame and is not compared.
+    """
 
     sign: int
     speed: float
@@ -975,6 +1001,12 @@ class CarrollBulkContractionReport:
     lorentzian_action_slope: float
     lorentzian_focusing_slope: float
     evidence: EvidenceTier = EvidenceTier.MODEL
+
+
+def _focusing_log_abs_det(evaluation: ComplexMatterEvaluation) -> float:
+    """Gauge-invariant ``ln |det F|`` of the focusing operator (``det g = 1`` for every gauge element)."""
+    eigs = np.asarray(evaluation.focusing_eigenvalues, dtype=float)
+    return float(np.sum(np.log(np.abs(eigs))))
 
 
 def _fit_contraction_slope(
@@ -1023,6 +1055,9 @@ def scan_carroll_bulk_contraction(
     imply physical instability. Fits require every point in the last three
     speeds (or both speeds for a two-point scan) to be certified with strictly
     positive finite residuals; a missing sample never silently shortens a fit.
+    The focusing residual compares ``ln |det F|``, which is invariant under
+    the local ``Spin(4)`` / ``Spin^+(1,3)`` gauge transformations; the raw
+    minimum eigenvalue of ``F`` is frame dependent on the Lorentzian side.
     """
     coords = complex_data.coords_array(reference_coords)
     tol_val = _validate_positive_scalar(tol, "tol")
@@ -1049,7 +1084,7 @@ def scan_carroll_bulk_contraction(
     q0 = carroll_ref.variables
     eps0 = ref_geom.hinge_carroll_deficits
     s_tot0 = carroll_ref.evaluation.total_action
-    f_min0 = carroll_ref.evaluation.focusing_min_eigenvalue
+    log_det_f0 = _focusing_log_abs_det(carroll_ref.evaluation)
 
     def _run_point(sign: int, c_val: float, mode: str) -> CarrollBulkContractionPoint:
         k_val = float(sign) / (c_val * c_val)
@@ -1097,7 +1132,7 @@ def scan_carroll_bulk_contraction(
                 else 0.0
             )
             act_res = abs(sol.evaluation.total_action - s_tot0)
-            foc_res = abs(sol.evaluation.focusing_min_eigenvalue - f_min0)
+            foc_res = abs(_focusing_log_abs_det(sol.evaluation) - log_det_f0)
         else:
             # Residuals of an uncertified point are not reported: NaN, never fitted.
             status = "not-converged"

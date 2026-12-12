@@ -14,6 +14,8 @@ from timelike_foam.bulk_geometry import (
     CarrollReggeContractionReport,
     _is_lorentzian_time_flipped,
     _prepare_carroll_context,
+    _reconstruct_simplex_from_clock_squares,
+    _SpatialClockBasis,
     carroll_vacuum_hessian,
     complex_vacuum_hessian,
     evaluate_carroll_bulk_regge,
@@ -535,9 +537,107 @@ class BulkGeometryTests(unittest.TestCase):
         with self.assertRaises(BulkDomainError):
             evaluate_complex_regge(c15, coords, q_flat - 1.0, kappa=1.0 / 256.0, is_carroll_q=True)
 
-        # Wrong length with is_carroll_q=True raises ValueError
-        with self.assertRaises(ValueError):
+        # Wrong length with is_carroll_q=True raises ValueError naming the clock squares
+        with self.assertRaisesRegex(ValueError, "clock squares q"):
             evaluate_complex_regge(c15, coords, [0.0, 1.0], kappa=1.0 / 256.0, is_carroll_q=True)
+
+    def test_clock_sector_reconstruction_branches(self) -> None:
+        """Clock-variable results keep q, and every reachable reconstruction branch is exercised."""
+        c15 = one_to_five_complex()
+        coords = carroll_connected_coordinates(c15)
+        q_flat = c15.flat_clock_squares(coords)
+        s_sp = c15.flat_interior_edge_squares(coords, 0.0)
+        q_curv = q_flat + np.array([0.005, -0.003, 0.002, -0.002, 0.004])
+
+        # The result keeps the clock squares passed in next to the formed edge squares
+        g_q = evaluate_complex_regge(c15, coords, q_curv, kappa=-0.25, is_carroll_q=True)
+        assert g_q.interior_clock_squares is not None
+        np.testing.assert_array_equal(g_q.interior_clock_squares, q_curv)
+        np.testing.assert_allclose(g_q.interior_edge_squares, s_sp + 0.25 * q_curv, rtol=1e-15, atol=0.0)
+        self.assertEqual(g_q.clock_fallback_simplices, ())
+        g_s = evaluate_complex_regge(c15, coords, g_q.interior_edge_squares, kappa=-0.25)
+        self.assertIsNone(g_s.interior_clock_squares)
+        self.assertEqual(g_s.clock_fallback_simplices, ())
+
+        # kappa > 0: an indefinite spatial Schur block raises instead of falling back
+        q_schur = q_flat + np.array([-0.0665, -0.048, -0.0517, 0.1015, -0.0628])
+        with self.assertRaisesRegex(BulkDomainError, "spatial Schur block is not positive definite"):
+            evaluate_complex_regge(c15, coords, q_schur, kappa=1.0, is_carroll_q=True)
+
+        # kappa < 0: a simplex with a nonpositive clock height is rebuilt from
+        # the formed edge squares, recorded, and matches the edge-square path
+        q_fb = q_flat + np.array([0.0544, 0.0266, -0.0411, -0.1053, 0.0916])
+        g_fb = evaluate_complex_regge(c15, coords, q_fb, kappa=-1.0, is_carroll_q=True)
+        g_fb_s = evaluate_complex_regge(c15, coords, s_sp + q_fb, kappa=-1.0)
+        self.assertTrue(g_fb.clock_fallback_simplices)
+        self.assertLess(len(g_fb.clock_fallback_simplices), len(c15.simplices))
+        for idx in g_fb.clock_fallback_simplices:
+            np.testing.assert_allclose(
+                g_fb.simplices[idx].coordinates, g_fb_s.simplices[idx].coordinates, rtol=1e-12, atol=1e-14
+            )
+        np.testing.assert_allclose(g_fb.hinge_deficits, g_fb_s.hinge_deficits, rtol=1e-9, atol=1e-12)
+        np.testing.assert_allclose(g_fb.gradient, g_fb_s.gradient, rtol=1e-9, atol=1e-12)
+        self.assertAlmostEqual(g_fb.action, g_fb_s.action, places=10)
+
+        # A rank-deficient reference spatial basis falls back at either sign. It
+        # cannot occur for a nondegenerate reference simplex (the spatial
+        # projection of its four edges always has rank three), so it is driven
+        # directly here.
+        degenerate = _SpatialClockBasis(
+            e_sp=np.zeros((4, 3)),
+            u3=np.zeros((4, 3)),
+            u_perp=np.zeros(4),
+            r3_inv=np.zeros((3, 3)),
+            full_rank=False,
+        )
+        sigma = c15.simplices[0]
+        for kappa in (0.25, -0.25):
+            g_k = evaluate_complex_regge(c15, coords, q_curv, kappa=kappa, is_carroll_q=True)
+            ref_s = g_k.reference_simplices[0]
+            recon, factorized = _reconstruct_simplex_from_clock_squares(
+                sigma, {}, g_k.edge_squares, ref_s, degenerate, kappa=kappa, tolerance=1e-10
+            )
+            self.assertFalse(factorized)
+            expected = reconstruct_simplex_orthochronous(
+                sigma, g_k.edge_squares, ref_s, kappa=kappa, tolerance=1e-10
+            )
+            np.testing.assert_array_equal(recon.coordinates, expected.coordinates)
+
+        # The factorized branch fixes the 4-volume sign and the clock direction
+        # by construction, so it needs no orientation or time-flip repair
+        rng = np.random.default_rng(3)
+        med = float(np.median(np.abs(q_flat)))
+        checked = 0
+        for kappa in (1.0, 0.25, 1.0 / 16.0, -1.0 / 16.0, -0.25, -1.0):
+            for _ in range(20):
+                q_rand = q_flat + med * rng.standard_normal(len(q_flat))
+                try:
+                    g_r = evaluate_complex_regge(c15, coords, q_rand, kappa=kappa, is_carroll_q=True)
+                except BulkDomainError:
+                    continue
+                for idx, (ref_s, sim) in enumerate(zip(g_r.reference_simplices, g_r.simplices, strict=True)):
+                    if idx in g_r.clock_fallback_simplices:
+                        continue
+                    self.assertEqual(np.sign(sim.oriented_four_volume), np.sign(ref_s.oriented_four_volume))
+                    if kappa < 0.0:
+                        self.assertFalse(_is_lorentzian_time_flipped(ref_s, sim))
+                    checked += 1
+        self.assertGreater(checked, 200)
+
+    def test_clock_variable_vacuum_hessian(self) -> None:
+        """The clock-variable Hessian is kappa^2 times the edge-square Hessian and stays stable at small kappa."""
+        c15 = one_to_five_complex()
+        coords = carroll_connected_coordinates(c15)
+        for kappa in (1.0 / 16.0, -1.0 / 16.0):
+            h_q = complex_vacuum_hessian(c15, coords, kappa=kappa, is_carroll_q=True)
+            h_s = complex_vacuum_hessian(c15, coords, kappa=kappa, step=1e-5 * abs(kappa))
+            np.testing.assert_allclose(h_q, kappa * kappa * h_s, rtol=0.0, atol=2e-6 * float(np.max(np.abs(h_q))))
+        for kappa in (1.0 / 1024.0, -1.0 / 1024.0):
+            h_q = complex_vacuum_hessian(c15, coords, kappa=kappa, is_carroll_q=True)
+            h_half = complex_vacuum_hessian(c15, coords, kappa=kappa, step=5e-7, is_carroll_q=True)
+            scale = float(np.max(np.abs(h_q)))
+            self.assertGreater(scale, 0.0)
+            self.assertLess(float(np.max(np.abs(h_q - h_half))), 1e-7 * scale)
 
 
 if __name__ == "__main__":

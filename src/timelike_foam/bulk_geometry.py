@@ -246,13 +246,21 @@ def _reconstruct_simplex_from_clock_squares(
     *,
     kappa: float,
     tolerance: float,
-) -> SpacetimeFourSimplex:
+) -> tuple[SpacetimeFourSimplex, bool]:
     """Reconstruct a 4-simplex from separated spatial edges and clock squares without small-|kappa| cancellation.
 
     Factors ``G_sigma(kappa) = -E_sp E_sp^T - kappa Q_sigma`` in the orthonormal
     basis ``[U_3, u_perp]`` of ``E_sp``, canceling the common factor ``kappa``
     analytically from the clock-height and clock-tilt blocks so ``t`` and ``X``
     retain full precision down to arbitrarily small ``|kappa|``.
+
+    Returns ``(simplex, factorized)``. ``factorized`` is ``False`` when the
+    clock-sector factorization does not apply (rank-deficient reference spatial
+    basis, or at ``kappa < 0`` a nonpositive clock height or an indefinite
+    spatial Schur block) and the simplex was rebuilt from the formed edge
+    squares instead, which reintroduces the ``O(c^2)`` round-off of the
+    ``s_spatial - kappa q`` sum. At ``kappa > 0`` a nonpositive clock height or
+    an indefinite spatial Schur block raises ``BulkDomainError`` instead.
     """
     k_val = float(kappa)
     if basis.full_rank:
@@ -276,13 +284,18 @@ def _reconstruct_simplex_from_clock_squares(
                         f"simplex {labels} clock-sector spatial Schur block is not positive definite"
                     )
             else:
+                # No orientation or time-orientation repair is needed. In the
+                # orthonormal basis [U_3, u_perp] the edge matrix
+                # [t | E_sp (I + dC)] has determinant -tau_p det(R_3) det(I + dC),
+                # with tau_p > 0 on the reference's side of u_perp and
+                # det(I + dC) = prod sqrt(1 + r_ii) > 0, so the 4-volume sign and
+                # the clock direction always match the reference. A genuine flip
+                # of a spacelike facet is a domain exit and is left to
+                # verify_complex_domain.
                 pts = ref_simplex.coordinates
                 sim_coords = pts.copy()
                 sim_coords[1:, 0] = pts[0, 0] + t_col
                 sim_coords[1:, 1:] = pts[1:, 1:] + basis.e_sp @ d_c
-                orientation = 1 if ref_simplex.oriented_four_volume >= 0.0 else -1
-                if np.sign(np.linalg.det(sim_coords[1:] - sim_coords[0])) != orientation:
-                    sim_coords[1:, -1] = pts[0, -1] - (sim_coords[1:, -1] - pts[0, -1])
                 try:
                     recon = SpacetimeFourSimplex.from_coordinates(
                         sim_coords,
@@ -294,28 +307,16 @@ def _reconstruct_simplex_from_clock_squares(
                     raise BulkDomainError(
                         f"simplex {labels} clock-sector reconstruction failed: {exc}"
                     ) from exc
-                if k_val < 0.0 and _is_lorentzian_time_flipped(ref_simplex, recon):
-                    flip = np.diag([-1.0, -1.0, 1.0, 1.0])
-                    try:
-                        recon = SpacetimeFourSimplex.from_coordinates(
-                            recon.coordinates @ flip,
-                            kappa=k_val,
-                            labels=labels,
-                            tolerance=tolerance,
-                        )
-                    except ValueError as exc:
-                        raise BulkDomainError(
-                            f"simplex {labels} orthochronous rebuild failed: {exc}"
-                        ) from exc
-                return recon
+                return recon, True
         elif k_val > 0.0:
             raise BulkDomainError(
                 f"simplex {labels} clock-sector height squared is nonpositive ({q_pp:.3e})"
             )
 
-    return reconstruct_simplex_orthochronous(
+    fallback = reconstruct_simplex_orthochronous(
         labels, edge_squares, ref_simplex, kappa=k_val, tolerance=tolerance
     )
+    return fallback, False
 
 
 def verify_complex_domain(
@@ -601,7 +602,16 @@ def _cancellation_free_dihedral(
 
 @dataclass(frozen=True)
 class BulkComplexGeometry:
-    """Evaluated Regge / Hartle-Sorkin geometry on a general finite 4-complex (``kappa != 0``)."""
+    """Evaluated Regge / Hartle-Sorkin geometry on a general finite 4-complex (``kappa != 0``).
+
+    ``interior_edge_squares`` always holds the interior edge squares ``s``. For a
+    clock-variable evaluation (``is_carroll_q=True``) the clock squares ``q``
+    that were passed in are kept in ``interior_clock_squares`` (``None``
+    otherwise), and ``clock_fallback_simplices`` lists the simplices whose
+    reconstruction could not use the cancellation-free clock-sector
+    factorization and was rebuilt from the formed ``s_spatial - kappa q``
+    squares (empty when every simplex was factorized).
+    """
 
     complex: SimplicialFourComplex
     kappa: float
@@ -619,6 +629,8 @@ class BulkComplexGeometry:
     unsubtracted_action: float
     raw_hs_action: float
     gradient: np.ndarray
+    interior_clock_squares: np.ndarray | None = None
+    clock_fallback_simplices: tuple[int, ...] = ()
     evidence: EvidenceTier = EvidenceTier.EXACT
 
 
@@ -639,7 +651,10 @@ def evaluate_complex_regge(
     down to ``|kappa| ~ 1e-4`` and below. When ``is_carroll_q=True``,
     ``interior_edge_squares`` supplies interior clock squares ``q`` with
     ``s = s_spatial - kappa q`` and reconstruction factors ``G_sigma`` in the
-    spatial QR basis without forming the ill-conditioned sum first.
+    spatial QR basis without forming the ill-conditioned sum first. The result
+    then keeps ``q`` in ``interior_clock_squares`` and the formed ``s`` in
+    ``interior_edge_squares``; simplices that had to fall back to the
+    edge-square reconstruction are listed in ``clock_fallback_simplices``.
     """
     k_val = float(kappa)
     if not np.isfinite(k_val) or k_val == 0.0:
@@ -658,7 +673,9 @@ def evaluate_complex_regge(
         else:
             q_int = np.asarray(interior_edge_squares, dtype=float).copy()
             if q_int.shape != (n_int,) or not np.all(np.isfinite(q_int)):
-                raise ValueError(f"interior_edge_squares must be a finite length-{n_int} array")
+                raise ValueError(
+                    f"interior clock squares q (is_carroll_q=True) must be a finite length-{n_int} array"
+                )
         s_sp_int = complex_data.flat_interior_edge_squares(coords, 0.0)
         s_int = s_sp_int - k_val * q_int
         edge_squares = complex_data.edge_squares_from_interior(
@@ -678,7 +695,7 @@ def evaluate_complex_regge(
             coords_arr.tobytes(),
             (int(coords_arr.shape[0]), int(coords_arr.shape[1])),
         )
-        simplices = tuple(
+        recon_flags = [
             _reconstruct_simplex_from_clock_squares(
                 sigma,
                 q_map,
@@ -691,8 +708,15 @@ def evaluate_complex_regge(
             for sigma, ref_s, basis in zip(
                 complex_data.simplices, ref_simplices, bases, strict=True
             )
+        ]
+        simplices = tuple(sim for sim, _ in recon_flags)
+        clock_fallbacks = tuple(
+            idx for idx, (_, factorized) in enumerate(recon_flags) if not factorized
         )
+        clock_squares: np.ndarray | None = q_int.copy()
     else:
+        clock_fallbacks = ()
+        clock_squares = None
         if interior_edge_squares is None:
             s_int = complex_data.flat_interior_edge_squares(coords, k_val)
         else:
@@ -843,6 +867,8 @@ def evaluate_complex_regge(
         unsubtracted_action=unsubtracted_action,
         raw_hs_action=raw_hs_action,
         gradient=gradient,
+        interior_clock_squares=clock_squares,
+        clock_fallback_simplices=clock_fallbacks,
     )
 
 
@@ -1313,8 +1339,16 @@ def complex_vacuum_hessian(
     kappa: float = 1.0,
     newton_constant: float = 0.005,
     step: float = 1e-6,
+    is_carroll_q: bool = False,
 ) -> np.ndarray:
-    """Central-difference Hessian of ``evaluate_complex_regge.action`` at flat ``coords``."""
+    """Central-difference Hessian of ``evaluate_complex_regge.action`` at flat ``coords``.
+
+    With ``is_carroll_q=True`` the Hessian is taken with respect to the
+    interior clock squares ``q`` (``s = s_spatial - kappa q``), so it equals
+    ``kappa^2`` times the edge-square Hessian. Every evaluation then uses the
+    cancellation-free clock-sector reconstruction and ``step`` is a step in
+    ``q``.
+    """
     k_val = float(kappa)
     if not np.isfinite(k_val) or k_val == 0.0:
         raise ValueError("complex_vacuum_hessian requires finite nonzero kappa")
@@ -1324,21 +1358,29 @@ def complex_vacuum_hessian(
         raise ValueError("step must be finite and positive")
 
     c_arr = complex_data.coords_array(coords)
-    s0 = complex_data.flat_interior_edge_squares(c_arr, k_val)
-    n_int = len(s0)
+    x0 = (
+        complex_data.flat_clock_squares(c_arr)
+        if is_carroll_q
+        else complex_data.flat_interior_edge_squares(c_arr, k_val)
+    )
+    n_int = len(x0)
     if n_int == 0:
         return np.zeros((0, 0), dtype=float)
+    # dS/dq = -kappa dS/ds
+    chain = -k_val if is_carroll_q else 1.0
+
+    def _grad(x: np.ndarray) -> np.ndarray:
+        return evaluate_complex_regge(
+            complex_data,
+            c_arr,
+            x,
+            kappa=k_val,
+            newton_constant=newton_constant,
+            is_carroll_q=is_carroll_q,
+        ).gradient
 
     columns = [
-        (
-            evaluate_complex_regge(
-                complex_data, c_arr, s0 + step * v, kappa=k_val, newton_constant=newton_constant
-            ).gradient
-            - evaluate_complex_regge(
-                complex_data, c_arr, s0 - step * v, kappa=k_val, newton_constant=newton_constant
-            ).gradient
-        )
-        / (2.0 * step)
+        chain * (_grad(x0 + step * v) - _grad(x0 - step * v)) / (2.0 * step)
         for v in np.eye(n_int, dtype=float)
     ]
     hess = np.column_stack(columns)

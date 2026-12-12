@@ -7,11 +7,13 @@ import math
 import unittest
 from dataclasses import replace
 from functools import cache
+from typing import Any
 from unittest.mock import patch
 
 import numpy as np
 
 from examples import bulk_dynamics_benchmark as ledger_benchmark
+from timelike_foam import bulk_dynamics as bulk_dynamics_module
 from timelike_foam.bulk_dynamics import (
     CarrollBulkContractionPoint,
     CarrollBulkContractionReport,
@@ -269,6 +271,10 @@ class BulkDynamicsTests(unittest.TestCase):
                 else:
                     self.assertGreaterEqual(p.full_gradient_norm, 2e-8)
                 self.assertTrue(math.isfinite(p.var_residual))
+                # Every evaluation of a controlled solve stayed on the
+                # cancellation-free clock-sector reconstruction.
+                assert p.solution is not None
+                self.assertEqual(p.solution.clock_fallback_evaluations, 0)
         for slope in (
             rep.euclidean_var_slope,
             rep.euclidean_deficit_slope,
@@ -277,14 +283,13 @@ class BulkDynamicsTests(unittest.TestCase):
             rep.lorentzian_var_slope,
             rep.lorentzian_deficit_slope,
             rep.lorentzian_action_slope,
+            # ln |det F| is gauge invariant, so both sides contract at O(c^-2);
+            # the raw Lorentzian minimum eigenvalue of F is frame dependent.
+            rep.lorentzian_focusing_slope,
         ):
             self.assertTrue(math.isfinite(slope))
             self.assertGreaterEqual(slope, -2.15)
             self.assertLessEqual(slope, -1.85)
-        # The raw focusing eigenvalues include the O(1/c) boost splitting of
-        # H(N) = I_4 + O(1/c) on the Lorentzian side.
-        self.assertGreaterEqual(rep.lorentzian_focusing_slope, -1.15)
-        self.assertLessEqual(rep.lorentzian_focusing_slope, -0.85)
 
     def _assert_naive_diagnostics(self, rep: CarrollBulkContractionReport) -> None:
         naive = (*rep.euclidean_naive_points, *rep.lorentzian_naive_points)
@@ -379,7 +384,7 @@ class BulkDynamicsTests(unittest.TestCase):
                 ).gradient
                 integral += 0.5 * float(weight) * float(gradient @ delta)
             integrals.append(-integral / (kappa * math.sqrt(kappa)))
-        bound = ledger_benchmark.EUCLIDEAN_24_ACTION_ATOL
+        bound = ledger_benchmark.action_roundoff_unit(32.0)
         self.assertLess(abs(integrals[0] - integrals[1]), bound / 4)
         for integral in integrals:
             self.assertLess(abs(integral - sol.evaluation.gravitational_action), bound)
@@ -406,6 +411,35 @@ class BulkDynamicsTests(unittest.TestCase):
         ledger_benchmark._validate_and_normalize_gauge(intrinsic)
         ledger_benchmark._compare(expected, intrinsic, "ledger.3_carroll_and_contraction.intrinsic_one_to_five", errors)
         self.assertEqual(errors, [])
+
+    def test_solver_counts_clock_sector_fallbacks(self) -> None:
+        c24 = pachner_two_to_four_complex()
+        coords = carroll_connected_coordinates(c24, clock_scale=0.25)
+        clean = solve_complex_bulk(
+            c24, coords, _CARROLL_CFG, kappa=-0.25, use_carroll_q=True, max_iter=3
+        )
+        self.assertEqual(clean.clock_fallback_evaluations, 0)
+
+        real_regge = bulk_dynamics_module.evaluate_complex_regge
+        real_matter = bulk_dynamics_module.evaluate_complex_matter
+
+        def flagged_regge(*args: Any, **kw: Any) -> BulkComplexGeometry:
+            return replace(real_regge(*args, **kw), clock_fallback_simplices=(0,))
+
+        def flagged_matter(*args: Any, **kw: Any) -> ComplexMatterEvaluation:
+            ev = real_matter(*args, **kw)
+            assert isinstance(ev.geometry, BulkComplexGeometry)
+            return replace(ev, geometry=replace(ev.geometry, clock_fallback_simplices=(0,)))
+
+        with (
+            patch.object(bulk_dynamics_module, "evaluate_complex_regge", flagged_regge),
+            patch.object(bulk_dynamics_module, "evaluate_complex_matter", flagged_matter),
+        ):
+            flagged = solve_complex_bulk(
+                c24, coords, _CARROLL_CFG, kappa=-0.25, use_carroll_q=True, max_iter=3
+            )
+        self.assertGreater(flagged.clock_fallback_evaluations, 0)
+        np.testing.assert_array_equal(flagged.variables, clean.variables)
 
     def test_contraction_rejects_uncertified_reference(self) -> None:
         ref = _contraction_report("2-to-4").carroll_reference

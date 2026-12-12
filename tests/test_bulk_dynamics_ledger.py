@@ -58,21 +58,42 @@ class BulkLedgerTests(unittest.TestCase):
         report["slopes"]["euclidean_var_slope"] += 0.01
         self.assertTrue(self.errors(actual))
 
-    def test_low_speed_gradient_does_not_get_high_speed_allowance(self) -> None:
-        actual = self.partial()
-        point = actual["3_carroll_and_contraction"]["contraction_one_to_five_constrained"]["euclidean_controlled_points"][0]
-        point["full_gradient_norm"] *= 1.25
-        self.assertTrue(self.errors(actual))
+    def test_constrained_forces_compare_relatively_at_every_speed(self) -> None:
+        for idx in (0, -1):
+            actual = self.partial()
+            report = actual["3_carroll_and_contraction"]["contraction_one_to_five_constrained"]
+            for key in ("full_gradient_norm", "held_gradient_norm"):
+                point = report["euclidean_controlled_points"][idx]
+                point[key] *= 1.01
+                self.assertTrue(self.errors(actual), f"{key} at point {idx}")
+                point[key] /= 1.01
 
-    def test_high_speed_action_allowance_is_scoped_and_rejects_erasure(self) -> None:
+    def test_action_roundoff_allowance_scales_with_speed_and_rejects_erasure(self) -> None:
         path = "ledger.3_carroll_and_contraction.contraction_two_to_four.euclidean_controlled_points[4]"
         reference = 9.312906001923693e-10
         other_backend = 9.04941566126638e-10
+        unit = benchmark.action_roundoff_unit(32.0)
+        self.assertAlmostEqual(unit / benchmark.action_roundoff_unit(16.0), 8.0)
         self.assertTrue(benchmark._float_match(f"{path}.action_residual", reference, other_backend, speed=32.0))
+        self.assertTrue(benchmark._float_match(f"{path}.action_residual", reference, reference - 2.0 * unit, speed=32.0))
         self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, 0.0, speed=32.0))
-        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, 0.9 * reference, speed=32.0))
+        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, reference - 5.0 * unit, speed=32.0))
+        # Only action residuals carry the round-off allowance, and it scales as c^3
         self.assertFalse(benchmark._float_match(f"{path}.var_residual", reference, other_backend, speed=32.0))
-        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, other_backend, speed=16.0))
+        self.assertFalse(benchmark._float_match(f"{path}.action_residual", reference, reference - 2.0 * unit, speed=16.0))
+
+    def test_slope_allowance_follows_tail_residual_allowances(self) -> None:
+        path = "ledger.3_carroll_and_contraction.contraction_two_to_four"
+        report = self.reference["3_carroll_and_contraction"]["contraction_two_to_four"]
+        tols = benchmark._slope_tolerances(report, path)
+        self.assertLess(tols["euclidean_var_slope"], 2e-3)
+        self.assertLess(tols["lorentzian_focusing_slope"], 2e-3)
+        # The c=32 Euclidean action residual is round-off limited, so its slope is loosely determined
+        self.assertGreater(tols["euclidean_action_slope"], 10.0 * tols["euclidean_var_slope"])
+        actual = self.partial()
+        slopes = actual["3_carroll_and_contraction"]["contraction_two_to_four"]["slopes"]
+        slopes["lorentzian_focusing_slope"] += 2.0 * tols["lorentzian_focusing_slope"]
+        self.assertTrue(self.errors(actual))
 
     def test_discrete_mode_count_must_not_be_a_boolean(self) -> None:
         actual = self.partial()
