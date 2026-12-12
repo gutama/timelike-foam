@@ -90,13 +90,15 @@ def extremal(a, b):
     )
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=3, typed=True)
 def overlaps(a, b):
     """Pair overlap with stretched EPRL rows, restricted by the opposite (a,a) pair.
 
     Evaluate on m_a=a, m_b=-b. Both chiral magnetic numbers are then
     fixed and division by the unsplit CG gives the unitary 9j coefficient.
     """
+    if any(type(j) is not int or j < 0 or j % 4 for j in (a, b)):
+        raise ValueError("Expected nonnegative integer spins divisible by four")
     ap, am = 3 * a // 4, a // 4
     bp, bm = 3 * b // 4, b // 4
     result = np.zeros(
@@ -234,10 +236,14 @@ SHAPES = {
 LEDGER = Path(__file__).with_suffix(".json")
 
 
-def integrals(j):
-    """Return the four complex spin series. Cell-dependent boundary phases cancel in ratios."""
+def check_spin(j):
     if type(j) is not int or j not in SPINS:
         raise ValueError(f"Choose a benchmark spin in {SPINS}")
+
+
+def integrals(j):
+    """Return the four complex spin series. Cell-dependent boundary phases cancel in ratios."""
+    check_spin(j)
     k = j * 8 // 7
     # Isometric cells in the inherited cyclic order share a transfer matrix.
     frames = [base.data(base.CELLS[0], base.lengths([d] * 3))[0] for d in (LOW, HIGH)]
@@ -260,6 +266,7 @@ def complex_pair(z):
 
 def summarize(j, values):
     """Normalize to the complex central amplitude before comparing with the one-branch jet."""
+    check_spin(j)
     if values.shape != (len(SHAPES), 3 * j // 4 + 1) or not np.isfinite(values).all():
         raise ValueError("Missing or invalid spin sectors")
     rows = {}
@@ -319,8 +326,16 @@ def verify(expected, actual):
                 err_msg=f"{name}.{key}",
             )
         a, b = [np.array(r["ratios"]) for r in (row, other)]
-        if a.shape != b.shape or not np.isfinite(a).all() or not np.isfinite(b).all():
-            raise ValueError("Invalid sector array")
+        if (
+            a.shape != b.shape
+            or a.ndim != 2
+            or a.shape[1] != 2
+            or len(a) < 4
+            or (len(a) - 1) % 3
+            or not np.isfinite(a).all()
+            or not np.isfinite(b).all()
+        ):
+            raise ValueError("Expected 3k+1 finite complex spin ratios with k >= 1")
         if np.sum(abs(a - b)) > 1e-8 * np.sum(abs(a)):
             raise ValueError(f"{name} spin ratios drifted")
         i = (len(a) - 1) // 3

@@ -101,6 +101,7 @@ class IntegralTests(unittest.TestCase):
         ref = json.loads(d.LEDGER.read_text())["28"]
         values = d.integrals(28)
         self.assertEqual(values.shape, (4, 22))
+        self.assertLess(np.max(abs((values / values[:, 7:8]).imag)), 1e-10)
         result = d.summarize(28, values)
         d.verify(ref, result)
         self.assertEqual(result["A"]["peak_spin"], 24)
@@ -126,6 +127,30 @@ class IntegralTests(unittest.TestCase):
                 terms[0] / terms[1], complex(*ref[name]["ratios"][6]), rtol=1e-10
             )
 
+    def test_cell_reflection_exchanges_open_nodes(self):
+        # The rim swap is a reflection on each of the three boundary tetrahedra.
+        # Derive its phase independently of the transfer matrices so this check
+        # is insensitive to the eigensolver's choice of spinor representatives.
+        for rim in (d.LOW, d.HIGH):
+            normals = d.base.data(d.base.CELLS[0], d.base.lengths([rim] * 3))[0]
+            phase = 1.0
+            for a in range(3):
+                axis = d.base.unit(normals[a, 3] - normals[a, 4])
+                rotation = d.base.lift(2 * np.outer(axis, axis) - np.eye(3))
+                for b, reflected in enumerate((0, 1, 2, 4, 3)):
+                    if a == b:
+                        continue
+                    z = d.base.spinor(normals[a, b])
+                    target = d.base.spinor(normals[a, reflected])
+                    overlap = np.vdot(target, rotation @ d.base.dual(z))
+                    self.assertAlmostEqual(abs(overlap), 1)
+                    phase *= (overlap / abs(overlap)) ** (64 if b < 3 else 56)
+            for s in (24, 28, 32):
+                v = d.vertex(28, 32, s, normals, d.fusion(28, s))
+                norm = np.linalg.norm(v)
+                self.assertGreater(norm, 0)
+                self.assertLess(np.linalg.norm(v.conj().T - phase * v) / norm, 1e-11)
+
     def test_full_ledger_spin_sums(self):
         ledger = json.loads(d.LEDGER.read_text())
         self.assertEqual(set(ledger), set(map(str, d.SPINS)))
@@ -137,6 +162,7 @@ class IntegralTests(unittest.TestCase):
                 with self.subTest(j=j, shape=name):
                     ratios = np.array([complex(*z) for z in row["ratios"]])
                     self.assertEqual(len(ratios), len(spins))
+                    self.assertLess(max(abs(ratios.imag)), 1e-10)
                     self.assertAlmostEqual(ratios[j // 4], 1)
                     self.assertEqual(spins[abs(ratios).argmax()], row["peak_spin"])
                     z = ratios * row["central_magnitude"]
@@ -154,6 +180,31 @@ class IntegralTests(unittest.TestCase):
                         self.assertAlmostEqual(
                             abs(series.sum()) / abs(series).sum(), row[key], places=12
                         )
+
+    def test_central_share_forces_coherence_rebound(self):
+        ledger = json.loads(d.LEDGER.read_text())
+        largest_at_56 = max(row["coherence"] for row in ledger["56"].values())
+        for row in ledger["84"].values():
+            share = row["central_magnitude"] / row["sum_of_magnitudes"]
+            self.assertGreater(2 * share - 1, largest_at_56)
+            self.assertGreaterEqual(row["coherence"], 2 * share - 1)
+
+    def test_invalid_lattice_inputs(self):
+        for j in (29, 28.0, 140):
+            with self.assertRaisesRegex(ValueError, "benchmark spin"):
+                d.summarize(j, np.ones((4, 3 * int(j) // 4 + 1)))
+        d.overlaps(4, 4)  # A cached integer pair must not admit float keys.
+        for pair in ((6, 4), (4, 5), (-4, 4), (4.0, 4)):
+            with self.assertRaisesRegex(ValueError, "divisible by four"):
+                d.overlaps(*pair)
+
+    def test_malformed_ratio_arrays(self):
+        ref = json.loads(d.LEDGER.read_text())["28"]
+        # Identically malformed inputs must fail even when their difference is zero.
+        for ratios in ([], [[1, 0]], [[1, 0]] * 5, [1] * 4, [[1, 0, 0]] * 4):
+            ref["A"]["ratios"] = ratios
+            with self.assertRaisesRegex(ValueError, "complex spin ratios"):
+                d.verify(ref, ref)
 
     def test_invalid_or_missing_sectors(self):
         with self.assertRaises(ValueError):

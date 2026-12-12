@@ -96,7 +96,9 @@ The depth of this minimum is sensitive to the face measure.
 The previous approximation gives
 $R_m^{(2)}=\exp(i m\alpha+8K m^2/J)$ with $\alpha=4\gamma\epsilon$
 modulo $2\pi$ and $K=-b^T H^{-1}b$ on the gauge-fixed subspace.
-For $J=28$ the direct ratios are real to the precision shown.
+The table shows $J=28$. Across **all 856 ratios** in the ledger,
+$\max |\operatorname{Im} R_m|=2.04\times10^{-13}$ to three significant
+figures. The calculation retains complex values throughout.
 
 | Shape | s | Direct ratio | Gaussian ratio |
 | --- | ---: | ---: | ---: |
@@ -110,6 +112,49 @@ at this scale. For B at $J=56$ the peak has moved to $s=56$. The ratios
 at $s=52,60$ are about $+0.000061$ and $-0.846251$. The upper neighbor
 alone cancels most of the central term. A small summed amplitude can
 therefore coexist with substantial individual contributions.
+
+### Why the ratios are real
+
+For either cell type, swapping the two rim vertices exchanges the open
+tetrahedra and fixes each boundary tetrahedron as a set. In the local
+frame of boundary tetrahedron $a$ this is a reflection $O_a$ with normal
+parallel to $n_{a3}-n_{a4}$. The antiunitary spinor map
+$U(-O_a)\mathcal J$ implements it, where $U$ lifts the proper rotation
+and $\mathcal J$ reverses the normal. The rotation drops out of the
+invariant projection. Applying $\mathcal J$ to all rays conjugates the
+contraction because the invariant tensors are real and the simultaneous
+spin flip preserves the singlets.
+
+The reflected rays match the permuted rays up to phases. Their product
+$\eta$, with each spinor phase raised to the corresponding $2j$, depends
+only on the fixed boundary. The rim swap transposes the transfer matrix
+in the common leg ordering, so $V_s^\dagger=\eta V_s$. One phase choice
+therefore makes the whole family Hermitian. The [reflection test](../tests/test_delta3_integrals.py)
+computes $\eta$ from the rays for each rim type and checks the matrix
+identity at $J=28$, $s=24,28,32$. Relative Frobenius residuals were below
+$10^{-13}$ there. Relative errors grow in tiny tails.
+
+For the rephased Hermitian matrices $A,B$, complex conjugation reverses
+the order in a trace. Each three-cell word here contains a repeated
+matrix, so reversal is a cyclic permutation. For example,
+$\overline{\mathrm{tr}(A^2 B)}=\mathrm{tr}(B A^2)=\mathrm{tr}(A^2 B)$.
+The original boundary phase cancels in $Z_s/Z_J$. Three distinct
+Hermitian factors need not have a real trace.
+
+Consequently any nonzero imaginary part of the single-branch Gaussian
+already precludes exact agreement. The signs and magnitudes provide a
+further test. A small denominator amplifies the ratios. At $J=28$ the
+central term supplies only 5.83% of $\sum_s |Z_s|$ for A and 1.84% for
+LLL, with $R_{-1}$ about $-14.81$ and $-45.76$ respectively. At $J=112$
+its share ranges from 2.88% to 5.50% across the shapes.
+
+At $J=84$ the central share $p=|Z_J|/\sum_s |Z_s|$ rises to 77.15–88.09%
+across all four shapes, up from 40.47–57.46% at $J=56$. The reverse
+triangle inequality gives $C(1)\ge 2p-1$. Even maximally destructive
+neighbors would thus leave at least 54% coherence at $J=84$, above
+every measured $J=56$ value. This explains the rebound from the measured
+magnitudes alone. Locating interference nodes of individual saddle
+contributions would require a branch-resolved calculation.
 
 ## How the integrals are evaluated
 

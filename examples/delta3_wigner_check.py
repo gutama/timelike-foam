@@ -48,9 +48,11 @@ def column(a, b, r, x, top_left, top_right):
 def overlaps(a, b):
     ap, am = 3 * a // 4, a // 4
     bp, bm = 3 * b // 4, b // 4
-    result = np.zeros((a + b + 1, ap + bp + 1, am + bm + 1))
-    for p in range(abs(ap - bp), ap + bp + 1):
-        for m in range(abs(am - bm), am + bm + 1):
+    # Only channels shared with the opposite (a, a) pair enter fusion.
+    cap = min(2 * a, a + b)
+    result = np.zeros((cap + 1, 3 * cap // 4 + 1, cap // 4 + 1))
+    for p in range(abs(ap - bp), result.shape[1]):
+        for m in range(abs(am - bm), result.shape[2]):
             factor = sqrt((2 * a + 1) * (2 * b + 1) * (2 * p + 1) * (2 * m + 1))
             for i in range(max(abs(a - b), abs(p - m)), p + m + 1):
                 result[i, p, m] = factor * wig.wig9jj(
