@@ -381,11 +381,16 @@ side their minimum depends on each simplex's reconstruction frame, and it
 contracts only as `O(1/c)` (fitted slopes -1.006 and -1.045). A change of
 reconstruction frame alone moved that minimum residual at `c = 2` from 0.360
 to 0.169 (`1-to-5`) and from 0.289 to 0.366 (`2-to-4`), while the variable,
-deficit and action residuals agreed to about 1e-7. The spectrum whitened by
-the reference, `F_0^(-1/2) F F_0^(-1/2)`, is also frame dependent. Its
-Lorentzian deviation is tiny (1e-7 to 6e-6) but irregular in `c`, with
-fitted slopes -0.80 and -0.51. The log-determinant residual contracts as
-`O(1/c^2)` on both sides and on both complexes.
+deficit and action residuals agreed to about 1e-7. The normalized spectrum
+(`normalized_focusing_eigenvalues`) solves `F v = lambda Delta v` with the
+covariant Laplacian `Delta` of the same configuration. It is frame invariant,
+because `F` and `Delta` transform by the same congruence. On the Lorentzian
+`2-to-4` solution at `c = 32`, a local spin boost of rapidity 0.7 at one
+simplex moves the raw minimum from 8.982 to 5.618 but changes the normalized
+spectrum by only 9e-16. Its Lorentzian deviation from the reference is tiny
+(1e-7 to 6e-6) but irregular in `c`, with fitted slopes -0.80 and -0.51. The
+log-determinant residual contracts as `O(1/c^2)` on both sides and on both
+complexes.
 
 All ten controlled `2-to-4` points certify full stationarity (largest full
 gradient 3.73e-10). All eight controlled `1-to-5` points certify only the
