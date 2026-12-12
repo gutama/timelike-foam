@@ -93,8 +93,11 @@
   Euclidean EPRL branch. Both curved examples fail the internal spin-step
   stationarity test. The [finite-spin sum](docs/DELTA3_INTEGRALS.md)
   contracts the internal intertwiners and includes every allowed spin.
-  Cancellation weakens from J = 56 to 84 on all four shapes. The asymptotic
-  behavior and the contribution of each orientation remain open.
+  Cancellation weakens from J = 56 to 84 on all four fixed-spin boundaries.
+  With an [extrinsic-curvature packet](docs/DELTA3_PACKET.md), this rebound
+  survives only on UUU. At J = 112 both neighboring phases are within
+  0.060 rad of the signed Regge step. The quadratic magnitude discrepancy,
+  exact saddle decomposition and asymptotic behavior remain open.
 
 - `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
   away from their cutoff boundaries.

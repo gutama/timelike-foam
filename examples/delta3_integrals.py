@@ -26,10 +26,11 @@ def legs(i):
 
 def coherent(z, j):
     # Ascending m. The highest weight spinor is (1,0).
+    twice = int(2 * j)
     return np.array(
         [
-            sqrt(comb(2 * j, k)) * z[0] ** k * z[1] ** (2 * j - k)
-            for k in range(2 * j + 1)
+            sqrt(comb(twice, k)) * z[0] ** k * z[1] ** (twice - k)
+            for k in range(twice + 1)
         ]
     )
 
@@ -73,9 +74,11 @@ def cg_block(a, b, m):
 @lru_cache(maxsize=12)
 def cg_table(a, b):
     rows = []
-    for m in range(-a - b, a + b + 1):
+    for m in np.arange(-a - b, a + b + 1):
         i, j, k0, table = cg_block(a, b, m)
-        rows.append((i, j, np.pad(table.T, ((k0, 0), (0, 0)))))
+        rows.append(
+            (i.astype(int), j.astype(int), np.pad(table.T, ((int(k0), 0), (0, 0))))
+        )
     return rows
 
 
@@ -123,11 +126,12 @@ def column(a, b, r, x, top_left, top_right):
 
     The top p row is a one-term Racah sum with sign (-1)^(a+b+x+r).
     The external caps are applied *after* solving the entire block.
+    On half-integer grids index i denotes i+1/2 and caps are indices.
     """
     arr = np.zeros((top_left + 1, top_right + 1))
     p = np.arange(max(abs(a - x), abs(b - r)), min(a + x, b + r) + 1, dtype=float)
     u = np.arange(max(abs(b - x), abs(a - r)), min(b + x, a + r) + 1, dtype=float)
-    if not len(p) or p[0] > top_left or u[0] > top_right:
+    if not len(p) or int(p[0]) > top_left or int(u[0]) > top_right:
         return arr
     P = p * (p + 1)
     A, B, X, R = [z * (z + 1) for z in [a, b, x, r]]
@@ -161,9 +165,11 @@ def packet(spins, spinors):
     q = pair_packet(c, d, z, w)
     j = min(a + b, c + d)
     m = np.arange(-j, j + 1)
-    k = np.arange(j + 1)
+    k = np.arange(j % 1, j + 1)
     return np.sum(
-        p[: j + 1, a + b + m] * q[: j + 1, c + d - m] * (-1.0) ** (k[:, None] - m),
+        p[: len(k), (a + b + m).astype(int)]
+        * q[: len(k), (c + d - m).astype(int)]
+        * (-1.0) ** (k[:, None] - m),
         axis=1,
     ) / np.sqrt(2 * k + 1)
 
