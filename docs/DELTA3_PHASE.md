@@ -10,8 +10,9 @@ spin step. Identifying a critical phase alone leaves a dynamical question open.
 This is a Tier B fixed-complex, leading-phase benchmark in response to the
 [theory review](../paper/theory_review/README.md). It evaluates the
 exponent at real critical points. A separate local quadratic estimate
-illustrates interference. The full integrated and summed amplitude, other
-saddle contributions, Lorentzian timelike gluing, matter and refinement
+illustrates interference. A [follow-up calculation](DELTA3_INTEGRALS.md) integrates
+and sums the Euclidean amplitude at finite spin. Resolving individual
+saddles in that sum, Lorentzian timelike gluing, matter and refinement
 remain open.
 
 ## The three four-simplices
@@ -201,10 +202,10 @@ frozen measure, face weight and determinant. Extrapolating a quadratic
 jet across a spin sum can miss higher-order phases and other saddles.
 No decay rate or suppression of the full amplitude follows from this table.
 
-A decisive extension would evaluate neighboring internal-spin integrals
-with the same boundary states and compare their complex ratios with this
-local estimate. Recovering a length equation also requires a complex
-with a free internal edge.
+The [direct comparison](DELTA3_INTEGRALS.md) evaluates neighboring
+internal-spin integrals with the same boundary states and compares their
+complex ratios with this local estimate. Recovering a length equation also
+requires a complex with a free internal edge.
 
 ## Reproduce
 

@@ -38,9 +38,11 @@ of the Regge action under the same boundary deformation. The section
 carries out the fixed-spin stationary-phase part of this test in the
 Euclidean EPRL sector. It compares branch-resolved phase differences and a
 boundary derivative with the Regge action, includes a non-geometric
-control, and tests the internal spin variation separately. The sum over
-the internal spin and the contraction of the internal intertwiners remain
-open.
+control, and tests the internal spin variation separately. The
+[finite-spin calculation](../../docs/DELTA3_INTEGRALS.md)
+contracts the internal intertwiners and sums all allowed spins for four
+shapes at four scales. The resulting interference depends on both shape
+and scale. The large-spin limit remains open.
 
 ## Build the review
 

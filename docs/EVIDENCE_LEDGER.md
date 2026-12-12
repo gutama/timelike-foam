@@ -7,7 +7,8 @@
 | Timelike gluing is basis independent | finite boundary Hilbert-space algebra | A | arbitrary invertible channel change |
 | SU(2) recoupling is correct | EPRL boundary kinematics | A | admissibility and fast/brute 15j equality |
 | Principal-series generator section is valid internally | Lorentzian EPRL | B | Lorentz algebra and two Casimirs away from cutoff |
-| [One internal triangle and the Regge phase](DELTA3_PHASE.md) | Euclidean coherent Spin(4) EPRL, gamma = 1/2, selected gravitational branch | B | Two shapes with identical spins give the same phase difference as the Regge action including boundary turning. Both fail internal-spin stationarity. Full spin sum remains open. |
+| [One internal triangle and the Regge phase](DELTA3_PHASE.md) | Euclidean coherent Spin(4) EPRL, gamma = 1/2, selected gravitational branch | B | Two shapes with identical spins give the same phase difference as the Regge action including boundary turning. Both fail internal-spin stationarity. |
+| [Direct internal spin sum](DELTA3_INTEGRALS.md) | Euclidean coherent Spin(4) EPRL, gamma = 1/2, all orientations, unit edge weight | B | For four shapes at J = 28, 56, 84, 112, direct contraction shows cancellation and a rebound in coherence. A single local Gaussian misses the neighboring spin ratios. No asymptotic rate follows. |
 | EPRL vertex uses four boosters | gauge-fixed fixed-complex amplitude | B | one fixed node, four boosted nodes, six free bulk faces |
 | Low-spin EPRL boosters and vertices match `sl2cfoam-next` | Lorentzian EPRL fixed-complex numerics | B | pinned `RHO_GJ` build, unitary tree map, full 32/243-component archives, live CI |
 | Generic two-simplex signed-length reconstruction and full shared shape matching | classical Lorentzian Regge geometry | A | Gram inertia `(1,3,0)`, volume identity, ten edge residuals per simplex, four triangle metrics, six unique edges, Lorentz/bivector transport residuals, opposite-side test |
