@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,xcolor,fancyhdr,microtype}
+\usepackage[left=23mm,right=23mm,top=23mm,bottom=23mm,headheight=17pt,headsep=6mm,footskip=11mm]{geometry}
+\definecolor{ink}{HTML}{152C40}
+\definecolor{teal}{HTML}{006B6A}
+\definecolor{pale}{HTML}{E9F5F2}
+\definecolor{secondary}{HTML}{465D6D}
+\definecolor{red}{HTML}{98401F}
+\usepackage{lastpage}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Timelike foam | Theory structure and validation},pdfauthor={Ginanjar Utama},pdfcreator={LaTeX with Codex assistance}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink}TIMELIKE FOAM\enspace\textcolor{teal}{/}\enspace THEORY REVIEW}
+\fancyhead[R]{\small\sffamily\color{secondary}12 DEC 2026\quad\texttt{e58d5b5}}
+\fancyfoot[L]{\small\sffamily\color{secondary}GUTAMA / TIMELIKE-FOAM\quad\textcolor{teal}{\textbullet}\quad RESEARCH NOTES}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage\ \textcolor{secondary}{/ \pageref*{LastPage}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.8pt}
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.24}
+\setlength{\emergencystretch}{2em}
+\newcommand{\startpage}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{sec\thepage}
+{\sffamily\small\bfseries\color{teal}#1\par}\vspace{1mm}
+{\sffamily\fontsize{23}{25}\selectfont\bfseries\color{ink}#2\par}\vspace{1.5mm}}
+\newcommand{\sub}[1]{\par\vspace{1.5mm}\noindent{\sffamily\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\key}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\callout}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\newcommand{\repo}{https://github.com/gutama/timelike-foam}
+\newcommand{\commit}{e58d5b5efd00cc8210d4fcdba6b8eba2461a4cde}
+\newcommand{\filelink}[2]{\href{\repo/blob/\commit/#1}{#2}}
+\newcommand{\src}[2]{\filelink{src/timelike_foam/#1.py}{#2}}
+\newcommand{\doc}[2]{\filelink{docs/#1.md}{#2}}
+\newcommand{\trail}[1]{\vfill{\footnotesize\sffamily\color{secondary}\textbf{Source trail}\quad #1\par}}
+\newcommand{\Inv}{\mathcal I}
+\newcommand{\C}{\mathbb C}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\color{ink}
+\startpage{01\quad / \quad ASSESSMENT}{What the theory establishes}
+\callout{\textbf{Recommendation.} Present the project as a theory of finite causal geometry with two research directions. One studies quantum boundary states and spin-foam gluing. The other solves a specified Regge--matter action. A derivation connecting the two remains the central open problem.}
+\sub{Where the argument is strongest}
+The four manuscripts and the bulk solver share useful mathematical structures. Three distinctions carry much of the scientific value. Positivity constrains the quantization scalar independently of the metric signature. At timelike signature the finite dihedral operator retains an upper bound of $1$, which precludes $+\cosh\eta>1$ and motivates a separate unitary representation. A stationary solution of a finite action depends on which variables are allowed to vary.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{33mm}>{\raggedright\arraybackslash}p{32mm}lY@{}}
+\toprule
+\key{Claim} & \key{Formulation} & \key{Evidence} & \key{Decisive check or limit}\\
+\midrule
+Scalar positivity & Real graded $*$-algebra & Exact & $J^*J=\tau I$ and the odd generator norm on a common domain.\\
+Four-face closure & Finite harmonics & Exact & Compact spectrum at both nonzero signs. Page~\pageref{sec:null} proves a general null count.\\
+Timelike channels & Truncated matrices & Exact at $N$ & Page~\pageref{sec:paired} explains why the kernel always has two channels.\\
+Quantum vertex & EPRL / CH & Numerical & Low-spin EPRL archive. The six CH estimates do not resolve a signal.\\
+Orientation & Reduced source & Model & The result depends on how channel weights and phases are specified.\\
+Matter response & Regge action on a fixed complex & Model & Full and constrained solutions have different force residuals.\\
+Common dynamics & Spin foam to effective gravity & Open & Recover the same geometrical data, phase and response from a common amplitude.\\
+\bottomrule
+\end{tabularx}
+
+\sub{What to change first}
+Correct the interpretation of the four shared spins and align the causal data across geometry and the vertex source. Then replace the paired-channel approximation with a growing recoupling space. A larger magnetic cutoff alone cannot accomplish that.
+
+\textbf{Role of Clifford--Weyl algebra.} The algebra organizes the closure generators and the even and odd Gaussian sectors. It leaves the graph, the hopping operator, the curvature potential and the integration measure to be specified. Deriving any one of those choices from the same boundary amplitude would strengthen the claim of a common dynamics.
+
+\textbf{Conventions.} Lorentz signature $(+---)$, $g_\kappa=\mathrm{diag}(-\kappa,-1,-1,-1)$ in the four-simplex family, $\hbar=1$ for the effective action, $R=\exp(-\Omega/2)$ for spin holonomy, and $(\rho,k)=(\gamma j,j)$ for the EPRL comparison. The parameter $\tau$ in $J^2=-\tau$ is independent of $\kappa$.
+\trail{\href{\repo/tree/\commit}{Pinned checkout} \enspace / \enspace \filelink{RESEARCH_STATUS.md}{Research status} \enspace / \enspace \filelink{paper/README.md}{Four manuscripts} \enspace / \enspace \doc{EVIDENCE_LEDGER}{Evidence ledger}}
+\input{null-closure}
+\input{paired-channels}
+\startpage{04\quad / \quad GEOMETRY AND GLUING}{Which data are actually shared?}\label{sec:gluing}
+\sub{One internal tetrahedron and no internal faces}
+The pair consists of $01234$ and $12345$, joined along $1234$. Removing the common tetrahedron leaves eight boundary tetrahedra. Every one of the sixteen distinct triangles belongs to the boundary. For instance, $123$ belongs to $0123$ and $1235$. Its link is the path $0$--$4$--$5$. An interior Regge hinge would have a cyclic link. The repository's general incidence code confirms this count directly.
+
+The shared intertwiner is an internal variable. The four spins on its incident faces are also boundary labels [1]. At fixed boundary spins the finite contraction, in the paper's dual convention, is
+\[
+ A(\lambda)=c_L(\lambda)^\dagger G_\lambda^{-1}c_R(\lambda).
+\]
+A sum $\sum_\lambda b(\lambda)A(\lambda)$ can be a perfectly useful boundary superposition when the external state, measure and normalization specify $b$. Calling it an internal-face sum obscures that choice. In the default stack, the deficit is supplied and the rotation lies on primal edge $45$, outside triangle $123$. The two inputs share a number, with no geometrically derived closed dual transport around $123$.
+
+\callout{\textbf{Minimal control.} The three simplices $01234$, $01245$, $01235$ have just one internal triangle $012$ and a cyclic link. The check script verifies the count. Use this complex for a genuine one-face spin sum. A geometric realization with admissible causal labels remains to be chosen.}
+\sub{The default geometry and source describe different faces}
+With signature $(+---)$ the sign of a non-null two-edge Gram determinant determines each face type. The package assigns a discrete series to a spacelike face of the timelike tetrahedron and a continuous series to a timelike face [3].
+
+\begin{tabularx}{\linewidth}{@{}lYrrl@{}}
+\toprule
+\key{Face}&\key{Geometry}&\key{Area}&\key{Paired area}&\key{Sector required}\\
+\midrule
+123 & Timelike & 0.720423 & 1.039230 & Continuous\\
+124 & Timelike & 0.686294 & 1.039230 & Continuous\\
+134 & Spacelike & 0.532526 & 1.039230 & Discrete\\
+234 & Timelike & 0.467634 & 1.039230 & Continuous\\
+\bottomrule
+\end{tabularx}
+
+The paired source uses four discrete labels $k=1.5$ and $\gamma=1.2$. The control uses a scaled disphenoid with four spacelike faces of area $\gamma\sqrt{k(k-1)}$. Both alignments were proper and orthochronous. The Regge term changed from $0.005733$ to $0.008270$. The total gluing amplitude was identical, $0.00876481-0.00007463i$, because the packets and link inputs stayed fixed. This test matches causal types and areas only. It does not certify coherent normals.
+
+\textbf{Repair.} Keep the independent regression fixtures, label them explicitly, and add a matched mode checking face identity, causal type, sheet, area convention, closure, normals and time orientation before producing a common amplitude.
+\trail{\src{simplicial_complex}{Incidence rules} \enspace / \enspace \src{stack}{Default workflow} \enspace / \enspace \src{geometry}{Face labels} \enspace / \enspace \filelink{paper/orientation_transport_two_vertex.tex\#L187-L276}{Two-vertex formula}}
+\startpage{05\quad / \quad NUMERICAL CONTROLS}{What survives a change of basis?}
+\sub{The contraction passes. The source needs a convention.}
+Let $B$ have the channel vectors as columns, $G=B^\dagger B$, and $c=B^\dagger\Psi$. Under $B'=BS$ one has $G'=S^\dagger GS$, $c'=S^\dagger c$. Hence $c_L^\dagger G^{-1}c_R$ is invariant. At $N=16$ the test uses the rotation
+\[
+ S=\frac1{\sqrt{2}}\begin{pmatrix}1&1\\-1&1\end{pmatrix}.
+\]
+Transporting the completed coefficients changed the branch matrix by at most $1.13\times10^{-16}$. Re-evaluating the public reduced source in the rotated basis changed it by $0.3361$. The compatible versus incompatible magnitude contrast fell from $0.060074$ to $0.00004760$. With channel weights one and phases zero, the discrepancy fell to $4.44\times10^{-16}$.
+
+The reason is explicit. The source applies diagonal weights and phases to the supplied coordinates. Reusing that diagonal matrix $D$ in a new basis defines a different physical input whenever $[D,S^\dagger]\ne0$. A fixed source operator must transform on covectors as
+\[
+                     D'=S^\dagger D(S^\dagger)^{-1}.
+\]
+The left phase matrix gives $\|D^\dagger G^{-1}D-G^{-1}\|_F=0.03352$. The paper's pairing theorem stands. The reduced model should bind its weights to the direct/crossed basis and transport the resulting covector, or reject a rotated basis until that transport is specified. Only a model interpreting the phases as unitary evolution would require that defect to vanish.
+
+\sub{The convergence flag can flip for the same amplitude}
+The paired $p=0$, $N=8$, $k=1.5,2,\ldots,12$ scan uses tolerance $0.01$. In the last sector only, $S=I+0.1 E_{12}$ transports both covectors and the inverse metric. The condition number of $S$ was $1.105$. Every sector amplitude agreed within $1.70\times10^{-21}$.
+
+\begin{tabularx}{\linewidth}{@{}Yrrl@{}}
+\toprule
+\key{Channel coordinates} & \key{Last $L^1$ fraction} & \key{Relative tail} & \key{Flag}\\
+\midrule
+Original & 0.001954 & 0.007942 & Pass\\
+Transported & 0.002378 & 0.101954 & Fail\\
+\bottomrule
+\end{tabularx}
+
+The code sums absolute values before contracting channel pairs. Keep this as a conditioning diagnostic. For an invariant shell statistic use $\sum_{\lambda\in s}|w_\lambda c_L^\dagger G_\lambda^{-1}c_R|$, or the more conservative $\sum_{\lambda\in s}|w_\lambda|\|c_L\|_{G^{-1}}\|c_R\|_{G^{-1}}$. A finite ratio estimate remains heuristic.
+
+\callout{\textbf{Orientation observable.} The reported complex antipode distance $1.205685$ becomes $1.094387$ under a common right-source rephasing by $i$, since the antipode is antilinear. The maximum change of entry magnitudes is $0.128625$ in either convention. Report the latter or another ray-invariant statistic alongside the fixed-phase control.}
+\trail{\src{vertex}{Source weights and phases} \enspace / \enspace \src{gluing}{Dual contraction} \enspace / \enspace \src{orientation_experiment}{Branch experiment} \enspace / \enspace \src{internal_sum}{Shell diagnostic}}
+\startpage{06\quad / \quad BULK DYNAMICS}{Which matter term moves the solution?}
+\sub{The two Carroll limits answer different questions}
+Write $t=\sqrt{|\kappa|}=1/c$. In the hinge-star paper a vertical hinge and variable boundary rim give a finite $I_{\rm HS}/t$ limit. On the all-spacelike bulk family $s=s^{(0)}-\kappa q$, the leading angle sum cancels and the nontrivial flat-subtracted term is of order $\kappa t$. Its controlled action uses $I_{\rm HS}/(\kappa t)$ with the stated sign. These are different variation problems and different limiting functionals. A common contraction parameter does not establish a universal coupling law.
+
+The ring theorem for $m>1$ uses $D=imI+(T-T^{-1})/2$ at zero curvature source. The bulk default instead uses $i(mI+hA_U)$ with a symmetric adjacency. The fourfold sign rule has been checked for the ring. It needs a fresh derivation for any other kinetic operator.
+
+\sub{Ablation at exactly zero signature parameter}
+The bulk code stores faithful shear links for the holonomy checks. Its matter matrices use the spatial $\mathrm{Spin}(3)$ links. On the two reference families the spatial geometry is fixed while the clocks vary. The test compares the flat reference with the certified intrinsic solution and repeats the solve without fermions.
+
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+\key{Quantity at $\kappa=0$} & \key{$2\to4$} & \key{$1\to5$}\\
+\midrule
+Maximum absolute Carroll deficit & 0.001752 & 0.023667\\
+Accumulated shear defect & $4.00\times10^{-6}$ & $1.42\times10^{-3}$\\
+$\|D_{\rm sol}-D_{\rm flat}\|_F$ and change in $S_F$ & 0 & 0\\
+Change in $S_B$ & $+0.005262$ & $-0.093047$\\
+Change in $S_B$ with focusing source off & 0 & 0\\
+$\|q_{\rm both}-q_{\rm boson}\|_2$ & $1.94\times10^{-16}$ & $1.78\times10^{-12}$\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Interpretation.} In these intrinsic benchmarks the measured matter force comes from the bosonic curvature source. The default fermion term adds a constant as the clocks vary. The shear diagnostic registers curvature independently. This attribution is specific to the stated discretization and regime.
+
+\sub{Separate frames from observables}
+For the Lorentzian $2\to4$ root at $c=32$ a local spin boost of rapidity $0.7$ moved $\lambda_{\min}(F)$ from $8.9822$ to $5.6184$. The spectrum of $Fv=\lambda Hv$ changed by at most $1.25\times10^{-14}$ and $\log\det F$ was unchanged. Here $H$ is the block observer metric. The transformation is a congruence. Raw eigenvalues are frame dependent.
+
+At \texttt{e58d5b5} the raw $O(c^{-1})$ fit tracked a frame-dependent minimum. Track the generalized spectra for $(F,H)$ and $(F,\Delta)$ separately. Both are invariant under simultaneous congruence of each pair. The last three $2\to4$ samples gave slopes $-0.500$ and $-0.795$ for the respective minimum-eigenvalue errors. Earlier errors were nonmonotonic. These samples cannot establish a universal rate.
+
+\textbf{Update, 12 December 2026.} Since \href{\repo/blob/a75864558de433c0a1214a62ee0ea64943879645/docs/BULK_GRAVITATIONAL_DYNAMICS.md\#L359-L380}{\texttt{a758645} (PR \#24)}, the contraction scan fits the absolute change in $\ln|\det F|$ from the intrinsic reference. This spin-frame invariant gave Lorentzian slopes $-2.002$ for the full $2\to4$ solve and $-2.003$ for the constrained $1\to5$ solve.
+\trail{\doc{BULK_GRAVITATIONAL_DYNAMICS}{Bulk dynamics} \enspace / \enspace \src{bulk_connection}{Shear and spatial links} \enspace / \enspace \src{bulk_matter}{Matter operators} \enspace / \enspace \src{bulk_dynamics}{Contraction scan}}
+\startpage{07\quad / \quad RESEARCH PRIORITIES}{The next decisive calculation}
+\callout{\textbf{Target a fixed-boundary, one-internal-face comparison.} At the same labelled geometry, compare the change of a spin-foam stationary phase under a boundary deformation with the change of the Regge action, including the boundary term. Start in a sector with controlled data. Introduce matter only after the gravity comparison succeeds.}
+
+\sub{A sequence with explicit decision criteria}
+\textbf{1. Fix the boundary.} On the two-vertex pair, hold the four boundary spins fixed. Use a shape-matched timelike tetrahedron with four spacelike faces with the correct sheets. Declare the map from area and normal data to packets, including the distinction between classical peak area and a Casimir area. A test should reject incompatible face types and detect a change in boundary shape.
+
+\textbf{2. Resolve the intertwiner.} Obtain normalized coefficient vectors in a growing common basis. Verify a nonzero control with error bars, repeat the integration at a different gauge-fixed node and vary the rapidity and recoupling cutoffs independently. The six scalar sheet assignments currently come from relabelling a geometry. They cannot be used directly as channel coefficients.
+
+\textbf{3. Close a dual face.} Use the three four-simplices on page~\pageref{sec:gluing}. Hold outer data fixed, sum the one internal spin and contract each internal intertwiner. At large admissible labels compare branch-resolved phase differences and boundary derivatives after fixing phases and orientation. Include a non-geometric control. Mixed-causal asymptotics permit additional critical points in relevant sectors [4].
+
+\textbf{4. Test backreaction.} Specify the fermion kinetic term, observer prescription, measure and any torsion assumption. Compare the response to a small coupling with a derivative of the same amplitude. Track free and held forces separately. The pinned Lorentzian $1\to5$ example in the repository has a held force of about $0.115$ despite the small projected residual.
+
+\sub{Verification and scope}
+{\small
+This Codex-assisted review covers four manuscripts and their implementations at \href{\repo/commit/\commit}{\texttt{e58d5b5}}. The suite ran 310 tests, with 309 passes and one skipped live \texttt{sl2cfoam-next} integration. Archive tests ran. The standalone hinge verifier passed with maximum comparison deficit error $7.64\times10^{-14}$. The independent hypercomplex generator reproduced the exact ledger through spin five in both bases, excluding runtime metadata.
+
+The new script checks 135 null tuples, including all 126 sorted tuples with labels $0$ through $5$, equal spins $6$ through $10$, and four extra mixed cases. It checks the proposed polynomial spans by exact arithmetic. The bulk checks cover five full Lorentzian $2\to4$ points and four constrained $1\to5$ points. The checks used the unmodified baseline. They exclude regeneration of the full CH quadrature archive and independent certification of every proof. The two proposed proofs apply to the stated models and carry no priority claim.}
+
+\sub{External checks}
+{\footnotesize\raggedright
+{}[1] Don\`a and Frisoni, \href{https://www.mdpi.com/2218-1997/8/4/208}{How-to Compute EPRL Spin Foam Amplitudes}, Secs.\ 3--4, boundary data and bulk faces.\\
+{}[2] Han, Kami\'nski and Liu, \href{https://arxiv.org/abs/2110.01091}{Finiteness of spinfoam vertex amplitude with timelike polyhedra, and the full amplitude}, Secs.\ 4--5.\\
+{}[3] Conrady and Hnybida, \href{https://arxiv.org/abs/1002.1959}{A spin foam model for general Lorentzian 4-geometries}, Sec.\ IV, causal labels and areas.\\
+{}[4] Sim\~ao and Steinhaus, \href{https://arxiv.org/abs/2106.15635}{Asymptotic analysis of spin-foams with time-like faces in a new parametrization}.\par}
+\end{document}

@@ -86,3 +86,12 @@ and controlled Carroll contraction.
 The paper is self-contained and its verification requires only standard
 numerical libraries. It reports stationary boundary backreaction on a
 closed hinge star, not independent bulk gravitational equations.
+
+## Theory structure review
+
+The [review and reproduction guide](theory_review/README.md) compares the four
+manuscripts and the bulk solver at commit `e58d5b5`. It separates exact
+boundary results from finite-cutoff calculations and identifies the missing
+derivation connecting spin-foam gluing to the Regge–matter action.
+
+Build just the review with `python paper/build_papers.py --only timelike-foam-review`.
