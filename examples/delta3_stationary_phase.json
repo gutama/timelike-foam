@@ -1,0 +1,262 @@
+{
+  "incidence": {
+    "hinge": [
+      0,
+      1,
+      2
+    ],
+    "cycle": [
+      0,
+      1,
+      2
+    ],
+    "internal_tetrahedra": 3,
+    "internal_edges": 0,
+    "boundary_triangles": 18,
+    "boundary_tetrahedra": 9
+  },
+  "flat_continuous": {
+    "rim": [
+      2,
+      2,
+      2
+    ],
+    "j0": 28,
+    "quantized": false,
+    "deficit": -8.881784197001252e-16,
+    "bulk_phase": 2.220446049250313e-16,
+    "boundary_phase": 12.874486119438668,
+    "phase": 12.87448611943867,
+    "regge": 12.87448611943867,
+    "max_face_error": 6.661338147750939e-16,
+    "magnitude_error": 2.220446049250313e-16,
+    "conjugacy_error": 9.42055475210265e-16,
+    "product_error": null,
+    "gradient_max": 1.2490009027033015e-15,
+    "gauge_null_max": 3.1632293569655204e-15,
+    "mixed_gauge_error": 5.551115123125783e-16,
+    "reduced_min_singular": 0.06369251496117803,
+    "real_hessian_max": -0.04353737119351704,
+    "schur": [
+      -1.901923788646685,
+      -0.6495190528383283
+    ],
+    "spin_step_phase": 3.885780586188054e-16,
+    "spin_step_defect": 1.602148379482783e-15,
+    "step_error": 2.164934898019056e-15
+  },
+  "same_spins": [
+    {
+      "rim": [
+        1.7142857142857142,
+        1.7142857142857142,
+        2.2857142857142856
+      ],
+      "j0": 28,
+      "quantized": true,
+      "deficit": 0.19568997043826686,
+      "bulk_phase": 0.09784498521913298,
+      "boundary_phase": 12.692300343469991,
+      "phase": 12.790145328689123,
+      "regge": 12.79014532868912,
+      "max_face_error": 9.992007221626409e-16,
+      "magnitude_error": 3.3306690738754696e-16,
+      "conjugacy_error": 1.3732700395566711e-15,
+      "product_error": 5.280112185303902e-14,
+      "gradient_max": 8.401515447361716e-16,
+      "gauge_null_max": 3.120613916711095e-15,
+      "mixed_gauge_error": 3.908612429971672e-16,
+      "reduced_min_singular": 0.05052064887037362,
+      "real_hessian_max": -0.034722678401579284,
+      "schur": [
+        -1.8896103896103886,
+        -0.6338419354209706
+      ],
+      "spin_step_phase": 0.3913799408765305,
+      "spin_step_defect": 0.38888676535412764,
+      "step_error": 3.1854889249513125e-15
+    },
+    {
+      "rim": [
+        2.2857142857142856,
+        1.7142857142857142,
+        2.2857142857142856
+      ],
+      "j0": 28,
+      "quantized": true,
+      "deficit": -0.31016128161021994,
+      "bulk_phase": -0.15508064080511108,
+      "boundary_phase": 12.948799629257012,
+      "phase": 12.7937189884519,
+      "regge": 12.793718988451896,
+      "max_face_error": 1.3322676295501878e-15,
+      "magnitude_error": 3.3306690738754696e-16,
+      "conjugacy_error": 1.3732700395566711e-15,
+      "product_error": 5.69698199636514e-14,
+      "gradient_max": 8.401515447361717e-16,
+      "gauge_null_max": 3.296567334860563e-15,
+      "mixed_gauge_error": 6.107960562669324e-16,
+      "reduced_min_singular": 0.048459947402650055,
+      "real_hessian_max": -0.03299207832298416,
+      "schur": [
+        -2.1720779220779214,
+        -0.6926949623419952
+      ],
+      "spin_step_phase": -0.6203225632204451,
+      "spin_step_defect": 0.6104244527336842,
+      "step_error": 5.175354376521686e-15
+    }
+  ],
+  "delta_phase": 0.10006247335775953,
+  "delta_regge": 0.10006247335775953,
+  "response": [
+    {
+      "step": 0.001,
+      "phase": 0.21026723069539344,
+      "regge": 0.21026723069361708,
+      "schlafli": 0.21026716764198267
+    },
+    {
+      "step": 0.0005,
+      "phase": 0.21026718340877437,
+      "regge": 0.21026718340699802,
+      "schlafli": 0.21026716764198267
+    },
+    {
+      "step": 0.00025,
+      "phase": 0.21026717158179054,
+      "regge": 0.21026717158534325,
+      "schlafli": 0.21026716764198267
+    }
+  ],
+  "shape_mismatch": {
+    "closure": 5.551115123125783e-17,
+    "rejection": "Expected two orientation solutions, got 0"
+  },
+  "near_flat_quantized": [
+    {
+      "rim": [
+        1.9230769230769231,
+        1.9230769230769231,
+        1.9230769230769231
+      ],
+      "j0": 52,
+      "quantized": true,
+      "deficit": 0.1962859793637115,
+      "bulk_phase": 0.09814298968185642,
+      "boundary_phase": 12.770210598295861,
+      "phase": 12.868353587977719,
+      "regge": 12.868353587977714,
+      "max_face_error": 1.1102230246251565e-15,
+      "magnitude_error": 2.220446049250313e-16,
+      "conjugacy_error": 1.0473823066688542e-15,
+      "product_error": 3.0603841595567744e-13,
+      "gradient_max": 1.1128666048920524e-15,
+      "gauge_null_max": 3.0841044426273775e-15,
+      "mixed_gauge_error": 4.441082428143423e-16,
+      "reduced_min_singular": 0.06723049547127485,
+      "real_hessian_max": -0.046025011741310566,
+      "schur": [
+        -1.8090452261306535,
+        -0.6273070516340478
+      ],
+      "spin_step_phase": 0.39257195872742595,
+      "spin_step_defect": 0.390055962905113,
+      "step_error": 2.937898507226864e-15
+    },
+    {
+      "rim": [
+        1.9944751381215469,
+        1.9944751381215469,
+        1.9944751381215469
+      ],
+      "j0": 724,
+      "quantized": true,
+      "deficit": 0.014334295243149775,
+      "bulk_phase": 0.007167147621575332,
+      "boundary_phase": 12.867287792813848,
+      "phase": 12.874454940435422,
+      "regge": 12.874454940435424,
+      "max_face_error": 7.771561172376096e-16,
+      "magnitude_error": 4.440892098500626e-16,
+      "conjugacy_error": 9.155133597044475e-16,
+      "product_error": 7.30600836967364e-13,
+      "gradient_max": 1.0319300614829415e-15,
+      "gauge_null_max": 3.1575205480702518e-15,
+      "mixed_gauge_error": 4.444779723960021e-16,
+      "reduced_min_singular": 0.06395790022619183,
+      "real_hessian_max": -0.04372394875068042,
+      "schur": [
+        -1.8947868298860275,
+        -0.6478589150789258
+      ],
+      "spin_step_phase": 0.0286685904863018,
+      "spin_step_defect": 0.028667608730854492,
+      "step_error": 2.2544064778352703e-15
+    },
+    {
+      "rim": [
+        1.9996033320111066,
+        1.9996033320111066,
+        1.9996033320111066
+      ],
+      "j0": 10084,
+      "quantized": true,
+      "deficit": 0.001030471507379005,
+      "bulk_phase": 0.0005152357536881702,
+      "boundary_phase": 12.873970723137823,
+      "phase": 12.874485958891508,
+      "regge": 12.874485958891508,
+      "max_face_error": 1.3322676295501878e-15,
+      "magnitude_error": 2.220446049250313e-16,
+      "conjugacy_error": 1.0235750533041804e-15,
+      "product_error": 2.4563095783138224e-11,
+      "gradient_max": 1.0558238512621303e-15,
+      "gauge_null_max": 3.16281935524768e-15,
+      "mixed_gauge_error": 4.445220424395477e-16,
+      "reduced_min_singular": 0.06371163002239912,
+      "real_hessian_max": -0.043550809740037125,
+      "schur": [
+        -1.9014087097624628,
+        -0.649399507489322
+      ],
+      "spin_step_phase": 0.0020609430147523395,
+      "spin_step_defect": 0.002060942650009576,
+      "step_error": 5.670377362099188e-15
+    }
+  ],
+  "quadratic_only": {
+    "fixed_geometry": [
+      {
+        "spin": 28,
+        "coherence": 0.913553869833262
+      },
+      {
+        "spin": 112,
+        "coherence": 0.7545125974082562
+      },
+      {
+        "spin": 448,
+        "coherence": 0.3510717761432628
+      },
+      {
+        "spin": 1792,
+        "coherence": 0.016455595432512373
+      }
+    ],
+    "changing_geometry": [
+      {
+        "spin": 52,
+        "coherence": 0.8590214772157326
+      },
+      {
+        "spin": 724,
+        "coherence": 0.9642280407185422
+      },
+      {
+        "spin": 10084,
+        "coherence": 0.9721812852284958
+      }
+    ]
+  }
+}

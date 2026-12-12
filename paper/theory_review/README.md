@@ -34,6 +34,10 @@ one internal triangle and compare spin-foam phase differences with changes
 of the Regge action under the same boundary deformation. The section
 “The next decisive calculation” gives the controls for that comparison.
 
+**Follow-up.** The [three-vertex benchmark](../../docs/DELTA3_PHASE.md)
+implements this test in the Euclidean EPRL sector. It measures a critical
+phase at fixed spin and tests the internal spin variation separately.
+
 ## Build the review
 
 Run the following from the repository root with `latexmk` and TeX Live.
