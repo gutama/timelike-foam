@@ -11,10 +11,11 @@ finite observable.
 
 - `effective_spin_foams.tex`: manuscript source.
 - `references.bib`: bibliography (all DOIs checked against Crossref).
-- `generate_data.py`: reruns the four Δ₃ scans and the observable at α = 6,
+- `generate_data.py`: reruns the six Δ₃ scans (Euclidean, Lorentzian
+  timelike and spacelike hinges) and the observable at α = 6,
   the width at which the gluing exponent equals the published Lorentzian
   model's, and writes `data/paper_normalisation.json` (about one minute).
-- `plot_figures.py`: draws both figures from
+- `plot_figures.py`: draws the three figures from
   `examples/effective_spin_foam_benchmark.json` (α = 1) and
   `data/paper_normalisation.json` (α = 6). It recomputes nothing.
 - `figures/`: generated, not committed.
@@ -27,6 +28,7 @@ PYTHONPATH=src python paper/effective_spin_foams/generate_data.py          # α 
 python paper/build_papers.py --only effective_spin_foams                   # figures + PDF
 ```
 
-Evidence tiers follow the repository: the metric-configuration and Schläfli
-checks are Tier A; the Δ₃ sums, refinement modes and observable are Tier B
-(fixed complexes, one model input α).
+In repository terms the metric-configuration and Schläfli checks are Tier A
+(exact identities); the Δ₃ sums, refinement modes and observable are Tier B
+(fixed complexes, one model input α). The manuscript itself avoids the tier
+labels.

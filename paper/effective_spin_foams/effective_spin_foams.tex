@@ -37,23 +37,26 @@ gluing constraints on tetrahedral shapes, summed over the loop quantum
 gravity area spectrum. On metric configurations the area model
 reproduces length Regge calculus to $10^{-14}$. On the 3--3 complex
 $\Dthree$, three 4-simplices around one interior triangle, we sum the
-bulk area exactly for Euclidean hinges and for Lorentzian timelike
-hinges. The expected deficit is recovered for $\gamma\lesssim 0.1$, with
-an imaginary part linear in $\gamma$. Curvature survives only inside a
-window: coherence halves at a flatness variable $x_{1/2}\approx 10$--$21$
-for our width constant and $x_{1/2}\approx 6$ for the width of the
-published Lorentzian model, which is six times weaker in our
-normalisation. A quadratic analysis on the 1-to-5, 1-to-9 and 1-to-13
-subdivisions shows that the metric directions are exactly the interior
-edges and that every non-metric direction is suppressed as $1/\gamma$.
-For a timelike hinge with $\eps_c=-0.6$ and $\gamma=0.1$ the quantum
-spread of the deficit is $\Delta\eps=0.370\sqrt{\gamma\lP^2/a}$ over a
-factor of thirty in area, scaling as $\sqrt\alpha$ with the width
-constant. $\Dthree$ is the complex on which Hellmann and Kami\'nski
-exhibit the accidental curvature constraint of EPRL; the window found
-here is the finite-spin regime before that constraint applies. The
-results are fixed-complex calculations with one model input, and the
-refinement criterion is only partly met.
+bulk area exactly for Euclidean hinges and for Lorentzian timelike and
+spacelike hinges. A quadratic expansion gives the sum in closed form with
+two shape constants, and it matches the exact sums to better than $1\%$
+wherever no label is lost. It predicts
+$\langle\eps\rangle=\eps_c/(1-\ii u)$ with $u\propto\alpha\gamma$, so the
+expected deficit is recovered for $\gamma\lesssim0.1$, with an imaginary
+part linear in $\gamma$. Curvature survives only inside a window: coherence
+halves at a flatness variable $x_{1/2}=(\ln2/\alpha s)^{1/2}$, which is
+$8$--$16$ for our width constant $\alpha=1$ and $3.3$--$6.5$ at the width of
+the published Lorentzian model ($\alpha=6$). A quadratic analysis on the
+1-to-5, 1-to-9 and 1-to-13 subdivisions shows that the metric directions
+are exactly the interior edges and that every non-metric direction is
+suppressed as $1/\gamma$. For a timelike hinge with $\eps_c=-0.6$ the
+quantum spread of the deficit is $\Delta\eps=0.370\sqrt{\alpha\gamma\lP^2/a}$,
+checked over a factor of thirty in area and of eight in $\gamma$.
+$\Dthree$ is the complex on which Hellmann and Kami\'nski exhibit the
+accidental curvature constraint of EPRL; the window found here is the
+finite-spin regime before that constraint applies. The results are
+fixed-complex calculations with one model input, and the refinement
+criterion is only partly met.
 \end{abstract}
 
 \section{Introduction}
@@ -86,13 +89,14 @@ workable dynamics should meet:
 \item controlled behaviour under refinement;
 \item at least one finite, computable observable.
 \end{enumerate}
-We work on the complexes and Lorentzian geometry already implemented in
-the \texttt{timelike-foam} repository: the complex $\Dthree$ (which is the
-3--3 complex of \cite{hellmann2013} and the test complex of
-\cite{asante2020}), the 1-to-5 subdivision of a 4-simplex and its
-refinements. We report evidence in the repository's tiers: Tier A for
-exact identities, Tier B for fixed-complex calculations with a stated
-model input.
+We work on the complex $\Dthree$ (the 3--3 complex of \cite{hellmann2013}
+and the test complex of \cite{asante2020}), on the 1-to-5 subdivision of a
+4-simplex and on two refinements of it. Results are of two kinds: exact
+identity checks, which hold to rounding error, and fixed-complex numerical
+results, which depend on one stated model input, the width constant
+$\alpha$. The code, the two data ledgers and the scripts that produce
+every number below are public (see Data and code); the $\Dthree$
+geometries are listed in Appendix~\ref{app:geometries}.
 
 \section{The model}\label{sec:model}
 
@@ -103,58 +107,84 @@ asymptotic EPRL spectrum \cite{engle2008}. Timelike triangles take
 $a=n$ with $n\in\mathbb N$, independent of $\gamma$. Conrady and Hnybida
 derive the timelike spectrum $n/2$ \cite{conrady2010}; the published
 Lorentzian effective model keeps even $n$ only \cite{asante2021lor}, and
-we follow it. Halving the timelike step changes every Lorentzian result
-below by less than $0.3\%$ (Sec.~\ref{sec:delta3}).
+we follow it. Halving the timelike step changes every Lorentzian sum
+below by less than $10^{-5}$ (Sec.~\ref{sec:delta3}).
 
 \paragraph{Signs and causal type.}
-An edge with displacement $(t,\mathbf x)$ has signed square
-$s=\kappa t^2-|\mathbf x|^2$, with $\kappa=+1$ Euclidean and $\kappa=-1$
-Lorentzian. The signed Heron form
+We use the metric $g_\kappa=\mathrm{diag}(-\kappa,-1,-1,-1)$, so an edge
+with displacement $(t,\mathbf x)$ has signed square
+$s=-\kappa t^2-|\mathbf x|^2$. For $\kappa=+1$ (Euclidean) every edge
+square is negative; for $\kappa=-1$ (Lorentzian) timelike edges have
+$s>0$ and spacelike edges $s<0$. The signed Heron form
 \begin{equation}
 Q=\tfrac1{16}\big(2(s_1s_2+s_2s_3+s_3s_1)-s_1^2-s_2^2-s_3^2\big)
 \end{equation}
-equals $+A^2$ for a spacelike triangle and $-A^2$ for a timelike one.
+is even under $s\to-s$ and equals $+A^2$ for a spacelike or Euclidean
+triangle and $-A^2$ for a timelike one.
 
 \paragraph{Area--length inversion.}
 In each 4-simplex the ten areas are inverted to ten signed squared edge
 lengths by damped Newton iteration on $Q$, starting from the reference
-simplex, with Jacobian entries $\partial Q/\partial s_e=(s_{o_1}+s_{o_2}-s_e)/8$.
-The map is locally invertible but globally two-to-one with folds; Barrett,
-Ro\v{c}ek and Williams give the example of edge squares
-$(1,\dots,1,a)$, which have equal areas on both sides of $a=2$
-\cite{barrett1999}. A configuration that crosses a fold, changes the
-signature of a simplex, changes the causal type of any of its triangles
-or tetrahedra, or flips its time orientation is removed. This removal is
-the regularity factor of the model.
+simplex, with Jacobian entries $\partial Q/\partial s_e=(s_{o_1}+s_{o_2}-s_e)/8$,
+where $o_1,o_2$ are the other two edges of the triangle. The map is
+locally invertible but globally two-to-one with folds; Barrett,
+Ro\v{c}ek and Williams give the example of edge squares $(1,\dots,1,a)$,
+which have equal areas on both sides of $a=2$ \cite{barrett1999}. We
+accept a solution only on the sheet of the reference simplex, where
+$\det(\partial Q/\partial s)$ keeps its sign; if Newton fails or lands on
+the other sheet, the target is approached by continuation in up to 64
+steps. A configuration beyond a fold of that sheet, or one that changes
+the signature of a simplex, the causal type of any of its triangles or
+tetrahedra, or its time orientation, is removed. This removal is the
+regularity factor of the model. It imposes causal regularity by hand; the
+dynamics does not generate it.
 
 \paragraph{Action.}
-Dihedral angles come from the repository's cancellation-free Euclidean
-and Lorentzian formulas. The action is
+The action is
 \begin{equation}
 S_{\rm AR}(a)=\sum_{t\ \rm bulk}a_t\,\eps_t(a)+\sum_{t\ \rm bdry}a_t\,\psi_t(a),
 \end{equation}
 with deficits $\eps_t$ around bulk hinges and Hartle--Sorkin turning
-angles $\psi_t$ on the boundary \cite{hartlesorkin1981}. For elliptic
-hinges the deficit is $(c-m+n_-)\pi+\sum\hat\theta$, with $c=2$ in the
-bulk and $c=1$ on the boundary. This is the real form of the Lorentzian
-action; the published model writes the same content with complex factors
-$Z_t$ \cite{asante2021lor}.
+angles $\psi_t$ on the boundary \cite{hartlesorkin1981}. Let $m$ be the
+number of 4-simplices that share the triangle. For an elliptic hinge
+(Euclidean, or a Lorentzian timelike triangle between timelike
+tetrahedra) we write each exterior dihedral angle, the angle between the
+two outward facet normals, as $\hat\theta$ on simplices whose reference
+normals have a non-negative inner product and as $\hat\theta+\pi$ on the
+$n_-$ others, with $\hat\theta$ evaluated by a half-angle $\arctan$ that
+avoids cancellation. Then
+\begin{equation}
+\eps=(c-m+n_-)\pi+\textstyle\sum\hat\theta,
+\end{equation}
+with $c=2$ in the bulk and $c=1$ on the boundary. For a Lorentzian
+spacelike hinge the normal plane is Lorentzian, $\hat\theta$ is the signed
+boost angle between the normals (evaluated with $\operatorname{asinh}$ or
+$\operatorname{acosh}$), and $\eps=\sum\hat\theta$. This is the real form of
+the Lorentzian action; the published model writes the same content with
+complex factors $Z_t$ \cite{asante2021lor}.
 
 \paragraph{Gluing.}
-For a tetrahedron $\tau$ with area normals $n_t$, $n_t\cdot n_t=\pm A_t^2$,
-the shape is encoded by the six inner products $p_e=n_t\cdot n_{t'}$, one
-per edge $e=t\cap t'$, computed as $p=B\,\mathrm{adj}(H)B^{\mathsf T}/4$
-from the Gram matrix $H$ of the edge vectors. When $\tau$ is shared by
-simplices $\sigma,\sigma'$, the two values of $p_e$ differ by $C_e$, and
-the amplitude carries
+Take a tetrahedron $\tau$ with vertices $v_0,\dots,v_3$. Let $H$ be the
+$3\times3$ Gram matrix of the edge vectors $v_i-v_0$ in the metric
+$g_\kappa$, and $B$ the $4\times3$ matrix whose first row is $(-1,-1,-1)$
+and whose other rows form the identity. Then
+$p=B\,\mathrm{adj}(H)B^{\mathsf T}/4$ is the Gram matrix of the four
+face area normals $n_a$ (face $a$ opposite $v_a$): its diagonal holds
+$\pm A_a^2$, and its six off-diagonal entries $p_{ab}=n_a\cdot n_b$, one
+per edge, encode the shape. When $\tau$ is shared by simplices
+$\sigma,\sigma'$, the two values of $p_{ab}$ differ by $C_e$, and the
+amplitude carries
 \begin{equation}\label{eq:gluing}
 \exp\Big(-\sum_{e\subset\tau}\frac{C_e^2}{4\Sigma_\tau^2}\Big),\qquad
-\Sigma_\tau^2=\alpha\,\tfrac94\gamma\,\tfrac12\big(V_\sigma^2+V_{\sigma'}^2\big),
+\Sigma_\tau^2=\alpha\,\tfrac94\gamma\,\tfrac12\big(|V_\sigma^2|+|V_{\sigma'}^2|\big),
 \end{equation}
-where $V^2$ is the squared volume of $\tau$ as induced by each simplex.
-The factor $\tfrac94\gamma V^2$ saturates the uncertainty relation of the
-shape bracket $\{p_1,p_2\}=\pm\tfrac92\gamma V^2$. Boundary tetrahedra
-are compared with the reference boundary shape in the same way.
+where $V^2=\det H/36$ is the squared volume of $\tau$ as induced by each
+simplex; its sign depends on the causal type of $\tau$, hence the
+absolute values. The factor $\tfrac94\gamma|V^2|$ saturates the
+uncertainty relation of the shape bracket
+$\{p_1,p_2\}=\pm\tfrac92\gamma V^2$. A boundary tetrahedron belongs to one
+simplex only; it is compared with the fixed boundary shape in the same
+way, and $V_{\sigma'}^2$ is then the squared volume of that boundary shape.
 
 \paragraph{Width normalisation.}
 The published Lorentzian model uses
@@ -166,171 +196,351 @@ its exponent equals that of Eq.~\eqref{eq:gluing} at $\alpha=6$. Our
 default $\alpha=1$ therefore imposes the constraints six times more
 strongly than the published model. We report both.
 
-\section{Exact checks (Tier A)}\label{sec:exact}
+\paragraph{Measure.}
+We use the trivial measure $\mu(a)=1$. Published effective models carry
+power-law face and vertex factors; Sec.~\ref{sec:delta3} shows that a
+factor $(a/a_c)^p$ with $|p|\le2$ leaves every result below unchanged at
+the quoted precision.
+
+\section{Exact checks}\label{sec:exact}
 
 On metric configurations, where all areas come from one assignment of
 edge lengths, the gluing exponent vanishes and the model must reduce to
 length Regge calculus. On the Euclidean and the mixed-causal Lorentzian
 1-to-5 complexes, perturbed by 2\% from flat, the area model returns the
-length-Regge deficits to $3\times10^{-15}$ and $3\times10^{-14}$, the
+length-Regge deficits to $4\times10^{-15}$ and $3\times10^{-14}$, the
 action to $3\times10^{-15}$ and $1\times10^{-14}$, and gluing exponents
 of $4\times10^{-29}$ and $4\times10^{-26}$. The Schl\"afli identity
 $\partial S_{\rm AR}/\partial a=\eps$ holds on $\Dthree$ to
-$1.2\times10^{-9}$ in both signatures by central differences. The closure
-identity $-\sum_bp_{ab}=Q_a$ holds for every face.
+$1.1\times10^{-9}$ (Euclidean), $1.2\times10^{-9}$ (Lorentzian timelike
+hinge) and $1.4\times10^{-10}$ (Lorentzian spacelike hinge) by central
+differences. The closure identity $-\sum_bp_{ab}=Q_a$ holds for every face.
 
-The symmetric $\Dthree$ shapes used elsewhere in the repository sit next
-to a fold: their bulk area can fall but cannot rise by 2\% at fixed
-boundary areas. We therefore use two generic embeddings, found by a
-seeded search, whose hinge area moves by about 6\% (Euclidean) and 18\%
-(Lorentzian) in either direction before the inversion fails.
+The symmetric $\Dthree$ shapes common in the literature sit next to a
+fold: their bulk area can fall but cannot rise by 2\% at fixed boundary
+areas. We therefore use three generic embeddings, found by a seeded
+search (Appendix~\ref{app:geometries}). In the Euclidean and timelike
+cases the hinge area can move by about 6\% and 18\% before the inversion
+fails. For the spacelike hinge the search followed the reference sheet
+explicitly, since a first candidate turned out to sit $1.2\%$ from a fold
+that plain Newton iteration had silently crossed; the chosen shape keeps
+its sheet for at least $30\%$ either way.
 
-\section{One curved hinge summed exactly (Tier B)}\label{sec:delta3}
+\section{One curved hinge summed exactly}\label{sec:delta3}
 
 $\Dthree$ has one interior triangle and no interior edge. Fixing the
-boundary data, the only bulk variable is the hinge area, and we sum
-$\exp(\ii S_{\rm AR}-\text{gluing})$ over every admissible spectral value
-within eight Gaussian widths of the classical one. Configurations outside
-the inversion domain are excluded and counted. We use two Euclidean
-shapes with classical deficit $\eps_c=0.2$ and $-0.4$ and two Lorentzian
-shapes with a timelike hinge and $\eps_c=-0.25$ and $-0.6$. Each is
-scanned over $\gamma\in\{0.01,0.1,0.5,1,2,5,10,20\}$ and labels
-$\{30,100,300,1000\}$, 32 sums per shape and width. The coherence
-$|\sum\mathcal A|/\sum|\mathcal A|$ measures whether the curved
-configuration survives the sum.
+boundary data, the only bulk variable is the hinge area $a$, and we sum
+$\mathcal A(a)=\exp(\ii S_{\rm AR}-\text{gluing})$ over every admissible
+spectral value within eight Gaussian widths of the classical area $a_c$.
+Labels outside the inversion domain are removed and counted. We use six
+shapes: two Euclidean with classical deficit $\eps_c=0.2$ and $-0.4$; two
+Lorentzian with a timelike hinge and $\eps_c=-0.25$ and $-0.6$; and two
+Lorentzian with a spacelike hinge, whose deficit is a boost angle, with
+$\eps_c=0.2$ and $-0.2$. Each is scanned over
+$\gamma\in\{0.01,0.1,0.5,1,2,5,10,20\}$ and labels $\{30,100,300,1000\}$,
+32 sums per shape and width. Expectation values are the weak values
+$\langle f\rangle=\sum f(a)\mathcal A(a)/\sum\mathcal A(a)$, which are
+complex. The spread is
+\begin{equation}\label{eq:spread}
+\Delta\eps=\big|\langle(\eps-\langle\eps\rangle)^2\rangle\big|^{1/2},
+\end{equation}
+and the coherence $|\sum\mathcal A|/\sum|\mathcal A|$ measures whether the
+curved configuration survives the sum.
+
+\subsection{Closed form at quadratic order}
+
+Write $a=a_c+\delta$. The gluing exponent is quadratic in $\delta$ with
+curvature $1/2\sigma^2$, and by the Schl\"afli identity
+$S_{\rm AR}=S_c+\eps_c\delta+\tfrac12\eps'\delta^2+O(\delta^3)$ with
+$\eps'=\dd\eps/\dd a$. When $\sigma$ spans at least one spectral step the
+sum is a Gaussian integral,
+$\int\dd\delta\,\exp(\ii\eps_c\delta-A\delta^2)$ with
+$A=1/4\sigma^2-\ii\eps'/2$. With
+\begin{equation}
+u=2\sigma^2\eps'
+\end{equation}
+it gives
+\begin{equation}\label{eq:closed}
+\text{coherence}=(1+u^2)^{-1/4}\exp\Big(-\frac{\eps_c^2\sigma^2}{1+u^2}\Big),\qquad
+\langle\eps\rangle=\frac{\eps_c}{1-\ii u},\qquad
+\Delta\eps=|\eps'|\,\sqrt{2\sigma^2}\,(1+u^2)^{-1/4}.
+\end{equation}
+Both $\sigma^2$ and $\eps'$ follow from scaling. The constraints
+$C_e\propto a\,\delta$ (since $p\propto a^2$) and $V^2\propto a^3$ give
+$\sigma^2=\alpha\gamma a\,s$, and $\eps$ depends only on the shape, so
+$\eps'=k/a$. The constants $s$ and $k$ depend on the shape alone, not on
+$a$, $\gamma$ or $\alpha$, so $u=2\alpha\gamma sk$. With the flatness
+variable
+\begin{equation}
+x=\gamma|\eps_c|\sqrt j\ \ \text{(spacelike or Euclidean, }a=\gamma j),\qquad
+x=|\eps_c|\sqrt{\gamma n}\ \ \text{(timelike, }a=n)
+\end{equation}
+one has $\eps_c^2\sigma^2=\alpha s\,x^2$ in both cases, and
+Eq.~\eqref{eq:closed} becomes
+\begin{equation}\label{eq:window}
+\text{coherence}=(1+u^2)^{-1/4}\,2^{-(x/x_{1/2})^2/(1+u^2)},\qquad
+x_{1/2}=\sqrt{\ln 2/\alpha s},
+\end{equation}
+\begin{equation}\label{eq:mean}
+\frac{\mathrm{Im}\langle\eps\rangle}{|\eps_c|}=\operatorname{sgn}(\eps_c)\,\frac{u}{1+u^2},\qquad
+\frac{\mathrm{Re}\langle\eps\rangle}{\eps_c}=\frac1{1+u^2},\qquad
+\Delta\eps=|k|\sqrt{2s}\,\sqrt{\frac{\alpha\gamma\lP^2}{a}}\,(1+u^2)^{-1/4}.
+\end{equation}
+Three consequences follow. Coherence is a function of $x$ only while
+$|u|\ll1$; at larger $\alpha\gamma$ the phase curvature widens the window
+and lowers its height. The imaginary part of $\langle\eps\rangle$ is
+$\operatorname{sgn}(\eps_c)\,u\,|\eps_c|$ at small $\gamma$, linear in
+$\alpha\gamma$, independent of scale, with the sign of $\eps_ck$; it
+saturates at $|\eps_c|/2$ when $|u|=1$. The real part is exact at small
+$u$ and falls as $1/(1+u^2)$.
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{lrrrlr}
+\begin{tabular}{lrrrrllc}
 \toprule
-hinge & $\eps_c$ & $\gamma$ & label & $\langle\eps\rangle$ & coherence\\
+hinge & $\eps_c$ & $\gamma$ & label & $u$ & $\langle\eps\rangle$ exact & $\langle\eps\rangle$ Eq.~\eqref{eq:closed} & coherence\\
 \midrule
-Euclidean & $0.2$ & $0.1$ & $j=1000$ & $0.2000+0.0002\ii$ & $0.999$\\
-Euclidean & $0.2$ & $1$ & $j=1000$ & $0.2000+0.0019\ii$ & $0.885$\\
-Euclidean & $0.2$ & $5$ & $j=1000$ & $0.1998+0.0094\ii$ & $0.048$\\
-Euclidean & $-0.4$ & $1$ & $j=1000$ & $-0.4000+0.0025\ii$ & $0.572$\\
-Lorentzian timelike & $-0.25$ & $0.1$ & $n=1000$ & $-0.2500-0.0021\ii$ & $0.935$\\
-Lorentzian timelike & $-0.6$ & $0.1$ & $n=1000$ & $-0.6000-0.0029\ii$ & $0.735$\\
-Lorentzian timelike & $-0.6$ & $1$ & $n=1000$ & $-0.5974-0.0287\ii$ & $0.047$\\
-Lorentzian timelike & $-0.6$ & $5$ & $n=100$ & $-0.5546-0.1204\ii$ & $0.235$\\
+Euclidean & $0.2$ & $0.1$ & $j=1000$ & $0.001$ & $0.2000+0.0002\ii$ & $0.2000+0.0002\ii$ & $0.999$ / $0.999$\\
+Euclidean & $0.2$ & $1$ & $j=1000$ & $0.009$ & $0.2000+0.0019\ii$ & $0.2000+0.0019\ii$ & $0.885$ / $0.885$\\
+Euclidean & $0.2$ & $5$ & $j=1000$ & $0.047$ & $0.1998+0.0094\ii$ & $0.1996+0.0093\ii$ & $0.048$ / $0.048$\\
+Euclidean & $-0.4$ & $1$ & $j=1000$ & $-0.006$ & $-0.4000+0.0025\ii$ & $-0.4000+0.0025\ii$ & $0.572$ / $0.572$\\
+timelike & $-0.25$ & $0.1$ & $n=1000$ & $0.008$ & $-0.2500-0.0021\ii$ & $-0.2500-0.0021\ii$ & $0.935$ / $0.935$\\
+timelike & $-0.6$ & $0.1$ & $n=1000$ & $0.005$ & $-0.6000-0.0029\ii$ & $-0.6000-0.0029\ii$ & $0.735$ / $0.735$\\
+timelike & $-0.6$ & $1$ & $n=1000$ & $0.048$ & $-0.5974-0.0287\ii$ & $-0.5986-0.0289\ii$ & $0.047$ / $0.046$\\
+timelike & $-0.6$ & $5$ & $n=100$ & $0.242$ & $-0.5546-0.1204\ii$ & $-0.5669-0.1371\ii$ & $0.235$ / $0.230$\\
+spacelike & $0.2$ & $1$ & $j=1000$ & $0.037$ & $0.1999+0.0073\ii$ & $0.1997+0.0073\ii$ & $0.897$ / $0.898$\\
+spacelike & $0.2$ & $5$ & $j=300$ & $0.183$ & $0.1932+0.0350\ii$ & $0.1935+0.0354\ii$ & $0.452$ / $0.453$\\
+spacelike & $-0.2$ & $1$ & $j=1000$ & $0.039$ & $-0.1995-0.0078\ii$ & $-0.1997-0.0078\ii$ & $0.883$ / $0.883$\\
+spacelike & $-0.2$ & $5$ & $j=300$ & $0.195$ & $-0.1930-0.0380\ii$ & $-0.1926-0.0376\ii$ & $0.403$ / $0.402$\\
 \bottomrule
 \end{tabular}
-\caption{Selected one-hinge sums on $\Dthree$ at $\alpha=1$.}\label{tab:delta3}
+\caption{Selected one-hinge sums on $\Dthree$ at $\alpha=1$, exact against
+the closed form. Coherence is given as exact / closed form. ``Timelike''
+and ``spacelike'' are Lorentzian hinges.}\label{tab:delta3}
 \end{table}
 
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{$x_{1/2}$, $\alpha=1$} & \multicolumn{2}{c}{$x_{1/2}$, $\alpha=6$} & \multicolumn{2}{c}{$\mathrm{Im}\langle\eps\rangle/\gamma|\eps_c|$, $\gamma\to0$}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+hinge, $\eps_c$ & $s$ & $k$ & closed & fit & closed & fit & $\alpha=1$ & $\alpha=6$\\
+\midrule
+Euclidean, $0.2$ & $0.00305$ & $1.54$ & $15.1$ & $15.1$ & $6.16$ & $6.17$ & $+0.009$ & $+0.056$\\
+Euclidean, $-0.4$ & $0.00350$ & $-0.90$ & $14.1$ & $14.1$ & $5.75$ & $5.75$ & $+0.006$ & $+0.038$\\
+timelike, $-0.25$ & $0.01074$ & $3.89$ & $8.04$ & $8.03$ & $3.28$ & $3.28$ & $-0.083$ & $-0.50$\\
+timelike, $-0.6$ & $0.00855$ & $2.83$ & $9.00$ & $9.03$ & $3.68$ & $3.68$ & $-0.048$ & $-0.29$\\
+spacelike, $0.2$ & $0.00270$ & $6.79$ & $16.0$ & $16.0$ & $6.55$ & $6.36$ & $+0.037$ & $+0.22$\\
+spacelike, $-0.2$ & $0.00312$ & $6.26$ & $14.9$ & $14.9$ & $6.09$ & $6.08$ & $-0.039$ & $-0.23$\\
+\bottomrule
+\end{tabular}
+\caption{Window constants of the six $\Dthree$ shapes. ``Closed'' is
+$x_{1/2}=(\ln2/\alpha s)^{1/2}$ from Eq.~\eqref{eq:window}; ``fit'' is a
+Gaussian fit to the clean rows only (no excluded label, $\sigma$ at least
+one spectral step, $|u|\le0.1$, coherence above $0.05$). The last two
+columns are $2\alpha sk\operatorname{sgn}\eps_c$.}\label{tab:window}
+\end{table}
+
+\subsection{Exact sums against the closed form}
+
+Table~\ref{tab:delta3} and Fig.~\ref{fig:closed} compare the exact sums
+with Eq.~\eqref{eq:closed}. On the clean rows (defined in
+Table~\ref{tab:window}) at $\alpha=1$ the coherence agrees to better than
+$0.006$ and $\langle\eps\rangle$ to $1.4\%$ of $|\eps_c|$ for every shape.
+The largest relative deviations are at the smallest areas, $j$ or $n=100$,
+where cubic terms in $\delta$ enter at relative size $\propto\alpha/j$. At
+$\alpha=6$ these reach $22\%$ for the spacelike hinge at $j=30$ and $8\%$ at
+$j=100$, which is why the spacelike fit in Table~\ref{tab:window} sits
+$3\%$ below the closed form. For $|u|\gtrsim0.2$ the quadratic expansion
+loses accuracy (open triangles in Fig.~\ref{fig:closed}); at
+$\gamma=5$ and $n=100$ the timelike $\eps_c=-0.6$ sum has $u=0.24$ and
+$\mathrm{Im}\langle\eps\rangle$ is $12\%$ below the closed form.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/closed_form_check.pdf}
+\caption{Exact one-hinge sums against the closed form,
+Eq.~\eqref{eq:closed}, for all six shapes at $\alpha=1$ and $\alpha=6$.
+Every row with no excluded label, $\sigma$ at least one spectral step and
+coherence above $0.05$ is shown. Filled circles: $|u|\le0.1$; open
+triangles: $|u|>0.1$. Colours as in Fig.~\ref{fig:window}.}\label{fig:closed}
+\end{figure}
+
 \paragraph{Regge limit.}
-Table~\ref{tab:delta3} shows the expected deficit recovered to four
-digits at $\gamma=0.1$ in both signatures. With $\gamma=0.1$ and
-$j\ge300$ the real part of $\langle\eps\rangle$ is within $0.1\%$ for the
-Euclidean shapes; for the timelike hinge it is within $0.2\%$ for
-$n\ge30$. The imaginary part grows linearly with $\gamma$ and does not
-fall with scale: $\mathrm{Im}\langle\eps\rangle/|\eps_c|=c\gamma$ with
-$c=0.004$--$0.009$ (Euclidean) and $0.024$--$0.035$ (Lorentzian). A
-Gaussian of variance $\propto\alpha\gamma a$ multiplying a phase of slope
-$\eps$ produces exactly this shift. At $\gamma\ge5$ the Lorentzian real
-part drifts as well, by up to 63\% at $\gamma=20$.
+With $\gamma=0.1$ and labels $\ge300$, the real part of $\langle\eps\rangle$
+is within $0.5\%$ of $\eps_c$ for every shape. The imaginary part follows
+Eq.~\eqref{eq:mean}: at small $\gamma$ it is
+$c\gamma|\eps_c|$ with $c=2\alpha sk\operatorname{sgn}\eps_c$, which is
+$0.006$--$0.009$ for the Euclidean shapes, $0.048$--$0.083$ for the timelike
+and $0.037$--$0.039$ for the spacelike hinges at $\alpha=1$
+(Table~\ref{tab:window}), and six times larger at $\alpha=6$. It does not
+fall with scale. Its sign is that of $\eps_ck$, positive for both
+Euclidean shapes and negative for both timelike ones; it is not a
+convention. At larger $\gamma$ the real part drifts as $1/(1+u^2)$, which
+accounts for the drift of the timelike $\eps_c=-0.6$ hinge at $\gamma\ge5$.
 
 \paragraph{The curvature window.}
-In terms of the flatness variable
-\begin{equation}
-x=\gamma|\eps|\sqrt j\ \ \text{(Euclidean)},\qquad x=|\eps|\sqrt{\gamma n}\ \ \text{(timelike)},
-\end{equation}
-the coherence of all four shapes follows $\exp(-\ln2\,(x/x_{1/2})^2)$
-(Fig.~\ref{fig:window}). At $\alpha=1$ we find $x_{1/2}=15.1$ and $21.3$
-for the Euclidean shapes and $10.2$ and $9.7$ for the Lorentzian ones.
-This is the bound $\gamma\eps\sqrt j\lesssim O(1)$ of
-\cite{asante2020}, with the constant measured. At fixed $\gamma$ the
-window closes as the hinge grows, so a macroscopic limit with curvature
-requires $\gamma$ to decrease with scale.
+In the variable $x/x_{1/2}$ the clean rows of all six shapes collapse onto
+the single curve $2^{-(x/x_{1/2})^2}$ (Fig.~\ref{fig:window}).
+Table~\ref{tab:window} lists the constants. At $\alpha=1$, $x_{1/2}=14$--$16$
+for the Euclidean and spacelike hinges and $8$--$9$ for the timelike ones,
+and a Gaussian fit to the clean rows agrees with the closed form to $0.4\%$.
+This is the bound $\gamma\eps\sqrt j\lesssim O(1)$ of \cite{asante2020},
+with the constant measured. At fixed $\gamma$ the window closes as the
+hinge grows, so a macroscopic limit with curvature requires $\gamma$ to
+decrease with scale.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/coherence_window.pdf}
 \caption{Coherence of the one-hinge sum on $\Dthree$ against the flatness
-variable, with Gaussian fits. Open markers are sums whose window lost
-labels at the boundary of the inversion domain.}\label{fig:window}
+variable in units of the closed-form $x_{1/2}$ of each shape. The curve is
+$2^{-(x/x_{1/2})^2}$, the small-$u$ limit of Eq.~\eqref{eq:window}. Filled
+markers are clean rows; open markers have an excluded label, an
+unresolved spectral step or $|u|>0.1$.}\label{fig:window}
 \end{figure}
 
 \paragraph{Dependence on the width constant.}
-A wider Gaussian closes the window sooner. For the Euclidean
-$\eps_c=-0.4$ shape, $x_{1/2}=46$, $21$, $7.1$ and $6.0$ at $\alpha=0.25$,
-$1$, $4$ and $6$. At the published width, $\alpha=6$, the Euclidean shapes
-give $x_{1/2}=6.2$ and $6.0$ and the Lorentzian $\eps_c=-0.6$ shape gives
-$6.4$ (Fig.~\ref{fig:window}b). For the Lorentzian $\eps_c=-0.25$ shape at
-$\alpha=6$, 16 of its 29 usable sums lose labels at the inversion domain
-and the fit ($x_{1/2}=16$) is not reliable; its points halve near
-$x\approx6$--$8$ like the others. The imaginary slope $c$ grows to
-$0.038$--$0.054$ (Euclidean) and $0.022$--$0.024$ (Lorentzian).
+Because $s$ does not depend on $\alpha$, $x_{1/2}\propto\alpha^{-1/2}$
+exactly. For the Euclidean $\eps_c=-0.4$ shape the fits on clean rows give
+$x_{1/2}=28.2$, $14.1$, $7.06$ and $5.75$ at $\alpha=0.25$, $1$, $4$ and $6$,
+against $28.2$, $14.1$, $7.04$ and $5.75$ from the closed form. At
+$\alpha=25$ every row loses labels and no fit is made. At the published
+width, $\alpha=6$, $x_{1/2}=5.7$--$6.5$ for the Euclidean and spacelike
+hinges and $3.3$--$3.7$ for the timelike ones (Fig.~\ref{fig:window}b).
+The window is therefore about $2.5$ times narrower than at $\alpha=1$.
 
-\paragraph{Spectral step.}
-Rerunning the Lorentzian scans with the Conrady--Hnybida step $1/2$
-instead of $1$ moves $x_{1/2}$ and the observable of
-Sec.~\ref{sec:observable} by less than $0.01\%$ and the slope $c$ by
-$0.3\%$.
+An earlier version of this analysis fitted a single Gaussian in $x$ to all
+rows and reported larger $x_{1/2}$ at $\alpha=6$ (up to $6.4$ for the
+timelike $\eps_c=-0.6$ hinge) and smaller timelike imaginary slopes.
+Those fits included rows whose window was truncated by the inversion
+domain and rows with large $u$, where coherence is not a function of $x$
+alone. Their numbers contradicted the coherence $0.16$ at $x=6.0$ found in
+Sec.~\ref{sec:observable} for the same shape. The closed form removes the
+contradiction: $x_{1/2}=3.68$ predicts $0.158$.
 
-\section{Refinement at quadratic order (Tier B)}\label{sec:refinement}
+\paragraph{Spacelike hinges.}
+The spacelike hinges behave as the closed form predicts and have no
+excluded label in any of the 64 sums at $\alpha=1$ or at $\alpha=6$. Their
+deficit is a boost, their spectrum is $\gamma j$, and their window
+constants are close to the Euclidean ones. On these shapes, therefore,
+the Lorentzian spacelike sector shows neither a suppression nor an
+enhancement relative to the Euclidean one. We excluded causally irregular
+configurations, which the published Lorentzian model finds can be
+enhanced \cite{asante2021lor}. Whether such configurations would change
+this conclusion is not tested here.
+
+\paragraph{Spectral step and measure.}
+Eq.~\eqref{eq:closed} does not involve the spectral step once $\sigma$
+spans a step. Rerunning resolved timelike sums with the Conrady--Hnybida
+step $1/2$ instead of $1$ changes coherence and $\langle\eps\rangle$ by less
+than $10^{-5}$ relative. A measure $(a/a_c)^p$ adds $p\delta/a_c$ to the
+exponent and shifts $\langle\eps\rangle$ by $O(p\,u/a_c)$. For the timelike
+$\eps_c=-0.6$ hinge at $n=1000$ and $\gamma=0.1$, $p\in\{-2,\dots,2\}$ moves
+$\langle\eps\rangle$ by at most $1.4\times10^{-5}$, $\Delta\eps$ by $0.03\%$ and
+the coherence by $10^{-4}$.
+
+\paragraph{Spectral images.}
+For a spacelike hinge the labels are spaced by $\gamma/2$, so the phase
+$\exp(\ii\eps a)$ cannot distinguish $\eps$ from $\eps+4\pi k/\gamma$. The
+discrete sum has exact images of the window at those deficits, which the
+Gaussian integral omits. They matter only when $\gamma|\eps|$ approaches
+$4\pi$, far outside the scans here. This is the discrete-spectrum
+counterpart of the accidental curvature conditions of
+\cite{hellmann2013}.
+
+\section{Refinement at quadratic order}\label{sec:refinement}
 
 On complexes with interior edges the effective amplitude must suppress
 the non-metric area configurations while keeping the metric ones, on
 which it reduces to length Regge calculus. At a flat, length-metric
 configuration we expand $\log\mathcal A$ to second order in the bulk
-areas. The real constraint Hessian $K=2J^{\mathsf T}J$ of the scaled
-gluing residuals has a kernel, the metric directions; on its range we
-measure the suppression $v\cdot Kv/|v\cdot Rv|$ against the Regge Hessian
-$R=\partial\eps/\partial a$.
+areas. Let $K=2J^{\mathsf T}J$ be the real constraint Hessian, where $J$
+is the Jacobian of the scaled gluing residuals $C_e/2\Sigma_\tau$. Its
+kernel holds the metric directions; on its range we compare $K$ with the
+Regge Hessian $R=\partial\eps/\partial a$, which is indefinite. We take
+$K_r$ and $R_r$ as their restrictions to the range of $K$ and compute
+the eigenvalues $\mu_i$ of $K_r^{-1/2}R_rK_r^{-1/2}$. The suppressions are
+$1/|\mu_i|$, the stationary values of $v\cdot Kv/|v\cdot Rv|$ over
+non-metric $v$; their minimum is the weakest suppression of any
+non-metric direction. Table~\ref{tab:modes} reports the minimum and the
+median.
 
-\begin{table}[h]
+\begin{table}[t]
 \centering\small
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-complex & bulk & metric & null & suppression$\times\gamma$\\
- & areas & dirs. & modes & min / median\\
+complex & bulk & metric & null & min.\ simplex & suppression$\times\gamma$\\
+ & areas & dirs. & modes & quality & min / median\\
 \midrule
-1-to-5 Euclidean & 10 & 5 & 4 & 41.6 / 45.9\\
-1-to-9 Euclidean & 20 & 10 & 8 & 36.3 / 49.4\\
-1-to-13 Euclidean & 30 & 15 & 12 & 13.7 / 40.6\\
-1-to-5 Lorentzian, mixed causal & 10 & 5 & 4 & 93.3 / 116.3\\
+1-to-5 Euclidean & 10 & 5 & 4 & 0.114 & 40.8 / 46.0\\
+1-to-9 Euclidean & 20 & 10 & 8 & 0.051 & 26.8 / 38.4\\
+1-to-13 Euclidean & 30 & 15 & 12 & 0.036 & 11.7 / 35.7\\
+1-to-5 Lorentzian, mixed causal & 10 & 5 & 4 & -- & 90.2 / 118.1\\
+\midrule
+1-to-5 Euclidean, uniform & 10 & 5 & 4 & 0.200 & 42.9 / 42.9\\
+1-to-9 Euclidean, uniform & 20 & 10 & 8 & 0.111 & 26.3 / 44.6\\
+1-to-13 Euclidean, uniform & 30 & 15 & 12 & 0.077 & 10.6 / 34.6\\
 \bottomrule
 \end{tabular}
-\caption{Quadratic mode structure at $\alpha=1$; values are identical
-for $\gamma=0.01$, $0.1$ and $1$ after multiplying by $\gamma$.}\label{tab:modes}
+\caption{Quadratic mode structure at $\alpha=1$. Values are identical
+for $\gamma=0.01$, $0.1$ and $1$ after multiplying by $\gamma$. Quality is
+the smallest simplex 4-volume divided by that of a regular simplex with
+the same longest edge. ``Uniform'' places each new vertex at the
+volume-balanced barycentre of its parent without the asymmetric shape
+weights.}\label{tab:modes}
 \end{table}
 
-Table~\ref{tab:modes} shows three regularities. The number of metric
-directions equals the number of interior edges. On them the dynamics is
-the length-Regge Hessian, with four vertex-displacement null modes per
-interior vertex. Every non-metric direction is suppressed as exactly
-$1/\gamma$. Along the ladder the median suppression is stable, but the
-weakest mode loses a factor of $2.6$ between 1-to-9 and 1-to-13. Because
-the suppression scales as $1/\alpha$, at the published width the entries
-are six times smaller. This is a quadratic analysis on flat backgrounds
-and says nothing yet about a continuum limit.
+The 1-to-9 complex applies a second 1-to-5 move to one child of the first
+move, and the 1-to-13 complex applies one more to a second child. No
+simplex is subdivided twice. Table~\ref{tab:modes} shows three
+regularities. The number of metric directions equals the number of
+interior edges. On them the dynamics is the length-Regge Hessian, with
+four vertex-displacement null modes per interior vertex. Every non-metric
+direction is suppressed as exactly $1/\gamma$. Along the ladder the median
+suppression is stable to within $25\%$, but the weakest one falls by
+$2.3$ from 1-to-9 to 1-to-13. The fall is the same ($2.5$) with uniform
+coordinates, whose worst simplex is twice as well shaped. Simplex shape
+alone therefore does not explain it, although the quality also falls
+along the ladder in both cases. Because the suppression scales as
+$1/\alpha$, at the published width the entries are six times smaller.
+This is a quadratic analysis on flat backgrounds and says nothing yet
+about a continuum limit.
 
 \section{One observable}\label{sec:observable}
 
 On the Lorentzian $\Dthree$ with a timelike hinge of classical deficit
-$\eps_c=-0.6$ and $\gamma=0.1$, the expectation value and spread of the
-deficit over hinge areas $a=10^3$--$3\times10^4\,\lP^2$ are
+$\eps_c=-0.6$ and $\gamma=0.1$, the expectation value and spread,
+Eq.~\eqref{eq:spread}, of the deficit over hinge areas
+$a=10^3$--$3\times10^4\,\lP^2$ are
 \begin{equation}
 \langle\eps\rangle=-0.59997-0.0029\,\ii,\qquad
-\Delta\eps=0.3697\,\sqrt{\gamma\lP^2/a}\quad(\alpha=1).
+\Delta\eps=0.3697\,\sqrt{\alpha\gamma\lP^2/a}.
 \end{equation}
-The coefficient is constant to $0.1\%$ and the fitted exponent is
-$-0.5003$ (Fig.~\ref{fig:spread}). At $\alpha=6$ the coefficient is
-$0.9035$, equal to $0.3697\sqrt6$ within $0.2\%$, so
-$\Delta\eps\propto\sqrt{\alpha\gamma\lP^2/a}$. The coherence over the same
-range falls from $0.735$ to $10^{-4}$ at $\alpha=1$, and from $0.16$ to
-$0.004$ between $a=10^3$ and $3\times10^3$ at $\alpha=6$, so at
-$\gamma=0.1$ this hinge stops carrying its curvature near
-$a\sim10^4\lP^2$ ($\alpha=1$) or $a\sim10^3\lP^2$ ($\alpha=6$). The
-coefficient depends on the shape.
+The coefficient is constant to $0.1\%$ and the fitted exponent in $a$ is
+$-0.5003$ (Fig.~\ref{fig:spread}a). It equals $|k|\sqrt{2s}=0.36976$ from
+Eq.~\eqref{eq:mean}. The dependence on $\gamma$ was tested separately at
+$a=10^4\lP^2$: for $\gamma=0.025$, $0.05$, $0.1$ and $0.2$ the coefficient
+$\Delta\eps\,(a/\gamma)^{1/2}$ is $0.36966$--$0.36976$
+(Fig.~\ref{fig:spread}b). At $\gamma=0.4$ the coherence is below $10^{-3}$
+and the sum no longer resolves the spread. At $\alpha=6$ the coefficient
+is $0.9035$, against $0.9057$ from the closed form and
+$0.3697\sqrt6=0.9056$. The coherence over the same range falls from
+$0.735$ to $10^{-4}$ at $\alpha=1$, and from $0.16$ to $0.004$ between
+$a=10^3$ and $3\times10^3$ at $\alpha=6$. At $\gamma=0.1$ this hinge stops
+carrying its curvature near $a\sim10^4\lP^2$ ($\alpha=1$) or
+$a\sim10^3\lP^2$ ($\alpha=6$). The coefficient depends on the shape through
+$k$ and $s$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.55\linewidth]{figures/deficit_spread.pdf}
+\includegraphics[width=\linewidth]{figures/deficit_spread.pdf}
 \caption{Quantum spread of the deficit of a timelike hinge on $\Dthree$
-against hinge area. Lines are $c\sqrt{\gamma/a}$ with $c=0.3697$ and
-$0.9035$.}\label{fig:spread}
+with $\eps_c=-0.6$. (a) Against hinge area at $\gamma=0.1$; lines are
+Eq.~\eqref{eq:mean}. (b) The coefficient $\Delta\eps\,(a/\gamma)^{1/2}$
+against $\gamma$ at $a=10^4\lP^2$; the open point has coherence below
+$10^{-3}$.}\label{fig:spread}
 \end{figure}
 
 \section{Relation to earlier results}\label{sec:literature}
@@ -363,42 +573,82 @@ not on a derived Lorentzian vertex amplitude.
 
 \section{Verdict and limitations}\label{sec:verdict}
 
-\begin{table}[h]
+\begin{table}[t]
 \centering\small
 \begin{tabularx}{\linewidth}{lX}
 \toprule
 criterion & result\\
 \midrule
-(a) Regge limit & Passes for $\gamma\lesssim0.1$. Metric configurations reproduce length Regge exactly; elsewhere the error is linear in $\gamma$ and does not shrink with scale.\\
-(b) curvature not frozen & Passes inside $x\lesssim10$--$20$ at $\alpha=1$ and $x\lesssim6$ at the published width. At fixed $\gamma$, large curved hinges are suppressed.\\
-(c) refinement & Partial. Mode counting and $1/\gamma$ suppression hold to 1-to-13, but the weakest non-metric mode weakens. Flat backgrounds, quadratic order only.\\
-(d) one observable & Passes. $\Delta\eps=0.370\sqrt{\alpha\gamma\lP^2/a}$ is finite and scale-clean, but depends on the shape.\\
+(a) Regge limit & Passes for $\gamma\lesssim0.1$. Metric configurations reproduce length Regge exactly. Elsewhere $\langle\eps\rangle=\eps_c/(1-\ii u)$ with $u=2\alpha\gamma sk$: the error is linear in $\alpha\gamma$ and does not shrink with scale.\\
+(b) curvature not frozen & Passes inside $x\lesssim x_{1/2}$, with $x_{1/2}=8$--$16$ at $\alpha=1$ and $3.3$--$6.5$ at the published width, for Euclidean and both Lorentzian hinge types. At fixed $\gamma$, large curved hinges are suppressed.\\
+(c) refinement & Partial. Mode counting and $1/\gamma$ suppression hold to 1-to-13, but the weakest non-metric mode weakens, with well-shaped or less well-shaped simplices alike. Flat backgrounds, quadratic order only.\\
+(d) one observable & Passes. $\Delta\eps=|k|\sqrt{2s}\,\sqrt{\alpha\gamma\lP^2/a}$ is finite and scale-clean, checked in $a$, $\gamma$ and $\alpha$, but depends on the shape.\\
 \bottomrule
 \end{tabularx}
 \caption{The four criteria.}\label{tab:verdict}
 \end{table}
 
 Table~\ref{tab:verdict} summarises the outcome. The effective spin foam
-keeps curvature through the sum over areas at finite spins,
-but only in a window that closes at fixed $\gamma$; a macroscopic limit needs
-$\gamma$, or the gluing width, to run with scale. The main limitations
-are these. The width constant $\alpha$ is a model input; the results move
-with it and are quoted at two values. Lorentzian spacelike hinges enter
-only the quadratic analysis, not an exact sum. Causally irregular
-configurations are removed, whereas the published Lorentzian model finds
-that they can be enhanced \cite{asante2021lor}. Refinement is tested only
-at quadratic order around flat backgrounds. All results are on fixed
-complexes.
+keeps curvature through the sum over areas at finite spins, but only in
+a window that closes at fixed $\gamma$. A macroscopic limit needs
+$\gamma$, or the gluing width, to run with scale. On one hinge the whole
+behaviour is fixed by two shape constants, $s$ (gluing width) and $k$
+(how fast the deficit changes with area).
+
+The main limitations are these. The width constant $\alpha$ is a model
+input; the results move with it and are quoted at two values. Causal
+regularity is imposed by removing irregular configurations rather than
+derived, whereas the published Lorentzian model finds that they can be
+enhanced \cite{asante2021lor}. The measure is trivial; power laws with
+$|p|\le2$ change nothing at the quoted precision, but other measures are
+not tested. Refinement is tested only at quadratic order around flat
+backgrounds. All results are on fixed complexes.
+
+\appendix
+\section{The \texorpdfstring{$\Dthree$}{Delta3} geometries}\label{app:geometries}
+
+$\Dthree$ has vertices $0,\dots,5$ and 4-simplices $(01234)$, $(01245)$ and
+$(01253)$ around the hinge $(012)$. Each shape is a flat embedding with the
+three rim edge squares $s_{34}$, $s_{45}$ and $s_{35}$ multiplied by a common
+factor $r$, which curves the hinge. Coordinates are $(t,x,y,z)$ for the
+Lorentzian embeddings and four Euclidean coordinates otherwise.
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+vertex & Euclidean & Lorentzian, timelike hinge & Lorentzian, spacelike hinge\\
+\midrule
+0 & $(0,0,0,0)$ & $(0,0,0,0)$ & $(0,0,0,0)$\\
+1 & $(0,1,0,0)$ & $(0,1,0,0)$ & $(0,0,1,0)$\\
+2 & $(0.84464,0.33415,0,0)$ & $(0.52805,0.85915,0,0)$ & $(0,0,0.25914,0.68377)$\\
+3 & $(0.38279,0.53195,0.08454,1.08738)$ & $(0.18396,0.51276,-0.20293,0.66282)$ & $(0.45527,0.54628,0.18547,0.79061)$\\
+4 & $(0.25466,0.35964,-0.70456,-0.83255)$ & $(0.36788,0.28588,-0.40089,-0.5655)$ & $(-0.0719,-0.8302,-0.24893,0.84109)$\\
+5 & $(0.11021,0.30398,0.72429,-0.81544)$ & $(0.43882,0.66468,0.66631,-0.19113)$ & $(-0.75251,-0.23675,-0.18091,-0.13881)$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\noindent The rim factors are $r=0.967541$ ($\eps_c=0.2$) and $1.055783$
+($-0.4$) for the Euclidean hinge, $1.044910$ ($-0.25$) and $1.102920$
+($-0.6$) for the timelike hinge, and $1.058810$ ($0.2$) and $0.948500$
+($-0.2$) for the spacelike hinge. Each is the root of $\eps(r)=\eps_c$, and
+any rescaling of all edge squares leaves $\eps$, $s$ and $k$ unchanged.
 
 \section*{Data and code}
-The model is \nolinkurl{src/timelike_foam/effective_spin_foam.py} in the
-\texttt{timelike-foam} repository. The $\alpha=1$ ledger is
-\nolinkurl{examples/effective_spin_foam_benchmark.json}, recomputed and
-compared by \nolinkurl{examples/effective_spin_foam_benchmark.py --verify}.
-The $\alpha=6$ ledger is
-\nolinkurl{paper/effective_spin_foams/data/paper_normalisation.json},
-produced by \nolinkurl{generate_data.py} in the same directory. The figures
-are drawn from the two ledgers by \nolinkurl{plot_figures.py}.
+The code is public at \url{https://github.com/gutama/timelike-foam}.
+\begin{itemize}[nosep]
+\item Model: \nolinkurl{src/timelike_foam/effective_spin_foam.py}.
+\item $\alpha=1$ ledger:\\ \nolinkurl{examples/effective_spin_foam_benchmark.json},
+recomputed and compared by running
+\nolinkurl{examples/effective_spin_foam_benchmark.py} with the option
+\texttt{-{}-verify}.
+\item $\alpha=6$ ledger: \nolinkurl{data/paper_normalisation.json},
+produced by \nolinkurl{generate_data.py}; both are in
+\nolinkurl{paper/effective_spin_foams/}.
+\item Figures: drawn from the two ledgers by \nolinkurl{plot_figures.py}
+in the same directory.
+\end{itemize}
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

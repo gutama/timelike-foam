@@ -4,7 +4,12 @@
 
 - Added the manuscript *Curvature in Lorentzian Effective Spin Foams*
   (`paper/effective_spin_foams/`), with an α = 6 supplementary ledger at the
-  published gluing width and figures drawn from both ledgers.
+  published gluing width and figures drawn from both ledgers. Revised after
+  review: closed form of the one-hinge sum (`one_hinge_gaussian`), exact sums
+  around Lorentzian spacelike hinges on Δ₃, corrected window constants
+  (the earlier pooled fits included truncated and large-u rows), the
+  pencil form of the non-metric suppression, a measure-power option, and an
+  area-length inversion that rejects solutions on the wrong sheet.
 - Added `poincare_spin_foam.py`: the Turaev-Viro (3D `SU(2)` BF) spin foam on
   a five-tetrahedron triangulation of `Sigma(2,3,5)` from the 600-cell,
   checked against the Reshetikhin-Turaev invariant from the `E8` and Seifert

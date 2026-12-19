@@ -4,11 +4,13 @@
 effective amplitude reproduces the classical Regge deficit. With
 γ = 0.1 and j ≥ 300 the real part of ⟨ε⟩ is within 0.1% in Euclidean
 signature. Around a Lorentzian timelike hinge it is within 0.2% for
-n ≥ 30. The amplitude of a
-curved configuration is suppressed once the flatness variable exceeds
-about 15 in Euclidean signature and about 10 in Lorentzian signature.
-The flatness variable is γ|ε|√j for Euclidean hinges and |ε|√(γa) for
-timelike hinges. At fixed γ the flatness problem therefore returns for
+n ≥ 30, and around a Lorentzian spacelike hinge within 0.5% for j ≥ 300.
+The amplitude of a curved configuration is suppressed once the flatness
+variable passes x_½ = (ln 2/αs)^½: 14–16 for Euclidean and Lorentzian
+spacelike hinges and 8–9 for timelike hinges at α = 1. The flatness
+variable is γ|ε|√j for Euclidean and spacelike hinges and |ε|√(γn) for
+timelike hinges. A closed form at quadratic order (below) reproduces the
+exact sums. At fixed γ the flatness problem therefore returns for
 large hinges. A macroscopic limit needs γ to shrink with scale.
 
 This is a Tier B fixed-complex calculation with one model input, the
@@ -25,7 +27,10 @@ which `--verify` recomputes in about two minutes.
 The variables are triangle areas. Spacelike areas are γj with j in ℕ/2;
 timelike areas are n in ℕ, independent of γ. Units have
 ℓ_P² = 8πGℏ = 1. For each 4-simplex the ten areas are inverted to ten
-signed edge squares by Newton iteration from the reference simplex. The
+signed edge squares by Newton iteration from the reference simplex. A
+solution counts only on the reference sheet of the area-length map, where
+det ∂Q/∂s keeps its sign; plain Newton can otherwise cross a fold
+silently. The
 amplitude of a configuration is
 
 $$
@@ -40,7 +45,7 @@ C_τ collects the six off-diagonal entries of p = B adj(H) Bᵀ/4. Here p
 is the matrix of inner products of the area normals of tetrahedron τ. It
 is computed separately in the two simplices that share τ. Boundary
 tetrahedra are compared with the reference boundary shape. The width
-Σ_τ² = α(9/4)γ(V_σ² + V_σ′²)/2 saturates the uncertainty relation of the
+Σ_τ² = α(9/4)γ(|V_σ²| + |V_σ′²|)/2 saturates the uncertainty relation of the
 shape bracket {p₁, p₂} = ±(9/2)γV². Every configuration whose simplices
 change signature, change a causal type or flip time orientation is
 removed. This removal is the regularity factor Θ_σ.
@@ -56,7 +61,8 @@ factor. The scans below show how the results move with α.
   the repository's length-Regge deficits to 3e-14. It returns the
   unsubtracted action to 1e-14 and a gluing exponent of 1e-26.
 - **Schläfli holds in area variables.** dS_AR/da = ε on Δ₃ to 1.2e-9
-  by central differences, in both signatures.
+  by central differences, in both signatures and for both Lorentzian
+  hinge types.
 - **Closure.** −Σ_b p_ab equals the signed area square of face a.
 - **Folds of the area-length map.** The symmetric Δ₃ shapes of
   [DELTA3_PHASE.md](DELTA3_PHASE.md) sit next to a fold. Their
@@ -65,7 +71,9 @@ factor. The scans below show how the results move with α.
   generic embeddings, found by a seeded search, whose hinge area can move
   about 6% (Euclidean) and 18% (Lorentzian, negative curvature)
   either way. Positive-curvature Lorentzian shapes of this family allow
-  only about 3% growth.
+  only about 3% growth. A third embedding has a spacelike hinge, with the
+  rim in the Lorentzian normal plane so that the deficit is a boost; it
+  keeps the reference sheet for at least 30% either way.
 
 ## Δ₃: one bulk area, summed exactly (Tier B)
 
@@ -75,35 +83,73 @@ admissible bulk label within eight Gaussian widths of the classical one.
 configuration interferes itself away; this is how the flatness problem
 appears in this model.
 
-| Hinge | ε_c | γ | label | ⟨ε⟩ | coherence |
-| --- | ---: | ---: | ---: | --- | ---: |
-| Euclidean | 0.2 | 0.1 | j = 1000 | 0.2000 + 0.0002i | 0.999 |
-| Euclidean | 0.2 | 1 | j = 1000 | 0.2000 + 0.0019i | 0.885 |
-| Euclidean | 0.2 | 5 | j = 1000 | 0.1998 + 0.0094i | 0.048 |
-| Euclidean | −0.4 | 1 | j = 1000 | −0.4000 + 0.0025i | 0.572 |
-| Lorentzian timelike | −0.25 | 0.1 | n = 1000 | −0.2500 − 0.0021i | 0.935 |
-| Lorentzian timelike | −0.6 | 0.1 | n = 1000 | −0.6000 − 0.0029i | 0.735 |
-| Lorentzian timelike | −0.6 | 1 | n = 1000 | −0.5974 − 0.0287i | 0.047 |
-| Lorentzian timelike | −0.6 | 5 | n = 100 | −0.5546 − 0.1204i | 0.235 |
+### Closed form
 
-Three regularities hold across the 224 sums in the ledger.
+Write a = a_c + δ. The gluing exponent is δ²/(4σ²) and, by Schläfli,
+S_AR = S_c + ε_c δ + ε′δ²/2. The Gaussian integral with u = 2σ²ε′ gives
 
-1. **Im⟨ε⟩/|ε_c| grows linearly with γ and does not fall with scale.**
-   The slope is 0.004 to 0.009 for the Euclidean shapes and 0.024 to
-   0.035 for the Lorentzian ones. A Gaussian of width σ² ∝ αγa times a
-   phase of slope ε gives exactly this.
-2. **Coherence collapses as exp(−(x/x₀)²).** It halves at x = 15 and
-   21 for the two Euclidean shapes, and at x = 10.2 and 9.7 for the two
-   Lorentzian ones. Here x = γ|ε|√j (Euclidean) or |ε|√(γn)
-   (Lorentzian timelike). This is the bound γε√j ≲ O(1) of the
+- coherence = (1 + u²)^(−1/4) exp(−ε_c²σ²/(1 + u²)),
+- ⟨ε⟩ = ε_c/(1 − iu),
+- Δε = |ε′|(2σ²)^½(1 + u²)^(−1/4), with Δε = |⟨(ε − ⟨ε⟩)²⟩|^½ the
+  complex-weight spread.
+
+By scaling, σ² = αγa·s and ε′ = k/a with shape constants s and k, so
+u = 2αγsk, ε_c²σ² = αs·x², and x_½ = (ln 2/αs)^½ exactly at small u.
+`one_hinge_gaussian` computes these; the ledger stores them per row.
+
+| Hinge | ε_c | s | k | x_½ (α = 1) | x_½ (α = 6) | Im⟨ε⟩/(γ\|ε_c\|), γ → 0, α = 1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Euclidean | 0.2 | 0.00305 | 1.54 | 15.1 | 6.16 | +0.009 |
+| Euclidean | −0.4 | 0.00350 | −0.90 | 14.1 | 5.75 | +0.006 |
+| Lorentzian timelike | −0.25 | 0.01074 | 3.89 | 8.04 | 3.28 | −0.083 |
+| Lorentzian timelike | −0.6 | 0.00855 | 2.83 | 9.00 | 3.68 | −0.048 |
+| Lorentzian spacelike | 0.2 | 0.00270 | 6.79 | 16.0 | 6.55 | +0.037 |
+| Lorentzian spacelike | −0.2 | 0.00312 | 6.26 | 14.9 | 6.09 | −0.039 |
+
+On clean rows (no excluded label, σ at least one spectral step,
+\|u\| ≤ 0.1, coherence > 0.05) a Gaussian fit of x_½ agrees with the
+closed form to 0.4% at α = 1. The coherence agrees to 0.006 and ⟨ε⟩ to
+1.4% of \|ε_c\|. The worst rows are the smallest areas, where cubic
+terms enter at relative size ∝ α/j.
+
+### Selected sums (α = 1)
+
+| Hinge | ε_c | γ | label | u | ⟨ε⟩ exact | ⟨ε⟩ closed form | coherence exact / closed |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| Euclidean | 0.2 | 1 | j = 1000 | 0.009 | 0.2000 + 0.0019i | 0.2000 + 0.0019i | 0.885 / 0.885 |
+| Euclidean | −0.4 | 1 | j = 1000 | −0.006 | −0.4000 + 0.0025i | −0.4000 + 0.0025i | 0.572 / 0.572 |
+| Lorentzian timelike | −0.6 | 0.1 | n = 1000 | 0.005 | −0.6000 − 0.0029i | −0.6000 − 0.0029i | 0.735 / 0.735 |
+| Lorentzian timelike | −0.6 | 5 | n = 100 | 0.242 | −0.5546 − 0.1204i | −0.5669 − 0.1371i | 0.235 / 0.230 |
+| Lorentzian spacelike | 0.2 | 1 | j = 1000 | 0.037 | 0.1999 + 0.0073i | 0.1997 + 0.0073i | 0.897 / 0.898 |
+| Lorentzian spacelike | −0.2 | 5 | j = 300 | 0.195 | −0.1930 − 0.0380i | −0.1926 − 0.0376i | 0.403 / 0.402 |
+
+Regularities across the 288 sums in the ledger:
+
+1. **Im⟨ε⟩/|ε_c| is u/(1 + u²) with the sign of ε_c·k.** At small γ it
+   is linear in αγ and does not fall with scale. It saturates at 1/2.
+   The real part falls as 1/(1 + u²); this is the drift of the Lorentzian
+   real part at γ ≥ 5.
+2. **Coherence collapses onto 2^(−(x/x_½)²) at small u.** At larger u the
+   phase curvature widens the window and lowers its height, so coherence
+   is not a function of x alone. This is the bound γε√j ≲ O(1) of the
    effective spin foam papers, with the O(1) measured.
-3. **A wider Gaussian closes the window sooner.** x_½ is 46, 21 and 7.1
-   for α = 0.25, 1 and 4, roughly as α^(−2/3). At α = 25 every scan row
+3. **x_½ ∝ α^(−1/2) exactly.** For the Euclidean ε_c = −0.4 shape the
+   clean-row fits give 28.2, 14.1 and 7.06 at α = 0.25, 1 and 4, against
+   28.2, 14.1 and 7.04 from the closed form. At α = 25 every scan row
    loses labels at the fold, so that scan is not used.
+4. **Spacelike hinges behave like Euclidean ones.** No label is excluded
+   in any of their 64 sums, and their window constants are close to the
+   Euclidean ones. Causally irregular configurations are excluded, so
+   this does not test the enhancement the published Lorentzian model finds.
 
-At γ ≥ 5 the Lorentzian real part also drifts, reaching 63% and 34%
-on the two shapes at γ = 20. Rows with coherence below 10⁻³ are dominated by
-cancellation and are not used.
+Earlier versions of this note fitted one Gaussian in x to every row,
+including rows truncated by the inversion domain and rows with large u,
+and quoted x_½ = 21, 10.2 and 9.7 for three of these shapes and smaller
+Lorentzian slopes. The closed form supersedes them.
+
+A power-law measure (a/a_c)^p with p in {−2, …, 2} moves ⟨ε⟩ of the
+timelike ε_c = −0.6 hinge at n = 1000, γ = 0.1 by at most 1.4e-5 and Δε
+by 0.03%.
 
 ## Refinement: 1-to-5, 1-to-9, 1-to-13 (Tier B, quadratic order)
 
@@ -112,20 +158,29 @@ log 𝒜 in the bulk areas splits into the kernel of the constraint
 Hessian, which is the length-metric directions, and its range, which
 is the non-metric directions.
 
-| Complex | bulk areas | metric directions | Regge null modes | non-metric suppression × γ, min / median |
-| --- | ---: | ---: | ---: | --- |
-| 1-to-5 Euclidean | 10 | 5 | 4 | 41.6 / 45.9 |
-| 1-to-9 Euclidean | 20 | 10 | 8 | 36.3 / 49.4 |
-| 1-to-13 Euclidean | 30 | 15 | 12 | 13.7 / 40.6 |
-| 1-to-5 Lorentzian mixed | 10 | 5 | 4 | 93.3 / 116.3 |
+| Complex | bulk areas | metric directions | Regge null modes | min simplex quality | suppression × γ, min / median |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1-to-5 Euclidean | 10 | 5 | 4 | 0.114 | 40.8 / 46.0 |
+| 1-to-9 Euclidean | 20 | 10 | 8 | 0.051 | 26.8 / 38.4 |
+| 1-to-13 Euclidean | 30 | 15 | 12 | 0.036 | 11.7 / 35.7 |
+| 1-to-5 Lorentzian mixed | 10 | 5 | 4 | – | 90.2 / 118.1 |
+| 1-to-5 uniform | 10 | 5 | 4 | 0.200 | 42.9 / 42.9 |
+| 1-to-9 uniform | 20 | 10 | 8 | 0.111 | 26.3 / 44.6 |
+| 1-to-13 uniform | 30 | 15 | 12 | 0.077 | 10.6 / 34.6 |
 
-The metric directions always number the interior edges. On them the
-dynamics is the length-Regge Hessian, with four vertex-displacement null
-modes per interior vertex. Suppression of each non-metric mode,
-v·K·v / |v·R·v|, scales exactly as 1/γ. The median holds steady along the
-ladder, but the weakest mode loses a factor of 2.6 between 1-to-9 and
-1-to-13. This is only a quadratic expansion on flat backgrounds; no
-continuum limit is claimed.
+The suppressions are 1/|μ| for the eigenvalues μ of K_r^(−1/2) R_r K_r^(−1/2)
+on the range of the constraint Hessian K (`pencil_suppression`); their
+minimum is the minimum of v·K·v / |v·R·v| over all non-metric v. The
+ledger also keeps the older eigenvector-of-K ratio. The metric directions
+always number the interior edges. On them the dynamics is the
+length-Regge Hessian, with four vertex-displacement null modes per
+interior vertex. Every suppression scales exactly as 1/γ. The 1-to-9
+complex subdivides one child of the first 1-to-5 move and the 1-to-13
+complex a second child; no simplex is subdivided twice. The median holds
+steady along the ladder, but the weakest mode falls by 2.3 from 1-to-9 to
+1-to-13, and by 2.5 with uniform coordinates whose worst simplex is twice
+as well shaped. This is only a quadratic expansion on flat backgrounds;
+no continuum limit is claimed.
 
 ## One observable
 
@@ -137,7 +192,9 @@ $$
 $$
 
 The coefficient is constant to 0.1% for hinge areas from 10³ to
-3×10⁴ ℓ_P², and the fitted exponent is −0.5003. Over the same range
+3×10⁴ ℓ_P², and the fitted exponent is −0.5003. It equals |k|√(2s) =
+0.36976 from the closed form. At a = 10⁴ ℓ_P² the coefficient
+Δε√(a/γ) is 0.36966–0.36976 for γ = 0.025 to 0.2. Over the area range
 ⟨ε⟩ = −0.59997 − 0.0029i. The coherence falls from 0.735 to
 1e-4, so at γ = 0.1 the hinge stops carrying this curvature somewhere
 near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through √α.
@@ -173,9 +230,9 @@ near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through 
   [Conrady and Hnybida 2010](https://doi.org/10.1088/0264-9381/27/18/185011) derive
   timelike area n/2 with n > γ, independent of γ. Asante, Dittrich and
   Padua-Argüelles keep even n only, giving a = n. The benchmark follows
-  them. Rerunning the Lorentzian scans and the observable with step 1/2
-  moves x_½ by less than 0.01% and the spread coefficient by less than
-  0.01%. The γ-slope of Im⟨ε⟩ moves by 0.3%. Spacelike labels use the
+  them. Rerunning resolved timelike sums with step 1/2 changes coherence
+  and ⟨ε⟩ by less than 1e-5 relative; the closed form does not involve the
+  step once σ spans one. Spacelike labels use the
   full j ∈ ℕ/2 of [Engle et al. 2008](https://doi.org/10.1016/j.nuclphysb.2008.02.018),
   where the published numerics keep integer j.
 
@@ -184,14 +241,12 @@ near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through 
 | Criterion | Result |
 | --- | --- |
 | (a) Regge limit | Passes for γ ≲ 0.1. Metric configurations reproduce length Regge exactly. Away from them the error is linear in γ and does not shrink with scale. |
-| (b) Curvature not frozen | Passes inside x ≲ 10–20. Fails outside: at fixed γ, large curved hinges are suppressed. |
+| (b) Curvature not frozen | Passes inside x ≲ x_½ = 8–16 (α = 1) or 3.3–6.5 (α = 6), for Euclidean and both Lorentzian hinge types. Fails outside: at fixed γ, large curved hinges are suppressed. |
 | (c) Refinement | Partial. Mode counting and 1/γ suppression survive to 1-to-13, but the weakest non-metric mode weakens. Only flat backgrounds at quadratic order. |
 | (d) One observable | Passes. Δε = 0.37√(γℓ_P²/a) is finite and scale-clean, but depends on the shape and on α. |
 
 ## Open
 
-- Lorentzian spacelike hinges in a quantum sum. They appear here only in
-  the 1-to-5 mode analysis.
 - Including causally irregular configurations. The published models
   find that these enhance the amplitude.
 - Non-flat backgrounds and the full refinement limit.

@@ -13,6 +13,7 @@ from timelike_foam.effective_spin_foam import (
     AreaLengthError,
     EffectiveSpinFoam,
     mode_analysis,
+    one_hinge_gaussian,
     one_hinge_sum,
     signed_area_square,
     tetrahedron_shape,
@@ -107,6 +108,41 @@ class Dynamics(unittest.TestCase):
         self.assertGreater(abs(res.partition_function) / np.sum(np.abs(res.weights)), 0.99)
 
 
+    def test_spacelike_hinge_matches_closed_form(self):
+        base = EffectiveSpinFoam(bench.DELTA3, bench.lorentzian_spacelike_delta3(0.95), kappa=-1.0, gamma=1.0)
+        self.assertEqual(base.bulk_causal_types()[0].name, "SPACELIKE")
+        model = base.scaled(1.0 * 1000 / base.reference_bulk_areas()[0])
+        res = one_hinge_sum(model)
+        gauss = one_hinge_gaussian(model)
+        self.assertEqual(res.excluded, 0)
+        coherence = abs(res.partition_function) / np.sum(np.abs(res.weights))
+        self.assertLess(abs(coherence - gauss.coherence), 2e-3)
+        self.assertLess(abs(res.mean_deficit - gauss.mean_deficit), 5e-3 * abs(gauss.classical_deficit))
+        self.assertLess(abs(abs(res.deficit_spread) - gauss.deficit_spread), 2e-2 * gauss.deficit_spread)
+
+    def test_gaussian_constants_are_scale_free(self):
+        base = EffectiveSpinFoam(bench.DELTA3, bench.lorentzian_delta3(1.1), kappa=-1.0, gamma=0.1)
+        a0 = base.reference_bulk_areas()[0]
+        g1 = one_hinge_gaussian(base.scaled(1000 / a0))
+        g2 = one_hinge_gaussian(base.scaled(30000 / a0).with_parameters(gamma=0.4, alpha=6.0))
+        self.assertAlmostEqual(g1.width_constant, g2.width_constant, delta=1e-4 * g1.width_constant)
+        self.assertAlmostEqual(g1.slope_constant, g2.slope_constant, delta=1e-4 * abs(g1.slope_constant))
+        self.assertAlmostEqual(g2.u / g1.u, 24.0, delta=1e-3)
+
+    def test_measure_power(self):
+        base = EffectiveSpinFoam(bench.DELTA3, bench.lorentzian_delta3(1.1), kappa=-1.0, gamma=0.1)
+        model = base.scaled(1000 / base.reference_bulk_areas()[0])
+        ref = one_hinge_sum(model)
+        self.assertEqual(one_hinge_sum(model, measure_power=0.0).mean_deficit, ref.mean_deficit)
+        shifted = one_hinge_sum(model, measure_power=2.0)
+        self.assertLess(abs(shifted.mean_deficit - ref.mean_deficit), 1e-3 * abs(ref.classical_deficit))
+
+    def test_pencil_bounds_eigen_suppression(self):
+        flat = evaluate_complex_regge(one_to_five_complex(), regular_one_to_five_coordinates(), kappa=1.0)
+        ma = mode_analysis(EffectiveSpinFoam(one_to_five_complex(), flat.edge_squares, kappa=1.0, gamma=0.1))
+        self.assertLessEqual(np.min(ma.pencil_suppression), np.min(ma.nonmetric_suppression) * (1 + 1e-9))
+
+
 class Ledger(unittest.TestCase):
     def test_ledger_headlines(self):
         data = json.loads(Path(bench.LEDGER).read_text())
@@ -118,9 +154,15 @@ class Ledger(unittest.TestCase):
         coeffs = [r["spread_coefficient"] for r in obs["rows"]]
         self.assertLess(np.ptp(coeffs), 1e-2 * np.mean(coeffs))
         self.assertAlmostEqual(obs["spread_slope"], -0.5, delta=1e-2)
-        for name, rows in data["refinement_modes"].items():
-            for row in rows:
+        for name, entry in data["refinement_modes"].items():
+            for row in entry["rows"]:
                 self.assertEqual(row["metric_dimension"], row["interior_edges"], name)
+        for fit in data["crossover"]["delta3_lorentzian_spacelike"]:
+            self.assertEqual(fit["rows_with_exclusions"], 0)
+            self.assertAlmostEqual(fit["x_half"], fit["x_half_closed_form"], delta=0.02 * fit["x_half_closed_form"])
+        for key in ("delta3_euclidean", "delta3_lorentzian_timelike", "delta3_lorentzian_spacelike"):
+            for fit in data["crossover"][key]:
+                self.assertLess(fit["max_coherence_deviation_clean"], 1e-2, key)
 
 
 if __name__ == "__main__":
