@@ -12,8 +12,8 @@ nearly the same for all orientations and shapes, which points to the spin
 dependence of the prefactor. The quadratic part of the magnitudes
 converges to the frozen Gaussian.
 
-This is a finite Euclidean Spin(4) EPRL test on one complex (Tier B),
-with γ = 1/2, the four shapes A, B, LLL and UUU, and the internal spins
+This is a finite Euclidean Spin(4) EPRL test on one complex (Tier B)
+at J = 28, 56, ..., 196, with γ = 1/2, the four shapes A, B, LLL and UUU, and the internal spins
 s = J − 4, J, J + 4. It does not sum the full internal-spin lattice. The
 orientations are defined by frequency, not certified as isolated
 critical points. The tilt coefficient is measured, not derived.
@@ -96,14 +96,15 @@ PR #28.
 | 112 | 0.0646 | 0.0213 | 0.2053 | 0.0211 | −29.85 | −29.9 ± 0.6 | 0.39 |
 | 140 | 0.0514 | 0.0174 | 0.1639 | 0.0219 | −29.87 | −27.8 ± 1.2 | 0.71 |
 | 168 | 0.0424 | 0.0164 | 0.1367 | 0.0238 | −29.89 | −26.7 ± 1.8 | 0.57 |
+| 196 | 0.0360 | 0.0151 | 0.1168 | 0.0252 | −29.91 | −26.1 ± 2.1 | 0.36 |
 
 ### Phase
 
 The gravitational triple's largest phase error falls from 0.83 rad at
-J = 28 to 0.042 rad at J = 168. The median over all 64 triples and
-four shapes falls from 0.22 to 0.016 rad. From J = 56 on, the worst triple is
+J = 28 to 0.036 rad at J = 196. The median over all 64 triples and
+four shapes falls from 0.22 to 0.015 rad. From J = 56 on, the worst triple is
 (++)³ or its mirror (−−)³ on UUU. Its error also falls, from 0.40 at
-J = 56 to 0.14 rad. From J = 84 on, both the
+J = 56 to 0.12 rad. From J = 84 on, both the
 gravitational error and the median fall roughly like 1/J, as expected for
 the first correction to stationary phase. The mixed triples therefore follow the same
 orientation-by-orientation stationary phase as the gravitational ones,
@@ -118,7 +119,7 @@ amplitude, which suggests equal magnitudes at leading order. That step is
 not derived here.
 
 The magnitudes fall as J^{−p}. Between successive scales the local
-exponent p is 29.62, 29.80, 29.85, 29.87 and 29.89. The shortfall from 30
+exponent p is 29.62, 29.80, 29.85, 29.87, 29.89 and 29.91. The shortfall from 30
 shrinks roughly like 17/J. A stationary-phase count predicts p = 30.
 
 - Each of the 12 legs of the three internal tetrahedra carries one
@@ -140,18 +141,18 @@ quadratic model cannot produce. Split J ln|R| into a symmetric part,
 J(ln|R₋| + ln|R₊|)/2, and the tilt J ln(|R₊|/|R₋|).
 
 The symmetric part converges to the frozen Gaussian built from the Regge
-Hessian. The gap falls from 13.4 at J = 28 to between 0.4 and 0.7 from
+Hessian. The gap falls from 13.4 at J = 28 to between 0.36 and 0.71 from
 J = 112 on. The Gaussian values range from −12.6 to −18.0 across shapes,
 so the remaining difference is about 6% or less.
 
 The tilt is not zero, but it stays finite. Its median over all 256
-triple-shape pairs moves from −33.6 at J = 84 to −26.7 at J = 168. The
-spread across orientations and shapes is about 7% of the median. A
+triple-shape pairs moves from −33.6 at J = 84 to −26.1 at J = 196. The
+spread across orientations and shapes is about 8% of the median. A
 finite tilt means |Z_{J+4}/Z_{J−4}| = 1 − c/J, an O(1/J) correction
 that vanishes in the limit. A fit of c₀ + b/J to J ≥ 84 gives
-c₀ ≈ −19.5, but four points do not fix the limit. If Z_s varied as
+c₀ ≈ −20, but five points do not fix the limit. If Z_s varied as
 s^{−q} near s = J, then c = 8q. The measured range corresponds to
-q ≈ 2.4–4.2. The tilt barely depends on orientation or geometry. This
+q ≈ 2.5–4.2. The tilt barely depends on orientation or geometry. This
 points to an s-dependent normalization, such as the fusion coefficients
 or the norms of the projected coherent intertwiners, rather than a
 curvature effect. This has not been derived here.
@@ -188,7 +189,7 @@ into the ledger. The `--summary` table is the one above. The open chiral
 matrices are accumulated one offset at a time, which keeps memory below
 a few GiB per worker. With four workers J = 112, 140 and 168 took
 about 2, 3 and 6.5 minutes. At J = 196 three workers exceeded 15 GiB, so
-use `--jobs 1` there.
+it was run with `--jobs 1` in 40 minutes.
 Verification uses relative tolerance 10⁻⁷ and absolute tolerance 10⁻⁹.
 
 ## References

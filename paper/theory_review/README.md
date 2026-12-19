@@ -45,7 +45,7 @@ shapes at four scales. The resulting interference depends on both shape
 and scale. The [extrinsic-curvature packet](../../docs/DELTA3_PACKET.md)
 selects the target frequency band and tests the signed internal phase.
 The [per-orientation scaling](../../docs/DELTA3_ORIENTATIONS.md) follows
-all 64 orientation triples to J = 168. The limit of the full spin sum
+all 64 orientation triples to J = 196. The limit of the full spin sum
 remains open.
 
 ## Build the review
