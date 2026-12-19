@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added `poincare_spin_foam.py`: the Turaev-Viro (3D `SU(2)` BF) spin foam on
+  a five-tetrahedron triangulation of `Sigma(2,3,5)` from the 600-cell,
+  checked against the Reshetikhin-Turaev invariant from the `E8` and Seifert
+  surgery presentations; a large-`r` fit that resolves the amplitude into the
+  two irreducible flat sectors at their Chern-Simons phases; and a Tier C
+  coupling of the twisted matter determinants to the sector amplitudes. See
+  [POINCARE_SPIN_FOAM.md](docs/POINCARE_SPIN_FOAM.md).
 - Added `effective_spin_foam.py`: Euclidean and Lorentzian effective spin foams
   (area Regge action with Gaussian gluing) on any finite 4-complex, with a
   per-simplex area-to-length map, exact one-hinge sums (`one_hinge_sum`) and a

@@ -160,6 +160,8 @@ and the massless fermion-only sums `9` and `34/512`.
 - The naive Dirac operator has doublers, no spin structure input, and depends
   on the edge orientations. A
   simplicial Dirac operator built from the frame on `S^3` is open.
-- The sectors are not yet coupled to the spin-foam or Regge machinery of the
-  rest of the package. There is no claim that these determinants weight
-  geometries in a physical amplitude.
+- The sectors are coupled to the 3D Turaev-Viro spin foam in
+  [POINCARE_SPIN_FOAM.md](POINCARE_SPIN_FOAM.md), which replaces the unit
+  sector weights here with fitted spin-foam amplitudes. They are not coupled
+  to the 4D EPRL, CH or effective spin foams. There is no claim that these
+  determinants weight geometries in a physical 4D amplitude.
