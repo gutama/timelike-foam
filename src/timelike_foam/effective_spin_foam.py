@@ -9,19 +9,19 @@ Dittrich and Haggard, Phys. Rev. Lett. 125, 231301 (2020) and Asante,
 Dittrich and Padua-Arguelles, Class. Quantum Grav. 38, 195002 (2021).
 
 Conventions follow the rest of the package. Units have ``l_P^2 = 8 pi G hbar = 1``.
-Edge squares use the repository sign convention ``s = kappa t^2 - |x|^2``;
-Euclidean edges (``kappa = +1``) are negative and timelike Lorentzian edges
-(``kappa = -1``) are positive. The signed triangle quantity
-``Q = (2(s1 s2 + s2 s3 + s3 s1) - s1^2 - s2^2 - s3^2) / 16`` equals the
-squared area of spacelike (and Euclidean) triangles and minus the squared
-area of timelike triangles.
+Edge squares use the repository metric ``g_kappa = diag(-kappa, -1, -1, -1)``,
+so ``s = -kappa t^2 - |x|^2``: Euclidean edges (``kappa = +1``) are negative and
+timelike Lorentzian edges (``kappa = -1``) are positive. The signed triangle quantity
+``Q = (2(s1 s2 + s2 s3 + s3 s1) - s1^2 - s2^2 - s3^2) / 16`` is even in the
+overall sign of ``s`` and equals the squared area of spacelike (and Euclidean)
+triangles and minus the squared area of timelike triangles.
 
 What is exact and what is model input:
 
 * The per-simplex area-to-length map, the per-simplex Regge dihedral angles
   and the hinge deficits are exact finite geometry. Deficits reuse the
   cancellation-free branch conventions of :mod:`timelike_foam.bulk_geometry`.
-* The gluing width ``Sigma_tau^2 = alpha (9/4) gamma (V_sigma^2 + V_sigma'^2) / 2``
+* The gluing width ``Sigma_tau^2 = alpha (9/4) gamma (|V_sigma^2| + |V_sigma'^2|) / 2``
   saturates the uncertainty relation of the shape bracket
   ``{p_1, p_2} = +-(9/2) gamma V^2``. The order-one constant ``alpha`` and the
   quadratic form over the six off-diagonal shape entries are a model choice;
@@ -60,9 +60,11 @@ __all__ = [
     "EffectiveConfiguration",
     "EffectiveSpinFoam",
     "ModeAnalysis",
+    "OneHingeGaussian",
     "OneHingeSum",
     "area_spectrum",
     "lengths_from_areas",
+    "one_hinge_gaussian",
     "signed_area_square",
     "tetrahedron_shape",
 ]
@@ -93,8 +95,8 @@ def area_spectrum(causal: FaceCausalType, gamma: float, label: float) -> float:
     Spacelike triangles carry ``a = gamma j`` with ``j`` in ``N/2``. Timelike
     triangles carry ``a = n`` with ``n`` in ``N``, independent of ``gamma``.
     Conrady and Hnybida derive ``n/2``; Asante, Dittrich and Padua-Arguelles
-    keep even labels only, and this follows them. Halving the timelike step
-    leaves the Delta3 benchmark unchanged to 0.3%.
+    keep even labels only, and this follows them. The benchmark tests the half-step
+    convention separately at fixed area endpoints.
     """
 
     if causal is FaceCausalType.TIMELIKE:
@@ -142,38 +144,72 @@ def lengths_from_areas(
     *,
     tol: float = 1e-13,
     max_iter: int = 60,
+    max_substeps: int = 256,
 ) -> np.ndarray:
-    """Invert ten signed area squares to ten edge squares by damped Newton from ``start``.
+    """Numerically follow the local inverse along a straight path in signed Q.
 
-    The area-length map of a 4-simplex is locally invertible away from a
-    measure-zero set, but globally it can be two-to-one (Barrett, Rocek and
-    Williams 1999). Starting from the reference simplex selects the branch
-    continuously connected to it.
+    Equal determinant signs do not identify an inverse. Predict with the
+    tangent, correct by Newton and bound the relative Jacobian change on
+    each accepted chord. Since J is linear in the edge squares, a bound
+    below one keeps the entire chord nonsingular in exact arithmetic.
+    This local safeguard is not a proof of global uniqueness. Fail closed
+    when continuation stalls or exhausts its step budget.
     """
+    current = np.array(start, dtype=float)
+    q0, jac = _q_and_jacobian(topo, current)
+    delta = np.asarray(target_q, dtype=float) - q0
+    if not np.all(np.isfinite(delta)) or not np.all(np.isfinite(current)):
+        raise AreaLengthError("non-finite area-length data")
+    if max_substeps < 1 or max_iter < 1 or not np.isfinite(tol) or tol <= 0:
+        raise ValueError("positive continuation budget, iteration limit and tolerance required")
+    if np.linalg.matrix_rank(jac) < len(current):
+        raise AreaLengthError(f"singular reference Jacobian on {topo.labels}")
 
-    s = np.array(start, dtype=float)
-    scale = max(float(np.max(np.abs(target_q))), 1e-300)
-    for _ in range(max_iter):
-        q, jac = _q_and_jacobian(topo, s)
-        res = q - target_q
-        if float(np.max(np.abs(res))) <= tol * scale:
-            return s
+    def correct(target: np.ndarray, move: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
+        trial = current + move
+        scale = max(float(np.max(np.abs(target))), 1e-300)
+        radius = 0.5 * float(np.linalg.norm(move))
+        for _ in range(max_iter):
+            q, new_jac = _q_and_jacobian(topo, trial)
+            residual = q - target
+            # In thin simplices the Heron terms can dwarf their sum.
+            rounding = 4 * np.finfo(float).eps * float(np.max(np.abs(trial)))**2
+            if float(np.max(np.abs(residual))) <= max(tol * scale, min(rounding, 1e-10 * scale)):
+                change = np.linalg.solve(jac, new_jac - jac)
+                # A norm bound is cheap. For non-normal matrices use the
+                # spectral radius itself before rejecting a good step.
+                if np.linalg.norm(change) < 0.7 or np.max(np.abs(np.linalg.eigvals(change))) < 0.7:
+                    return trial, new_jac
+                return None
+            trial = trial - np.linalg.solve(new_jac, residual)
+            if np.linalg.norm(trial - current - move) > radius:
+                return None
+        return None
+
+    progress, step = 0.0, 1.0
+    for _ in range(max_substeps):
         try:
-            step = np.linalg.solve(jac, res)
+            tangent = np.linalg.solve(jac, delta)
         except np.linalg.LinAlgError as exc:
             raise AreaLengthError(f"singular area-length Jacobian on {topo.labels}") from exc
-        lam = 1.0
-        norm0 = float(np.linalg.norm(res))
-        while lam > 1e-4:
-            trial = s - lam * step
-            if float(np.linalg.norm(_q_and_jacobian(topo, trial)[0] - target_q)) < norm0:
+        while step >= 2.0**-22:
+            end = min(1.0, progress + step)
+            target = target_q if end == 1.0 else q0 + end * delta
+            try:
+                result = correct(target, (end - progress) * tangent)
+            except np.linalg.LinAlgError:
+                result = None
+            if result is not None:
+                current, jac = result
+                if end == 1.0:
+                    return current
+                progress = end
+                step = min(2.0 * step, 1.0 - progress)
                 break
-            lam *= 0.5
-        s = s - lam * step
-    q, _ = _q_and_jacobian(topo, s)
-    if float(np.max(np.abs(q - target_q))) > 1e-9 * scale:
-        raise AreaLengthError(f"area-length Newton did not converge on {topo.labels}")
-    return s
+            step *= 0.5
+        else:
+            break
+    raise AreaLengthError(f"could not track the reference inverse on {topo.labels}")
 
 
 def tetrahedron_shape(edge_squares: Mapping[Edge, float], tet: Sequence[int]) -> tuple[np.ndarray, float]:
@@ -465,20 +501,31 @@ class OneHingeSum:
         return complex(np.sqrt(self.expectation((self.deficits - mean) ** 2)))
 
 
-def one_hinge_sum(model: EffectiveSpinFoam, *, half_width: int | None = None, widths: float = 8.0) -> OneHingeSum:
-    """Sum ``exp(i S_AR - gluing)`` over the admissible values of the only bulk area.
+def one_hinge_sum(
+    model: EffectiveSpinFoam,
+    *,
+    half_width: int | None = None,
+    widths: float = 8.0,
+    measure_power: float = 0.0,
+    timelike_step: float = 1.0,
+) -> OneHingeSum:
+    """Sum ``mu(a) exp(i S_AR - gluing)`` over the admissible values of the only bulk area.
 
     The summation window is centred on the classical label and extends
     ``widths`` Gaussian widths (estimated from the constraint curvature) on
     each side, or ``half_width`` labels when given. Configurations outside
     the reconstruction domain or causally irregular are excluded and counted.
+    Set timelike_step=0.5 to include odd Conrady-Hnybida labels.
+    The measure is ``mu(a) = (a / a_c)^measure_power``; the default is trivial.
     """
 
     if len(model.bulk_triangles) != 1:
         raise ValueError("one_hinge_sum needs exactly one bulk triangle")
     causal = model.bulk_causal_types()[0]
     a_c = float(model.reference_bulk_areas()[0])
-    step = 1.0 if causal is FaceCausalType.TIMELIKE else 0.5 * model.gamma
+    if timelike_step not in (0.5, 1.0):
+        raise ValueError("timelike_step must be 0.5 or 1")
+    step = timelike_step if causal is FaceCausalType.TIMELIKE else 0.5 * model.gamma
     centre = round(a_c / step)
     classical = model.evaluate([a_c])
     if half_width is None:
@@ -502,7 +549,7 @@ def one_hinge_sum(model: EffectiveSpinFoam, *, half_width: int | None = None, wi
             continue
         labels.append(n)
         areas.append(a)
-        weights.append(np.exp(cfg.log_amplitude - classical.log_amplitude))
+        weights.append((a / a_c) ** measure_power * np.exp(cfg.log_amplitude - classical.log_amplitude))
         defs.append(cfg.hinge_deficits[0])
     return OneHingeSum(
         np.array(labels),
@@ -513,6 +560,79 @@ def one_hinge_sum(model: EffectiveSpinFoam, *, half_width: int | None = None, wi
         a_c,
         float(classical.hinge_deficits[0]),
         model.gamma,
+    )
+
+
+@dataclass(frozen=True)
+class OneHingeGaussian:
+    """Closed form of the one-hinge sum at quadratic order in ``delta = a - a_c``.
+
+    With gluing exponent ``delta^2 / (4 sigma^2)`` and action
+    ``S_c + eps_c delta + eps' delta^2 / 2`` (Schlaefli: ``dS/da = eps``), the
+    integral over ``delta`` is Gaussian. With ``u = 2 sigma^2 eps'``:
+
+    * coherence ``(1 + u^2)^(-1/4) exp(-eps_c^2 sigma^2 / (1 + u^2))``,
+    * ``<eps> = eps_c / (1 - i u)``,
+    * ``Delta eps = |eps'| (2 sigma^2)^(1/2) (1 + u^2)^(-1/4)``.
+
+    By scaling, ``sigma^2 = alpha gamma a s`` and ``eps' = k / a`` with shape
+    constants ``s`` and ``k`` that do not depend on ``a``, ``gamma`` or
+    ``alpha``, so ``u = 2 alpha gamma s k``. The sum over labels agrees with
+    this when ``sigma`` spans several spectral steps and no label is excluded.
+    """
+
+    classical_area: float
+    classical_deficit: float
+    sigma2: float
+    deficit_slope: float
+    alpha: float
+    gamma: float
+    evidence: EvidenceTier = EvidenceTier.TRUNCATED
+
+    @property
+    def u(self) -> float:
+        return 2.0 * self.sigma2 * self.deficit_slope
+
+    @property
+    def width_constant(self) -> float:
+        """``s = sigma^2 / (alpha gamma a_c)``."""
+
+        return self.sigma2 / (self.alpha * self.gamma * self.classical_area)
+
+    @property
+    def slope_constant(self) -> float:
+        """``k = a_c d eps / d a``."""
+
+        return self.classical_area * self.deficit_slope
+
+    @property
+    def coherence(self) -> float:
+        u2 = self.u**2
+        return float((1.0 + u2) ** -0.25 * np.exp(-(self.classical_deficit**2) * self.sigma2 / (1.0 + u2)))
+
+    @property
+    def mean_deficit(self) -> complex:
+        return self.classical_deficit / complex(1.0, -self.u)
+
+    @property
+    def deficit_spread(self) -> float:
+        return abs(self.deficit_slope) * sqrt(2.0 * self.sigma2) * (1.0 + self.u**2) ** -0.25
+
+
+def one_hinge_gaussian(model: EffectiveSpinFoam, *, rel_step: float = 1e-4) -> OneHingeGaussian:
+    """Quadratic expansion of the one-hinge amplitude at the classical area (central differences)."""
+
+    if len(model.bulk_triangles) != 1:
+        raise ValueError("one_hinge_gaussian needs exactly one bulk triangle")
+    a_c = float(model.reference_bulk_areas()[0])
+    h = rel_step * a_c
+    c = model.evaluate([a_c])
+    p = model.evaluate([a_c + h])
+    m = model.evaluate([a_c - h])
+    curv = (p.gluing_exponent + m.gluing_exponent - 2.0 * c.gluing_exponent) / h**2
+    slope = (p.hinge_deficits[0] - m.hinge_deficits[0]) / (2.0 * h)
+    return OneHingeGaussian(
+        a_c, float(c.hinge_deficits[0]), 1.0 / (2.0 * curv), float(slope), model.alpha, model.gamma
     )
 
 
@@ -533,6 +653,7 @@ class ModeAnalysis:
     metric_dimension: int
     metric_regge_eigenvalues: np.ndarray
     nonmetric_suppression: np.ndarray
+    pencil_suppression: np.ndarray
     gamma: float
     evidence: EvidenceTier = EvidenceTier.TRUNCATED
 
@@ -545,7 +666,11 @@ def mode_analysis(model: EffectiveSpinFoam, *, rel_step: float = 1e-5, kernel_to
     Sigma^2)``-weighted, with ``J`` the Jacobian of the scaled constraint
     residual vector. ``nonmetric_suppression`` is, for each non-metric
     eigen-direction ``v``, the ratio ``v.K.v / |v.R.v|``; large values mean
-    the Gaussian dominates the oscillation.
+    the Gaussian dominates the oscillation. ``pencil_suppression`` gives the
+    same ratio at the stationary directions of the pencil ``(K, R)`` restricted
+    to the range of ``K``: the values ``1 / |mu|`` for the eigenvalues ``mu``
+    of ``K_r^(-1/2) R_r K_r^(-1/2)``. Its minimum is the minimum of
+    ``v.K.v / |v.R.v|`` over all non-metric ``v``.
     """
 
     a0 = model.reference_bulk_areas()
@@ -596,4 +721,9 @@ def mode_analysis(model: EffectiveSpinFoam, *, rel_step: float = 1e-5, kernel_to
     for idx in np.flatnonzero(~kern):
         v = evecs[:, idx]
         supp.append(float(evals[idx]) / max(abs(float(v @ regge @ v)), 1e-300))
-    return ModeAnalysis(regge, k_mat, evals, int(kern.sum()), metric_r, np.array(supp), model.gamma)
+    rng_vecs = evecs[:, ~kern]
+    inv_sqrt = 1.0 / np.sqrt(evals[~kern])
+    pencil = (inv_sqrt[:, None] * (rng_vecs.T @ regge @ rng_vecs)) * inv_sqrt[None, :]
+    mu = np.abs(np.linalg.eigvalsh(0.5 * (pencil + pencil.T)))
+    pencil_supp = np.sort(1.0 / np.maximum(mu, 1e-300))
+    return ModeAnalysis(regge, k_mat, evals, int(kern.sum()), metric_r, np.array(supp), pencil_supp, model.gamma)

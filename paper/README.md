@@ -42,6 +42,17 @@ python paper/build_papers.py --only orientation_transport_two_vertex
 The reproducibility baseline is remote `main` commit
 `e8d14221b1ce471401966082b8e06245e829b88e`.
 
+## Effective spin foams
+
+*Curvature in Lorentzian Effective Spin Foams* reports the effective spin foam
+benchmark: Regge limit, curvature window, refinement modes and the
+deficit-spread observable, at the repository's width (α = 1) and at the
+published one (α = 6).
+
+- Rendered PDF: `python paper/build_papers.py --only effective_spin_foams`
+- [LaTeX manuscript](effective_spin_foams/effective_spin_foams.tex)
+- [Source, data and reproduction instructions](effective_spin_foams/README.md)
+
 ## Coherent quantum tetrahedra
 
 *Coherent Quantum Tetrahedra Across Three Geometries: Clifford–Weyl closure,
