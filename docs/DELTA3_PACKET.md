@@ -5,7 +5,8 @@ brings their phases close to the Regge prediction at the largest scale.**
 At $J=112$, all eight neighbor phases are within 0.060 rad of the signed
 Regge step. The target frequency band carries over 98% of the summed
 component magnitudes at the center and both neighbors on both Fourier
-grids. Keeping just that band changes the full coherence by at most 0.0052.
+grids. At that scale, keeping just that band changes the full coherence
+by at most 0.0051. At $J=28$ the change reaches 0.127.
 
 This is a finite Euclidean EPRL test on one complex (Tier B). The packet
 resolves one combination of boundary angles per cell. Frequency bands are
@@ -96,7 +97,9 @@ equally. The expected chiral slopes have absolute values $3\psi/2$ and
 $\psi/2$. Form all four products, apply the packet, then divide the
 magnitude of the selected $(+,-)$ component by the sum of the four
 magnitudes. Reversing the twist swaps $(+,-)$ with $(-,+)$ and $(+,+)$
-with $(-,-)$. The ledger also repeats the split with zero padding.
+with $(-,-)$. The ledger also repeats the split with zero padding to
+transform length $4(2N+1)+1$. The vertex columns below use the unpadded
+split.
 
 **Three glued vertices.** Independently partition each open transfer
 matrix's discrete frequencies by the closest of the four predicted cell
@@ -213,8 +216,10 @@ A Racah basis change aligns the open legs before the invariant trace.
 The [tests](../tests/test_delta3_packet.py) check against magnetic tensors,
 including half-integral channels, the basis change, an independent
 finite-difference boundary derivative and synthetic Fourier modes.
-The zero-offset control must recover the earlier ratios. Reversing the
-twist must conjugate them and the untwisted ratios must be real.
+Every run also enforces three controls. The zero-offset control must
+recover the earlier ratios. Reversing the twist must conjugate them and
+the untwisted ratios must be real. The test suite exercises these
+controls only at $J=28$; `--verify` repeats them at every scale.
 
 From the repository root, run
 
@@ -227,8 +232,15 @@ python examples/plot_delta3_packet.py
 ```
 
 The full run takes several minutes and several GiB of memory at the
-largest scale. Only plotting needs matplotlib. Omit `--verify` to emit
-the [ledger](../examples/delta3_packet.json). It retains the two
+largest scale. Only plotting needs matplotlib. Without `--verify` the
+script prints the [ledger](../examples/delta3_packet.json) to standard
+output, so regenerate it with
+
+```bash
+python examples/delta3_packet.py > examples/delta3_packet.json
+```
+
+The ledger retains the two
 single-vertex signals' band shares, the glued diagnostics, the controls
 and all 856 direct complex ratios in ascending spin order. Numerical
 comparison uses relative tolerance $10^{-7}$ and absolute tolerance

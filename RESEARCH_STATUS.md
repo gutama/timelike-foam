@@ -88,6 +88,16 @@
 
 ## Tier B: controlled truncations
 
+- [Effective spin foams](docs/EFFECTIVE_SPIN_FOAMS.md) replace the EPRL
+  vertex by the area Regge action with Gaussian gluing. On Delta3 the exact
+  sum over the bulk area keeps the classical deficit for gamma <= 0.1, in
+  Euclidean signature and around a Lorentzian timelike hinge. Curved
+  amplitudes lose coherence once gamma|eps|sqrt(j) exceeds about 15, or
+  |eps|sqrt(gamma n) exceeds about 10. The quantum spread of the timelike
+  deficit is 0.37 sqrt(gamma/a) on the reference shape. The width constant,
+  spacelike Lorentzian hinges and causally irregular configurations remain
+  open.
+
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected
   Euclidean EPRL branch. Both curved examples fail the internal spin-step
@@ -207,6 +217,12 @@
 
 ## Open research gates
 
+- The Poincare sphere scaffold (`poincare_sphere.py`) has exact sector and
+  determinant identities on two fixed quotient graphs. Still open: an
+  equivariant refinement ladder, the twisted cellular chain complex and its
+  Reidemeister torsion compared with the determinant ratios, a spin-structure
+  Dirac operator, and any coupling of the sectors to the spin-foam amplitude
+  (see [POINCARE_SPHERE_SECTORS.md](docs/POINCARE_SPHERE_SECTORS.md)).
 - The bulk benchmark now covers nonsymmetric coupled solutions, Lorentzian
   shared transport, and the intrinsic clocked Carroll limit on general finite
   complexes. Still open:
