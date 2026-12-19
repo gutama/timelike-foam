@@ -1,0 +1,283 @@
+"""Effective spin foam benchmark on Delta3 and the 1-to-5 refinement ladder.
+
+See docs/EFFECTIVE_SPIN_FOAMS.md. Run from the repository root:
+
+    python examples/effective_spin_foam_benchmark.py            # write the JSON ledger
+    python examples/effective_spin_foam_benchmark.py --verify   # recompute and compare
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from itertools import combinations
+from math import sqrt
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import brentq
+
+from timelike_foam.bulk_geometry import evaluate_complex_regge
+from timelike_foam.effective_spin_foam import (
+    EffectiveSpinFoam,
+    mode_analysis,
+    one_hinge_sum,
+)
+from timelike_foam.simplicial_complex import (
+    SimplicialFourComplex,
+    euclidean_nested_coordinates,
+    mixed_causal_lorentzian_coordinates,
+    one_to_five_complex,
+    refinement_ladder,
+    regular_one_to_five_coordinates,
+)
+
+LEDGER = Path(__file__).with_name("effective_spin_foam_benchmark.json")
+CELLS = ((0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (0, 1, 2, 5, 3))
+DELTA3 = SimplicialFourComplex(CELLS, name="Delta3")
+GAMMAS = (0.01, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0)
+LABELS = (30, 100, 300, 1000)
+
+
+# Generic embeddings found by a seeded search for Delta3 shapes whose single-hinge
+# area can move by several percent in every simplex without leaving the image
+# of the area-length map. The repository's symmetric Delta3 shapes sit next to a
+# fold of that map: their bulk area cannot increase at fixed boundary areas.
+EUCLIDEAN_EMBEDDING = (
+    (0.0, 0.0, 0.0, 0.0),
+    (0.0, 1.0, 0.0, 0.0),
+    (0.84464, 0.33415, 0.0, 0.0),
+    (0.38279, 0.53195, 0.08454, 1.08738),
+    (0.25466, 0.35964, -0.70456, -0.83255),
+    (0.11021, 0.30398, 0.72429, -0.81544),
+)
+LORENTZIAN_EMBEDDING = (
+    (0.0, 0.0, 0.0, 0.0),
+    (0.0, 1.0, 0.0, 0.0),
+    (0.52805, 0.85915, 0.0, 0.0),
+    (0.18396, 0.51276, -0.20293, 0.66282),
+    (0.36788, 0.28588, -0.40089, -0.5655),
+    (0.43882, 0.66468, 0.66631, -0.19113),
+)
+
+
+def _delta3_edges(points, kappa: float, rim_factor: float) -> dict:
+    es = {}
+    for a, b in combinations(range(6), 2):
+        d = np.subtract(points[a], points[b])
+        es[(a, b)] = float(d[0] ** 2 - d[1:] @ d[1:]) if kappa < 0 else -float(d @ d)
+    for e in ((3, 4), (4, 5), (3, 5)):
+        es[e] *= rim_factor
+    return es
+
+
+def euclidean_delta3(rim_factor: float) -> dict:
+    """Flat for ``rim_factor = 1``; scaling the three rim edge squares curves the hinge 012."""
+
+    return _delta3_edges(EUCLIDEAN_EMBEDDING, 1.0, rim_factor)
+
+
+def lorentzian_delta3(rim_factor: float) -> dict:
+    """Timelike hinge 012 in the (t, x) plane; rim points circle it in the Euclidean normal plane."""
+
+    return _delta3_edges(LORENTZIAN_EMBEDDING, -1.0, rim_factor)
+
+
+def deficit(model: EffectiveSpinFoam) -> float:
+    return float(model.evaluate(model.reference_bulk_areas()).hinge_deficits[0])
+
+
+def solve_shape(builder, kappa: float, target: float, lo: float, hi: float) -> float:
+    return brentq(lambda x: deficit(EffectiveSpinFoam(DELTA3, builder(x), kappa=kappa)) - target, lo, hi, xtol=1e-14)
+
+
+def summary(result) -> dict:
+    w = np.abs(result.weights)
+    mean = result.mean_deficit
+    return {
+        "terms": len(result.areas),
+        "excluded": int(result.excluded),
+        "mean_deficit": [mean.real, mean.imag],
+        "deficit_spread": abs(result.deficit_spread),
+        "relative_error": abs(mean - result.classical_deficit) / abs(result.classical_deficit),
+        "coherence": float(abs(np.sum(result.weights)) / np.sum(w)),
+    }
+
+
+def delta3_scan(builder, shape: float, kappa: float, spacelike: bool, alpha: float = 1.0) -> dict:
+    base = EffectiveSpinFoam(DELTA3, builder(shape), kappa=kappa, alpha=alpha)
+    a_unit = float(base.reference_bulk_areas()[0])
+    eps_c = deficit(base)
+    rows = []
+    for gamma in GAMMAS:
+        for label in LABELS:
+            area = gamma * label if spacelike else float(label)
+            model = base.scaled(area / a_unit).with_parameters(gamma=gamma)
+            row = {"gamma": gamma, "label": label, "x": gamma * abs(eps_c) * sqrt(label) if spacelike else sqrt(gamma * label) * abs(eps_c)}
+            row.update(summary(one_hinge_sum(model)))
+            rows.append(row)
+    return {"shape": shape, "classical_deficit": eps_c, "alpha": alpha, "rows": rows}
+
+
+def schlafli_check(model: EffectiveSpinFoam) -> float:
+    a = float(model.reference_bulk_areas()[0])
+    h = 1e-6 * a
+    ds = (model.evaluate([a + h]).action - model.evaluate([a - h]).action) / (2 * h)
+    return abs(ds - deficit(model))
+
+
+def regge_crosscheck() -> dict:
+    """Metric area configurations reproduce the repository's length Regge deficits and action."""
+
+    out = {}
+    cplx = one_to_five_complex()
+    for name, kappa, coords in (
+        ("euclidean", 1.0, regular_one_to_five_coordinates()),
+        ("lorentzian_mixed", -1.0, mixed_causal_lorentzian_coordinates()),
+    ):
+        flat = evaluate_complex_regge(cplx, coords, kappa=kappa)
+        rng = np.random.default_rng(7)
+        bent = evaluate_complex_regge(
+            cplx, coords, flat.interior_edge_squares * (1 + 0.02 * rng.standard_normal(5)), kappa=kappa
+        )
+        model = EffectiveSpinFoam(cplx, flat.edge_squares, kappa=kappa, gamma=0.1)
+        cfg = model.evaluate(bent.hinge_areas)
+        out[name] = {
+            "max_deficit": float(np.max(np.abs(bent.hinge_deficits))),
+            "deficit_error": float(np.max(np.abs(cfg.hinge_deficits - bent.hinge_deficits))),
+            "action_error": abs(cfg.action - bent.unsubtracted_action * (-8 * np.pi * 0.005)),
+            "gluing_exponent": cfg.gluing_exponent,
+        }
+    return out
+
+
+def refinement_modes() -> dict:
+    """Quadratic mode structure on the flat 1-to-5, 1-to-9 and 1-to-13 complexes, and Lorentzian 1-to-5."""
+
+    out = {}
+    cases = []
+    for cplx in refinement_ladder():
+        cases.append((cplx.name, cplx, 1.0, euclidean_nested_coordinates(cplx)))
+    cases.append(("1-to-5 lorentzian", one_to_five_complex(), -1.0, mixed_causal_lorentzian_coordinates()))
+    for name, cplx, kappa, coords in cases:
+        flat = evaluate_complex_regge(cplx, coords, kappa=kappa)
+        rows = []
+        for gamma in (0.01, 0.1, 1.0):
+            model = EffectiveSpinFoam(cplx, flat.edge_squares, kappa=kappa, gamma=gamma)
+            ma = mode_analysis(model)
+            rows.append(
+                {
+                    "gamma": gamma,
+                    "bulk_areas": len(model.bulk_triangles),
+                    "interior_edges": len(cplx.interior_edges),
+                    "interior_vertices": len(cplx.interior_vertices),
+                    "metric_dimension": ma.metric_dimension,
+                    "metric_regge_eigenvalues": [float(x) for x in ma.metric_regge_eigenvalues],
+                    "min_nonmetric_suppression": float(np.min(ma.nonmetric_suppression)),
+                    "median_nonmetric_suppression": float(np.median(ma.nonmetric_suppression)),
+                }
+            )
+        out[name] = rows
+    return out
+
+
+def observable(rim_factor: float, gamma: float = 0.1) -> dict:
+    """Lorentzian Delta3, timelike hinge: curvature expectation and quantum spread versus hinge area."""
+
+    base = EffectiveSpinFoam(DELTA3, lorentzian_delta3(rim_factor), kappa=-1.0, gamma=gamma)
+    a_unit = float(base.reference_bulk_areas()[0])
+    rows = []
+    for label in (1000, 3000, 10000, 30000):
+        res = one_hinge_sum(base.scaled(label / a_unit))
+        row = {"label": label}
+        row.update(summary(res))
+        row["spread_coefficient"] = row["deficit_spread"] * sqrt(label / gamma)
+        rows.append(row)
+    slope = float(np.polyfit(np.log([r["label"] for r in rows]), np.log([r["deficit_spread"] for r in rows]), 1)[0])
+    return {"rim_factor": rim_factor, "classical_deficit": deficit(base), "gamma": gamma, "rows": rows, "spread_slope": slope}
+
+
+def crossover(scan: dict) -> dict:
+    """Fit coherence = exp(-(x/x0)^2) and Im<eps>/|eps_c| = c gamma on reliable rows (coherence > 0.05); window exclusions are counted, not dropped."""
+
+    rows = [r for r in scan["rows"] if r["coherence"] > 0.05]
+    xs = np.array([r["x"] for r in rows])
+    coh = np.array([r["coherence"] for r in rows])
+    mask = coh < 0.999
+    x0 = float(np.sqrt(np.sum(xs[mask] ** 4) / np.sum(-np.log(coh[mask]) * xs[mask] ** 2))) if mask.any() else float("inf")
+    eps = abs(scan["classical_deficit"])
+    g = np.array([r["gamma"] for r in rows])
+    im = np.array([abs(r["mean_deficit"][1]) / eps for r in rows])
+    re = np.array([abs(r["mean_deficit"][0] - scan["classical_deficit"]) / eps for r in rows])
+    return {
+        "x_half": x0 * sqrt(np.log(2.0)),
+        "imaginary_per_gamma": float(np.sum(g * im) / np.sum(g * g)),
+        "max_real_error_reliable": float(np.max(re)),
+        "reliable_rows": len(rows),
+        "rows_with_exclusions": int(sum(r["excluded"] > 0 for r in rows)),
+    }
+
+
+def run() -> dict:
+    eu_small = solve_shape(euclidean_delta3, 1.0, 0.2, 0.95, 0.99)
+    eu_large = solve_shape(euclidean_delta3, 1.0, -0.4, 1.03, 1.07)
+    lo_small = solve_shape(lorentzian_delta3, -1.0, -0.25, 1.02, 1.08)
+    lo_large = solve_shape(lorentzian_delta3, -1.0, -0.6, 1.08, 1.14)
+    ref = EffectiveSpinFoam(DELTA3, lorentzian_delta3(lo_large), kappa=-1.0)
+    result = {
+        "regge_crosscheck": regge_crosscheck(),
+        "schlafli_error": {
+            "euclidean": schlafli_check(EffectiveSpinFoam(DELTA3, euclidean_delta3(eu_large), kappa=1.0)),
+            "lorentzian": schlafli_check(ref),
+        },
+        "delta3_euclidean": [
+            delta3_scan(euclidean_delta3, eu_small, 1.0, True),
+            delta3_scan(euclidean_delta3, eu_large, 1.0, True),
+        ],
+        "delta3_euclidean_alpha": [
+            delta3_scan(euclidean_delta3, eu_large, 1.0, True, alpha=a) for a in (0.25, 4.0, 25.0)
+        ],
+        "delta3_lorentzian_timelike": [
+            delta3_scan(lorentzian_delta3, lo_small, -1.0, False),
+            delta3_scan(lorentzian_delta3, lo_large, -1.0, False),
+        ],
+        "refinement_modes": refinement_modes(),
+        "observable": observable(lo_large),
+    }
+    result["crossover"] = {
+        key: [crossover(sc) for sc in result[key]]
+        for key in ("delta3_euclidean", "delta3_euclidean_alpha", "delta3_lorentzian_timelike")
+    }
+    return result
+
+
+def compare(ref, new, path="root", rtol=1e-6, atol=1e-9):
+    if isinstance(ref, dict):
+        assert ref.keys() == new.keys(), path
+        for k in ref:
+            compare(ref[k], new[k], f"{path}.{k}", rtol, atol)
+    elif isinstance(ref, list):
+        assert len(ref) == len(new), path
+        for i, (a, b) in enumerate(zip(ref, new)):
+            compare(a, b, f"{path}[{i}]", rtol, atol)
+    elif isinstance(ref, float):
+        assert abs(ref - new) <= atol + rtol * abs(ref), f"{path}: {ref} vs {new}"
+    else:
+        assert ref == new, path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="recompute and compare with the stored ledger")
+    args = parser.parse_args()
+    result = run()
+    if args.verify:
+        compare(json.loads(LEDGER.read_text()), json.loads(json.dumps(result)))
+        print("effective spin foam ledger verified")
+        return
+    LEDGER.write_text(json.dumps(result, indent=1) + "\n")
+    print(f"wrote {LEDGER}")
+
+
+if __name__ == "__main__":
+    main()
