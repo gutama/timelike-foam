@@ -29,7 +29,10 @@ Regenerate the numerical ledger and figure from the source tree with
 PYTHONPATH=src python paper/generate_continuation_data.py
 ```
 
-(`--figure-only` redraws the figure from the committed ledger). Build the
+(`--figure-only` redraws the figure from the committed ledger). The CH
+regulator-removal ledger for branch selection is regenerated separately with
+`PYTHONPATH=src python paper/generate_branch_regulator_scan.py`; its draft
+manuscript note is [`notes/branch_regulator_removal.md`](notes/branch_regulator_removal.md). Build the
 manuscript with
 
 ```bash

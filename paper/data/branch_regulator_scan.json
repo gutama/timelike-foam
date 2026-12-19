@@ -1,0 +1,3029 @@
+{
+  "schema": "timelike-foam-branch-regulator-ledger-v1",
+  "section_cutoffs": [
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "k_maxes": [
+    3.0,
+    6.0,
+    12.0,
+    24.0,
+    48.0
+  ],
+  "tolerance": 0.01,
+  "runs": [
+    {
+      "schema": "timelike-foam-branch-regulator-scan-v1",
+      "settings": {
+        "gamma": 1.2,
+        "mismatch": 0.025,
+        "face_amplitude_power": 1.0,
+        "face_weight": "product over four shared faces of (2*k-1)^1",
+        "action_scaling": "fixed",
+        "reference_k": 1.5,
+        "left_actions": [
+          0.73,
+          1.11
+        ],
+        "right_actions": [
+          0.69,
+          1.05
+        ]
+      },
+      "section_cutoffs": [
+        8,
+        12,
+        16,
+        24,
+        32,
+        48
+      ],
+      "k_maxes": [
+        3.0,
+        6.0,
+        12.0,
+        24.0,
+        48.0
+      ],
+      "tolerance": 0.01,
+      "limit_packet_cutoff": 96,
+      "limit_packet_check": 3.0531133177191805e-16,
+      "section_converged": true,
+      "shell_converged": true,
+      "joint_path_converged": true,
+      "converged": true,
+      "shell_last_step_change": 9.966354465715255e-05,
+      "joint_path_last_step_change": 0.002134499425693989,
+      "verdict": "compatible branch pairs dominate; the two compatible orientations are not distinguished",
+      "limit": {
+        "section_cutoff": null,
+        "k_max": 48.0,
+        "matrix": [
+          [
+            {
+              "real": 62529.98315336779,
+              "imag": -7351.8935679525075
+            },
+            {
+              "real": -9891.50012244556,
+              "imag": -58837.7999336189
+            }
+          ],
+          [
+            {
+              "real": -1398.9736613201092,
+              "imag": 58606.0553884996
+            },
+            {
+              "real": 62914.372389459604,
+              "imag": -1476.4196919096144
+            }
+          ]
+        ],
+        "observables": {
+          "compatibility_contrast": 0.03115006134362945,
+          "diagonal_asymmetry": 0.0002303671177374049,
+          "weights": [
+            [
+              0.257846901102804,
+              0.24434352689714586
+            ],
+            [
+              0.2400814424310394,
+              0.25772812956901076
+            ]
+          ]
+        },
+        "last_shell_l1_fraction": 1.6317996568006744e-06,
+        "cumulative_l1": 244330.44422040074,
+        "max_tail_probability": 8.848477506262498e-14
+      },
+      "section_extrapolations": [
+        {
+          "k_max": 3.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03326145658248261,
+            "diagonal_asymmetry": 6.725337173800151e-05,
+            "weights": [
+              [
+                0.2583333308317946,
+                0.2421740339398098
+              ],
+              [
+                0.24119523776894908,
+                0.25829739745944663
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.175630220177662e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03324639113449106,
+            "diagonal_asymmetry": 5.25521267212306e-05,
+            "weights": [
+              [
+                0.2583251726074431,
+                0.2421775798913406
+              ],
+              [
+                0.24119922454141388,
+                0.2582980229598025
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.5065447991555181e-05,
+          "last_finite_N_step_change": 0.0007273781686308186
+        },
+        {
+          "k_max": 6.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03280953067343172,
+            "diagonal_asymmetry": 0.0001113250693884415,
+            "weights": [
+              [
+                0.2582317673873041,
+                0.24268221810841578
+              ],
+              [
+                0.24091301655486833,
+                0.25817299794941195
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.997939915122297e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.0327955876330212,
+            "diagonal_asymmetry": 9.512838198336727e-05,
+            "weights": [
+              [
+                0.2582234589515481,
+                0.2426854138913082
+              ],
+              [
+                0.2409167922921812,
+                0.2581743348649625
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.619668740507422e-05,
+          "last_finite_N_step_change": 0.000823094489682768
+        },
+        {
+          "k_max": 12.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03200166918514058,
+            "diagonal_asymmetry": 0.00017938585010149048,
+            "weights": [
+              [
+                0.2580473857192963,
+                0.24350190746299555
+              ],
+              [
+                0.24049725794443452,
+                0.25795344887327404
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 9.074513476911965e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.031989742022679596,
+            "diagonal_asymmetry": 0.0001620471089565695,
+            "weights": [
+              [
+                0.2580392432442118,
+                0.24350534803177934
+              ],
+              [
+                0.24049978095688085,
+                0.257955627767128
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.7338741144920977e-05,
+          "last_finite_N_step_change": 0.0009692086205683775
+        },
+        {
+          "k_max": 24.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03125966151756656,
+            "diagonal_asymmetry": 0.00021309493390991033,
+            "weights": [
+              [
+                0.25787054468858234,
+                0.24420093560653772
+              ],
+              [
+                0.24016923363467907,
+                0.25775928607020115
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.138713301755239e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.031237251715191497,
+            "diagonal_asymmetry": 0.00022189225478712953,
+            "weights": [
+              [
+                0.2578665188185488,
+                0.2442438633524887
+              ],
+              [
+                0.2401375107899155,
+                0.25775210703904694
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 4.292774595099358e-05,
+          "last_finite_N_step_change": 0.0010842120949541992
+        },
+        {
+          "k_max": 48.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.031160886815030413,
+            "diagonal_asymmetry": 7.01705302042234e-05,
+            "weights": [
+              [
+                0.2578086678573117,
+                0.24427995530973334
+              ],
+              [
+                0.24013960128275177,
+                0.25777177555020375
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.940439811831602e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03115006134362945,
+            "diagonal_asymmetry": 0.0002303671177374049,
+            "weights": [
+              [
+                0.257846901102804,
+                0.24434352689714586
+              ],
+              [
+                0.2400814424310394,
+                0.25772812956901076
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 0.0001601965875331815,
+          "last_finite_N_step_change": 0.0010960423071922692
+        }
+      ],
+      "section_free": [
+        {
+          "section_cutoff": null,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 494.39889498002566,
+                "imag": -31.22985614392907
+              },
+              {
+                "real": -69.82738159125023,
+                "imag": -459.138960241053
+              }
+            ],
+            [
+              {
+                "real": -55.415398647256495,
+                "imag": 459.21067739856215
+              },
+              {
+                "real": 495.0691662802691,
+                "imag": 16.140351718539634
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03324639113449106,
+            "diagonal_asymmetry": 5.25521267212306e-05,
+            "weights": [
+              [
+                0.2583251726074431,
+                0.2421775798913406
+              ],
+              [
+                0.24119922454141388,
+                0.2582980229598025
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.5676996159100194,
+          "cumulative_l1": 1917.6836711220187,
+          "max_tail_probability": 3.3306690738754696e-16
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 7065.3335382862215,
+                "imag": -535.8607676773213
+              },
+              {
+                "real": -1020.3687878276844,
+                "imag": -6580.625301239765
+              }
+            ],
+            [
+              {
+                "real": -639.5306792086003,
+                "imag": 6579.7248363931285
+              },
+              {
+                "real": 7082.93757564524,
+                "imag": 137.76650102904105
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.0327955876330212,
+            "diagonal_asymmetry": 9.512838198336727e-05,
+            "weights": [
+              [
+                0.2582234589515481,
+                0.2426854138913082
+              ],
+              [
+                0.2409167922921812,
+                0.2581743348649625
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.24801196317253676,
+          "cumulative_l1": 27440.47509606045,
+          "max_tail_probability": 1.2212453270876722e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 36835.21534795088,
+                "imag": -3561.639877672968
+              },
+              {
+                "real": -5545.243539770284,
+                "imag": -34479.54259259965
+              }
+            ],
+            [
+              {
+                "real": -2055.6870067248547,
+                "imag": 34430.24784474155
+              },
+              {
+                "real": 36994.93335106777,
+                "imag": -76.52685568177569
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.031989742022679596,
+            "diagonal_asymmetry": 0.0001620471089565695,
+            "weights": [
+              [
+                0.2580392432442118,
+                0.24350534803177934
+              ],
+              [
+                0.24049978095688085,
+                0.257955627767128
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.06484299349185697,
+          "cumulative_l1": 143433.91864284355,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 61159.612675486394,
+                "imag": -7051.036776749744
+              },
+              {
+                "real": -9613.83781070347,
+                "imag": -57514.3971984834
+              }
+            ],
+            [
+              {
+                "real": -1583.2793165348075,
+                "imag": 57310.12040210157
+              },
+              {
+                "real": 61523.666155723055,
+                "imag": -1300.484416237568
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.031237251715191497,
+            "diagonal_asymmetry": 0.00022189225478712953,
+            "weights": [
+              [
+                0.2578665188185488,
+                0.2442438633524887
+              ],
+              [
+                0.2401375107899155,
+                0.25775210703904694
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.003524266488740482,
+          "cumulative_l1": 238863.01340116365,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 62529.98315336779,
+                "imag": -7351.8935679525075
+              },
+              {
+                "real": -9891.50012244556,
+                "imag": -58837.7999336189
+              }
+            ],
+            [
+              {
+                "real": -1398.9736613201092,
+                "imag": 58606.0553884996
+              },
+              {
+                "real": 62914.372389459604,
+                "imag": -1476.4196919096144
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03115006134362945,
+            "diagonal_asymmetry": 0.0002303671177374049,
+            "weights": [
+              [
+                0.257846901102804,
+                0.24434352689714586
+              ],
+              [
+                0.2400814424310394,
+                0.25772812956901076
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.6317996568006744e-06,
+          "cumulative_l1": 244330.44422040074,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "joint_path": [
+        {
+          "section_cutoff": 12,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 463.53700203659764,
+                "imag": -29.180546285317803
+              },
+              {
+                "real": -61.09656916243204,
+                "imag": -423.6527321052765
+              }
+            ],
+            [
+              {
+                "real": -47.68979927832825,
+                "imag": 423.3217384018846
+              },
+              {
+                "real": 458.6294242166446,
+                "imag": 14.795799356886752
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.038983439217262016,
+            "diagonal_asymmetry": 0.006050490398645622,
+            "weights": [
+              [
+                0.2613174496351495,
+                0.2408269010589809
+              ],
+              [
+                0.23968137933238812,
+                0.2581742699734816
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.5677790872719753,
+          "cumulative_l1": 1777.3640755342542,
+          "max_tail_probability": 2.3936408410918375e-13
+        },
+        {
+          "section_cutoff": 16,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 6734.982124848183,
+                "imag": -509.48388029960404
+              },
+              {
+                "real": -921.969836006562,
+                "imag": -6198.861349021018
+              }
+            ],
+            [
+              {
+                "real": -561.3397411135762,
+                "imag": 6191.224118256446
+              },
+              {
+                "real": 6684.6725932020545,
+                "imag": 127.56778958011566
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03689452903770465,
+            "diagonal_asymmetry": 0.005084442331214784,
+            "weights": [
+              [
+                0.26054163986853723,
+                0.24174902756938474
+              ],
+              [
+                0.23980370791176292,
+                0.2579056246503151
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.2481137824333929,
+          "cumulative_l1": 25924.34730347658,
+          "max_tail_probability": 2.6645352591003757e-15
+        },
+        {
+          "section_cutoff": 24,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 35708.62629121757,
+                "imag": -3447.200248831123
+              },
+              {
+                "real": -5179.886258633593,
+                "imag": -33162.86908324651
+              }
+            ],
+            [
+              {
+                "real": -1812.8348819038558,
+                "imag": 33077.07017196507
+              },
+              {
+                "real": 35588.340224542466,
+                "imag": -86.76972144059641
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.034536622005502116,
+            "diagonal_asymmetry": 0.004004661566463077,
+            "weights": [
+              [
+                0.2596698977636865,
+                0.24295195733002373
+              ],
+              [
+                0.23977973166722522,
+                0.2575984132390645
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.06491057228766782,
+          "cumulative_l1": 138172.15446844947,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": 32,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 59796.47264165381,
+                "imag": -6887.633601183239
+              },
+              {
+                "real": -9138.584125086398,
+                "imag": -55902.62444388374
+              }
+            ],
+            [
+              {
+                "real": -1313.4979314479865,
+                "imag": 55639.77120905966
+              },
+              {
+                "real": 59768.022447136806,
+                "imag": -1285.4805000970437
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03303756773123276,
+            "diagonal_asymmetry": 0.0034173784730181034,
+            "weights": [
+              [
+                0.25914196201925405,
+                0.2438703887622362
+              ],
+              [
+                0.23961082737214737,
+                0.25737682184636224
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.0035360229244201223,
+          "cumulative_l1": 232388.37044940208,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": 48,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 61592.73679324349,
+                "imag": -7237.818944348356
+              },
+              {
+                "real": -9564.550911989676,
+                "imag": -57731.08447149662
+              }
+            ],
+            [
+              {
+                "real": -1217.4333475529138,
+                "imag": 57458.5471288565
+              },
+              {
+                "real": 61706.55179789663,
+                "imag": -1463.7585221088243
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.032332163077617736,
+            "diagonal_asymmetry": 0.002364866543431394,
+            "weights": [
+              [
+                0.258693372717947,
+                0.2440997855357482
+              ],
+              [
+                0.23973413292544293,
+                0.2574727088208618
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.643905584189949e-06,
+          "cumulative_l1": 239880.18515267846,
+          "max_tail_probability": 8.848477506262498e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 62529.98315336779,
+                "imag": -7351.8935679525075
+              },
+              {
+                "real": -9891.50012244556,
+                "imag": -58837.7999336189
+              }
+            ],
+            [
+              {
+                "real": -1398.9736613201092,
+                "imag": 58606.0553884996
+              },
+              {
+                "real": 62914.372389459604,
+                "imag": -1476.4196919096144
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03115006134362945,
+            "diagonal_asymmetry": 0.0002303671177374049,
+            "weights": [
+              [
+                0.257846901102804,
+                0.24434352689714586
+              ],
+              [
+                0.2400814424310394,
+                0.25772812956901076
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.6317996568006744e-06,
+          "cumulative_l1": 244330.44422040074,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "evidence": "controlled-truncation",
+      "scope": {
+        "vertex_source": "bundled reduced coherent CH boundary source",
+        "full_CH_vertex": false,
+        "representation_domain": "equal-k paired-discrete D+,D-,D+,D- diagonal",
+        "generic_four_label_sum": false,
+        "channel_actions": "external inputs, not derived CH stationary phases",
+        "regulators_removed": [
+          "SU(1,1) finite section N",
+          "shell cutoff k_max"
+        ],
+        "series": [
+          "D+",
+          "D-"
+        ]
+      }
+    },
+    {
+      "schema": "timelike-foam-branch-regulator-scan-v1",
+      "settings": {
+        "gamma": 1.2,
+        "mismatch": 0.025,
+        "face_amplitude_power": 0.0,
+        "face_weight": "product over four shared faces of (2*k-1)^0",
+        "action_scaling": "fixed",
+        "reference_k": 1.5,
+        "left_actions": [
+          0.73,
+          1.11
+        ],
+        "right_actions": [
+          0.69,
+          1.05
+        ]
+      },
+      "section_cutoffs": [
+        8,
+        12,
+        16,
+        24,
+        32,
+        48
+      ],
+      "k_maxes": [
+        3.0,
+        6.0,
+        12.0,
+        24.0,
+        48.0
+      ],
+      "tolerance": 0.01,
+      "limit_packet_cutoff": 96,
+      "limit_packet_check": 2.3592239273284576e-16,
+      "section_converged": true,
+      "shell_converged": true,
+      "joint_path_converged": true,
+      "converged": true,
+      "shell_last_step_change": 3.11689248633229e-07,
+      "joint_path_last_step_change": 0.0014822067929780006,
+      "verdict": "compatible branch pairs dominate; the two compatible orientations are not distinguished",
+      "limit": {
+        "section_cutoff": null,
+        "k_max": 48.0,
+        "matrix": [
+          [
+            {
+              "real": 4.397714128540201,
+              "imag": -0.29893788717408576
+            },
+            {
+              "real": -0.6270024711815568,
+              "imag": -4.088726892057945
+            }
+          ],
+          [
+            {
+              "real": -0.4574351115918092,
+              "imag": 4.088412567235307
+            },
+            {
+              "real": 4.405555632999393,
+              "imag": 0.12166720345917964
+            }
+          ]
+        ],
+        "observables": {
+          "compatibility_contrast": 0.03308726370421959,
+          "diagonal_asymmetry": 7.116665683075874e-05,
+          "weights": [
+            [
+              0.25829019626774796,
+              0.24239032074169226
+            ],
+            [
+              0.24106604740619794,
+              0.2582534355843618
+            ]
+          ]
+        },
+        "last_shell_l1_fraction": 2.8680066542739393e-10,
+        "cumulative_l1": 17.067497434764345,
+        "max_tail_probability": 8.848477506262498e-14
+      },
+      "section_extrapolations": [
+        {
+          "k_max": 3.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03337250217707358,
+            "diagonal_asymmetry": 5.567192872982139e-05,
+            "weights": [
+              [
+                0.25835808797113,
+                0.24204255733190727
+              ],
+              [
+                0.24127119157955615,
+                0.25832816311740686
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.252829545936063e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03335715551234658,
+            "diagonal_asymmetry": 4.139892515210712e-05,
+            "weights": [
+              [
+                0.2583499838469708,
+                0.24204619681793987
+              ],
+              [
+                0.2412752254258869,
+                0.25832859390920254
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.5346664727002024e-05,
+          "last_finite_N_step_change": 0.0007018024568442634
+        },
+        {
+          "k_max": 6.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.033221992731968596,
+            "diagonal_asymmetry": 7.222853011159703e-05,
+            "weights": [
+              [
+                0.2583247536761439,
+                0.24222889267681863
+              ],
+              [
+                0.24116011095719733,
+                0.2582862426898409
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.250878899792405e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03320703821786502,
+            "diagonal_asymmetry": 5.7391613197394195e-05,
+            "weights": [
+              [
+                0.2583165839091388,
+                0.2422324036939664
+              ],
+              [
+                0.24116407719710106,
+                0.2582869351997937
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.4954514103576733e-05,
+          "last_finite_N_step_change": 0.0007361734567627386
+        },
+        {
+          "k_max": 12.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03311861024299443,
+            "diagonal_asymmetry": 8.412397001640937e-05,
+            "weights": [
+              [
+                0.2583019895052476,
+                0.24236233174157953
+              ],
+              [
+                0.2410783631369234,
+                0.2582573156162497
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.440443679973478e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03310394077126573,
+            "diagonal_asymmetry": 6.897544220358132e-05,
+            "weights": [
+              [
+                0.2582937998931057,
+                0.2423657961385061
+              ],
+              [
+                0.2410822334758611,
+                0.2582581704925272
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.5148527812828042e-05,
+          "last_finite_N_step_change": 0.0007587541264211224
+        },
+        {
+          "k_max": 24.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03310209845493879,
+            "diagonal_asymmetry": 8.610957333335971e-05,
+            "weights": [
+              [
+                0.25829837519129295,
+                0.242386226833417
+              ],
+              [
+                0.24106272393911382,
+                0.2582526740361767
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.446719501726464e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03308743191108901,
+            "diagonal_asymmetry": 7.113764056386417e-05,
+            "weights": [
+              [
+                0.2582902308283728,
+                0.24239000905244362
+              ],
+              [
+                0.24106627499201183,
+                0.25825348512717167
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.4971932769495543e-05,
+          "last_finite_N_step_change": 0.0007622597415298425
+        },
+        {
+          "k_max": 48.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.03310197119019436,
+            "diagonal_asymmetry": 8.604931167180359e-05,
+            "weights": [
+              [
+                0.25829832772220135,
+                0.24238643776121838
+              ],
+              [
+                0.2410625766436845,
+                0.258252657872896
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 7.438015875335091e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.03308726370421959,
+            "diagonal_asymmetry": 7.116665683075874e-05,
+            "weights": [
+              [
+                0.25829019626774796,
+                0.24239032074169226
+              ],
+              [
+                0.24106604740619794,
+                0.2582534355843618
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.4882654841044844e-05,
+          "last_finite_N_step_change": 0.0007622941163698985
+        }
+      ],
+      "section_free": [
+        {
+          "section_cutoff": null,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 2.5770776676675546,
+                "imag": -0.15435919556470182
+              },
+              {
+                "real": -0.3620490880413292,
+                "imag": -2.3915225033123346
+              }
+            ],
+            [
+              {
+                "real": -0.3033539267146811,
+                "imag": 2.3919082608971296
+              },
+              {
+                "real": 2.579811074617674,
+                "imag": 0.09288302276416102
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03335715551234658,
+            "diagonal_asymmetry": 4.139892515210712e-05,
+            "weights": [
+              [
+                0.2583499838469708,
+                0.24204619681793987
+              ],
+              [
+                0.2412752254258869,
+                0.25832859390920254
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.1743074832010436,
+          "cumulative_l1": 9.99308361100924,
+          "max_tail_probability": 3.3306690738754696e-16
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 3.912358759607004,
+                "imag": -0.2518761476401532
+              },
+              {
+                "real": -0.5538991355293935,
+                "imag": -3.6343831195365315
+              }
+            ],
+            [
+              {
+                "real": -0.430569514497941,
+                "imag": 3.6347216516965304
+              },
+              {
+                "real": 3.918083937382705,
+                "imag": 0.12281240785760274
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03320703821786502,
+            "diagonal_asymmetry": 5.7391613197394195e-05,
+            "weights": [
+              [
+                0.2583165839091388,
+                0.2422324036939664
+              ],
+              [
+                0.24116407719710106,
+                0.2582869351997937
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.030626226261239904,
+          "cumulative_l1": 15.177492575536762,
+          "max_tail_probability": 1.2212453270876722e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 4.3631288801916615,
+                "imag": -0.2943203273847368
+              },
+              {
+                "real": -0.6213563253023255,
+                "imag": -4.056057874771677
+              }
+            ],
+            [
+              {
+                "real": -0.45756774029749825,
+                "imag": 4.05591534603778
+              },
+              {
+                "real": 4.370709370048503,
+                "imag": 0.12305363937401531
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03310394077126573,
+            "diagonal_asymmetry": 6.897544220358132e-05,
+            "weights": [
+              [
+                0.2582937998931057,
+                0.2423657961385061
+              ],
+              [
+                0.2410822334758611,
+                0.2582581704925272
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.001962879714948072,
+          "cumulative_l1": 16.93206350131104,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 4.397536886566265,
+                "imag": -0.2989002334897904
+              },
+              {
+                "real": -0.6269672404943442,
+                "imag": -4.088556041009666
+              }
+            ],
+            [
+              {
+                "real": -0.45745713553462836,
+                "imag": 4.088244987286702
+              },
+              {
+                "real": 4.405375865544223,
+                "imag": 0.12168867248611215
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03308743191108901,
+            "diagonal_asymmetry": 7.113764056386417e-05,
+            "weights": [
+              [
+                0.2582902308283728,
+                0.24239000905244362
+              ],
+              [
+                0.24106627499201183,
+                0.25825348512717167
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.0108211708684402e-05,
+          "cumulative_l1": 17.066791629395276,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 4.397714128540201,
+                "imag": -0.29893788717408576
+              },
+              {
+                "real": -0.6270024711815568,
+                "imag": -4.088726892057945
+              }
+            ],
+            [
+              {
+                "real": -0.4574351115918092,
+                "imag": 4.088412567235307
+              },
+              {
+                "real": 4.405555632999393,
+                "imag": 0.12166720345917964
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03308726370421959,
+            "diagonal_asymmetry": 7.116665683075874e-05,
+            "weights": [
+              [
+                0.25829019626774796,
+                0.24239032074169226
+              ],
+              [
+                0.24106604740619794,
+                0.2582534355843618
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 2.8680066542739393e-10,
+          "cumulative_l1": 17.067497434764345,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "joint_path": [
+        {
+          "section_cutoff": 12,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 2.4151440716071386,
+                "imag": -0.14417872930873193
+              },
+              {
+                "real": -0.31704131106728556,
+                "imag": -2.2058310088705375
+              }
+            ],
+            [
+              {
+                "real": -0.2624252200600091,
+                "imag": 2.204430809172825
+              },
+              {
+                "real": 2.389878813592767,
+                "imag": 0.08532455831120814
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03913354515020548,
+            "diagonal_asymmetry": 0.005828984345290075,
+            "weights": [
+              [
+                0.261297659579388,
+                0.24067574616992424
+              ],
+              [
+                0.23975748125497312,
+                0.2582691129957148
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.1743784525740537,
+          "cumulative_l1": 9.25940229573517,
+          "max_tail_probability": 2.3936408410918375e-13
+        },
+        {
+          "section_cutoff": 16,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 3.725109585514744,
+                "imag": -0.23923570110738449
+              },
+              {
+                "real": -0.5013308527010147,
+                "imag": -3.420004539641386
+              }
+            ],
+            [
+              {
+                "real": -0.38456757220295984,
+                "imag": 3.417834612038781
+              },
+              {
+                "real": 3.697402929916922,
+                "imag": 0.11492516854710189
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.037410626224536316,
+            "diagonal_asymmetry": 0.004520367101568132,
+            "weights": [
+              [
+                0.2605250257725347,
+                0.24124588761353077
+              ],
+              [
+                0.24004879927420106,
+                0.2581802873397334
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.030661159600485446,
+          "cumulative_l1": 14.328456319187099,
+          "max_tail_probability": 2.6645352591003757e-15
+        },
+        {
+          "section_cutoff": 24,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 4.2212996084444265,
+                "imag": -0.28431779786124983
+              },
+              {
+                "real": -0.5814582521309887,
+                "imag": -3.894115246081978
+              }
+            ],
+            [
+              {
+                "real": -0.42357540104961056,
+                "imag": 3.8918750203215207
+              },
+              {
+                "real": 4.203268796378474,
+                "imag": 0.11753761675194825
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03583216590689319,
+            "diagonal_asymmetry": 0.0030763944447600123,
+            "weights": [
+              [
+                0.2597546985569482,
+                0.2417304914233206
+              ],
+              [
+                0.24035342562323284,
+                0.2581613843964984
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.001967515560058855,
+          "cumulative_l1": 16.28945100853518,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": 32,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 4.289088548328799,
+                "imag": -0.2912049528649574
+              },
+              {
+                "real": -0.5965861219524914,
+                "imag": -3.964986599844027
+              }
+            ],
+            [
+              {
+                "real": -0.43169994930524985,
+                "imag": 3.96306310913294
+              },
+              {
+                "real": 4.277485368987844,
+                "imag": 0.11753844740545906
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03511113824497484,
+            "diagonal_asymmetry": 0.00231553702562476,
+            "weights": [
+              [
+                0.2593769941028044,
+                0.24191941879713155
+              ],
+              [
+                0.24052501208038107,
+                0.258178575019683
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.0159106922328154e-05,
+          "cumulative_l1": 16.576105401165776,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": 48,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 4.324497663624682,
+                "imag": -0.2937451218416678
+              },
+              {
+                "real": -0.606622209535695,
+                "imag": -4.0055016565388515
+              }
+            ],
+            [
+              {
+                "real": -0.44017345126761814,
+                "imag": 4.0041127970162576
+              },
+              {
+                "real": 4.319381922643209,
+                "imag": 0.11887576097256829
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03442321967391741,
+            "diagonal_asymmetry": 0.0015533734498087593,
+            "weights": [
+              [
+                0.2590075163098061,
+                0.24207966477871593
+              ],
+              [
+                0.2407087253843253,
+                0.25820409352715257
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 2.892702026169789e-10,
+          "cumulative_l1": 16.736826926041033,
+          "max_tail_probability": 8.848477506262498e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 4.397714128540201,
+                "imag": -0.29893788717408576
+              },
+              {
+                "real": -0.6270024711815568,
+                "imag": -4.088726892057945
+              }
+            ],
+            [
+              {
+                "real": -0.4574351115918092,
+                "imag": 4.088412567235307
+              },
+              {
+                "real": 4.405555632999393,
+                "imag": 0.12166720345917964
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.03308726370421959,
+            "diagonal_asymmetry": 7.116665683075874e-05,
+            "weights": [
+              [
+                0.25829019626774796,
+                0.24239032074169226
+              ],
+              [
+                0.24106604740619794,
+                0.2582534355843618
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 2.8680066542739393e-10,
+          "cumulative_l1": 17.067497434764345,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "evidence": "controlled-truncation",
+      "scope": {
+        "vertex_source": "bundled reduced coherent CH boundary source",
+        "full_CH_vertex": false,
+        "representation_domain": "equal-k paired-discrete D+,D-,D+,D- diagonal",
+        "generic_four_label_sum": false,
+        "channel_actions": "external inputs, not derived CH stationary phases",
+        "regulators_removed": [
+          "SU(1,1) finite section N",
+          "shell cutoff k_max"
+        ],
+        "series": [
+          "D+",
+          "D-"
+        ]
+      }
+    },
+    {
+      "schema": "timelike-foam-branch-regulator-scan-v1",
+      "settings": {
+        "gamma": 1.2,
+        "mismatch": 0.025,
+        "face_amplitude_power": 1.0,
+        "face_weight": "product over four shared faces of (2*k-1)^1",
+        "action_scaling": "area",
+        "reference_k": 1.5,
+        "left_actions": [
+          0.73,
+          1.11
+        ],
+        "right_actions": [
+          0.69,
+          1.05
+        ]
+      },
+      "section_cutoffs": [
+        8,
+        12,
+        16,
+        24,
+        32,
+        48
+      ],
+      "k_maxes": [
+        3.0,
+        6.0,
+        12.0,
+        24.0,
+        48.0
+      ],
+      "tolerance": 0.01,
+      "limit_packet_cutoff": 96,
+      "limit_packet_check": 3.3306690738754696e-16,
+      "section_converged": true,
+      "shell_converged": true,
+      "joint_path_converged": true,
+      "converged": true,
+      "shell_last_step_change": 0.002724551372935591,
+      "joint_path_last_step_change": 0.0007887580898214164,
+      "verdict": "compatible branch pairs dominate; the two compatible orientations are not distinguished",
+      "limit": {
+        "section_cutoff": null,
+        "k_max": 48.0,
+        "matrix": [
+          [
+            {
+              "real": 56006.87036094714,
+              "imag": -26224.41209385355
+            },
+            {
+              "real": 529.3957231699816,
+              "imag": 0.8042519342150909
+            }
+          ],
+          [
+            {
+              "real": 560.9001264207866,
+              "imag": -21.800905334507327
+            },
+            {
+              "real": 59467.89396118477,
+              "imag": 18239.190031650567
+            }
+          ]
+        ],
+        "observables": {
+          "compatibility_contrast": 0.9825673429688139,
+          "diagonal_asymmetry": -0.0028991365338221884,
+          "weights": [
+            [
+              0.4942049023885125,
+              0.004230593060657047
+            ],
+            [
+              0.004485735454936005,
+              0.4970787690958944
+            ]
+          ]
+        },
+        "last_shell_l1_fraction": 1.7576222727109978e-06,
+        "cumulative_l1": 212506.01851971264,
+        "max_tail_probability": 8.848477506262498e-14
+      },
+      "section_extrapolations": [
+        {
+          "k_max": 3.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.1652064128878276,
+            "diagonal_asymmetry": 8.46502469608694e-05,
+            "weights": [
+              [
+                0.29132901973441006,
+                0.20932341714541494
+              ],
+              [
+                0.20807337641067125,
+                0.2912741867095038
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.00020549201913533377,
+          "section_free_limit": {
+            "compatibility_contrast": 0.16516823616543222,
+            "diagonal_asymmetry": 6.759172135050992e-05,
+            "weights": [
+              [
+                0.2913117479730444,
+                0.20933274990305975
+              ],
+              [
+                0.20808313201422415,
+                0.2912723701096717
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 3.8176722395366625e-05,
+          "last_finite_N_step_change": 0.0022315693942374093
+        },
+        {
+          "k_max": 6.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.5705444364640486,
+            "diagonal_asymmetry": 0.00015274553451629557,
+            "weights": [
+              [
+                0.39269076731314057,
+                0.10720729565285696
+              ],
+              [
+                0.10752048611511895,
+                0.3925814509188838
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.0005048685861028801,
+          "section_free_limit": {
+            "compatibility_contrast": 0.5706658015711069,
+            "diagonal_asymmetry": 0.00014807880443696813,
+            "weights": [
+              [
+                0.3927245959712934,
+                0.10717709258727054
+              ],
+              [
+                0.10749000662717607,
+                0.39260830481426007
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 0.00012136510705829107,
+          "last_finite_N_step_change": 0.0020251154719520565
+        },
+        {
+          "k_max": 12.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.8030054758763795,
+            "diagonal_asymmetry": -3.6343858645542343e-05,
+            "weights": [
+              [
+                0.4507356648822844,
+                0.04914740877458802
+              ],
+              [
+                0.049349853287222335,
+                0.45076707305590535
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 5.50770239257006e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.8030181841433196,
+            "diagonal_asymmetry": -4.130467812415784e-05,
+            "weights": [
+              [
+                0.45073592776439286,
+                0.04914204081711731
+              ],
+              [
+                0.04934886711122297,
+                0.4507731643072669
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.270826694010907e-05,
+          "last_finite_N_step_change": 0.0017719046539696353
+        },
+        {
+          "k_max": 24.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.9851750482247886,
+            "diagonal_asymmetry": -0.0018868563370438738,
+            "weights": [
+              [
+                0.49535724566055234,
+                0.003230646443218473
+              ],
+              [
+                0.004181829444387352,
+                0.49723027845184214
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.00013723703034036966,
+          "section_free_limit": {
+            "compatibility_contrast": 0.9852918943417495,
+            "diagonal_asymmetry": -0.002038245341292005,
+            "weights": [
+              [
+                0.49531134559675066,
+                0.003154650213629986
+              ],
+              [
+                0.0041994026154953314,
+                0.4973346015741241
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 0.00015138900424813096,
+          "last_finite_N_step_change": 0.00036617050258234344
+        },
+        {
+          "k_max": 48.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.9817661081781641,
+            "diagonal_asymmetry": -0.002553017115542046,
+            "weights": [
+              [
+                0.49417575799334884,
+                0.004422058771555071
+              ],
+              [
+                0.004694887139363003,
+                0.49670729609573333
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.0008073339915161126,
+          "section_free_limit": {
+            "compatibility_contrast": 0.9825673429688139,
+            "diagonal_asymmetry": -0.0028991365338221884,
+            "weights": [
+              [
+                0.4942049023885125,
+                0.004230593060657047
+              ],
+              [
+                0.004485735454936005,
+                0.4970787690958944
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 0.0008012347906497519,
+          "last_finite_N_step_change": 0.0003892757585198163
+        }
+      ],
+      "section_free": [
+        {
+          "section_cutoff": null,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 492.75881984028166,
+                "imag": -50.08470025277286
+              },
+              {
+                "real": -354.56600224005234,
+                "imag": -30.95042451357608
+              }
+            ],
+            [
+              {
+                "real": -351.22557729270284,
+                "imag": 42.51713532425388
+              },
+              {
+                "real": 493.9900053751163,
+                "imag": 35.03268406513084
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.16516823616543222,
+            "diagonal_asymmetry": 6.759172135050992e-05,
+            "weights": [
+              [
+                0.2913117479730444,
+                0.20933274990305975
+              ],
+              [
+                0.20808313201422415,
+                0.2912723701096717
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.5546276525773509,
+          "cumulative_l1": 1777.6638976717002,
+          "max_tail_probability": 3.3306690738754696e-16
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 6959.298043922556,
+                "imag": -1297.728592107141
+              },
+              {
+                "real": 648.3144590924728,
+                "imag": 1819.9506098108986
+              }
+            ],
+            [
+              {
+                "real": 468.2607772435312,
+                "imag": -1880.183636496412
+              },
+              {
+                "real": 7019.184507132561,
+                "imag": 904.0475539515367
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.5706658015711069,
+            "diagonal_asymmetry": 0.00014807880443696813,
+            "weights": [
+              [
+                0.3927245959712934,
+                0.10717709258727054
+              ],
+              [
+                0.10749000662717607,
+                0.39260830481426007
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.22044891736620273,
+          "cumulative_l1": 20232.561326896783,
+          "max_tail_probability": 1.2212453270876722e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 35027.41499227883,
+                "imag": -11438.049997813994
+              },
+              {
+                "real": -3351.4190925240623,
+                "imag": 2215.2131720123393
+              }
+            ],
+            [
+              {
+                "real": -3685.0816423356277,
+                "imag": -1641.7947091241836
+              },
+              {
+                "real": 35985.969172987985,
+                "imag": 7936.192759370394
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.8030181841433196,
+            "diagonal_asymmetry": -4.130467812415784e-05,
+            "weights": [
+              [
+                0.45073592776439286,
+                0.04914204081711731
+              ],
+              [
+                0.04934886711122297,
+                0.4507731643072669
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.07918092113410406,
+          "cumulative_l1": 120054.11184073327,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 55256.19565824548,
+                "imag": -25057.66654797155
+              },
+              {
+                "real": 278.91960686944367,
+                "imag": -267.445541216552
+              }
+            ],
+            [
+              {
+                "real": 401.9268512063346,
+                "imag": 321.0312229278953
+              },
+              {
+                "real": 58381.44073851901,
+                "imag": 17403.336568070757
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.9852918943417495,
+            "diagonal_asymmetry": -0.002038245341292005,
+            "weights": [
+              [
+                0.49531134559675066,
+                0.003154650213629986
+              ],
+              [
+                0.0041994026154953314,
+                0.4973346015741241
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.0040446140643932895,
+          "cumulative_l1": 207256.3488046405,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 56006.87036094714,
+                "imag": -26224.41209385355
+              },
+              {
+                "real": 529.3957231699816,
+                "imag": 0.8042519342150909
+              }
+            ],
+            [
+              {
+                "real": 560.9001264207866,
+                "imag": -21.800905334507327
+              },
+              {
+                "real": 59467.89396118477,
+                "imag": 18239.190031650567
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.9825673429688139,
+            "diagonal_asymmetry": -0.0028991365338221884,
+            "weights": [
+              [
+                0.4942049023885125,
+                0.004230593060657047
+              ],
+              [
+                0.004485735454936005,
+                0.4970787690958944
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.7576222727109978e-06,
+          "cumulative_l1": 212506.01851971264,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "joint_path": [
+        {
+          "section_cutoff": 12,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 469.87723622887245,
+                "imag": -47.63745538771575
+              },
+              {
+                "real": -321.81692257898646,
+                "imag": -35.201724518861006
+              }
+            ],
+            [
+              {
+                "real": -318.02638192316357,
+                "imag": 45.84140340399967
+              },
+              {
+                "real": 461.63655770020296,
+                "imag": 32.513608104979916
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.1835411637664837,
+            "diagonal_asymmetry": 0.01016585373148147,
+            "weights": [
+              [
+                0.2988932175306303,
+                0.2048814857520425
+              ],
+              [
+                0.20334793236471566,
+                0.2928773643526116
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.554936832724265,
+          "cumulative_l1": 1649.3433829824123,
+          "max_tail_probability": 2.3936408410918375e-13
+        },
+        {
+          "section_cutoff": 16,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 6930.367075014651,
+                "imag": -1293.575264830449
+              },
+              {
+                "real": 436.23659357643413,
+                "imag": 1802.3488194509955
+              }
+            ],
+            [
+              {
+                "real": 251.22959356184668,
+                "imag": -1849.3621008665823
+              },
+              {
+                "real": 6822.120513097092,
+                "imag": 876.3146250861593
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.578361925149723,
+            "diagonal_asymmetry": 0.012340841474294767,
+            "weights": [
+              [
+                0.3994600598642646,
+                0.1050707434038657
+              ],
+              [
+                0.10574829402127275,
+                0.38972090271059684
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.22657759379618628,
+          "cumulative_l1": 19467.478728517843,
+          "max_tail_probability": 2.6645352591003757e-15
+        },
+        {
+          "section_cutoff": 24,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 35898.87246650454,
+                "imag": -11782.646710600031
+              },
+              {
+                "real": -3500.723033529008,
+                "imag": 2288.197026728399
+              }
+            ],
+            [
+              {
+                "real": -3851.686441694903,
+                "imag": -1698.8581499113457
+              },
+              {
+                "real": 36368.83239017605,
+                "imag": 8064.168307936938
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.7988204297048687,
+            "diagonal_asymmetry": 0.007075492610836164,
+            "weights": [
+              [
+                0.4528869925908666,
+                0.050130133542738764
+              ],
+              [
+                0.05045965160482699,
+                0.44652322226156765
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.08029038908425101,
+          "cumulative_l1": 123058.22445813975,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": 32,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 56135.637678488594,
+                "imag": -25432.68258301657
+              },
+              {
+                "real": 274.83349870641774,
+                "imag": -257.8885877603726
+              }
+            ],
+            [
+              {
+                "real": 396.1011787434887,
+                "imag": 309.2320834576248
+              },
+              {
+                "real": 59147.109013908004,
+                "imag": 17714.341779830043
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.9858447751467837,
+            "diagonal_asymmetry": -0.0009294921873420339,
+            "weights": [
+              [
+                0.49599973698575267,
+                0.003033244921095469
+              ],
+              [
+                0.004044367505512636,
+                0.4969226505876392
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.0038753759955564224,
+          "cumulative_l1": 211150.82520259172,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": 48,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 56573.96930819853,
+                "imag": -26458.695371453086
+              },
+              {
+                "real": 523.9377434162819,
+                "imag": 3.0874893845691425
+              }
+            ],
+            [
+              {
+                "real": 555.1893549796393,
+                "imag": -24.134175742080892
+              },
+              {
+                "real": 59950.89048233472,
+                "imag": 18429.170627520616
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.9828970931257824,
+            "diagonal_asymmetry": -0.002110378444000772,
+            "weights": [
+              [
+                0.4946781074609445,
+                0.004149922113118661
+              ],
+              [
+                0.004401531323990139,
+                0.49677043910194674
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.7205480570377254e-06,
+          "cumulative_l1": 214983.23745070747,
+          "max_tail_probability": 8.848477506262498e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 56006.87036094714,
+                "imag": -26224.41209385355
+              },
+              {
+                "real": 529.3957231699816,
+                "imag": 0.8042519342150909
+              }
+            ],
+            [
+              {
+                "real": 560.9001264207866,
+                "imag": -21.800905334507327
+              },
+              {
+                "real": 59467.89396118477,
+                "imag": 18239.190031650567
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.9825673429688139,
+            "diagonal_asymmetry": -0.0028991365338221884,
+            "weights": [
+              [
+                0.4942049023885125,
+                0.004230593060657047
+              ],
+              [
+                0.004485735454936005,
+                0.4970787690958944
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.7576222727109978e-06,
+          "cumulative_l1": 212506.01851971264,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "evidence": "controlled-truncation",
+      "scope": {
+        "vertex_source": "bundled reduced coherent CH boundary source",
+        "full_CH_vertex": false,
+        "representation_domain": "equal-k paired-discrete D+,D-,D+,D- diagonal",
+        "generic_four_label_sum": false,
+        "channel_actions": "external inputs, not derived CH stationary phases",
+        "regulators_removed": [
+          "SU(1,1) finite section N",
+          "shell cutoff k_max"
+        ],
+        "series": [
+          "D+",
+          "D-"
+        ]
+      }
+    },
+    {
+      "schema": "timelike-foam-branch-regulator-scan-v1",
+      "settings": {
+        "gamma": 1.2,
+        "mismatch": 0.025,
+        "face_amplitude_power": 0.0,
+        "face_weight": "product over four shared faces of (2*k-1)^0",
+        "action_scaling": "area",
+        "reference_k": 1.5,
+        "left_actions": [
+          0.73,
+          1.11
+        ],
+        "right_actions": [
+          0.69,
+          1.05
+        ]
+      },
+      "section_cutoffs": [
+        8,
+        12,
+        16,
+        24,
+        32,
+        48
+      ],
+      "k_maxes": [
+        3.0,
+        6.0,
+        12.0,
+        24.0,
+        48.0
+      ],
+      "tolerance": 0.01,
+      "limit_packet_cutoff": 96,
+      "limit_packet_check": 2.220446049250313e-16,
+      "section_converged": true,
+      "shell_converged": true,
+      "joint_path_converged": true,
+      "converged": true,
+      "shell_last_step_change": 2.6510555065029084e-05,
+      "joint_path_last_step_change": 0.003043762004704187,
+      "verdict": "compatible branch pairs dominate; the two compatible orientations are not distinguished",
+      "limit": {
+        "section_cutoff": null,
+        "k_max": 48.0,
+        "matrix": [
+          [
+            {
+              "real": 4.3539162354501,
+              "imag": -0.5774870202743552
+            },
+            {
+              "real": -1.3116300930633846,
+              "imag": -0.8322124363543308
+            }
+          ],
+          [
+            {
+              "real": -1.303424021062699,
+              "imag": 0.8661016409807037
+            },
+            {
+              "real": 4.3798493106445715,
+              "imag": 0.4027668399107759
+            }
+          ]
+        ],
+        "observables": {
+          "compatibility_contrast": 0.47629650018731334,
+          "diagonal_asymmetry": -0.0007146726275656263,
+          "weights": [
+            [
+              0.36881035787211464,
+              0.13043987513572125
+            ],
+            [
+              0.13141187477062202,
+              0.36933789222154206
+            ]
+          ]
+        },
+        "last_shell_l1_fraction": 3.0265514662792267e-10,
+        "cumulative_l1": 15.151453497527855,
+        "max_tail_probability": 8.848477506262498e-14
+      },
+      "section_extrapolations": [
+        {
+          "k_max": 3.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.1632508523734675,
+            "diagonal_asymmetry": 2.410119725215564e-05,
+            "weights": [
+              [
+                0.29082095505022115,
+                0.20921626391033432
+              ],
+              [
+                0.20915830990293208,
+                0.29080447113651275
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.00011128827773604355,
+          "section_free_limit": {
+            "compatibility_contrast": 0.16322977737221192,
+            "diagonal_asymmetry": 7.702805061789568e-06,
+            "weights": [
+              [
+                0.29080968437610727,
+                0.20922137703629878
+              ],
+              [
+                0.20916373427759527,
+                0.29080520430999873
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 2.1075001255588255e-05,
+          "last_finite_N_step_change": 0.0012086873355234284
+        },
+        {
+          "k_max": 6.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.4249419489134583,
+            "diagonal_asymmetry": -0.00015292769622494927,
+            "weights": [
+              [
+                0.35618172669384607,
+                0.14283495408846753
+              ],
+              [
+                0.14469407145480342,
+                0.3562892477628831
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 9.248100960438101e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.4249344478497825,
+            "diagonal_asymmetry": -0.000167818121497613,
+            "weights": [
+              [
+                0.35617382950687176,
+                0.14283688941096193
+              ],
+              [
+                0.14469588666414676,
+                0.3562933944180195
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.4890425272663725e-05,
+          "last_finite_N_step_change": 0.0012833532953713
+        },
+        {
+          "k_max": 12.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.4709542098804535,
+            "diagonal_asymmetry": -0.0005449969701791327,
+            "weights": [
+              [
+                0.36753963540655904,
+                0.13171832248258614
+              ],
+              [
+                0.1328045725771872,
+                0.36793746953366785
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 9.950462628266488e-05,
+          "section_free_limit": {
+            "compatibility_contrast": 0.47093916080360493,
+            "diagonal_asymmetry": -0.0005562255053317867,
+            "weights": [
+              [
+                0.3675302467313937,
+                0.1317219924338597
+              ],
+              [
+                0.1328084271643378,
+                0.3679393336704088
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.5049076848572263e-05,
+          "last_finite_N_step_change": 0.0014788057053538584
+        },
+        {
+          "k_max": 24.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.4762857294653445,
+            "diagonal_asymmetry": -0.0006984609114365609,
+            "weights": [
+              [
+                0.3688151871050011,
+                0.1304429274186652
+              ],
+              [
+                0.13141420784866262,
+                0.36932767762767144
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.00010335177594050782,
+          "section_free_limit": {
+            "compatibility_contrast": 0.4762699896322483,
+            "diagonal_asymmetry": -0.0007111787551184691,
+            "weights": [
+              [
+                0.36880502444470076,
+                0.13044687564498053
+              ],
+              [
+                0.13141812953889528,
+                0.36932997037142345
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.5739833096162226e-05,
+          "last_finite_N_step_change": 0.0015531857882297162
+        },
+        {
+          "k_max": 48.0,
+          "richardson_quadratic_in_inverse_N": {
+            "compatibility_contrast": 0.4763113205671456,
+            "diagonal_asymmetry": -0.0007011910303467326,
+            "weights": [
+              [
+                0.3688205727172871,
+                0.13043617665956242
+              ],
+              [
+                0.13140816305686487,
+                0.369335087566286
+              ]
+            ]
+          },
+          "richardson_linear_vs_quadratic": 0.00010243224703654352,
+          "section_free_limit": {
+            "compatibility_contrast": 0.47629650018731334,
+            "diagonal_asymmetry": -0.0007146726275656263,
+            "weights": [
+              [
+                0.36881035787211464,
+                0.13043987513572125
+              ],
+              [
+                0.13141187477062202,
+                0.36933789222154206
+              ]
+            ]
+          },
+          "richardson_vs_section_free": 1.482037983224771e-05,
+          "last_finite_N_step_change": 0.001553186438822407
+        }
+      ],
+      "section_free": [
+        {
+          "section_cutoff": null,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 2.572946640831835,
+                "imag": -0.20475691629135528
+              },
+              {
+                "real": -1.3029364103763008,
+                "imag": -1.323101799043556
+              }
+            ],
+            [
+              {
+                "real": -1.2688643919148632,
+                "imag": 1.3551107042719202
+              },
+              {
+                "real": 2.577056461376864,
+                "imag": 0.14336856575851784
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.16322977737221192,
+            "diagonal_asymmetry": 7.702805061789568e-06,
+            "weights": [
+              [
+                0.29080968437610727,
+                0.20922137703629878
+              ],
+              [
+                0.20916373427759527,
+                0.29080520430999873
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.1637085795982267,
+          "cumulative_l1": 9.636064837230697,
+          "max_tail_probability": 3.3306690738754696e-16
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 3.892485037736394,
+                "imag": -0.4260222019086481
+              },
+              {
+                "real": -1.3646235031665208,
+                "imag": -0.7770071193823488
+              }
+            ],
+            [
+              {
+                "real": -1.3647049960028919,
+                "imag": 0.8173878079739738
+              },
+              {
+                "real": 3.9057191504226876,
+                "imag": 0.2976384319235145
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.4249344478497825,
+            "diagonal_asymmetry": -0.000167818121497613,
+            "weights": [
+              [
+                0.35617382950687176,
+                0.14283688941096193
+              ],
+              [
+                0.14469588666414676,
+                0.3562933944180195
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.02227374353645795,
+          "cumulative_l1": 13.677127022746934,
+          "max_tail_probability": 1.2212453270876722e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 4.324071404880036,
+                "imag": -0.5597540270652199
+              },
+              {
+                "real": -1.3245323769315576,
+                "imag": -0.8291837042469647
+              }
+            ],
+            [
+              {
+                "real": -1.3168058951166186,
+                "imag": 0.865102182537088
+              },
+              {
+                "real": 4.347505178497358,
+                "imag": 0.3904629706357229
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.47093916080360493,
+            "diagonal_asymmetry": -0.0005562255053317867,
+            "weights": [
+              [
+                0.3675302467313937,
+                0.1317219924338597
+              ],
+              [
+                0.1328084271643378,
+                0.3679393336704088
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.0022615392889802407,
+          "cumulative_l1": 15.02042108182335,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 4.3538137410132975,
+                "imag": -0.5773393815571605
+              },
+              {
+                "real": -1.311669144379183,
+                "imag": -0.8322685345935805
+              }
+            ],
+            [
+              {
+                "real": -1.3034441706956574,
+                "imag": 0.8661688813782717
+              },
+              {
+                "real": 4.3797064190197785,
+                "imag": 0.4026616656644751
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.4762699896322483,
+            "diagonal_asymmetry": -0.0007111787551184691,
+            "weights": [
+              [
+                0.36880502444470076,
+                0.13044687564498053
+              ],
+              [
+                0.13141812953889528,
+                0.36932997037142345
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.1338590043397614e-05,
+          "cumulative_l1": 15.150760941873594,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 4.3539162354501,
+                "imag": -0.5774870202743552
+              },
+              {
+                "real": -1.3116300930633846,
+                "imag": -0.8322124363543308
+              }
+            ],
+            [
+              {
+                "real": -1.303424021062699,
+                "imag": 0.8661016409807037
+              },
+              {
+                "real": 4.3798493106445715,
+                "imag": 0.4027668399107759
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.47629650018731334,
+            "diagonal_asymmetry": -0.0007146726275656263,
+            "weights": [
+              [
+                0.36881035787211464,
+                0.13043987513572125
+              ],
+              [
+                0.13141187477062202,
+                0.36933789222154206
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 3.0265514662792267e-10,
+          "cumulative_l1": 15.151453497527855,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "joint_path": [
+        {
+          "section_cutoff": 12,
+          "k_max": 3.0,
+          "matrix": [
+            [
+              {
+                "real": 2.4316006038486595,
+                "imag": -0.1932591911708093
+              },
+              {
+                "real": -1.1778531930028462,
+                "imag": -1.2349359272343192
+              }
+            ],
+            [
+              {
+                "real": -1.1443981914695307,
+                "imag": 1.2633950828687173
+              },
+              {
+                "real": 2.3972753436722885,
+                "imag": 0.13256257583562403
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.17318023941725874,
+            "diagonal_asymmetry": 0.007919237779443214,
+            "weights": [
+              [
+                0.29561773317283707,
+                0.20682201171202813
+              ],
+              [
+                0.20658786857934247,
+                0.2909723865357924
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.16394200767798067,
+          "cumulative_l1": 8.93273328529493,
+          "max_tail_probability": 2.3936408410918375e-13
+        },
+        {
+          "section_cutoff": 16,
+          "k_max": 6.0,
+          "matrix": [
+            [
+              {
+                "real": 3.767867131687707,
+                "imag": -0.41457465232006746
+              },
+              {
+                "real": -1.2923052005483038,
+                "imag": -0.7486477452599647
+              }
+            ],
+            [
+              {
+                "real": -1.2917441463011743,
+                "imag": 0.7882062763016351
+              },
+              {
+                "real": 3.7226902479257227,
+                "imag": 0.2836107905256856
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.4289657404290043,
+            "diagonal_asymmetry": 0.007592706570622436,
+            "weights": [
+              [
+                0.3599538644988885,
+                0.14182142401335512
+              ],
+              [
+                0.1436957057721427,
+                0.3545290057156137
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.023259851920835427,
+          "cumulative_l1": 12.95236227414752,
+          "max_tail_probability": 2.6645352591003757e-15
+        },
+        {
+          "section_cutoff": 24,
+          "k_max": 12.0,
+          "matrix": [
+            [
+              {
+                "real": 4.248381509429626,
+                "imag": -0.5552992536063562
+              },
+              {
+                "real": -1.270586447729454,
+                "imag": -0.8053487572575563
+              }
+            ],
+            [
+              {
+                "real": -1.262623448443683,
+                "imag": 0.8402667891829959
+              },
+              {
+                "real": 4.225714841412643,
+                "imag": 0.3817156655296539
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.47681470075253324,
+            "diagonal_asymmetry": 0.004878210937710331,
+            "weights": [
+              [
+                0.3710047285946789,
+                0.13026189805038982
+              ],
+              [
+                0.13133075157334348,
+                0.36740262178158767
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 0.0024241488834600045,
+          "cumulative_l1": 14.564768084545323,
+          "max_tail_probability": 3.1086244689504383e-15
+        },
+        {
+          "section_cutoff": 32,
+          "k_max": 24.0,
+          "matrix": [
+            [
+              {
+                "real": 4.29629064717495,
+                "imag": -0.574169970408659
+              },
+              {
+                "real": -1.2704698647922559,
+                "imag": -0.8142042030396838
+              }
+            ],
+            [
+              {
+                "real": -1.262042995485819,
+                "imag": 0.8472976645098567
+              },
+              {
+                "real": 4.287882761665083,
+                "imag": 0.3963401909575631
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.48086693607117575,
+            "diagonal_asymmetry": 0.0032782974011885233,
+            "weights": [
+              [
+                0.37143041457480097,
+                0.12930737844711826
+              ],
+              [
+                0.1302591535172939,
+                0.36900305346078693
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 1.1325048720925417e-05,
+          "cumulative_l1": 14.807274146522474,
+          "max_tail_probability": 1.4765966227514582e-14
+        },
+        {
+          "section_cutoff": 48,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 4.314641897246174,
+                "imag": -0.5752480679117146
+              },
+              {
+                "real": -1.2838944455141548,
+                "imag": -0.819996225808941
+              }
+            ],
+            [
+              {
+                "real": -1.275555426298365,
+                "imag": 0.8533406897075716
+              },
+              {
+                "real": 4.317713847767827,
+                "imag": 0.3984655402619538
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.47934026219201753,
+            "diagonal_asymmetry": 0.0019287922721837028,
+            "weights": [
+              [
+                0.3705484005644159,
+                0.12968539512502966
+              ],
+              [
+                0.13064447377896155,
+                0.3691217305315928
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 3.043959474085951e-10,
+          "cumulative_l1": 14.918945206286933,
+          "max_tail_probability": 8.848477506262498e-14
+        },
+        {
+          "section_cutoff": null,
+          "k_max": 48.0,
+          "matrix": [
+            [
+              {
+                "real": 4.3539162354501,
+                "imag": -0.5774870202743552
+              },
+              {
+                "real": -1.3116300930633846,
+                "imag": -0.8322124363543308
+              }
+            ],
+            [
+              {
+                "real": -1.303424021062699,
+                "imag": 0.8661016409807037
+              },
+              {
+                "real": 4.3798493106445715,
+                "imag": 0.4027668399107759
+              }
+            ]
+          ],
+          "observables": {
+            "compatibility_contrast": 0.47629650018731334,
+            "diagonal_asymmetry": -0.0007146726275656263,
+            "weights": [
+              [
+                0.36881035787211464,
+                0.13043987513572125
+              ],
+              [
+                0.13141187477062202,
+                0.36933789222154206
+              ]
+            ]
+          },
+          "last_shell_l1_fraction": 3.0265514662792267e-10,
+          "cumulative_l1": 15.151453497527855,
+          "max_tail_probability": 8.848477506262498e-14
+        }
+      ],
+      "evidence": "controlled-truncation",
+      "scope": {
+        "vertex_source": "bundled reduced coherent CH boundary source",
+        "full_CH_vertex": false,
+        "representation_domain": "equal-k paired-discrete D+,D-,D+,D- diagonal",
+        "generic_four_label_sum": false,
+        "channel_actions": "external inputs, not derived CH stationary phases",
+        "regulators_removed": [
+          "SU(1,1) finite section N",
+          "shell cutoff k_max"
+        ],
+        "series": [
+          "D+",
+          "D-"
+        ]
+      }
+    }
+  ]
+}
