@@ -2,10 +2,9 @@
 
 **Ginanjar Utama — December 19, 2026**
 
-A window, its width constant, and one observable on the 3–3 complex. The
-manuscript tests Euclidean and Lorentzian effective spin foams against four
-criteria: a Regge limit, curvature that is not frozen, refinement, and one
-finite observable.
+The manuscript examines the curvature window and deficit spread on the
+3–3 complex. It also tests the Regge limit and studies how refinement
+affects non-metric modes.
 
 ## Contents
 

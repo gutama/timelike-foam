@@ -44,8 +44,7 @@ The reproducibility baseline is remote `main` commit
 
 ## Effective spin foams
 
-*Curvature in Lorentzian Effective Spin Foams: a window, its width constant,
-and one observable on the 3–3 complex* reports the effective spin foam
+*Curvature in Lorentzian Effective Spin Foams* reports the effective spin foam
 benchmark: Regge limit, curvature window, refinement modes and the
 deficit-spread observable, at the repository's width (α = 1) and at the
 published one (α = 6).
