@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added `effective_spin_foam.py`: Euclidean and Lorentzian effective spin foams
+  (area Regge action with Gaussian gluing) on any finite 4-complex, with a
+  per-simplex area-to-length map, exact one-hinge sums (`one_hinge_sum`) and a
+  quadratic mode analysis (`mode_analysis`). The benchmark
+  `examples/effective_spin_foam_benchmark.py` scans Delta3 and the 1-to-5/9/13
+  ladder; see `docs/EFFECTIVE_SPIN_FOAMS.md`.
 - Added `hinge_backreaction.py`: three-geometry (`kappa > 0, = 0, < 0`) closed
   hinge star assembling `n >= 3` reconstructed `SpacetimeFourSimplex`es around
   an internal triangle hinge (`reconstruct_three_geometry_hinge_star`), deriving
