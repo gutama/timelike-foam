@@ -217,8 +217,11 @@
   determinant identities on two fixed quotient graphs. Still open: an
   equivariant refinement ladder, the twisted cellular chain complex and its
   Reidemeister torsion compared with the determinant ratios, a spin-structure
-  Dirac operator, and any coupling of the sectors to the spin-foam amplitude
-  (see [POINCARE_SPHERE_SECTORS.md](docs/POINCARE_SPHERE_SECTORS.md)).
+  Dirac operator, and a four-dimensional spin-foam coupling. The 3D
+  Turaev-Viro spin foam on `Sigma(2,3,5)` is now computed exactly and
+  resolved into the flat sectors; the matter coupling to it is a model
+  choice (see [POINCARE_SPHERE_SECTORS.md](docs/POINCARE_SPHERE_SECTORS.md)
+  and [POINCARE_SPIN_FOAM.md](docs/POINCARE_SPIN_FOAM.md)).
 - The bulk benchmark now covers nonsymmetric coupled solutions, Lorentzian
   shared transport, and the intrinsic clocked Carroll limit on general finite
   complexes. Still open:
