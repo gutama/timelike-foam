@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added `effective_spin_foam.py`: Euclidean and Lorentzian effective spin foams
+  (area Regge action with Gaussian gluing) on any finite 4-complex, with a
+  per-simplex area-to-length map, exact one-hinge sums (`one_hinge_sum`) and a
+  quadratic mode analysis (`mode_analysis`). The benchmark
+  `examples/effective_spin_foam_benchmark.py` scans Delta3 and the 1-to-5/9/13
+  ladder; see `docs/EFFECTIVE_SPIN_FOAMS.md`.
 - Added `poincare_sphere.py`, a scaffold for three experiments on the Poincare
   sphere `Sigma(2,3,5) = S^3/2I`: a binary polyhedral holonomy benchmark for
   `2T`, `2O`, `2I` (closure, presentation, Burnside character tables, flat
