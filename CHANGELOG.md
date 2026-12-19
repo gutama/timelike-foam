@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added `poincare_sphere.py`, a scaffold for three experiments on the Poincare
+  sphere `Sigma(2,3,5) = S^3/2I`: a binary polyhedral holonomy benchmark for
+  `2T`, `2O`, `2I` (closure, presentation, Burnside character tables, flat
+  `SU(2)` sector counts, Fintushel-Stern Chern-Simons invariants), and twisted
+  boson and naive-Dirac determinants in the three flat sectors on the 600-cell
+  and 120-cell quotients, with exact cover factorization, gauge invariance and
+  Galois-conjugacy checks. See
+  [POINCARE_SPHERE_SECTORS.md](docs/POINCARE_SPHERE_SECTORS.md).
 - Added `hinge_backreaction.py`: three-geometry (`kappa > 0, = 0, < 0`) closed
   hinge star assembling `n >= 3` reconstructed `SpacetimeFourSimplex`es around
   an internal triangle hinge (`reconstruct_three_geometry_hinge_star`), deriving
