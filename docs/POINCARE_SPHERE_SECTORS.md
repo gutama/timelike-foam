@@ -3,7 +3,7 @@
 Module: `src/timelike_foam/poincare_sphere.py`.
 Example: `examples/poincare_sphere_sectors.py`, which writes
 `examples/poincare_sphere_sectors.json`.
-Tests: `tests/test_poincare_sphere.py` (22 tests, about 1.5 s).
+Tests: `tests/test_poincare_sphere.py` (27 tests, about 3 s).
 
 This is a scaffold for three experiments on the Poincare homology sphere
 `Sigma(2,3,5) = S^3 / 2I`. Here `2I` is the binary icosahedral group of order
@@ -86,9 +86,17 @@ The exact identities tested (Tier A as finite algebra):
   the derived graph;
 - gauge invariance under `g_e -> k_i^{-1} g_e k_j` and under conjugation of
   `rho` by a random `SU(2)` element;
-- Galois conjugacy: at rational `m^2`, `det_rho = p + q sqrt(5)` and
-  `det_rho_galois = p - q sqrt(5)`, with `p` and `q` checked rational with
-  power-of-two denominators, for both operators;
+- exact massless determinants over `Q(sqrt 5)` for the stored orientations
+  (upper sign `rho`, lower sign `rho_galois`), checked to relative `1e-10`
+  together with a perturbation that must fail:
+
+  | quotient | boson | naive Dirac |
+  | --- | --- | --- |
+  | 600-cell/2I | `126 -+ 54 sqrt(5)` | `(9 -+ 3 sqrt(5))/2` |
+  | 120-cell/2I | `158166 -+ 67410 sqrt(5)` | `(17 -+ 5 sqrt(5))/512` |
+
+- Galois conjugacy at `m = 1, 2` on the 600-cell quotient: `p` and `q` in
+  `det = p +- q sqrt(5)` are integers over 4 (boson) or 16 (Dirac) to `1e-8`;
 - on the 600-cell quotient the neighbour sum is a class sum, so
   `Delta_rho = 12 - 6 chi(s)`. The gaps are `12 - 6 phi = 2.2918` and
   `12 + 6/phi = 15.7082`, and `det(Delta_rho) = 126 - 54 sqrt(5)`;
@@ -104,11 +112,41 @@ Reference values at `m = 0` (from the JSON):
 | 120-cell/2I | `rho` | 0.1459 | 8.9136 | -4.4771 |
 | 120-cell/2I | `rho_galois` | 2.3820 | 12.6408 | -2.8997 |
 
+### Zero modes and singular operators
+
+At `m = 0` the trivial sector has a zero mode for both operators.
+`log_determinant` raises `SingularOperatorError` when
+`sigma_min <= 1e-10 max(1, sigma_max)`. `sector_determinants` stores `None`
+with `boson_singular` / `fermion_singular` flags instead. `cover_factorization`
+raises on any singular irrep block rather than compare roundoff-dominated log
+determinants; massless factorization of nullities and pseudodeterminants is not
+implemented. The example JSON is strict: singular log determinants are `null`
+and the file is written with `allow_nan=False`.
+
+### Edge orientation
+
+`(i, j, g)` and `(j, i, g^{-1})` are the same unoriented edge. The boson
+operator does not depend on which is stored. The naive Dirac hopping is
+antisymmetric, so reversing one edge flips the sign of its hopping, which is
+not a gauge transformation. The 600-cell quotient keeps, for each inverse
+pair, the element with the lower index in the closure order; the 120-cell
+quotient keeps each edge in the direction first found from the orbit
+representatives. On the 600-cell, reversing the first loop changes the
+massless Dirac determinants from `1.146` and `7.854` to `3` and `3`. The
+fermionic sector splitting reported here therefore depends on this
+orientation choice; gauge invariance does not establish orientation
+independence.
+
+### Sector sum
+
 `sector_sum` combines the three sectors into
 `Z_k = sum_rho exp(2 pi i k CS(rho)) det(D_rho)^{N_f} det(Delta_rho + m^2)^{-N_b}`.
 The unit sector weights, the flavour numbers and the Chern-Simons phase are
-choices, so this sum is Tier C. The test checks only that it is periodic in
-`k` with period 120.
+choices, so this sum is Tier C. A factor with zero flavours is omitted, a
+singular fermion numerator gives a zero term, and a singular boson denominator
+raises `SingularOperatorError` because no regularization is specified. Tests
+check periodicity in `k` with period 120, the massless zero-flavour sum `3`,
+and the massless fermion-only sums `9` and `34/512`.
 
 ## What this does not establish
 
@@ -119,7 +157,8 @@ choices, so this sum is Tier C. The test checks only that it is periodic in
   Reidemeister or Ray-Singer torsion of `Sigma(2,3,5)`. That needs the full
   twisted cellular chain complex of the dodecahedral space (2-cells and the
   3-cell), not only the 1-skeleton.
-- The naive Dirac operator has doublers and no spin structure input. A
+- The naive Dirac operator has doublers, no spin structure input, and depends
+  on the edge orientations. A
   simplicial Dirac operator built from the frame on `S^3` is open.
 - The sectors are not yet coupled to the spin-foam or Regge machinery of the
   rest of the package. There is no claim that these determinants weight

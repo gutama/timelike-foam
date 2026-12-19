@@ -162,10 +162,7 @@
         {
           "mass": 0.0,
           "boson_log_det": {
-            "trivial": [
-              -Infinity,
-              0.0
-            ],
+            "trivial": null,
             "rho": [
               1.658671638217699,
               -4.8443360226022784e-17
@@ -176,10 +173,7 @@
             ]
           },
           "fermion_log_det": {
-            "trivial": [
-              -Infinity,
-              0.0
-            ],
+            "trivial": null,
             "rho": [
               0.13618863854890292,
               0.0
@@ -188,6 +182,16 @@
               2.0610359387873167,
               0.0
             ]
+          },
+          "boson_singular": {
+            "trivial": true,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": true,
+            "rho": false,
+            "rho_galois": false
           },
           "boson_gap": {
             "trivial": 0.0,
@@ -229,6 +233,16 @@
               -5.551115123125783e-17
             ]
           },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
           "boson_gap": {
             "trivial": 0.0625,
             "rho": 2.354296067500635,
@@ -268,6 +282,16 @@
               2.028687834090416,
               -1.1102230246251565e-16
             ]
+          },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
           },
           "boson_gap": {
             "trivial": 0.25,
@@ -309,6 +333,16 @@
               0.0
             ]
           },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
           "boson_gap": {
             "trivial": 1.0,
             "rho": 3.291796067500636,
@@ -348,6 +382,16 @@
               1.3491380268943114,
               0.0
             ]
+          },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
           },
           "boson_gap": {
             "trivial": 4.0,
@@ -537,10 +581,7 @@
         {
           "mass": 0.0,
           "boson_log_det": {
-            "trivial": [
-              -Infinity,
-              0.0
-            ],
+            "trivial": null,
             "rho": [
               8.913638763761261,
               -2.889031664699593e-17
@@ -551,10 +592,7 @@
             ]
           },
           "fermion_log_det": {
-            "trivial": [
-              -Infinity,
-              0.0
-            ],
+            "trivial": null,
             "rho": [
               -4.47708276491541,
               1.1102230246251573e-16
@@ -563,6 +601,16 @@
               -2.899700057339405,
               3.330669073875469e-16
             ]
+          },
+          "boson_singular": {
+            "trivial": true,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": true,
+            "rho": false,
+            "rho_galois": false
           },
           "boson_gap": {
             "trivial": 0.0,
@@ -604,6 +652,16 @@
               3.141592653589793
             ]
           },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
           "boson_gap": {
             "trivial": 0.06249999999999911,
             "rho": 0.2083980337503144,
@@ -643,6 +701,16 @@
               -2.5667033705454427,
               -3.141592653589793
             ]
+          },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
           },
           "boson_gap": {
             "trivial": 0.24999999999999908,
@@ -684,6 +752,16 @@
               -3.141592653589793
             ]
           },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
           "boson_gap": {
             "trivial": 0.9999999999999979,
             "rho": 1.1458980337503153,
@@ -723,6 +801,16 @@
               5.295610974373692,
               3.141592653589793
             ]
+          },
+          "boson_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
+          },
+          "fermion_singular": {
+            "trivial": false,
+            "rho": false,
+            "rho_galois": false
           },
           "boson_gap": {
             "trivial": 4.0,

@@ -6,6 +6,10 @@
    120-cell quotients, with the cover factorization and Galois checks.
 3. Twisted naive-Dirac determinants and the Chern-Simons weighted sector sum.
 
+The output is strict JSON. A log determinant is ``[log|det|, arg det]``, or
+``null`` when the operator is singular, with ``boson_singular`` and
+``fermion_singular`` flags per sector.
+
 Run ``python examples/poincare_sphere_sectors.py --output examples/poincare_sphere_sectors.json``.
 """
 
@@ -36,6 +40,12 @@ LEVELS = (0, 1, 2, 3, 5)
 
 def _complex(value: complex) -> list[float]:
     return [float(value.real), float(value.imag)]
+
+
+def _log_det(value: complex | None) -> list[float] | None:
+    """``[log|det|, arg det]``, or ``null`` for a singular operator (zero mode)."""
+
+    return None if value is None else _complex(value)
 
 
 def run() -> dict[str, object]:
@@ -76,14 +86,19 @@ def run() -> dict[str, object]:
         for mass in MASSES:
             dets = sector_determinants(graph, sectors, mass)
             by_label = {d.label: d for d in dets}
-            rho = float(np.exp(by_label["rho"].boson_log_det.real))
-            galois = float(np.exp(by_label["rho_galois"].boson_log_det.real))
+            rho_log = by_label["rho"].boson_log_det
+            galois_log = by_label["rho_galois"].boson_log_det
+            assert rho_log is not None and galois_log is not None
+            rho = float(np.exp(rho_log.real))
+            galois = float(np.exp(galois_log.real))
             p, q = galois_split(rho, galois)
             rows.append(
                 {
                     "mass": mass,
-                    "boson_log_det": {d.label: _complex(d.boson_log_det) for d in dets},
-                    "fermion_log_det": {d.label: _complex(d.fermion_log_det) for d in dets},
+                    "boson_log_det": {d.label: _log_det(d.boson_log_det) for d in dets},
+                    "fermion_log_det": {d.label: _log_det(d.fermion_log_det) for d in dets},
+                    "boson_singular": {d.label: d.boson_singular for d in dets},
+                    "fermion_singular": {d.label: d.fermion_singular for d in dets},
                     "boson_gap": {d.label: d.boson_lowest_eigenvalue for d in dets},
                     "boson_det_irreducible_as_p_plus_q_sqrt5": [p, q],
                 }
@@ -115,7 +130,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
     data = run()
-    text = json.dumps(data, indent=2)
+    text = json.dumps(data, indent=2, allow_nan=False)
     if args.output is None:
         print(text)
     else:

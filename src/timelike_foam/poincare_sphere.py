@@ -616,6 +616,12 @@ class VoltageGraph:
     Edge ``(i, j, g)`` lifts to the cover edges ``(i, h) -> (j, h g)`` for all
     ``h``. Loops ``i = j`` are allowed on the quotient; they lift to ordinary
     edges whenever ``g`` is not the identity.
+
+    Orientation: ``(i, j, g)`` and ``(j, i, g^{-1})`` describe the same
+    unoriented edge. The boson operator does not depend on which one is
+    stored. The naive Dirac operator does: reversing an edge flips the sign
+    of its antisymmetric hopping, which is not a gauge transformation and can
+    change the sector determinants (see :meth:`with_edge_reversed`).
     """
 
     name: str
@@ -639,6 +645,16 @@ class VoltageGraph:
             for i, j, g in self.edges
         )
         return VoltageGraph(self.name + "-gauged", self.group, self.vertex_count, edges)
+
+    def with_edge_reversed(self, position: int) -> VoltageGraph:
+        """Store edge ``position`` as ``(j, i, g^{-1})`` instead of ``(i, j, g)``."""
+
+        edges = list(self.edges)
+        i, j, g = edges[position]
+        edges[position] = (j, i, int(self.group.inverse[g]))
+        return VoltageGraph(
+            self.name + f"-reversed{position}", self.group, self.vertex_count, tuple(edges)
+        )
 
     def cover(self) -> tuple[tuple[tuple[int, int], ...], tuple[tuple[tuple[int, int], tuple[int, int]], ...]]:
         """Derived graph vertices ``(i, h)`` and edges, for independent checks."""
@@ -688,6 +704,10 @@ def six_hundred_cell_quotient(group: BinaryPolyhedralGroup | None = None) -> Vol
 
     The 600-cell vertices are the elements of ``2I``; ``x ~ y`` iff
     ``x^{-1} y`` has real part ``phi/2``.
+
+    Orientation: loops are visited in increasing element index and each
+    inverse pair keeps the element met first. The Dirac sector determinants
+    depend on this choice (see :class:`VoltageGraph`).
     """
 
     group = group or BinaryPolyhedralGroup.build("2I")
@@ -729,6 +749,11 @@ def one_hundred_twenty_cell_quotient(group: BinaryPolyhedralGroup | None = None)
     120-cell vertices are the 600 tetrahedral cells of the 600-cell; two are
     adjacent iff they share a triangle. Left multiplication by ``2I`` acts
     freely, with five orbits.
+
+    Orientation: orbit representatives are the first cells in sorted order,
+    and each quotient edge keeps the direction in which it is first found
+    from a representative. The Dirac sector determinants depend on this
+    choice (see :class:`VoltageGraph`).
     """
 
     group = group or BinaryPolyhedralGroup.build("2I")
@@ -808,6 +833,8 @@ def twisted_dirac_operator(
     """Naive graph Dirac operator with ``graph_dirac`` conventions, loops allowed.
 
     ``D_ii = i m``, ``D_ij += rho(g)/2`` and ``D_ji -= rho(g)^{-1}/2``.
+    The result depends on the stored edge orientations, not only on the
+    unoriented graph and the flat connection.
     """
 
     d, size = _blocks(graph, representation)
@@ -821,20 +848,55 @@ def twisted_dirac_operator(
     return operator
 
 
-def log_determinant(matrix: np.ndarray) -> complex:
-    """``log det`` as ``log|det| + i arg det``."""
+SINGULAR_RTOL = 1e-10
 
+
+class SingularOperatorError(ValueError):
+    """Raised when a log determinant is requested for a singular operator."""
+
+
+def is_singular(matrix: np.ndarray, rtol: float = SINGULAR_RTOL) -> bool:
+    """``sigma_min <= rtol * max(1, sigma_max)``.
+
+    Flat zero modes (the trivial sector at ``m = 0``) give exact zeros that
+    roundoff turns into ``sigma_min`` of order ``1e-15 sigma_max``; a genuine
+    gap is many orders larger at every size used here.
+    """
+
+    singular = np.linalg.svd(np.asarray(matrix, dtype=complex), compute_uv=False)
+    return bool(singular[-1] <= rtol * max(1.0, float(singular[0])))
+
+
+def log_determinant(matrix: np.ndarray) -> complex:
+    """``log det`` as ``log|det| + i arg det``; raises on a singular operator."""
+
+    if is_singular(matrix):
+        raise SingularOperatorError("operator is singular; log det is undefined")
     sign, log_abs = np.linalg.slogdet(np.asarray(matrix, dtype=complex))
     return complex(float(log_abs), float(np.angle(sign)))
 
 
+def _optional_log_determinant(matrix: np.ndarray) -> complex | None:
+    return None if is_singular(matrix) else log_determinant(matrix)
+
+
 @dataclass(frozen=True)
 class SectorDeterminants:
+    """Log determinants per sector; ``None`` marks a singular operator (zero mode)."""
+
     label: str
     mass: float
-    boson_log_det: complex
-    fermion_log_det: complex
+    boson_log_det: complex | None
+    fermion_log_det: complex | None
     boson_lowest_eigenvalue: float
+
+    @property
+    def boson_singular(self) -> bool:
+        return self.boson_log_det is None
+
+    @property
+    def fermion_singular(self) -> bool:
+        return self.fermion_log_det is None
 
 
 @dataclass(frozen=True)
@@ -858,10 +920,27 @@ def cover_factorization(
     mass: float,
     operator: str = "boson",
 ) -> CoverFactorization:
+    """Compare log determinants on the cover and over the irreps.
+
+    The comparison is defined only for nonsingular operators. If any irrep
+    block or the cover operator is singular (for example the trivial block at
+    ``m = 0``), :class:`SingularOperatorError` is raised instead of comparing
+    roundoff-dominated log determinants. Massless factorization of nullities
+    and pseudodeterminants is not implemented.
+    """
+
+    if operator not in ("boson", "dirac"):
+        raise ValueError("operator must be 'boson' or 'dirac'")
     builder = twisted_boson_operator if operator == "boson" else twisted_dirac_operator
+    blocks = [builder(graph, rep, mass) for rep in irreps]
+    singular = [rep.name for rep, block in zip(irreps, blocks, strict=True) if is_singular(block)]
+    if singular:
+        raise SingularOperatorError(
+            f"{operator} operator on {graph.name} is singular at m={mass} in {singular}"
+        )
     cover = log_determinant(builder(graph, regular_representation(graph.group), mass))
     factor = sum(
-        (rep.dimension * log_determinant(builder(graph, rep, mass)) for rep in irreps),
+        (rep.dimension * log_determinant(block) for rep, block in zip(irreps, blocks, strict=True)),
         start=0.0 + 0.0j,
     )
     difference = _wrap_phase(cover - factor)
@@ -882,8 +961,8 @@ def sector_determinants(
             SectorDeterminants(
                 label=sector.label,
                 mass=float(mass),
-                boson_log_det=log_determinant(boson),
-                fermion_log_det=log_determinant(fermion),
+                boson_log_det=_optional_log_determinant(boson),
+                fermion_log_det=_optional_log_determinant(fermion),
                 boson_lowest_eigenvalue=lowest,
             )
         )
@@ -896,6 +975,11 @@ class SectorSum:
 
     The weights ``w_rho`` (here 1 for every sector), the flavour numbers and
     the use of the Chern-Simons phase are model choices (Tier C), not derived.
+
+    Zero modes: a factor with zero flavours is omitted. A singular fermion
+    numerator with ``N_f > 0`` makes its term exactly zero. A singular boson
+    denominator with ``N_b > 0`` raises :class:`SingularOperatorError`, since
+    no regularization is specified.
     """
 
     level: int
@@ -916,17 +1000,31 @@ def sector_sum(
     fermion_flavours: int = 1,
     boson_flavours: int = 1,
 ) -> SectorSum:
+    if fermion_flavours < 0 or boson_flavours < 0:
+        raise ValueError("flavour numbers must be non-negative")
     determinants = sector_determinants(graph, sectors, mass)
     terms = []
     for sector, det in zip(sectors, determinants, strict=True):
+        if boson_flavours and det.boson_log_det is None:
+            raise SingularOperatorError(
+                f"boson operator in sector {sector.label} is singular at m={mass}; "
+                "the sector sum needs a regularization"
+            )
+        if fermion_flavours and det.fermion_log_det is None:
+            terms.append(0.0 + 0.0j)
+            continue
         cs = float(sector.chern_simons or 0)
-        log_term = (
-            2j * np.pi * level * cs
-            + fermion_flavours * det.fermion_log_det
-            - boson_flavours * det.boson_log_det
-        )
+        log_term = 2j * np.pi * level * cs
+        if fermion_flavours:
+            assert det.fermion_log_det is not None
+            log_term += fermion_flavours * det.fermion_log_det
+        if boson_flavours:
+            assert det.boson_log_det is not None
+            log_term -= boson_flavours * det.boson_log_det
         terms.append(complex(np.exp(log_term)))
-    return SectorSum(level, float(mass), fermion_flavours, boson_flavours, tuple(terms), complex(sum(terms)))
+    return SectorSum(
+        level, float(mass), fermion_flavours, boson_flavours, tuple(terms), complex(sum(terms))
+    )
 
 
 def galois_split(value_rho: float, value_galois: float) -> tuple[float, float]:

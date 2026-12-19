@@ -7,6 +7,7 @@ from timelike_foam.matter_graph import graph_dirac
 from timelike_foam.poincare_sphere import (
     GOLDEN,
     BinaryPolyhedralGroup,
+    SingularOperatorError,
     binary_icosahedral_irreps,
     binary_polyhedral_benchmark,
     cover_factorization,
@@ -201,18 +202,72 @@ class TwistedMatterTests(unittest.TestCase):
             self.assertGreater(dets["rho"].boson_lowest_eigenvalue, 0.1)
             self.assertGreater(dets["rho_galois"].boson_lowest_eigenvalue, 0.1)
 
-    def test_irreducible_determinants_are_galois_conjugate(self):
-        rho, galois = SECTORS[1].representation, SECTORS[2].representation
+    def test_exact_massless_determinants(self):
+        # Exact values over Q(sqrt 5) for the stored edge orientations; the
+        # upper sign is rho and the lower sign rho_galois.
+        r5 = np.sqrt(5.0)
+        fixtures = {
+            "600-cell/2I": {
+                "boson": (126 - 54 * r5, 126 + 54 * r5),
+                "dirac": ((9 - 3 * r5) / 2, (9 + 3 * r5) / 2),
+            },
+            "120-cell/2I": {
+                "boson": (158166 - 67410 * r5, 158166 + 67410 * r5),
+                "dirac": ((17 - 5 * r5) / 512, (17 + 5 * r5) / 512),
+            },
+        }
+        builders = {"boson": twisted_boson_operator, "dirac": twisted_dirac_operator}
         for graph in QUOTIENTS:
-            for mass in (0.0, 1.0, 2.0):
-                for builder, denominator in ((twisted_boson_operator, 4), (twisted_dirac_operator, 16)):
-                    a = np.linalg.det(builder(graph, rho, mass))
-                    b = np.linalg.det(builder(graph, galois, mass))
-                    scale = float(denominator ** graph.vertex_count)
-                    for part in (np.real, np.imag):
-                        p, q = galois_split(float(part(a)), float(part(b)))
-                        for value in (p * scale, q * scale):
-                            self.assertAlmostEqual(value, round(value), delta=1e-6 * max(1.0, abs(value)))
+            for operator, expected in fixtures[graph.name].items():
+                for sector, value in zip(SECTORS[1:], expected, strict=True):
+                    det = np.linalg.det(builders[operator](graph, sector.representation, 0.0))
+                    self.assertLess(abs(det - value), 1e-10 * abs(value), (graph.name, operator))
+                    # A relative perturbation of 1e-7 must be detected.
+                    self.assertGreater(abs(det * (1 + 1e-7) - value), 1e-10 * abs(value))
+
+    def test_irreducible_determinants_are_galois_conjugate(self):
+        # On the 600-cell quotient the determinants are small enough that
+        # p and q, scaled to integers, are checked to 1e-8 absolute.
+        rho, galois = SECTORS[1].representation, SECTORS[2].representation
+        graph = QUOTIENTS[0]
+        for mass in (1.0, 2.0):
+            for builder, denominator in ((twisted_boson_operator, 4), (twisted_dirac_operator, 16)):
+                a = np.linalg.det(builder(graph, rho, mass))
+                b = np.linalg.det(builder(graph, galois, mass))
+                for part in (np.real, np.imag):
+                    p, q = galois_split(float(part(a)), float(part(b)))
+                    for value in (p * denominator, q * denominator):
+                        self.assertLess(abs(value) , 1e4)
+                        self.assertLess(abs(value - round(value)), 1e-8)
+                # The split of a non-conjugate pair is not integral.
+                p, _ = galois_split(float(np.real(a)) + 0.1, float(np.real(b)))
+                self.assertGreater(abs(p * denominator - round(p * denominator)), 1e-3)
+
+    def test_singular_operators_are_rejected(self):
+        for graph in QUOTIENTS:
+            for operator in ("boson", "dirac"):
+                with self.assertRaises(SingularOperatorError):
+                    cover_factorization(graph, IRREPS, 0.0, operator)
+            dets = {d.label: d for d in sector_determinants(graph, SECTORS, 0.0)}
+            self.assertTrue(dets["trivial"].boson_singular)
+            self.assertTrue(dets["trivial"].fermion_singular)
+            self.assertFalse(dets["rho"].boson_singular)
+            with self.assertRaises(SingularOperatorError):
+                log_determinant(twisted_boson_operator(graph, SECTORS[0].representation, 0.0))
+
+    def test_dirac_depends_on_edge_orientation(self):
+        graph = QUOTIENTS[0]
+        flipped = graph.with_edge_reversed(0)
+        for sector in SECTORS[1:]:
+            rep = sector.representation
+            self.assertAlmostEqual(
+                np.linalg.det(twisted_boson_operator(graph, rep, 0.0)).real,
+                np.linalg.det(twisted_boson_operator(flipped, rep, 0.0)).real,
+                places=9,
+            )
+            self.assertAlmostEqual(
+                np.linalg.det(twisted_dirac_operator(flipped, rep, 0.0)).real, 3.0, places=9
+            )
 
     def test_known_600_cell_boson_determinant(self):
         dets = {d.label: d for d in sector_determinants(QUOTIENTS[0], SECTORS, 0.0)}
@@ -222,6 +277,18 @@ class TwistedMatterTests(unittest.TestCase):
 
 
 class SectorSumTests(unittest.TestCase):
+    def test_massless_zero_modes(self):
+        expected_fermion_only = (9.0, 34.0 / 512.0)
+        for graph, fermion_only in zip(QUOTIENTS, expected_fermion_only, strict=True):
+            empty = sector_sum(graph, SECTORS, level=0, mass=0.0, fermion_flavours=0, boson_flavours=0)
+            self.assertAlmostEqual(empty.total, 3.0, places=12)
+            fermions = sector_sum(graph, SECTORS, level=0, mass=0.0, fermion_flavours=1, boson_flavours=0)
+            self.assertEqual(fermions.terms[0], 0.0)
+            self.assertAlmostEqual(abs(fermions.total - fermion_only), 0.0, places=10)
+            for flavours in (0, 1):
+                with self.assertRaises(SingularOperatorError):
+                    sector_sum(graph, SECTORS, level=0, mass=0.0, fermion_flavours=flavours)
+
     def test_level_zero_and_periodicity(self):
         graph = QUOTIENTS[1]
         base = sector_sum(graph, SECTORS, level=0, mass=1.0)
@@ -238,3 +305,29 @@ class SectorSumTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StrictJsonTests(unittest.TestCase):
+    def test_example_output_is_strict_json(self):
+        import importlib.util
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location(
+            "poincare_example", root / "examples" / "poincare_sphere_sectors.py"
+        )
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        text = json.dumps(module.run(), allow_nan=False)
+
+        def reject(token):
+            raise ValueError(token)
+
+        data = json.loads(text, parse_constant=reject)
+        scan = data["experiments_2_3"]["600-cell/2I"]["mass_scan"][0]
+        self.assertIsNone(scan["boson_log_det"]["trivial"])
+        self.assertTrue(scan["boson_singular"]["trivial"])
+        committed = (root / "examples" / "poincare_sphere_sectors.json").read_text()
+        json.loads(committed, parse_constant=reject)
