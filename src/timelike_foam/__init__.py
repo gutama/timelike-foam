@@ -14,6 +14,13 @@ from .backreaction import (
     coupled_effective_action,
 )
 from .benchmark import benchmark_reduced_source
+from .branch_regulator_scan import (
+    ActionScaling,
+    BranchRegulatorRemovalResult,
+    BranchScanSettings,
+    BranchSelectionObservables,
+    scan_branch_regulator_removal,
+)
 from .branches import BranchGluingMatrix, calculate_branch_gluing_matrix
 from .bulk_connection import (
     ComplexSpinConnection,
@@ -401,6 +408,7 @@ __all__ = [
     "CARROLL_HINGE_POINTS",
     "SL2CFOAM_NEXT_COMMIT",
     "SL2CFOAM_NEXT_REPOSITORY",
+    "ActionScaling",
     "AlgebraicChannelDerivation",
     "ArchivedCHVertexSource",
     "BargmannNullSystem",
@@ -408,7 +416,10 @@ __all__ = [
     "BosonHingeRingResult",
     "BoundaryRole",
     "BranchGluingMatrix",
+    "BranchRegulatorRemovalResult",
     "BranchResolvedCHVertexSource",
+    "BranchScanSettings",
+    "BranchSelectionObservables",
     "BulkComplexGeometry",
     "BulkDomainError",
     "BulkMatterConfig",
@@ -704,6 +715,7 @@ __all__ = [
     "rescaled_boundary_dihedral",
     "rescaled_invariant_space",
     "run_refinement_ladder",
+    "scan_branch_regulator_removal",
     "scan_carroll_backreaction_contraction",
     "scan_carroll_bulk_contraction",
     "scan_ch_regulators",
