@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the manuscript *Curvature in Lorentzian Effective Spin Foams*
+  (`paper/effective_spin_foams/`), with an α = 6 supplementary ledger at the
+  published gluing width and figures drawn from both ledgers.
 - Added `effective_spin_foam.py`: Euclidean and Lorentzian effective spin foams
   (area Regge action with Gaussian gluing) on any finite 4-complex, with a
   per-simplex area-to-length map, exact one-hinge sums (`one_hinge_sum`) and a

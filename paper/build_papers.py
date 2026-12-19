@@ -62,6 +62,12 @@ MANUSCRIPTS = (
         "causal_four_simplex_dynamics.tex",
     ),
     Manuscript(
+        "effective_spin_foams",
+        ("paper/effective_spin_foams/plot_figures.py",),
+        PAPER / "effective_spin_foams",
+        "effective_spin_foams.tex",
+    ),
+    Manuscript(
         "timelike-foam-review",
         (),
         PAPER / "theory_review",
