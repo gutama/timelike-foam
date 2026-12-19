@@ -169,8 +169,8 @@ upper neighbor. The centered quadratic model predicts equal magnitudes.
 The mean discrepancy is 0.120–0.158 at this scale, while restricting
 to the target frequency band moves either ratio by less than 0.010.
 The measured out-of-band contributions alone cannot explain the residual.
-A useful next test is the spin dependence of the saddle prefactor and
-the cubic term in the effective action.
+The [per-orientation follow-up](DELTA3_ORIENTATIONS.md) traces the
+imbalance to an O(1/J) tilt from the spin dependence of the prefactor.
 
 At $J=112$, varying $\lambda$ from 1.5 to 4 changes coherence from
 0.6866 to 0.7008 on A and from 0.5798 to 0.5648 on B. LLL and UUU are
