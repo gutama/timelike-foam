@@ -200,6 +200,12 @@
 
 ## Open research gates
 
+- The Poincare sphere scaffold (`poincare_sphere.py`) has exact sector and
+  determinant identities on two fixed quotient graphs. Still open: an
+  equivariant refinement ladder, the twisted cellular chain complex and its
+  Reidemeister torsion compared with the determinant ratios, a spin-structure
+  Dirac operator, and any coupling of the sectors to the spin-foam amplitude
+  (see [POINCARE_SPHERE_SECTORS.md](docs/POINCARE_SPHERE_SECTORS.md)).
 - The bulk benchmark now covers nonsymmetric coupled solutions, Lorentzian
   shared transport, and the intrinsic clocked Carroll limit on general finite
   complexes. Still open:
