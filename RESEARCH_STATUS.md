@@ -106,8 +106,12 @@
   Cancellation weakens from J = 56 to 84 on all four fixed-spin boundaries.
   With an [extrinsic-curvature packet](docs/DELTA3_PACKET.md), this rebound
   survives only on UUU. At J = 112 both neighboring phases are within
-  0.060 rad of the signed Regge step. The quadratic magnitude discrepancy,
-  exact saddle decomposition and asymptotic behavior remain open.
+  0.060 rad of the signed Regge step. Resolving
+  [each orientation](docs/DELTA3_ORIENTATIONS.md) up to J = 196 shows all 64
+  triples approaching their stationary phases with errors falling like 1/J.
+  Their magnitudes agree within 3.5% and fall as J^-29.9, close to the counted
+  J^-30. The magnitude discrepancy is an O(1/J) prefactor tilt in the
+  internal spin. Its coefficient and the full spin sum's limit remain open.
 
 - `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
   away from their cutoff boundaries.
