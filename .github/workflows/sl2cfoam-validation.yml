@@ -1,16 +1,9 @@
 name: sl2cfoam-next cross-validation
 
+# Builds the pinned upstream C library (slow), so it runs only when a PR
+# touches the code it cross-checks, or by hand.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/sl2cfoam-validation.yml"
-      - "src/timelike_foam/data/sl2cfoam_next_rho_gj_low_spin.json"
-      - "scripts/generate_sl2cfoam_reference.py"
-      - "src/timelike_foam/eprl.py"
-      - "src/timelike_foam/recoupling.py"
-      - "src/timelike_foam/sl2cfoam.py"
-      - "tests/test_sl2cfoam_validation.py"
   pull_request:
     paths:
       - ".github/workflows/sl2cfoam-validation.yml"
@@ -20,6 +13,10 @@ on:
       - "src/timelike_foam/recoupling.py"
       - "src/timelike_foam/sl2cfoam.py"
       - "tests/test_sl2cfoam_validation.py"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   SL2CFOAM_COMMIT: 052e4346028870bd76f69a3034e6cae8defb8f7f

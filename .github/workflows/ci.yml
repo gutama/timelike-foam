@@ -1,8 +1,16 @@
 name: CI
 
+# Push runs only on main; branches are covered by their pull request, so a PR
+# push no longer runs every job twice. A newer push cancels the older run.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -16,7 +24,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: python -m pip install --upgrade pip
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
 
@@ -28,19 +35,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: python -m pip install --upgrade pip
       - run: python -m pip install .[dev]
       - run: python -m ruff check .
       - run: python -m mypy
-
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip build
       - run: python -m build
 
   papers:
@@ -57,7 +54,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends latexmk lmodern \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-fonts-recommended
-      - run: python -m pip install --upgrade pip
       - run: python -m pip install . matplotlib
       - name: Build manuscripts (figures from committed ledgers, then LaTeX)
         run: python paper/build_papers.py
