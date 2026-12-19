@@ -222,13 +222,14 @@ def log_wedge(left, right):
     return z, grad, hess
 
 
-def variations(vertices):
+def variations(vertices, *, rim_shift=None):
     """Differentiate the log integrand per central spin at the geometric labels."""
     charts = shared_charts(vertices)
     grad = np.zeros(NVAR, complex)
     hess = np.zeros((NVAR, NVAR), complex)
     mixed = np.zeros_like(grad)
     step_phase = 1 + 0j
+    boundary = np.zeros((NVAR, len(vertices)), complex)
 
     for v, (cell, (n, faces, groups, _)) in enumerate(
         zip(CELLS, vertices, strict=True)
@@ -244,10 +245,14 @@ def variations(vertices):
                 weight = power * area / CENTRAL_AREA
                 grad += weight * d
                 hess += weight * h
+                if rim_shift is not None and b < 3:
+                    boundary[:, v] += rim_shift[a, b] * power * d
                 if f == HINGE:
                     mixed += power * d
                     step_phase *= z ** round(STEP * power)
 
+    if rim_shift is not None:
+        mixed = np.column_stack((mixed, boundary))
     return grad, hess, mixed, step_phase
 
 
