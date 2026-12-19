@@ -119,7 +119,15 @@ gate remains open:
   radial cutoff, while the radial scan and the next four-spin shell do not.
 
 Thus no reference result passes both the representation-shell and backend
-regulator tests. Moreover, the diagonal equal-`k` CH slice does not replace the
+regulator tests.
+
+Update: [`docs/BRANCH_REGULATOR_SCAN.md`](docs/BRANCH_REGULATOR_SCAN.md) removes
+the finite-section and equal-`k` shell regulators for the scale-free branch
+ratios of the reduced source. Most of the `N=8 -> 10` change above is the
+missing distributional `N^2` factor. The ratios converge, select no global
+orientation, and select branch consistency only for area-scaled channel
+actions. The open physical claim is unchanged; proposed manuscript wording is
+in [`paper/notes/branch_regulator_removal.md`](paper/notes/branch_regulator_removal.md). Moreover, the diagonal equal-`k` CH slice does not replace the
 generic four-label mixed-causal sum required by the paper.
 
 This closes the classical Regge length-geometry gate. It does not yet derive

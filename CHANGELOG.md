@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Added `branch_regulator_scan.py` and the `timelike-foam-branch-scan` CLI: the
+  branch-resolved two-vertex matrix `A[sigma_L, sigma_R]` summed over equal-`k`
+  paired CH shells with the exact finite-section Gram inverse, with the
+  SU(1,1) section cutoff removed by two independent routes (Richardson in
+  `1/N` and a direct section-free limit) and the shell cutoff removed to
+  `k_max = 48`. Scale-free branch observables converge in all four settings
+  (fixed or area-scaled channel actions, face power `p = 0, 1`). No global
+  orientation is selected; branch consistency is selected only for
+  area-scaled actions, with measure-dependent strength. Ledger in
+  `paper/data/branch_regulator_scan.json`, write-up in
+  [BRANCH_REGULATOR_SCAN.md](docs/BRANCH_REGULATOR_SCAN.md), and a draft
+  manuscript note in `paper/notes/branch_regulator_removal.md` (manuscript
+  claims unchanged).
 - Added `effective_spin_foam.py`: Euclidean and Lorentzian effective spin foams
   (area Regge action with Gaussian gluing) on any finite 4-complex, with a
   per-simplex area-to-length map, exact one-hinge sums (`one_hinge_sum`) and a
