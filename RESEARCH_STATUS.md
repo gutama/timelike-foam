@@ -89,10 +89,11 @@
 ## Tier B: controlled truncations
 
 - [Effective spin foams](docs/EFFECTIVE_SPIN_FOAMS.md) replace the EPRL
-  vertex by the area Regge action with Gaussian gluing. On Delta3 the exact
-  sum over the bulk area keeps the classical deficit for gamma <= 0.1, in
-  Euclidean signature and around Lorentzian timelike and spacelike hinges.
-  A closed form at quadratic order reproduces the sums. Curved amplitudes
+  vertex by the area Regge action with Gaussian gluing. On Delta3 at gamma = 0.1
+  and labels 300 and 1000, the real mean differs from the classical
+  deficit by at most 0.46% at alpha = 1 and 2.66% at alpha = 6.
+  Smaller areas show larger deviations from the quadratic formula.
+  Curved amplitudes
   lose coherence once gamma|eps|sqrt(j) exceeds about 14 to 16, or
   |eps|sqrt(gamma n) exceeds about 8 to 9, at alpha = 1. The quantum spread
   of the timelike deficit is 0.37 sqrt(alpha gamma/a) on the reference shape.

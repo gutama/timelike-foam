@@ -9,7 +9,10 @@
   around Lorentzian spacelike hinges on Δ₃, corrected window constants
   (the earlier pooled fits included truncated and large-u rows), the
   pencil form of the non-metric suppression, a measure-power option, and an
-  area-length inversion that rejects solutions on the wrong sheet.
+  adaptive area-length inversion with a local Jacobian check. Added
+  matched-interval timelike spectra, 8/10/12/14-width convergence checks
+  for the spread, bounded tolerances for cancellation-sensitive ratios,
+  and a verification command for the supplementary ledger.
 - Added `poincare_spin_foam.py`: the Turaev-Viro (3D `SU(2)` BF) spin foam on
   a five-tetrahedron triangulation of `Sigma(2,3,5)` from the 600-cell,
   checked against the Reshetikhin-Turaev invariant from the `E8` and Seifert

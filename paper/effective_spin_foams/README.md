@@ -13,7 +13,7 @@ affects non-metric modes.
 - `generate_data.py`: reruns the six Δ₃ scans (Euclidean, Lorentzian
   timelike and spacelike hinges) and the observable at α = 6,
   the width at which the gluing exponent equals the published Lorentzian
-  model's, and writes `data/paper_normalisation.json` (about one minute).
+  model's, and writes `data/paper_normalisation.json`.
 - `plot_figures.py`: draws the three figures from
   `examples/effective_spin_foam_benchmark.json` (α = 1) and
   `data/paper_normalisation.json` (α = 6). It recomputes nothing.
@@ -23,9 +23,16 @@ affects non-metric modes.
 
 ```bash
 PYTHONPATH=src python examples/effective_spin_foam_benchmark.py --verify   # α = 1 ledger
-PYTHONPATH=src python paper/effective_spin_foams/generate_data.py          # α = 6 ledger
+PYTHONPATH=src python paper/effective_spin_foams/generate_data.py --verify # α = 6 ledger
 python paper/build_papers.py --only effective_spin_foams                   # figures + PDF
 ```
+
+Both verification commands leave the ledgers unchanged. Omit the flag to
+regenerate a ledger. The curvature scans use eight widths. The spread
+uses twelve with checks at eight, ten and fourteen. The main ledger also
+compares unit and half-unit timelike steps on a common interval.
+The [numerical notes](../../docs/EFFECTIVE_SPIN_FOAMS.md) describe the
+branch selection and comparison tolerances.
 
 In repository terms the metric-configuration and Schläfli checks are Tier A
 (exact identities); the Δ₃ sums, refinement modes and observable are Tier B

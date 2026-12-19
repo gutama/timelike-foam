@@ -71,7 +71,7 @@ def window_panel(ax, scans, title):
     ax.axhline(0.5, color="0.6", lw=.6, ls=":")
     ax.set_xlim(0, 3)
     ax.set_ylim(0, 1.05)
-    ax.set_xlabel(r"$x/x_{1/2}$, with $x_{1/2}=(\ln 2/\alpha s)^{1/2}$")
+    ax.set_xlabel(r"$x/x_{1/2}$, with $x_{1/2}=(\ln 2/(\alpha s))^{1/2}$")
     ax.set_ylabel(r"coherence $|\sum\mathcal{A}|/\sum|\mathcal{A}|$")
     ax.set_title(title, loc="left", fontweight="bold")
 
@@ -135,10 +135,9 @@ ax = axes[1]
 gs = main["observable_gamma_scan"]
 g = np.array([r["gamma"] for r in gs])
 coef = np.array([r["spread_coefficient"] for r in gs])
-coh = np.array([r["coherence"] for r in gs])
-ok = coh > 1e-3
-ax.semilogx(g[ok], coef[ok], "o", color=COLORS["lorentzian_-0.6"], label="exact sum")
-ax.semilogx(g[~ok], coef[~ok], "o", mfc="none", color=COLORS["lorentzian_-0.6"], label=r"coherence $<10^{-3}$")
+ax.semilogx(g, coef, "o", color=COLORS["lorentzian_-0.6"], label="12 widths")
+ax.semilogx(g[-1], gs[-1]["coefficient_by_width"]["8"], "o", mfc="none",
+            color=COLORS["lorentzian_-0.6"], label="8 widths")
 ax.semilogx(g, [r["gauss_spread_coefficient"] for r in gs], color="0.3", lw=1, label="closed form")
 ax.set_ylim(0.35, 0.39)
 ax.set_xticks(g)

@@ -1,16 +1,13 @@
 # Does an effective spin foam keep curvature?
 
-**Yes, inside a window, and it closes as the hinge grows.** On Δ₃ the
-effective amplitude reproduces the classical Regge deficit. With
-γ = 0.1 and j ≥ 300 the real part of ⟨ε⟩ is within 0.1% in Euclidean
-signature. Around a Lorentzian timelike hinge it is within 0.2% for
-n ≥ 30, and around a Lorentzian spacelike hinge within 0.5% for j ≥ 300.
+**Yes, inside a window, and it closes as the hinge grows.** At γ = 0.1 and
+labels 300 and 1000, the largest error in the real mean relative to the
+classical deficit on the six Δ₃ shapes is 0.46% at α = 1 and 2.66% at α = 6.
 The amplitude of a curved configuration is suppressed once the flatness
 variable passes x_½ = (ln 2/αs)^½: 14–16 for Euclidean and Lorentzian
 spacelike hinges and 8–9 for timelike hinges at α = 1. The flatness
 variable is γ|ε|√j for Euclidean and spacelike hinges and |ε|√(γn) for
-timelike hinges. A closed form at quadratic order (below) reproduces the
-exact sums. At fixed γ the flatness problem therefore returns for
+timelike hinges. A quadratic expansion estimates this scale at small |u|. At fixed γ the flatness problem therefore returns for
 large hinges. A macroscopic limit needs γ to shrink with scale.
 
 This is a Tier B fixed-complex calculation with one model input, the
@@ -20,17 +17,21 @@ and its Lorentzian extension by
 [Asante, Dittrich and Padua-Argüelles 2021](https://doi.org/10.1088/1361-6382/ac1b44).
 The code is in [`effective_spin_foam.py`](../src/timelike_foam/effective_spin_foam.py).
 The ledger comes from [the benchmark](../examples/effective_spin_foam_benchmark.py),
-which `--verify` recomputes in about two minutes.
+which `--verify` recomputes and checks against the committed values.
 
 ## The model
 
 The variables are triangle areas. Spacelike areas are γj with j in ℕ/2;
 timelike areas are n in ℕ, independent of γ. Units have
 ℓ_P² = 8πGℏ = 1. For each 4-simplex the ten areas are inverted to ten
-signed edge squares by Newton iteration from the reference simplex. A
-solution counts only on the reference sheet of the area-length map, where
-det ∂Q/∂s keeps its sign; plain Newton can otherwise cross a fold
-silently. The
+signed edge squares by adaptive continuation from the reference simplex.
+We follow a straight line in signed area squares with a tangent predictor
+and Newton correction. A step is halved if the correction exceeds half the
+predicted displacement or the spectral radius of J⁻¹(J_new − J) reaches
+0.7. The Jacobian is linear in the edge squares, so this bound excludes
+a singularity on each accepted chord in exact arithmetic. It gives a local
+check only. Different roots can share a determinant sign. We count both
+failed reconstructions and causal exclusions in the ledger. The
 amplitude of a configuration is
 
 $$
@@ -59,7 +60,7 @@ factor. The scans below show how the results move with α.
 - **Length Regge is recovered.** On metric configurations of the
   Euclidean and mixed-causal Lorentzian 1-to-5, the area model returns
   the repository's length-Regge deficits to 3e-14. It returns the
-  unsubtracted action to 1e-14 and a gluing exponent of 1e-26.
+  unsubtracted action to 1e-14 and gluing exponents below 1e-25.
 - **Schläfli holds in area variables.** dS_AR/da = ε on Δ₃ to 1.2e-9
   by central differences, in both signatures and for both Lorentzian
   hinge types.
@@ -67,13 +68,8 @@ factor. The scans below show how the results move with α.
 - **Folds of the area-length map.** The symmetric Δ₃ shapes of
   [DELTA3_PHASE.md](DELTA3_PHASE.md) sit next to a fold. Their
   bulk area can fall but cannot rise by 2% at fixed boundary areas, so
-  a sum over that area is one-sided. The benchmark therefore uses two
-  generic embeddings, found by a seeded search, whose hinge area can move
-  about 6% (Euclidean) and 18% (Lorentzian, negative curvature)
-  either way. Positive-curvature Lorentzian shapes of this family allow
-  only about 3% growth. A third embedding has a spacelike hinge, with the
-  rim in the Lorentzian normal plane so that the deficit is a boost; it
-  keeps the reference sheet for at least 30% either way.
+  the allowed interval is asymmetric. We use three generic embeddings.
+The two spacelike shapes retain all labels in both width scans.
 
 ## Δ₃: one bulk area, summed exactly (Tier B)
 
@@ -107,10 +103,11 @@ u = 2αγsk, ε_c²σ² = αs·x², and x_½ = (ln 2/αs)^½ exactly at small u.
 | Lorentzian spacelike | −0.2 | 0.00312 | 6.26 | 14.9 | 6.09 | −0.039 |
 
 On clean rows (no excluded label, σ at least one spectral step,
-\|u\| ≤ 0.1, coherence > 0.05) a Gaussian fit of x_½ agrees with the
+\|u\| ≤ 0.1, coherence > 0.05) a Gaussian fit of x_½ using coherence below 0.999 agrees with the
 closed form to 0.4% at α = 1. The coherence agrees to 0.006 and ⟨ε⟩ to
-1.4% of \|ε_c\|. The worst rows are the smallest areas, where cubic
-terms enter at relative size ∝ α/j.
+1.4% of \|ε_c\|. At α = 6 the largest mean error on clean rows is 21.72% of |ε_c| for
+the spacelike shape ε_c = 0.2, j = 30 and γ = 0.01. Small |u| alone
+does not control the finite-area error.
 
 ### Selected sums (α = 1)
 
@@ -123,10 +120,10 @@ terms enter at relative size ∝ α/j.
 | Lorentzian spacelike | 0.2 | 1 | j = 1000 | 0.037 | 0.1999 + 0.0073i | 0.1997 + 0.0073i | 0.897 / 0.898 |
 | Lorentzian spacelike | −0.2 | 5 | j = 300 | 0.195 | −0.1930 − 0.0380i | −0.1926 − 0.0376i | 0.403 / 0.402 |
 
-Regularities across the 288 sums in the ledger:
+Quadratic predictions and comparisons with the 288 sums in the main ledger
 
 1. **Im⟨ε⟩/|ε_c| is u/(1 + u²) with the sign of ε_c·k.** At small γ it
-   is linear in αγ and does not fall with scale. It saturates at 1/2.
+   is linear in αγ and does not fall with scale. Its magnitude peaks at 1/2 when |u| = 1 in the quadratic model.
    The real part falls as 1/(1 + u²); this is the drift of the Lorentzian
    real part at γ ≥ 5.
 2. **Coherence collapses onto 2^(−(x/x_½)²) at small u.** At larger u the
@@ -149,7 +146,7 @@ Lorentzian slopes. The closed form supersedes them.
 
 A power-law measure (a/a_c)^p with p in {−2, …, 2} moves ⟨ε⟩ of the
 timelike ε_c = −0.6 hinge at n = 1000, γ = 0.1 by at most 1.4e-5 and Δε
-by 0.03%.
+by less than 0.03%.
 
 ## Refinement: 1-to-5, 1-to-9, 1-to-13 (Tier B, quadratic order)
 
@@ -191,13 +188,25 @@ $$
 \Delta\varepsilon = 0.3697\,\sqrt{\gamma\,\ell_P^2/a}.
 $$
 
-The coefficient is constant to 0.1% for hinge areas from 10³ to
-3×10⁴ ℓ_P², and the fitted exponent is −0.5003. It equals |k|√(2s) =
-0.36976 from the closed form. At a = 10⁴ ℓ_P² the coefficient
-Δε√(a/γ) is 0.36966–0.36976 for γ = 0.025 to 0.2. Over the area range
-⟨ε⟩ = −0.59997 − 0.0029i. The coherence falls from 0.735 to
-1e-4, so at γ = 0.1 the hinge stops carrying this curvature somewhere
-near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through √α.
+The area fit at α = 1 has slope −0.50001 from 10³ to 3×10⁴ ℓ_P². At
+10⁴ ℓ_P² the coefficient Δε√(a/γ) is 0.36966–0.36976 for γ from 0.025 to
+0.2. At γ = 0.4 it changes from 0.3828 at eight widths to 0.36935 at
+twelve widths. The coherence there is 4.55×10⁻⁶, so the discarded tails
+matter. We report twelve widths for this observable. All tested coefficients
+change by less than 10⁻⁵ relative between twelve and fourteen widths.
+The scans for the window fits still use eight widths. At α = 6 and γ = 0.1,
+the coefficient at labels 1000 and 3000 is 0.90364 and 0.90348 respectively.
+
+## Verification under cancellation
+
+The default absolute and relative tolerances are 10⁻⁹ and 10⁻⁶. When the
+larger of the two coherences C is below 10⁻³, the absolute tolerance for
+ratios of complex-weight sums and derived spread diagnostics increases to
+max(10⁻⁹, min(10⁻³, 5×10⁻¹¹/max(C,10⁻¹⁵))). This empirical allowance
+accounts for amplification by the small denominator. It does not change
+the coherence, geometry, fit or Gaussian prediction checks. Label counts
+and exclusions must match exactly. The cutoff checks test truncation
+separately from floating-point reproducibility.
 
 ## What the foundational papers say about these results
 
@@ -230,9 +239,9 @@ near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through 
   [Conrady and Hnybida 2010](https://doi.org/10.1088/0264-9381/27/18/185011) derive
   timelike area n/2 with n > γ, independent of γ. Asante, Dittrich and
   Padua-Argüelles keep even n only, giving a = n. The benchmark follows
-  them. Rerunning resolved timelike sums with step 1/2 changes coherence
-  and ⟨ε⟩ by less than 1e-5 relative; the closed form does not involve the
-  step once σ spans one. Spacelike labels use the
+  them. For ε_c = −0.25, n = 30, γ = 20 and α = 1 on [9,51],
+  halving the step changes the mean by 3.66×10⁻⁴ and coherence by
+  1.38×10⁻⁵ relative. The ledger records both sums. Spacelike labels use the
   full j ∈ ℕ/2 of [Engle et al. 2008](https://doi.org/10.1016/j.nuclphysb.2008.02.018),
   where the published numerics keep integer j.
 
@@ -240,10 +249,10 @@ near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through 
 
 | Criterion | Result |
 | --- | --- |
-| (a) Regge limit | Passes for γ ≲ 0.1. Metric configurations reproduce length Regge exactly. Away from them the error is linear in γ and does not shrink with scale. |
+| (a) Regge limit | Metric configurations recover length Regge. At γ = 0.1 and labels 300 and 1000, the maximum real-mean error is 0.46% at α = 1 and 2.66% at α = 6. |
 | (b) Curvature not frozen | Passes inside x ≲ x_½ = 8–16 (α = 1) or 3.3–6.5 (α = 6), for Euclidean and both Lorentzian hinge types. Fails outside: at fixed γ, large curved hinges are suppressed. |
 | (c) Refinement | Partial. Mode counting and 1/γ suppression survive to 1-to-13, but the weakest non-metric mode weakens. Only flat backgrounds at quadratic order. |
-| (d) One observable | Passes. Δε = 0.37√(γℓ_P²/a) is finite and scale-clean, but depends on the shape and on α. |
+| (d) One observable | The timelike spread is approximately 0.37√(αγℓ_P²/a) at small |u| on this shape. |
 
 ## Open
 

@@ -12,6 +12,7 @@ writes ``data/paper_normalisation.json``. Run from the repository root::
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -28,6 +29,9 @@ OUT = Path(__file__).resolve().parent / "data" / "paper_normalisation.json"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="recompute without rewriting the ledger")
+    args = parser.parse_args()
     shapes = {
         "euclidean_0.2": (bench.euclidean_delta3, 1.0, True, bench.solve_shape(bench.euclidean_delta3, 1.0, 0.2, 0.95, 0.99)),
         "euclidean_-0.4": (bench.euclidean_delta3, 1.0, True, bench.solve_shape(bench.euclidean_delta3, 1.0, -0.4, 1.03, 1.07)),
@@ -56,7 +60,12 @@ def main() -> None:
         "crossover": crossovers,
         "observable": obs,
     }
-    OUT.write_text(json.dumps(result, indent=1, default=lambda o: float(o) if isinstance(o, np.floating) else o) + "\n")
+    payload = json.dumps(result, indent=1, default=lambda o: float(o) if isinstance(o, np.floating) else o)
+    if args.verify:
+        bench.compare(json.loads(OUT.read_text()), json.loads(payload))
+        print("supplementary ledger verified")
+        return
+    OUT.write_text(payload + "\n")
     print(f"wrote {OUT}")
 
 

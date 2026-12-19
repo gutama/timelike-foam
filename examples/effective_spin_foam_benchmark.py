@@ -253,6 +253,45 @@ def refinement_modes() -> dict:
     return out
 
 
+def spread_check(model: EffectiveSpinFoam) -> dict:
+    """Use 12 widths for the observable and independently check its tails."""
+    a = float(model.reference_bulk_areas()[0])
+    by_width = {}
+    for width in (8, 10, 12, 14):
+        row = summary(one_hinge_sum(model, widths=width))
+        row["spread_coefficient"] = row["deficit_spread"] * sqrt(a / model.gamma)
+        by_width[width] = row
+    primary = by_width[12]
+    return {
+        **primary,
+        "widths": 12,
+        "coefficient_by_width": {str(w): r["spread_coefficient"] for w, r in by_width.items()},
+        "relative_change_12_to_14": abs(by_width[14]["spread_coefficient"] / primary["spread_coefficient"] - 1),
+    }
+
+
+def spectral_step_check(rim_factor: float) -> dict:
+    """Compare the timelike spectra on exactly the same physical interval."""
+    base = EffectiveSpinFoam(DELTA3, lorentzian_delta3(rim_factor), kappa=-1.0, gamma=20.0)
+    model = base.scaled(30 / float(base.reference_bulk_areas()[0]))
+    unit = one_hinge_sum(model)
+    half = one_hinge_sum(model, timelike_step=0.5, half_width=len(unit.areas) - 1)
+    if unit.excluded or half.excluded or not np.array_equal(unit.areas, half.areas[::2]):
+        raise ValueError("timelike step check needs matched endpoints and no excluded labels")
+    first, second = summary(unit), summary(half)
+    return {
+        "classical_deficit": unit.classical_deficit,
+        "label": 30,
+        "gamma": model.gamma,
+        "alpha": model.alpha,
+        "interval": unit.areas[[0, -1]].tolist(),
+        "unit_step": first,
+        "half_step": second,
+        "relative_mean_change": abs(half.mean_deficit / unit.mean_deficit - 1),
+        "relative_coherence_change": abs(second["coherence"] / first["coherence"] - 1),
+    }
+
+
 def observable(rim_factor: float, gamma: float = 0.1, alpha: float = 1.0, labels=(1000, 3000, 10000, 30000)) -> dict:
     """Lorentzian Delta3, timelike hinge: curvature expectation and quantum spread versus hinge area."""
 
@@ -260,11 +299,7 @@ def observable(rim_factor: float, gamma: float = 0.1, alpha: float = 1.0, labels
     a_unit = float(base.reference_bulk_areas()[0])
     rows = []
     for label in labels:
-        res = one_hinge_sum(base.scaled(label / a_unit))
-        row = {"label": label}
-        row.update(summary(res))
-        row["spread_coefficient"] = row["deficit_spread"] * sqrt(label / gamma)
-        rows.append(row)
+        rows.append({"label": label, **spread_check(base.scaled(label / a_unit))})
     slope = float(np.polyfit(np.log([r["label"] for r in rows]), np.log([r["deficit_spread"] for r in rows]), 1)[0])
     g = one_hinge_gaussian(base)
     return {
@@ -286,16 +321,15 @@ def observable_gamma_scan(rim_factor: float, label: int = 10000) -> list:
     out = []
     for gamma in (0.025, 0.05, 0.1, 0.2, 0.4):
         model = base.scaled(label / a_unit).with_parameters(gamma=gamma)
-        res = summary(one_hinge_sum(model))
+        res = spread_check(model)
         g = one_hinge_gaussian(model)
         out.append(
             {
                 "gamma": gamma,
                 "label": label,
                 "u": g.u,
-                "spread_coefficient": res["deficit_spread"] * sqrt(label / gamma),
+                **res,
                 "gauss_spread_coefficient": g.deficit_spread * sqrt(label / gamma),
-                "coherence": res["coherence"],
             }
         )
     return out
@@ -395,6 +429,7 @@ def run() -> dict:
         "observable": observable(lo_large),
         "observable_gamma_scan": observable_gamma_scan(lo_large),
         "measure_check": measure_check(lo_large),
+        "spectral_step_check": spectral_step_check(lo_small),
     }
     result["crossover"] = {
         key: [crossover(sc) for sc in result[key]]
@@ -408,19 +443,38 @@ def run() -> dict:
     return result
 
 
+# Ratios of cancelling sums amplify perturbations in the weights by 1/coherence.
+# Keep an absolute ceiling even for the least coherent rows. All counts,
+# coherence itself, Gaussian predictions and window fits retain their own checks.
+_RATIO_KEYS = {
+    "mean_deficit", "relative_error", "deficit_spread", "spread_coefficient",
+    "coefficient_by_width", "relative_change_12_to_14",
+}
+
+
 def compare(ref, new, path="root", rtol=1e-6, atol=1e-9):
+    """Compare ledgers, conditioning only complex-weight ratios at low coherence."""
     if isinstance(ref, dict):
-        assert ref.keys() == new.keys(), path
+        if not isinstance(new, dict) or ref.keys() != new.keys():
+            raise AssertionError(f"{path}: mismatched fields")
+        ratio_tol = atol
+        if "coherence" in ref:
+            c = max(ref["coherence"], new["coherence"])
+            if c < 1e-3:
+                ratio_tol = max(atol, min(1e-3, 5e-11 / max(c, 1e-15)))
         for k in ref:
-            compare(ref[k], new[k], f"{path}.{k}", rtol, atol)
+            local = ratio_tol if k in _RATIO_KEYS else atol
+            compare(ref[k], new[k], f"{path}.{k}", rtol, local)
     elif isinstance(ref, list):
-        assert len(ref) == len(new), path
+        if not isinstance(new, list) or len(ref) != len(new):
+            raise AssertionError(f"{path}: mismatched lengths")
         for i, (a, b) in enumerate(zip(ref, new)):
             compare(a, b, f"{path}[{i}]", rtol, atol)
     elif isinstance(ref, float):
-        assert abs(ref - new) <= atol + rtol * abs(ref), f"{path}: {ref} vs {new}"
-    else:
-        assert ref == new, path
+        if not np.isfinite(new) or abs(ref - new) > atol + rtol * abs(ref):
+            raise AssertionError(f"{path}: {ref} vs {new}")
+    elif ref != new:
+        raise AssertionError(f"{path}: {ref} vs {new}")
 
 
 def main() -> None:

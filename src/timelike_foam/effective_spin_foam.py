@@ -95,8 +95,8 @@ def area_spectrum(causal: FaceCausalType, gamma: float, label: float) -> float:
     Spacelike triangles carry ``a = gamma j`` with ``j`` in ``N/2``. Timelike
     triangles carry ``a = n`` with ``n`` in ``N``, independent of ``gamma``.
     Conrady and Hnybida derive ``n/2``; Asante, Dittrich and Padua-Arguelles
-    keep even labels only, and this follows them. Halving the timelike step
-    leaves the Delta3 benchmark unchanged to 0.3%.
+    keep even labels only, and this follows them. The benchmark tests the half-step
+    convention separately at fixed area endpoints.
     """
 
     if causal is FaceCausalType.TIMELIKE:
@@ -137,32 +137,6 @@ def _q_and_jacobian(topo: _SimplexTopology, s: np.ndarray) -> tuple[np.ndarray, 
     return q, jac
 
 
-def _newton_areas(topo: _SimplexTopology, target_q: np.ndarray, start: np.ndarray, tol: float, max_iter: int) -> np.ndarray | None:
-    s = np.array(start, dtype=float)
-    scale = max(float(np.max(np.abs(target_q))), 1e-300)
-    for _ in range(max_iter):
-        q, jac = _q_and_jacobian(topo, s)
-        res = q - target_q
-        if float(np.max(np.abs(res))) <= tol * scale:
-            return s
-        try:
-            step = np.linalg.solve(jac, res)
-        except np.linalg.LinAlgError as exc:
-            raise AreaLengthError(f"singular area-length Jacobian on {topo.labels}") from exc
-        lam = 1.0
-        norm0 = float(np.linalg.norm(res))
-        while lam > 1e-4:
-            trial = s - lam * step
-            if float(np.linalg.norm(_q_and_jacobian(topo, trial)[0] - target_q)) < norm0:
-                break
-            lam *= 0.5
-        s = s - lam * step
-    q, _ = _q_and_jacobian(topo, s)
-    if float(np.max(np.abs(q - target_q))) > 1e-9 * scale:
-        return None
-    return s
-
-
 def lengths_from_areas(
     topo: _SimplexTopology,
     target_q: np.ndarray,
@@ -170,42 +144,72 @@ def lengths_from_areas(
     *,
     tol: float = 1e-13,
     max_iter: int = 60,
-    max_substeps: int = 64,
+    max_substeps: int = 256,
 ) -> np.ndarray:
-    """Invert ten signed area squares to ten edge squares by damped Newton from ``start``.
+    """Numerically follow the local inverse along a straight path in signed Q.
 
-    The area-length map of a 4-simplex is locally invertible away from a
-    measure-zero set, but globally it can be two-to-one (Barrett, Rocek and
-    Williams 1999). A solution is accepted only on the sheet of the start
-    configuration, where ``det dQ/ds`` keeps its sign; a sign change means
-    Newton crossed a fold onto the other sheet. When Newton from ``start``
-    fails or lands on the other sheet, the target is approached by
-    continuation in 2, 4, ... up to ``max_substeps`` equal steps of ``Q``.
-    Targets beyond a fold of the reference sheet raise ``AreaLengthError``.
+    Equal determinant signs do not identify an inverse. Predict with the
+    tangent, correct by Newton and bound the relative Jacobian change on
+    each accepted chord. Since J is linear in the edge squares, a bound
+    below one keeps the entire chord nonsingular in exact arithmetic.
+    This local safeguard is not a proof of global uniqueness. Fail closed
+    when continuation stalls or exhausts its step budget.
     """
+    current = np.array(start, dtype=float)
+    q0, jac = _q_and_jacobian(topo, current)
+    delta = np.asarray(target_q, dtype=float) - q0
+    if not np.all(np.isfinite(delta)) or not np.all(np.isfinite(current)):
+        raise AreaLengthError("non-finite area-length data")
+    if max_substeps < 1 or max_iter < 1 or not np.isfinite(tol) or tol <= 0:
+        raise ValueError("positive continuation budget, iteration limit and tolerance required")
+    if np.linalg.matrix_rank(jac) < len(current):
+        raise AreaLengthError(f"singular reference Jacobian on {topo.labels}")
 
-    q0, jac0 = _q_and_jacobian(topo, np.asarray(start, dtype=float))
-    sheet = np.sign(np.linalg.det(jac0))
+    def correct(target: np.ndarray, move: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
+        trial = current + move
+        scale = max(float(np.max(np.abs(target))), 1e-300)
+        radius = 0.5 * float(np.linalg.norm(move))
+        for _ in range(max_iter):
+            q, new_jac = _q_and_jacobian(topo, trial)
+            residual = q - target
+            # In thin simplices the Heron terms can dwarf their sum.
+            rounding = 4 * np.finfo(float).eps * float(np.max(np.abs(trial)))**2
+            if float(np.max(np.abs(residual))) <= max(tol * scale, min(rounding, 1e-10 * scale)):
+                change = np.linalg.solve(jac, new_jac - jac)
+                # A norm bound is cheap. For non-normal matrices use the
+                # spectral radius itself before rejecting a good step.
+                if np.linalg.norm(change) < 0.7 or np.max(np.abs(np.linalg.eigvals(change))) < 0.7:
+                    return trial, new_jac
+                return None
+            trial = trial - np.linalg.solve(new_jac, residual)
+            if np.linalg.norm(trial - current - move) > radius:
+                return None
+        return None
 
-    def same_sheet(s: np.ndarray | None) -> bool:
-        return s is not None and np.sign(np.linalg.det(_q_and_jacobian(topo, s)[1])) == sheet
-
-    direct = _newton_areas(topo, target_q, start, tol, max_iter)
-    if direct is not None and same_sheet(direct):
-        return direct
-    n = 2
-    while n <= max_substeps:
-        current: np.ndarray | None = np.array(start, dtype=float)
-        for i in range(1, n + 1):
-            assert current is not None
-            current = _newton_areas(topo, q0 + (i / n) * (target_q - q0), current, tol, max_iter)
-            if not same_sheet(current):
-                current = None
+    progress, step = 0.0, 1.0
+    for _ in range(max_substeps):
+        try:
+            tangent = np.linalg.solve(jac, delta)
+        except np.linalg.LinAlgError as exc:
+            raise AreaLengthError(f"singular area-length Jacobian on {topo.labels}") from exc
+        while step >= 2.0**-22:
+            end = min(1.0, progress + step)
+            target = target_q if end == 1.0 else q0 + end * delta
+            try:
+                result = correct(target, (end - progress) * tangent)
+            except np.linalg.LinAlgError:
+                result = None
+            if result is not None:
+                current, jac = result
+                if end == 1.0:
+                    return current
+                progress = end
+                step = min(2.0 * step, 1.0 - progress)
                 break
-        if current is not None:
-            return current
-        n *= 2
-    raise AreaLengthError(f"no solution on the reference sheet of the area-length map for {topo.labels}")
+            step *= 0.5
+        else:
+            break
+    raise AreaLengthError(f"could not track the reference inverse on {topo.labels}")
 
 
 def tetrahedron_shape(edge_squares: Mapping[Edge, float], tet: Sequence[int]) -> tuple[np.ndarray, float]:
@@ -503,6 +507,7 @@ def one_hinge_sum(
     half_width: int | None = None,
     widths: float = 8.0,
     measure_power: float = 0.0,
+    timelike_step: float = 1.0,
 ) -> OneHingeSum:
     """Sum ``mu(a) exp(i S_AR - gluing)`` over the admissible values of the only bulk area.
 
@@ -510,6 +515,7 @@ def one_hinge_sum(
     ``widths`` Gaussian widths (estimated from the constraint curvature) on
     each side, or ``half_width`` labels when given. Configurations outside
     the reconstruction domain or causally irregular are excluded and counted.
+    Set timelike_step=0.5 to include odd Conrady-Hnybida labels.
     The measure is ``mu(a) = (a / a_c)^measure_power``; the default is trivial.
     """
 
@@ -517,7 +523,9 @@ def one_hinge_sum(
         raise ValueError("one_hinge_sum needs exactly one bulk triangle")
     causal = model.bulk_causal_types()[0]
     a_c = float(model.reference_bulk_areas()[0])
-    step = 1.0 if causal is FaceCausalType.TIMELIKE else 0.5 * model.gamma
+    if timelike_step not in (0.5, 1.0):
+        raise ValueError("timelike_step must be 0.5 or 1")
+    step = timelike_step if causal is FaceCausalType.TIMELIKE else 0.5 * model.gamma
     centre = round(a_c / step)
     classical = model.evaluate([a_c])
     if half_width is None:
