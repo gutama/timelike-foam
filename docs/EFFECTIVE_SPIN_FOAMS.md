@@ -142,6 +142,43 @@ The coefficient is constant to 0.1% for hinge areas from 10³ to
 1e-4, so at γ = 0.1 the hinge stops carrying this curvature somewhere
 near a = 10⁴ ℓ_P². The coefficient depends on the shape, and on α through √α.
 
+## What the foundational papers say about these results
+
+- **Δ₃ is the standard flatness test.** The 3-3 Pachner complex, three
+  4-simplices around one interior triangle, is Δ₃.
+  [Hellmann and Kamiński 2013](https://doi.org/10.1007/JHEP10%282013%29165)
+  use it as their explicit example. For Euclidean EPRL/FK with γ ≠ 0 they
+  find that boundary data are suppressed at large boundary spins unless the
+  interior deficit obeys γΘ_f = 0 mod 2π. This is a necessary condition,
+  not a sufficient one. They trace it to the face amplitude not being
+  twisted by γ. The window found here, γ|ε|√j ≲ 15, is the finite-spin
+  regime in which that constraint has not yet taken hold.
+- **Why the gluing term is needed.**
+  [Barrett, Roček and Williams 1999](https://doi.org/10.1088/0264-9381/16/4/025)
+  show that unconstrained area-Regge equations force every deficit to
+  zero. [Bonzom 2009](https://doi.org/10.1103/PhysRevD.80.064028) finds
+  the same flatness when the classical areas are integrated in a lattice
+  path integral with the EPRL/FK gluing. The Gaussian constraint term C_τ
+  here is the weak gluing that lets curvature survive.
+- **The fold is known.** Barrett, Roček and Williams give the edge-square
+  example (1, …, 1, a). It has the same ten areas on both sides of a = 2,
+  and a = 2 is where the areas peak. The symmetric Δ₃ shapes sit at the
+  same kind of fold.
+- **One orientation only.** The Euclidean EPRL vertex asymptotics of
+  [Barrett et al. 2009](https://doi.org/10.1063/1.3244218) contain
+  cos(γΣkΘ) plus two γ-independent terms exp(±iΣkΘ). The effective model
+  keeps a single exp(iS_AR) and drops the rest, as the published effective
+  models do.
+- **Timelike area spectrum.**
+  [Conrady and Hnybida 2010](https://doi.org/10.1088/0264-9381/27/18/185011) derive
+  timelike area n/2 with n > γ, independent of γ. Asante, Dittrich and
+  Padua-Argüelles keep even n only, giving a = n. The benchmark follows
+  them. Rerunning the Lorentzian scans and the observable with step 1/2
+  moves x_½ by less than 0.01% and the spread coefficient by less than
+  0.01%. The γ-slope of Im⟨ε⟩ moves by 0.3%. Spacelike labels use the
+  full j ∈ ℕ/2 of [Engle et al. 2008](https://doi.org/10.1016/j.nuclphysb.2008.02.018),
+  where the published numerics keep integer j.
+
 ## Criteria from the project plan
 
 | Criterion | Result |

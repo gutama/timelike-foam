@@ -91,9 +91,10 @@ def area_spectrum(causal: FaceCausalType, gamma: float, label: float) -> float:
     """Asymptotic LQG area eigenvalue in units ``l_P^2``.
 
     Spacelike triangles carry ``a = gamma j`` with ``j`` in ``N/2``. Timelike
-    triangles carry ``a = n`` with ``n`` in ``N``, independent of ``gamma``
-    (Conrady-Hnybida continuous-series labels as used by Asante, Dittrich and
-    Padua-Arguelles).
+    triangles carry ``a = n`` with ``n`` in ``N``, independent of ``gamma``.
+    Conrady and Hnybida derive ``n/2``; Asante, Dittrich and Padua-Arguelles
+    keep even labels only, and this follows them. Halving the timelike step
+    leaves the Delta3 benchmark unchanged to 0.3%.
     """
 
     if causal is FaceCausalType.TIMELIKE:
