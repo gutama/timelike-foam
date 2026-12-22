@@ -4,21 +4,28 @@
 module refines that complex, expands ``log A`` to second order in every bulk
 area at a classical Regge solution, and integrates all of them together.
 
-Write ``a = a_c + delta``, ``eps(a) = eps_c + R delta`` and gluing exponent
-``delta.K.delta / 2``. By the Schlaefli identity ``S = S_c + eps_c.delta +
-delta.R.delta / 2``, so the amplitude is a complex Gaussian with matrix
-``M = K - i R`` and source ``i eps_c``:
+Write ``a = a(s_c + ds) + N eta`` around a classical length-Regge solution,
+where ``s`` are the interior edge squares, ``B = d a / d s`` spans the tangent
+space of the metric surface ``a(s)`` (the kernel of the gluing Hessian ``K``),
+and ``N`` spans the non-metric directions. By the Schlaefli identity,
+``S = S_c + eps_c.delta + delta.R.delta / 2`` with ``delta = a - a_c`` and
+``R = d eps / d a``. Expanding ``delta = B ds + N eta + (1/2) (d^2 a / ds ds)
+ds ds`` along the curved metric surface, the linear source ``i eps_c`` vanishes
+on ``B`` (the Regge equations) and adds ``E = sum_t eps_t d^2 a_t / ds ds`` to
+``B^T R B``. The sum ``H = B^T R B + E`` is the full length-Regge Hessian.
 
-* ``<delta> = i M^-1 eps_c`` and ``cov(delta) = M^-1``,
-* ``<eps> = eps_c + R <delta>`` and ``cov(eps) = R M^-1 R``,
-* the integral is damped by ``exp(-Re(eps_c.M^-1.eps_c) / 2)``.
+In the coordinates ``y = (ds, eta)`` the amplitude is a complex Gaussian with
+linear source ``i eps_c^T V`` (where ``V = [B, N]``) and quadratic matrix ``M``
+whose metric block is ``-i H``, whose non-metric block is ``N^T (K - i R) N``,
+and whose mixed block is ``-i B^T R N``. Pushing ``M^-1`` forward to area space
+gives the propagator ``P = V M^-1 V^T``:
 
-The kernel of ``K`` holds the directions ``B = d a / d s_e`` of the interior
-edge squares ``s_e``. These metric configurations form a curved surface in
-area space. Following it to second order, the source ``eps_c`` adds
-``E = sum_t eps_t d^2 a_t / ds ds`` to ``B^T R B``. The sum ``H`` is the full
-length-Regge Hessian and ``-i H`` is the block of ``M`` along the surface. ``E``
-is of the same order in ``1/a`` as ``B^T R B`` and vanishes on flat
+* ``<delta> = i P eps_c`` and ``cov(delta) = P``,
+* for any observable ``O(a)`` with gradient ``v = d O / d a``,
+  ``<O> = O_c + i v.P.eps_c`` and ``cov(O) = v.P.v``,
+* the integral is damped by ``exp(-Re(eps_c.P.eps_c) / 2)``.
+
+``E`` is of the same order in ``1/a`` as ``B^T R B`` and vanishes on flat
 backgrounds. Null vectors of ``H`` are vertex displacements in flat regions;
 they are annihilated by ``R``, ``K`` and ``eps_c``, so the results above do
 not depend on how that gauge freedom is fixed.
@@ -45,7 +52,12 @@ from .bulk_geometry import (
     reconstruct_simplex_orthochronous,
 )
 from .conventions import EvidenceTier
-from .effective_spin_foam import EffectiveSpinFoam, _q_and_jacobian, tetrahedron_shape
+from .effective_spin_foam import (
+    EffectiveSpinFoam,
+    _q_and_jacobian,
+    signed_area_square,
+    tetrahedron_shape,
+)
 from .simplicial_complex import SimplicialFourComplex
 from .spacetime_tetrahedron import FaceCausalType
 
@@ -353,14 +365,21 @@ class AreaGaussian:
         r[:m, :m] += curvature
         return basis @ np.linalg.solve(k - 1j * r, basis.T)
 
+    def _deficit_gradient(self) -> np.ndarray:
+        """Gradient ``d eps_h / d a`` of the area-weighted mean ``(sum a_t eps_t) / (sum a_t)``."""
+
+        pick = self.hinge_weights > 0
+        extra = np.where(pick, (self.deficits - self.coarse_deficit) / self.coarse_area, 0.0)
+        return self.regge_hessian @ self.hinge_weights + extra
+
     def mean_coarse_deficit(self, alpha_gamma: float) -> complex:
-        mean = self.deficits + 1j * self.regge_hessian @ self.propagator(alpha_gamma) @ self.deficits
-        return complex(self.hinge_weights @ mean)
+        v = self._deficit_gradient()
+        return complex(self.coarse_deficit + 1j * (v @ self.propagator(alpha_gamma) @ self.deficits))
 
     def scaled_variance(self, alpha_gamma: float) -> complex:
         """``a_h <(eps_h - <eps_h>)^2>`` in units of ``l_P^2``; independent of the overall scale."""
 
-        v = self.regge_hessian @ self.hinge_weights
+        v = self._deficit_gradient()
         return complex(self.coarse_area * (v @ self.propagator(alpha_gamma) @ v))
 
     def spread_coefficient(self, alpha_gamma: float) -> float:
@@ -374,7 +393,7 @@ class AreaGaussian:
         phys, curvature, _ = self._split()
         if not phys.shape[1]:
             return 0.0
-        v = phys.T @ self.regge_hessian @ self.hinge_weights
+        v = phys.T @ self._deficit_gradient()
         return float(self.coarse_area * (v @ np.linalg.solve(phys.T @ self.regge_hessian @ phys + curvature, v)))
 
     def scan(self, alpha_gamma: Sequence[float]) -> SpreadScan:
@@ -634,6 +653,58 @@ class RegulatedAreaSum:
     evidence: EvidenceTier = EvidenceTier.TRUNCATED
 
 
+def _check_metric_ellipsoid(
+    model: EffectiveSpinFoam,
+    expansion: AreaGaussian,
+    regulator: np.ndarray,
+    damping: np.ndarray,
+    widths: float,
+) -> None:
+    """Reject regulators so wide that the curved metric surface exits the tangent sampling ellipsoid."""
+
+    if not expansion.physical_metric_modes:
+        return
+    metric, _, regge_m, curv_m = _metric_blocks(
+        expansion.areas,
+        expansion.regge_hessian,
+        expansion.metric_directions,
+        expansion.metric_surface_curvature,
+    )
+    _, sing, vt = np.linalg.svd(expansion.metric_directions / expansion.areas[:, None])
+    to_edges = vt.T / sing
+    values, vectors = np.linalg.eigh(regge_m + curv_m)
+    keep = vectors[:, np.argsort(np.abs(values))[expansion.gauge_dimension :]]
+    phys = metric @ keep
+    phys_edges = to_edges @ keep
+    edges = model.complex.interior_edges
+    ref_es = model.reference_edge_squares
+    radius = min(3.5, 0.75 * widths)
+    for col in range(phys.shape[1]):
+        step_s = phys_edges[:, col] / sqrt(float(phys[:, col] @ regulator @ phys[:, col]))
+        for sign in (1.0, -1.0):
+            es = dict(ref_es)
+            for idx, edge in enumerate(edges):
+                es[edge] += sign * radius * float(step_s[idx])
+            a_met = np.empty(len(model.bulk_triangles))
+            for row, tri in enumerate(model.bulk_triangles):
+                s1, s2, s3 = (es[_key(*pair)] for pair in combinations(tri, 2))
+                q = signed_area_square(s1, s2, s3)
+                if q * model._tri_sign[tri] <= 0.0:
+                    raise ValueError(
+                        "metric surface leaves the triangle causal domain inside the sampling ellipsoid; "
+                        "use a smaller regulator_width"
+                    )
+                a_met[row] = sqrt(abs(q))
+            delta = a_met - expansion.areas
+            dist = sqrt(float(delta @ damping @ delta))
+            if dist > widths:
+                raise ValueError(
+                    f"curved metric surface exits the tangent sampling ellipsoid at {radius:.2f} "
+                    f"regulator widths (distance {dist:.2f} > {widths:.2f}); use a smaller "
+                    "regulator_width or larger widths"
+                )
+
+
 def regulated_area_sum(
     model: EffectiveSpinFoam,
     hinges: Sequence[Triangle],
@@ -647,14 +718,19 @@ def regulated_area_sum(
 
     Metric directions are only oscillatory, so the sum needs a convergence
     factor ``exp(-sum_t (a_t / a_ct - 1)^2 / (2 regulator_width^2))``. Labels
-    are kept inside ``widths`` standard deviations of the total damping.
+    are kept inside ``widths`` standard deviations of the total damping, and
+    the curved metric surface is checked to stay inside that tangent ellipsoid.
     Geometry failures and causally irregular labels are excluded and counted.
     """
 
+    if not (regulator_width > 0.0 and widths > 0.0):
+        raise ValueError("regulator_width and widths must be positive")
     expansion = area_gaussian(model, hinges)
     centre, deficits, weights = expansion.areas, expansion.deficits, expansion.hinge_weights
+    pick = weights > 0
     regulator = np.diag(1.0 / (regulator_width * centre) ** 2)
     damping = expansion.unit_constraint_hessian / (model.alpha * model.gamma) + regulator
+    _check_metric_ellipsoid(model, expansion, regulator, damping, widths)
     step = np.array([1.0 if t is FaceCausalType.TIMELIKE else 0.5 * model.gamma for t in model.bulk_causal_types()])
     cplx = model.complex
     n = len(centre)
@@ -707,7 +783,7 @@ def regulated_area_sum(
             log -= np.sum((pi_[ri] - pj[rj]) ** 2, axis=1) / (4.0 * sigma2)
         log += 1j * (np.sum(area * eps, axis=1) - float(centre @ deficits))
         w = np.where(good, np.exp(log), 0.0)
-        value = eps @ weights
+        value = np.sum(area[:, pick] * eps[:, pick], axis=1) / np.sum(area[:, pick], axis=1)
         total += np.sum(w)
         absolute += float(np.sum(np.abs(w)))
         first += np.sum(w * value)
@@ -715,14 +791,14 @@ def regulated_area_sum(
         excluded += int(np.sum(~good))
     mean = first / total
     propagator = expansion.propagator(model.alpha * model.gamma, regulator)
-    v = expansion.regge_hessian @ weights
+    v = expansion._deficit_gradient()
     return RegulatedAreaSum(
         len(labels),
         excluded,
         abs(total) / absolute,
         complex(mean),
         complex(expansion.coarse_area * (second / total - mean**2)),
-        complex(weights @ deficits + 1j * v @ propagator @ deficits),
+        complex(expansion.coarse_deficit + 1j * v @ propagator @ deficits),
         complex(expansion.coarse_area * (v @ propagator @ v)),
         regulator_width,
     )

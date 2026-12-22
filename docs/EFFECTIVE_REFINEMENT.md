@@ -11,7 +11,7 @@ a\,\langle(\varepsilon-\langle\varepsilon\rangle)^2\rangle
  = \mathrm i\,f + O(\alpha\gamma)\,\ell_P^2 ,
 $$
 
-with |f| between 0.15 and 2.4. At αγ = 0.1 the spread is 4.8 to 11.6 times
+with |f| between 0.16 and 2.4. At αγ = 0.1 the spread is 4.4 to 11.6 times
 the Δ₃ value on that shape, and 2.4 to 42 times over all six shapes. The
 1/√a scaling survives. The √γ scaling and the number 0.37 are specific to
 Δ₃, which has no interior edge.
@@ -30,14 +30,22 @@ recomputes. The model is the one in
 
 ## Why
 
-Expand log 𝒜 in all bulk areas, a = a_c + δ, about a solution of the
-length-Regge equations. The gluing exponent is δ·K·δ/2 with K ∝ 1/(αγ), and
-the Schläfli identity gives S = S_c + ε_c·δ + δ·R·δ/2 with R = ∂ε/∂a. The
-amplitude is a complex Gaussian with matrix M = K − iR, so
+Expand log 𝒜 about a solution of the length-Regge equations in curved
+coordinates along the metric surface, a = a(s_c + Δs) + Nη, where s_e are the
+interior edge squares, B = ∂a/∂s spans the tangent space of the metric surface
+(the kernel of the gluing Hessian K ∝ 1/(αγ)), and N spans the non-metric
+directions. By the Schläfli identity S = S_c + ε_c·δ + δ·R·δ/2 with
+δ = a − a_c and R = ∂ε/∂a. Expanding δ = BΔs + Nη + ½(∂²a/∂s∂s)ΔsΔs, the
+linear source iε_c vanishes on B (the length-Regge equations) and adds
+E = Σ_t ε_t ∂²a_t/∂s∂s to BᵀRB, giving the full length-Regge Hessian
+H = BᵀRB + E. In y = (Δs, η) the amplitude is a complex Gaussian with matrix M
+whose metric block is −iH, non-metric block is Nᵀ(K − iR)N, and mixed block is
+−iBᵀRN. Pushing M⁻¹ to area space gives the propagator P = V M⁻¹ Vᵀ (with
+V = [B, N]), so for any observable O(a) with gradient v = ∂O/∂a,
 
-- cov(ε) = R M⁻¹ R,
-- ⟨ε⟩ = ε_c + iR M⁻¹ ε_c,
-- damping = exp(−½ Re ε_c·M⁻¹·ε_c).
+- cov(O) = vᵀ P v,
+- ⟨O⟩ = O_c + ivᵀ P ε_c,
+- damping = exp(−½ Re ε_c·P·ε_c).
 
 On Δ₃ the only bulk area is a non-metric direction. K controls it, and the
 spread goes as √(αγ). A refined complex has interior edges. Moving an
@@ -69,7 +77,9 @@ All keep the Δ₃ boundary geometry and the six shapes used before.
   of the three corners. Cut boundary edges are divided too. The curved Δ₃
   geometry no longer solves the Regge equations once the hinge has an
   interior edge, so the edges are relaxed to a solution first. ε is then the
-  area-weighted mean deficit of the pieces and a their total area.
+  dynamical area-weighted mean deficit (Σ_h a_h ε_h)/(Σ_h a_h) of the pieces
+  (differentiated with respect to both a_h and ε_h so that a ε = Σ_h a_h ε_h
+  holds off-shell as well), and a is their total area.
 
 ## Results at αγ = 0.1
 
@@ -83,18 +93,18 @@ constant. "Lowest" is the smallest a|⟨(ε − ⟨ε⟩)²⟩| found for αγ f
 | 1-to-5, one simplex | 11 | −0.600 | −0.673 | 2.60 | 0.673 | 0.0088 |
 | 1-to-5, two simplices | 21 | −0.600 | −1.185 | 3.44 | 1.185 | 0.0125 |
 | 1-to-5, all three | 31 | −0.600 | −1.829 | 4.28 | 1.829 | 0.0146 |
-| edge 01 cut, 2 / 3 / 4 pieces | 5 / 9 / 13 | −0.500 / −0.483 / −0.485 | 0.309 / 0.382 / 0.387 | 1.76 / 1.96 / 1.97 | 0.309 / 0.382 / 0.387 | 0.0101 / 0.0129 / 0.0165 |
-| edge 02 cut, 2 / 3 / 4 pieces | 5 / 9 / 13 | −0.501 / −0.485 / −0.491 | −0.309 / −0.372 / −0.350 | 1.76 / 1.93 / 1.88 | 0.309 / 0.372 / 0.350 | 0.0181 / 0.0283 / 0.0457 |
-| edge 12 cut, 2 / 3 / 4 pieces | 5 / 9 / 13 | −0.681 / −0.702 / −0.700 | 1.166 / 1.527 / 1.526 | 3.42 / 3.91 / 3.91 | 1.166 / 1.527 / 1.526 | 0.0066 / 0.0074 / 0.0111 |
+| edge 01 cut, 2 / 3 / 4 pieces | 5 / 9 / 13 | −0.500 / −0.483 / −0.485 | 0.284 / 0.352 / 0.358 | 1.69 / 1.88 / 1.90 | 0.284 / 0.352 / 0.358 | 0.0101 / 0.0129 / 0.0165 |
+| edge 02 cut, 2 / 3 / 4 pieces | 5 / 9 / 13 | −0.501 / −0.485 / −0.491 | −0.260 / −0.323 / −0.315 | 1.61 / 1.80 / 1.78 | 0.260 / 0.323 / 0.315 | 0.0181 / 0.0283 / 0.0457 |
+| edge 12 cut, 2 / 3 / 4 pieces | 5 / 9 / 13 | −0.681 / −0.702 / −0.700 | 1.112 / 1.454 / 1.456 | 3.33 / 3.81 / 3.82 | 1.112 / 1.454 / 1.456 | 0.0066 / 0.0074 / 0.0111 |
 
 The other shapes behave the same way:
 
 | Shape | Δ₃ coefficient | refined coefficient | smallest spread reachable by αγ, relative to Δ₃ at 0.1 |
 | --- | ---: | ---: | ---: |
-| timelike −0.6 | 0.370 | 1.76–4.28 | 4.8 |
-| timelike −0.25 | 0.569 | 1.39–4.09 | 2.4 |
-| spacelike 0.2 | 0.498 | 1.33–4.73 | 2.7 |
-| spacelike −0.2 | 0.495 | 1.25–4.94 | 2.5 |
+| timelike −0.6 | 0.370 | 1.61–4.28 | 4.4 |
+| timelike −0.25 | 0.569 | 1.34–4.09 | 2.3 |
+| spacelike 0.2 | 0.498 | 1.30–4.73 | 2.6 |
+| spacelike −0.2 | 0.495 | 1.27–4.94 | 2.5 |
 | Euclidean 0.2 | 0.120 | 1.46–2.73 | 12 |
 | Euclidean −0.4 | 0.075 | 1.63–3.13 | 22 |
 
@@ -103,7 +113,7 @@ The other shapes behave the same way:
    |f| from 0.11 to 18 on the ε_c = −0.6 shape. The large values come from
    thin simplices. No new universal number replaces 0.37.
 2. **Cutting further changes f little.** From 3 to 4 pieces |f| moves by at
-   most 11%, but the three corners do not agree with each other.
+   most 11.1%, but the three corners do not agree with each other.
 3. **The variance is almost purely imaginary.** ⟨(ε − ⟨ε⟩)²⟩ is taken with
    complex weights, so Δε here measures oscillation of the path integral,
    not a probability distribution.
@@ -115,7 +125,10 @@ to tune. γ also sets the spacing of spacelike labels separately, but that
 matters only when the gluing width is below about one step.
 
 - **Spread: cannot be held.** |if + O(αγ)| never falls to the Δ₃ value for
-  αγ between 10⁻⁴ and 10². Lowering αγ only exposes f.
+  αγ between 10⁻⁴ and 10². Lowering αγ only exposes f. (The upper end of
+  that scan extrapolates the quadratic expansion beyond its small-αγ regime;
+  four spacelike cut hinges dip 12–34% below |f| around αγ = 25–63 while
+  staying more than 30 times above the Δ₃ target.)
 - **Curvature window: can be held, by construction.** Taking
   αγ → αγ·s(Δ₃)/s keeps the damping fixed. The required factor lies between
   0.19 and 1.30 for the ε_c = −0.6 shape and between 0.17 and 3.9 over all
@@ -132,20 +145,24 @@ matters only when the gluing width is below about one step.
 
 Cutting edge 01 in two leaves five bulk areas, all timelike on these two
 shapes. The benchmark sums the exact amplitude over every label within 4.5
-standard deviations. Metric directions are not damped by the gluing, so a
-factor exp(−Σ_t (a_t/a_ct − 1)²/2w²) is needed, and the quadratic result is
+standard deviations of the tangent damping ellipsoid (checked to enclose
+the curved metric surface over the active regulator range). Metric
+directions are not damped by the gluing, so a factor
+exp(−Σ_t (a_t/a_ct − 1)²/2w²) is needed, and the quadratic result is
 computed with the same factor. That factor adds the real parts below.
 
 | ε_c on Δ₃ | a | γ | w | labels | direct a⟨(ε−⟨ε⟩)²⟩ | quadratic | difference | Δ₃ value |
 | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
-| −0.6 | 10000 | 0.01 | 0.016 | 332,879 | 0.1071 + 0.2695i | 0.1068 + 0.2697i | 0.13% | 0.0014 |
-| −0.6 | 3000 | 0.03 | 0.03 | 151,395 | 0.1109 + 0.2731i | 0.1099 + 0.2735i | 0.37% | 0.0041 |
-| −0.6 | 1000 | 0.1 | 0.05 | 103,698 | 0.1440 + 0.2683i | 0.1409 + 0.2697i | 1.1% | 0.0137 |
-| −0.6 | 1000 | 0.2 | 0.05 | 413,720 | 0.1818 + 0.2708i | 0.1765 + 0.2721i | 1.7% | 0.0273 |
-| −0.25 | 3000 | 0.05 | 0.03 | 173,095 | 0.1221 + 0.2285i | 0.1208 + 0.2295i | 0.62% | 0.0162 |
+| −0.6 | 10000 | 0.01 | 0.016 | 332,879 | 0.0991 + 0.2481i | 0.0987 + 0.2483i | 0.15% | 0.0014 |
+| −0.6 | 3000 | 0.03 | 0.03 | 151,395 | 0.1034 + 0.2514i | 0.1024 + 0.2518i | 0.42% | 0.0041 |
+| −0.6 | 1000 | 0.1 | 0.05 | 103,698 | 0.1371 + 0.2469i | 0.1339 + 0.2485i | 1.28% | 0.0137 |
+| −0.6 | 1000 | 0.2 | 0.05 | 413,720 | 0.1765 + 0.2495i | 0.1708 + 0.2510i | 1.95% | 0.0273 |
+| −0.25 | 3000 | 0.05 | 0.03 | 173,095 | 0.1184 + 0.2190i | 0.1170 + 0.2201i | 0.70% | 0.0162 |
 
-No label is excluded. The imaginary part stays near 0.27 while the Δ₃ value
-falls by a factor of 20.
+No label is excluded. The imaginary part stays near 0.25 while the Δ₃ value
+falls by a factor of 20. (The small imaginary shift of ⟨ε⟩ carries a visible
+O(1/a) one-loop contribution at small γ alongside the O(αγ) tree term,
+while the real mean matches within 0.08%.)
 
 ## What this means for the model
 
@@ -167,6 +184,11 @@ falls by a factor of 20.
 
 - Quadratic order, at most 31 bulk areas, 15 simplices and one level of
   subdivision. There is no continuum limit here.
+- Some refined complexes sit near area–length folds (the ledger logs
+  `worst_condition` of ∂Q/∂s, median 681, up to 4.9×10⁵ on four-piece
+  Euclidean cuts). Exact inverse Jacobians keep the local quadratic expansion
+  accurate there, but finite-area sums on those shapes would face narrow
+  admissible domains.
 - f changes sign between triangulations, so some untested one may have
   f ≈ 0. Tuning the triangulation would not be a prediction.
 - The direct sum covers one kind of refinement and timelike areas only.

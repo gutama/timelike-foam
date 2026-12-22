@@ -553,22 +553,31 @@ The spread of Section~\ref{sec:observable} comes from one bulk area. We now
 refine the curved $\Dthree$ and integrate all bulk areas together.
 
 \paragraph{Quadratic amplitude.}
-Expand about a solution of the length Regge equations, $a=a_c+\delta$. The
-gluing exponent is $\tfrac12\delta\cdot K\delta$ with
-$K\propto1/(\alpha\gamma)$, and with $R=\partial\eps/\partial a$ the
-amplitude is a complex Gaussian with matrix $M=K-\ii R$ and source
-$\ii\eps_c$. Hence
-\begin{equation}
-\mathrm{cov}(\eps)=RM^{-1}R,\qquad
-\langle\eps\rangle=\eps_c+\ii RM^{-1}\eps_c .
-\end{equation}
-$K$ vanishes on the metric directions $B=\partial a/\partial s_e$ of the
-interior edges. There $M=-\ii H$, where
+Expand about a solution of the length Regge equations in curved coordinates
+along the metric surface, $a=a(s_c+\Delta s)+N\eta$, where $s_e$ are the
+interior edge squares, $B=\partial a/\partial s$ spans the tangent space of
+the metric surface (the kernel of the gluing Hessian
+$K\propto1/(\alpha\gamma)$) and $N$ spans the non-metric directions. With
+$\delta=a-a_c$ and $R=\partial\eps/\partial a$, the Schl\"afli identity gives
+$S_{\rm AR}=S_c+\eps_c\cdot\delta+\tfrac12\delta^{\mathsf T}R\delta+O(\delta^3)$.
+Expanding $\delta=B\Delta s+N\eta+\tfrac12(\partial^2 a/\partial s\partial s)\Delta s\Delta s$,
+the linear source $\ii\eps_c$ vanishes on $B$ by the length Regge equations and
+adds a curvature term to $B^{\mathsf T}RB$, giving the full length Regge Hessian
 \begin{equation}\label{eq:reggehessian}
-H=B^{\mathsf T}RB+\sum_t\eps_t\,\frac{\partial^2a_t}{\partial s_e\,\partial s_f}
+H=B^{\mathsf T}RB+\sum_t\eps_t\,\frac{\partial^2a_t}{\partial s_e\,\partial s_f} .
 \end{equation}
-is the length Regge Hessian. The second term is present because metric
-configurations form a curved surface in area space. It vanishes on flat
+In the coordinates $y=(\Delta s,\eta)$ the amplitude is a complex Gaussian with
+source $\ii\eps_c^{\mathsf T}V$ ($V=[B,N]$) and matrix $M$ whose metric block
+is $-\ii H$ from Eq.~\eqref{eq:reggehessian}, non-metric block is
+$N^{\mathsf T}(K-\ii R)N$ and mixed block is $-\ii B^{\mathsf T}RN$. Pushing
+$M^{-1}$ forward to area space gives the propagator $P=VM^{-1}V^{\mathsf T}$,
+so for any observable $O(a)$ with gradient $v=\partial O/\partial a$,
+\begin{equation}
+\mathrm{cov}(O)=v^{\mathsf T}Pv,\qquad
+\langle O\rangle=O_c+\ii v^{\mathsf T}P\eps_c .
+\end{equation}
+The second term in Eq.~\eqref{eq:reggehessian} is present because metric
+configurations form a curved surface in area space; it vanishes on flat
 backgrounds. Vertex displacements in flat regions are null vectors of $H$,
 four per interior vertex, and drop out of both expressions. The remaining
 metric modes do not feel the gluing term and give
@@ -585,9 +594,11 @@ first applies a 1-to-5 move at the barycentre of one, two or all three
 simplices, which leaves the hinge as it is. The second cuts the hinge into
 two, three or four triangles from one of its corners. The cut hinge has
 interior edges on which the original geometry is not a Regge solution, so
-we first relax those edges at fixed boundary. For a cut hinge $\eps$ is the
-area-weighted mean deficit of the pieces and $a$ their total area. This
-gives 72 refined complexes with at most 31 bulk areas.
+we first relax those edges at fixed boundary. For a cut hinge
+$\eps=(\sum_h a_h\eps_h)/(\sum_h a_h)$ is the dynamical area-weighted mean
+deficit of the pieces (differentiated with respect to both $a_h$ and $\eps_h$)
+and $a=\sum_h a_h$ is their total area. This gives 72 refined complexes with
+at most 31 bulk areas.
 
 \begin{table}[t]
 \centering\small
@@ -601,12 +612,12 @@ $\Dthree$ & 1 & $-0.600$ & $0$ & $0.370$ & $0.0086$\\
 1-to-5 in two & 21 & $-0.600$ & $-1.185$ & $3.44$ & $0.0125$\\
 1-to-5 in all three & 31 & $-0.600$ & $-1.829$ & $4.28$ & $0.0146$\\
 \midrule
-edge 01 cut in 2 & 5 & $-0.500$ & $0.309$ & $1.76$ & $0.0101$\\
-edge 01 cut in 4 & 13 & $-0.485$ & $0.387$ & $1.97$ & $0.0165$\\
-edge 02 cut in 2 & 5 & $-0.501$ & $-0.309$ & $1.76$ & $0.0181$\\
-edge 02 cut in 4 & 13 & $-0.491$ & $-0.350$ & $1.88$ & $0.0457$\\
-edge 12 cut in 2 & 5 & $-0.681$ & $1.166$ & $3.42$ & $0.0066$\\
-edge 12 cut in 4 & 13 & $-0.700$ & $1.526$ & $3.91$ & $0.0111$\\
+edge 01 cut in 2 & 5 & $-0.500$ & $0.284$ & $1.69$ & $0.0101$\\
+edge 01 cut in 4 & 13 & $-0.485$ & $0.358$ & $1.90$ & $0.0165$\\
+edge 02 cut in 2 & 5 & $-0.501$ & $-0.260$ & $1.61$ & $0.0181$\\
+edge 02 cut in 4 & 13 & $-0.491$ & $-0.315$ & $1.78$ & $0.0457$\\
+edge 12 cut in 2 & 5 & $-0.681$ & $1.112$ & $3.33$ & $0.0066$\\
+edge 12 cut in 4 & 13 & $-0.700$ & $1.456$ & $3.82$ & $0.0111$\\
 \bottomrule
 \end{tabular}
 \caption{Refinements of the timelike $\Dthree$ shape with $\eps_c=-0.6$.
@@ -616,7 +627,7 @@ damping $\exp(-s\,\alpha\gamma a\,\eps_c^2)$.}\label{tab:spreadrefinement}
 
 \paragraph{Result.}
 Table~\ref{tab:spreadrefinement} shows the reference shape. Over all six
-shapes $|f|$ lies between $0.15$ and $2.4$, and at $\alpha\gamma=0.1$ the
+shapes $|f|$ lies between $0.16$ and $2.4$, and at $\alpha\gamma=0.1$ the
 spread is $2.4$ to $42$ times its $\Dthree$ value. The $1/\sqrt a$ scaling
 survives; the $\sqrt\gamma$ scaling and the coefficient $0.370$ do not. The
 new part is not universal either. Its sign and size depend on the
@@ -632,22 +643,27 @@ At quadratic order $\gamma$ and $\alpha$ enter only as $\alpha\gamma$, which
 leaves one parameter to adjust. For $\alpha\gamma$ from $10^{-4}$ to $10^2$
 the refined spread never returns to the $\Dthree$ value at
 $\alpha\gamma=0.1$ on any of the 72 complexes; lowering $\alpha\gamma$ only
-exposes $f$. The closest approach is still $2.4$ times too large. The
-curvature window can be held by rescaling $\alpha\gamma$ with $1/s$, by a
-factor between $0.17$ and $3.9$, but $s$ still changes by up to $61\%$
-between three and four pieces, so we see no converged flow.
+exposes $f$ (the upper end extrapolates the quadratic formula beyond its
+small-$\alpha\gamma$ regime). The closest approach is still $2.3$ times too
+large. The curvature window can be held by rescaling $\alpha\gamma$ with
+$1/s$, by a factor between $0.17$ and $3.9$, but $s$ still changes by up to
+$61\%$ between three and four pieces, so we see no converged flow.
 
 \paragraph{Direct sums over five areas.}
 To test the quadratic result we cut edge 01 in two and sum the exact
 amplitude over all five bulk labels, for the two timelike shapes, where
 every bulk area is timelike. Metric directions are not damped by the
 gluing, so both the sum and the quadratic result carry a factor
-$\exp(-\sum_t(a_t/a_{c,t}-1)^2/2w^2)$ with $w=0.016$--$0.05$. Over five
-cases with $\gamma=0.01$--$0.2$ and $a=10^3$--$10^4\,\lP^2$ the scaled
-variances agree within $0.13\%$ to $1.7\%$, best at the smallest $\gamma$,
-with no excluded label. At $\gamma=0.01$ and $a=10^4\,\lP^2$ the sum gives
-$0.1071+0.2695\,\ii$, against $0.0014$ in modulus on $\Dthree$. The real
-part comes mostly from the regulator.
+$\exp(-\sum_t(a_t/a_{c,t}-1)^2/2w^2)$ with $w=0.016$--$0.05$, and the
+tangent sampling ellipsoid is checked to enclose the curved metric surface
+over the active regulator range. Over five cases with $\gamma=0.01$--$0.2$
+and $a=10^3$--$10^4\,\lP^2$ the scaled variances agree within $0.15\%$ to
+$1.95\%$, best at the smallest $\gamma$, with no excluded label. At
+$\gamma=0.01$ and $a=10^4\,\lP^2$ the sum gives $0.0991+0.2481\,\ii$,
+against $0.0014$ in modulus on $\Dthree$. The real part comes mostly from
+the regulator. The small imaginary shift of $\langle\eps\rangle$ also shows
+an $O(1/a)$ one-loop contribution at small $\gamma$, while the real mean
+matches within $0.08\%$.
 
 \paragraph{Reading.}
 The $\gamma$-independent part is length Regge gravity itself, so it is not
@@ -740,7 +756,11 @@ derived, whereas the published Lorentzian model finds that they can be
 enhanced \cite{asante2021lor}. We tested power-law deviations from the
 trivial measure only at one timelike configuration. Refinement is tested
 at quadratic order, on flat backgrounds and on curved $\Dthree$ with one
-level of subdivision; five-area sums check one kind of refinement. Since
+level of subdivision; five-area sums check one kind of refinement. Some
+refined complexes sit near area--length folds (condition numbers of
+$\partial Q/\partial s$ up to $4.9\times10^5$, recorded in the ledger),
+where exact inverse Jacobians keep local derivatives accurate while
+finite-area sums would face narrow domains. Since
 $f$ changes sign between triangulations, an untested one may have
 $f\approx0$, but choosing it for that reason would not be a prediction.
 All results are on fixed complexes.
