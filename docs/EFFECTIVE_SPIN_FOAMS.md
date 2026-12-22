@@ -251,13 +251,14 @@ separately from floating-point reproducibility.
 | --- | --- |
 | (a) Regge limit | Metric configurations recover length Regge. At γ = 0.1 and labels 300 and 1000, the maximum real-mean error is 0.46% at α = 1 and 2.66% at α = 6. |
 | (b) Curvature not frozen | Passes inside x ≲ x_½ = 8–16 (α = 1) or 3.3–6.5 (α = 6), for Euclidean and both Lorentzian hinge types. Fails outside: at fixed γ, large curved hinges are suppressed. |
-| (c) Refinement | Partial. Mode counting and 1/γ suppression survive to 1-to-13, but the weakest non-metric mode weakens. Only flat backgrounds at quadratic order. |
-| (d) One observable | The timelike spread is approximately 0.37√(αγℓ_P²/a) at small |u| on this shape. |
+| (c) Refinement | Fails for the spread, partial otherwise. Mode counting and 1/γ suppression survive to 1-to-13 on flat backgrounds, but the weakest non-metric mode weakens. On refined curved Δ₃ the spread gains a γ-independent part that no αγ removes ([EFFECTIVE_REFINEMENT.md](EFFECTIVE_REFINEMENT.md)). |
+| (d) One observable | The timelike spread is approximately 0.37√(αγℓ_P²/a) at small |u| on this shape. It is specific to Δ₃ and does not survive refinement. |
 
 ## Open
 
 - Including causally irregular configurations. The published models
   find that these enhance the amplitude.
-- Non-flat backgrounds and the full refinement limit.
+- The full refinement limit. Curved backgrounds with up to 31 bulk areas
+  are in [EFFECTIVE_REFINEMENT.md](EFFECTIVE_REFINEMENT.md).
 - Fixing α from first principles, or matching the published constraint
   form exactly.

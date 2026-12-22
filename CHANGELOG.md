@@ -6,6 +6,16 @@
   complex critical points of all 64 orientation triples
   (`examples/delta3_spin_sum.py`, `docs/DELTA3_SPIN_SUM.md`). Curved boundary
   data are suppressed exponentially in J.
+- Added `effective_refinement.py`: refinement of curved effective spin foams
+  (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
+  quadratic order, including the curvature of the metric surface in area
+  space, and direct sums over all bulk area labels with a stated regulator.
+  The Delta3 deficit spread 0.37 sqrt(gamma/a) does not survive: interior
+  edges add a gamma-independent length-Regge part that running
+  alpha gamma cannot remove. Ledger in
+  `examples/effective_refinement_benchmark.json`, write-up in
+  [EFFECTIVE_REFINEMENT.md](docs/EFFECTIVE_REFINEMENT.md), and a new section,
+  abstract and verdict in the effective spin foam manuscript.
 - Derived the O(1/J) neighbor tilt of the Δ₃ amplitude from the next order of
   stationary phase (`examples/delta3_tilt.py`, `docs/DELTA3_TILT.md`), with
   third derivatives of the coherent action, a packet-width scan and a

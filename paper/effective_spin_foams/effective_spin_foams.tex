@@ -21,7 +21,7 @@ pdfauthor={Ginanjar Utama}}
 
 \title{\textbf{Curvature in Lorentzian Effective Spin Foams}}
 \author{Ginanjar Utama\\\texttt{ginanjar.utama@gmail.com}}
-\date{December 19, 2026}
+\date{December 22, 2026}
 
 \begin{document}
 \maketitle
@@ -51,8 +51,13 @@ are exactly the interior edges and that every non-metric direction is
 suppressed as $1/\gamma$. For a timelike hinge with $\eps_c=-0.6$ the
 spread of the deficit is approximately $0.370\sqrt{\alpha\gamma\lP^2/a}$,
 tested over a factor of thirty in area and sixteen in $\gamma$.
-The window describes the effective model on fixed complexes.
-The refinement criterion is only partly met.
+This spread is specific to $\Dthree$. When the curved complex is refined
+and all bulk areas are integrated at quadratic order, interior edges add a
+$\gamma$-independent part from length Regge calculus. On 72 refinements,
+with up to 31 bulk areas, no value of $\alpha\gamma$ between $10^{-4}$ and
+$10^2$ restores the $\Dthree$ spread at $\alpha\gamma=0.1$. The real mean
+deficit does survive, within $0.06\%$. The refinement criterion therefore
+fails for the spread and is only partly met otherwise.
 \end{abstract}
 
 \section{Introduction}
@@ -87,10 +92,11 @@ workable dynamics should meet:
 \end{enumerate}
 We work on the complex $\Dthree$ (the 3--3 complex of \cite{hellmann2013}
 and the test complex of \cite{asante2020}), on the 1-to-5 subdivision of a
-4-simplex and on two refinements of it. Results are of two kinds: exact
+4-simplex and on two refinements of it, and on refinements of the curved
+$\Dthree$ itself (Section~\ref{sec:spreadrefinement}). Results are of two kinds: exact
 identity checks, which hold to rounding error, and fixed-complex numerical
 results, which depend on one stated model input, the width constant
-$\alpha$. The code, the two data ledgers and the scripts that produce
+$\alpha$. The code, the three data ledgers and the scripts that produce
 every number below are public (see Data and code); the $\Dthree$
 geometries are listed in Appendix~\ref{app:geometries}.
 
@@ -500,9 +506,10 @@ alone therefore does not explain it, although the quality also falls
 along the ladder in both cases. Because the suppression scales as
 $1/\alpha$, at the published width the entries are six times smaller.
 This is a quadratic analysis on flat backgrounds and says nothing yet
-about a continuum limit.
+about a continuum limit. Section~\ref{sec:spreadrefinement} treats curved
+backgrounds.
 
-\section{One observable}\label{sec:observable}
+\section{One observable on \texorpdfstring{$\Dthree$}{Delta3}}\label{sec:observable}
 
 On the Lorentzian $\Dthree$ with a timelike hinge of classical deficit
 $\eps_c=-0.6$, $\alpha=1$ and $\gamma=0.1$, the expectation value and spread,
@@ -540,6 +547,118 @@ against $\gamma$ at $a=10^4\lP^2$. The open marker shows the eight-width
 result at $\gamma=0.4$.}\label{fig:spread}
 \end{figure}
 
+\section{The spread under refinement}\label{sec:spreadrefinement}
+
+The spread of Section~\ref{sec:observable} comes from one bulk area. We now
+refine the curved $\Dthree$ and integrate all bulk areas together.
+
+\paragraph{Quadratic amplitude.}
+Expand about a solution of the length Regge equations, $a=a_c+\delta$. The
+gluing exponent is $\tfrac12\delta\cdot K\delta$ with
+$K\propto1/(\alpha\gamma)$, and with $R=\partial\eps/\partial a$ the
+amplitude is a complex Gaussian with matrix $M=K-\ii R$ and source
+$\ii\eps_c$. Hence
+\begin{equation}
+\mathrm{cov}(\eps)=RM^{-1}R,\qquad
+\langle\eps\rangle=\eps_c+\ii RM^{-1}\eps_c .
+\end{equation}
+$K$ vanishes on the metric directions $B=\partial a/\partial s_e$ of the
+interior edges. There $M=-\ii H$, where
+\begin{equation}\label{eq:reggehessian}
+H=B^{\mathsf T}RB+\sum_t\eps_t\,\frac{\partial^2a_t}{\partial s_e\,\partial s_f}
+\end{equation}
+is the length Regge Hessian. The second term is present because metric
+configurations form a curved surface in area space. It vanishes on flat
+backgrounds. Vertex displacements in flat regions are null vectors of $H$,
+four per interior vertex, and drop out of both expressions. The remaining
+metric modes do not feel the gluing term and give
+\begin{equation}\label{eq:floor}
+a\,\langle(\eps-\langle\eps\rangle)^2\rangle=\big(\ii f+O(\alpha\gamma)\big)\lP^2 ,
+\end{equation}
+with $f$ real and independent of $\gamma$ and $\alpha$. $\Dthree$ has no
+interior edge, so $f=0$ there, and only the $\sqrt{\alpha\gamma}$ term is
+seen.
+
+\paragraph{Refinements.}
+We use the six shapes of Section~\ref{sec:delta3} and two families. The
+first applies a 1-to-5 move at the barycentre of one, two or all three
+simplices, which leaves the hinge as it is. The second cuts the hinge into
+two, three or four triangles from one of its corners. The cut hinge has
+interior edges on which the original geometry is not a Regge solution, so
+we first relax those edges at fixed boundary. For a cut hinge $\eps$ is the
+area-weighted mean deficit of the pieces and $a$ their total area. This
+gives 72 refined complexes with at most 31 bulk areas.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+complex & bulk & $\eps_c$ & $f$ & $\Delta\eps\,[a/(\alpha\gamma\lP^2)]^{1/2}$ & $s$\\
+ & areas & & & at $\alpha\gamma=0.1$ & \\
+\midrule
+$\Dthree$ & 1 & $-0.600$ & $0$ & $0.370$ & $0.0086$\\
+1-to-5 in one simplex & 11 & $-0.600$ & $-0.673$ & $2.60$ & $0.0088$\\
+1-to-5 in two & 21 & $-0.600$ & $-1.185$ & $3.44$ & $0.0125$\\
+1-to-5 in all three & 31 & $-0.600$ & $-1.829$ & $4.28$ & $0.0146$\\
+\midrule
+edge 01 cut in 2 & 5 & $-0.500$ & $0.309$ & $1.76$ & $0.0101$\\
+edge 01 cut in 4 & 13 & $-0.485$ & $0.387$ & $1.97$ & $0.0165$\\
+edge 02 cut in 2 & 5 & $-0.501$ & $-0.309$ & $1.76$ & $0.0181$\\
+edge 02 cut in 4 & 13 & $-0.491$ & $-0.350$ & $1.88$ & $0.0457$\\
+edge 12 cut in 2 & 5 & $-0.681$ & $1.166$ & $3.42$ & $0.0066$\\
+edge 12 cut in 4 & 13 & $-0.700$ & $1.526$ & $3.91$ & $0.0111$\\
+\bottomrule
+\end{tabular}
+\caption{Refinements of the timelike $\Dthree$ shape with $\eps_c=-0.6$.
+$f$ is defined in Eq.~\eqref{eq:floor}. $s$ is the window constant of the
+damping $\exp(-s\,\alpha\gamma a\,\eps_c^2)$.}\label{tab:spreadrefinement}
+\end{table}
+
+\paragraph{Result.}
+Table~\ref{tab:spreadrefinement} shows the reference shape. Over all six
+shapes $|f|$ lies between $0.15$ and $2.4$, and at $\alpha\gamma=0.1$ the
+spread is $2.4$ to $42$ times its $\Dthree$ value. The $1/\sqrt a$ scaling
+survives; the $\sqrt\gamma$ scaling and the coefficient $0.370$ do not. The
+new part is not universal either. Its sign and size depend on the
+triangulation, and moving a single 1-to-5 vertex over 20 random positions
+changes $|f|$ from $0.11$ to $18$ on the reference shape, with the large
+values from thin simplices. Because the variance is almost purely
+imaginary, $\Delta\eps$ measures oscillation of the path integral here, not
+the width of a probability distribution. The real mean deficit stays within
+$0.06\%$ of the classical value on every complex.
+
+\paragraph{Running parameters.}
+At quadratic order $\gamma$ and $\alpha$ enter only as $\alpha\gamma$, which
+leaves one parameter to adjust. For $\alpha\gamma$ from $10^{-4}$ to $10^2$
+the refined spread never returns to the $\Dthree$ value at
+$\alpha\gamma=0.1$ on any of the 72 complexes; lowering $\alpha\gamma$ only
+exposes $f$. The closest approach is still $2.4$ times too large. The
+curvature window can be held by rescaling $\alpha\gamma$ with $1/s$, by a
+factor between $0.17$ and $3.9$, but $s$ still changes by up to $61\%$
+between three and four pieces, so we see no converged flow.
+
+\paragraph{Direct sums over five areas.}
+To test the quadratic result we cut edge 01 in two and sum the exact
+amplitude over all five bulk labels, for the two timelike shapes, where
+every bulk area is timelike. Metric directions are not damped by the
+gluing, so both the sum and the quadratic result carry a factor
+$\exp(-\sum_t(a_t/a_{c,t}-1)^2/2w^2)$ with $w=0.016$--$0.05$. Over five
+cases with $\gamma=0.01$--$0.2$ and $a=10^3$--$10^4\,\lP^2$ the scaled
+variances agree within $0.13\%$ to $1.7\%$, best at the smallest $\gamma$,
+with no excluded label. At $\gamma=0.01$ and $a=10^4\,\lP^2$ the sum gives
+$0.1071+0.2695\,\ii$, against $0.0014$ in modulus on $\Dthree$. The real
+part comes mostly from the regulator.
+
+\paragraph{Reading.}
+The $\gamma$-independent part is length Regge gravity itself, so it is not
+evidence against the gluing mechanism. It shows that the deficit spread of
+one hinge is not a refinement-independent observable. In the continuum,
+area Regge dynamics does yield gravitons at leading order
+\cite{dittrich2023}, and removing the dependence on the triangulation is
+the aim of consistent-boundary renormalisation \cite{asante2024}. An
+observable fixed by boundary data alone would be a better candidate than a
+bulk deficit.
+
 \section{Relation to earlier results}\label{sec:literature}
 
 \paragraph{The flatness problem.}
@@ -573,8 +692,8 @@ internal spins approaches the Regge deficit step, with an error that
 falls from $0.83$ rad at $J=28$ to $0.036$ rad at $J=196$, roughly as $1/J$
 from $J=84$ on. The magnitudes fall as $J^{-29.9}$, against $J^{-30}$ from a
 count of integration variables. A residual $O(1/J)$ tilt between the lower
-and upper spin neighbours remains; its coefficient is measured but not
-derived. Only three internal spins per scale are evaluated, so the full
+and upper spin neighbours remains; a one-loop calculation
+(\nolinkurl{docs/DELTA3_TILT.md}) derives its large-$J$ limit. Only three internal spins per scale are evaluated, so the full
 spin sum, and with it the flatness question, is not addressed there.
 Within these limits this is independent support for criterion~(a) from
 the amplitude that the effective model replaces, not a result of this
@@ -597,8 +716,8 @@ criterion & result\\
 \midrule
 (a) Regge limit & Metric configurations reproduce length Regge calculus. At $\gamma=0.1$ and labels 300 and 1000, the real mean agrees with the classical deficit within $0.46\%$ at $\alpha=1$ and $2.66\%$ at $\alpha=6$.\\
 (b) curvature not frozen & Passes inside $x\lesssim x_{1/2}$, with $x_{1/2}=8$--$16$ at $\alpha=1$ and $3.3$--$6.5$ at the published width, for Euclidean and both Lorentzian hinge types. At fixed $\gamma$, large curved hinges are suppressed.\\
-(c) refinement & Partial. Mode counting and $1/\gamma$ suppression hold to 1-to-13, but the weakest non-metric mode weakens, with well-shaped or less well-shaped simplices alike. Flat backgrounds, quadratic order only.\\
-(d) one observable & At small $|u|$, $\Delta\eps\simeq |k|\sqrt{2s}\,\sqrt{\alpha\gamma\lP^2/a}$ is finite and shape dependent. The spread is stable from twelve to fourteen widths on the tested configurations.\\
+(c) refinement & Fails for the deficit spread, partial otherwise. On flat backgrounds mode counting and $1/\gamma$ suppression hold to 1-to-13, but the weakest non-metric mode weakens. On refined curved $\Dthree$ the mean deficit holds, while the spread gains a $\gamma$-independent part that no tested $\alpha\gamma$ removes. Quadratic order only.\\
+(d) one observable & Met on $\Dthree$ only. At small $|u|$, $\Delta\eps\simeq |k|\sqrt{2s}\,\sqrt{\alpha\gamma\lP^2/a}$ is finite and shape dependent. The spread is stable from twelve to fourteen widths on the tested configurations, but it does not survive refinement.\\
 \bottomrule
 \end{tabularx}
 \caption{The four criteria.}\label{tab:verdict}
@@ -609,7 +728,10 @@ keeps curvature through the sum over areas at finite spins, but only in
 a window that closes at fixed $\gamma$. A macroscopic limit needs
 $\gamma$, or the gluing width, to run with scale. On one hinge the whole
 behaviour is fixed by two shape constants, $s$ (gluing width) and $k$
-(how fast the deficit changes with area).
+(how fast the deficit changes with area). This simplicity does not carry
+over to complexes with interior edges, where length Regge fluctuations
+dominate the deficit spread at small $\alpha\gamma$. The model still lacks an
+observable that survives refinement.
 
 The main limitations are these. The width constant $\alpha$ is a model
 input; the results move with it and are quoted at two values. Causal
@@ -617,8 +739,11 @@ regularity is imposed by removing irregular configurations rather than
 derived, whereas the published Lorentzian model finds that they can be
 enhanced \cite{asante2021lor}. We tested power-law deviations from the
 trivial measure only at one timelike configuration. Refinement is tested
-only at quadratic order around flat
-backgrounds. All results are on fixed complexes.
+at quadratic order, on flat backgrounds and on curved $\Dthree$ with one
+level of subdivision; five-area sums check one kind of refinement. Since
+$f$ changes sign between triangulations, an untested one may have
+$f\approx0$, but choosing it for that reason would not be a prediction.
+All results are on fixed complexes.
 
 \appendix
 \section{The \texorpdfstring{$\Dthree$}{Delta3} geometries}\label{app:geometries}
@@ -662,7 +787,12 @@ recomputed and compared by running
 \item $\alpha=6$ ledger: \nolinkurl{data/paper_normalisation.json},
 checked by \nolinkurl{generate_data.py} with \texttt{-{}-verify}. Both are in
 \nolinkurl{paper/effective_spin_foams/}.
-\item Figures: drawn from the two ledgers by \nolinkurl{plot_figures.py}
+\item Refinement (Section~\ref{sec:spreadrefinement}):
+\nolinkurl{src/timelike_foam/effective_refinement.py}.\\ Ledger:
+\nolinkurl{examples/effective_refinement_benchmark.json}, checked by\\
+\nolinkurl{examples/effective_refinement_benchmark.py} with
+\texttt{-{}-verify}.
+\item Figures: drawn from the first two ledgers by \nolinkurl{plot_figures.py}
 in the same directory.
 \end{itemize}
 

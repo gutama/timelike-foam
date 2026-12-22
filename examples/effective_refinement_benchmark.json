@@ -1,0 +1,2550 @@
+{
+ "alpha_gamma": 0.1,
+ "shapes": {
+  "timelike -0.6": {
+   "delta3": {
+    "simplices": 3,
+    "bulk_areas": 1,
+    "interior_vertices": 0,
+    "gauge_modes": 0,
+    "physical_metric_modes": 0,
+    "coarse_deficit": -0.5999999999999996,
+    "mean_deficit": [
+     -0.5999859704154414,
+     -0.002901302105211605
+    ],
+    "metric_variance": 0.0,
+    "scaled_variance": [
+     0.013672178927714222,
+     6.611341508259064e-05
+    ],
+    "spread_coefficient": 0.369761257791332,
+    "min_abs_scaled_variance": 1.3672498626680375e-05,
+    "window_constant": 0.008550975783061908,
+    "coarse_hinge": [
+     0.008551175732133586,
+     2.827457141361783
+    ],
+    "regge_asymmetry_below_1e-9": true,
+    "stationarity_below_1e-8": true
+   },
+   "stellar": [
+    {
+     "simplices": 7,
+     "bulk_areas": 11,
+     "interior_vertices": 1,
+     "gauge_modes": 4,
+     "physical_metric_modes": 1,
+     "coarse_deficit": -0.5999999999999974,
+     "mean_deficit": [
+      -0.599982109444588,
+      -0.0032267857097718912
+     ],
+     "metric_variance": -0.6729627586880724,
+     "scaled_variance": [
+      0.03219277518993044,
+      -0.6727905722077978
+     ],
+     "spread_coefficient": 2.5953041014982428,
+     "min_abs_scaled_variance": 0.6729627592859416,
+     "window_constant": 0.008790028452189737,
+     "coarse_hinge": [
+      0.008790248035082496,
+      2.84297463745587
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 11,
+     "bulk_areas": 21,
+     "interior_vertices": 2,
+     "gauge_modes": 8,
+     "physical_metric_modes": 2,
+     "coarse_deficit": -0.5999999999999961,
+     "mean_deficit": [
+      -0.5999481899205206,
+      -0.0045523107305945705
+     ],
+     "metric_variance": -1.1850763799560526,
+     "scaled_variance": [
+      0.0634117312282635,
+      -1.184646744348965
+     ],
+     "spread_coefficient": 3.444332563664852,
+     "min_abs_scaled_variance": 1.1850763812231568,
+     "window_constant": 0.012451234840130181,
+     "coarse_hinge": [
+      0.012451928121646711,
+      2.996277258454469
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 15,
+     "bulk_areas": 31,
+     "interior_vertices": 3,
+     "gauge_modes": 12,
+     "physical_metric_modes": 3,
+     "coarse_deficit": -0.5999999999999917,
+     "mean_deficit": [
+      -0.5998901722956432,
+      -0.0074294625016587245
+     ],
+     "metric_variance": -1.8287969922709284,
+     "scaled_variance": [
+      0.12011080100755527,
+      -1.8275086871838875
+     ],
+     "spread_coefficient": 4.279546123791632,
+     "min_abs_scaled_variance": 1.8287969949278133,
+     "window_constant": 0.014584933912417277,
+     "coarse_hinge": [
+      0.0145863759800533,
+      3.4084990940488082
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    }
+   ],
+   "fan": {
+    "01": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.5001356190507305,
+      "mean_deficit": [
+       -0.5000984925647425,
+       -0.004066515733384569
+      ],
+      "metric_variance": 0.30903287882287184,
+      "scaled_variance": [
+       0.03546063307820191,
+       0.30932716380126235
+      ],
+      "spread_coefficient": 1.7645200384296482,
+      "min_abs_scaled_variance": 0.3090328811520136,
+      "window_constant": 0.010110280533674944,
+      "coarse_hinge": [
+       32.14466388254792,
+       10.478379135240749
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.48269125004477703,
+      "mean_deficit": [
+       -0.48263195248780144,
+       -0.004558929990160536
+      ],
+      "metric_variance": 0.38247300879911517,
+      "scaled_variance": [
+       0.03864323127211858,
+       0.3829224526800035
+      ],
+      "spread_coefficient": 1.9618037237927275,
+      "min_abs_scaled_variance": 0.3824730112008523,
+      "window_constant": 0.012909306206754597,
+      "coarse_hinge": [
+       34.18485494616456,
+       9.272699391655282
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.4853051837590179,
+      "mean_deficit": [
+       -0.4852227226803986,
+       -0.005385898032227436
+      ],
+      "metric_variance": 0.38723819415001903,
+      "scaled_variance": [
+       0.04091244901589339,
+       0.3878220958278939
+      ],
+      "spread_coefficient": 1.97477621525582,
+      "min_abs_scaled_variance": 0.3872381969137607,
+      "window_constant": 0.016493386254618027,
+      "coarse_hinge": [
+       26.484522491830674,
+       9.642933811638194
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "02": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.5013118265992101,
+      "mean_deficit": [
+       -0.5012849356848653,
+       -0.003612584148208213
+      ],
+      "metric_variance": -0.3086756265197394,
+      "scaled_variance": [
+       0.024713321582346515,
+       -0.3085001695217643
+      ],
+      "spread_coefficient": 1.759228391978044,
+      "min_abs_scaled_variance": 0.3086756273336785,
+      "window_constant": 0.018135763548234974,
+      "coarse_hinge": [
+       18.708086858331352,
+       -9.67158785536769
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.48526188661216796,
+      "mean_deficit": [
+       -0.48519226275499516,
+       -0.005376759442478774
+      ],
+      "metric_variance": -0.371616526025504,
+      "scaled_variance": [
+       0.03209437575448036,
+       -0.37125565171443103
+      ],
+      "spread_coefficient": 1.9303893900591762,
+      "min_abs_scaled_variance": 0.3716165270508709,
+      "window_constant": 0.02830818314768636,
+      "coarse_hinge": [
+       16.21530739371174,
+       -8.893954694646407
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.49068548626476494,
+      "mean_deficit": [
+       -0.49045472233811216,
+       -0.009407190157755195
+      ],
+      "metric_variance": -0.35018295314052605,
+      "scaled_variance": [
+       0.048746654741430244,
+       -0.3491026731807968
+      ],
+      "spread_coefficient": 1.8774706187543084,
+      "min_abs_scaled_variance": 0.3501829554560884,
+      "window_constant": 0.04565538855239854,
+      "coarse_hinge": [
+       9.092160888892376,
+       -9.45843146076037
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "12": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.6813175009851916,
+      "mean_deficit": [
+       -0.6813065180961921,
+       -0.003043612863617876
+      ],
+      "metric_variance": 1.1663813862109678,
+      "scaled_variance": [
+       0.01639729738405456,
+       1.1664395400160896
+      ],
+      "spread_coefficient": 3.4154864768341207,
+      "min_abs_scaled_variance": 1.1663813863843844,
+      "window_constant": 0.006588256693625636,
+      "coarse_hinge": [
+       1.2854181555146558,
+       45.275701187211745
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.701871270479881,
+      "mean_deficit": [
+       -0.7018633119029856,
+       -0.0035354725601840966
+      ],
+      "metric_variance": 1.5266310102038194,
+      "scaled_variance": [
+       0.018697158079799988,
+       1.526675405628618
+      ],
+      "spread_coefficient": 3.9074158892614097,
+      "min_abs_scaled_variance": 1.52663101036271,
+      "window_constant": 0.007381797976556421,
+      "coarse_hinge": [
+       1.5290513536702304,
+       36.36727041495198
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.6999062531807205,
+      "mean_deficit": [
+       -0.6998902642231949,
+       -0.005147489647739724
+      ],
+      "metric_variance": 1.5259981733333345,
+      "scaled_variance": [
+       0.025283324870054694,
+       1.526076761780111
+      ],
+      "spread_coefficient": 3.9067712865626913,
+      "min_abs_scaled_variance": 1.5259981736213828,
+      "window_constant": 0.01111502598047568,
+      "coarse_hinge": [
+       0.9545155364683976,
+       36.75390196883459
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ]
+   },
+   "stellar_vertex_scan": [
+    -11.040224052124408,
+    -0.13880359187073876,
+    -0.2888133239497038,
+    -18.01009779380674,
+    -0.22392658163557133,
+    -0.3786425198189963,
+    -0.20463759352576155,
+    -0.9346943353059453,
+    -1.5138048764305316,
+    -0.16356400938050739,
+    -0.31050505847500565,
+    -0.27935192125310054,
+    -0.31275680152585383,
+    -1.3790453664205398,
+    -0.27021139997284255,
+    -1.193451960449185,
+    -0.9021353823166268,
+    -0.1570841463526483,
+    -0.5068939712022749,
+    -0.1098760779976653
+   ]
+  },
+  "timelike -0.25": {
+   "delta3": {
+    "simplices": 3,
+    "bulk_areas": 1,
+    "interior_vertices": 0,
+    "gauge_modes": 0,
+    "physical_metric_modes": 0,
+    "coarse_deficit": -0.24999999999999956,
+    "mean_deficit": [
+     -0.24998259440951662,
+     -0.002085927771077804
+    ],
+    "metric_variance": 0.0,
+    "scaled_variance": [
+     0.03242617308714493,
+     0.0002705734577722118
+    ],
+    "spread_coefficient": 0.5694497514221045,
+    "min_abs_scaled_variance": 3.242843082996418e-05,
+    "window_constant": 0.010734771949708946,
+    "coarse_hinge": [
+     0.01073551938192488,
+     3.8863010427238076
+    ],
+    "regge_asymmetry_below_1e-9": true,
+    "stationarity_below_1e-8": true
+   },
+   "stellar": [
+    {
+     "simplices": 7,
+     "bulk_areas": 11,
+     "interior_vertices": 1,
+     "gauge_modes": 4,
+     "physical_metric_modes": 1,
+     "coarse_deficit": -0.24999999999999667,
+     "mean_deficit": [
+      -0.24998413027659278,
+      -0.0019130192093863567
+     ],
+     "metric_variance": -0.5868006195758347,
+     "scaled_variance": [
+      0.04254215015345107,
+      -0.5865378272759367
+     ],
+     "spread_coefficient": 2.425033226479967,
+     "min_abs_scaled_variance": 0.5868006208552975,
+     "window_constant": 0.011322597644461889,
+     "coarse_hinge": [
+      0.011323506515830724,
+      3.9560998455164764
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 11,
+     "bulk_areas": 21,
+     "interior_vertices": 2,
+     "gauge_modes": 8,
+     "physical_metric_modes": 2,
+     "coarse_deficit": -0.24999999999999956,
+     "mean_deficit": [
+      -0.24996646855735274,
+      -0.0023250253077523706
+     ],
+     "metric_variance": -1.0817762208741808,
+     "scaled_variance": [
+      0.06422705039200508,
+      -1.0812966206736772
+     ],
+     "spread_coefficient": 3.2912040746324775,
+     "min_abs_scaled_variance": 1.081776222301547,
+     "window_constant": 0.016217940225174515,
+     "coarse_hinge": [
+      0.01622025077782485,
+      3.679362067924981
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 15,
+     "bulk_areas": 31,
+     "interior_vertices": 3,
+     "gauge_modes": 12,
+     "physical_metric_modes": 3,
+     "coarse_deficit": -0.2500000000000018,
+     "mean_deficit": [
+      -0.2499556351005434,
+      -0.002789362174057501
+     ],
+     "metric_variance": -1.6714869788395406,
+     "scaled_variance": [
+      0.09184475649535145,
+      -1.6706447878922548
+     ],
+     "spread_coefficient": 4.090437012208441,
+     "min_abs_scaled_variance": 1.6714869805211943,
+     "window_constant": 0.017315150577137353,
+     "coarse_hinge": [
+      0.017318040677666856,
+      3.730049432455816
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    }
+   ],
+   "fan": {
+    "01": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.20812577447583228,
+      "mean_deficit": [
+       -0.2081116744930181,
+       -0.001524900980740667
+      ],
+      "metric_variance": 0.272339258941376,
+      "scaled_variance": [
+       0.04046836969787166,
+       0.2726577550270854
+      ],
+      "spread_coefficient": 1.6602547713878293,
+      "min_abs_scaled_variance": 0.27233926226709626,
+      "window_constant": 0.00754241282040535,
+      "coarse_hinge": [
+       53.76802400424947,
+       9.40984088814592
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.2008723478097542,
+      "mean_deficit": [
+       -0.20084518757221098,
+       -0.0018671497583203065
+      ],
+      "metric_variance": 0.3271516249276225,
+      "scaled_variance": [
+       0.0440254290954129,
+       0.3277400662975325
+      ],
+      "spread_coefficient": 1.8184713937502293,
+      "min_abs_scaled_variance": 0.3271516284796305,
+      "window_constant": 0.010970792811462099,
+      "coarse_hinge": [
+       52.258028770679495,
+       8.187245769636176
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.20218330532637138,
+      "mean_deficit": [
+       -0.20213376484510664,
+       -0.002685594815918875
+      ],
+      "metric_variance": 0.3236873700875911,
+      "scaled_variance": [
+       0.05890901681568569,
+       0.3247552704812981
+      ],
+      "spread_coefficient": 1.8167414008122857,
+      "min_abs_scaled_variance": 0.32368737652005547,
+      "window_constant": 0.015628841606657257,
+      "coarse_hinge": [
+       34.90974460069922,
+       8.48990688111259
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "02": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.2087515203265604,
+      "mean_deficit": [
+       -0.20873073681012894,
+       -0.002008520797126929
+      ],
+      "metric_variance": -0.19101308405154643,
+      "scaled_variance": [
+       0.0303124660844553,
+       -0.1907691240260308
+      ],
+      "spread_coefficient": 1.3898286873516026,
+      "min_abs_scaled_variance": 0.1910130862131154,
+      "window_constant": 0.023017393069147046,
+      "coarse_hinge": [
+       28.725417161759776,
+       -7.064729429319657
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.20210077477904534,
+      "mean_deficit": [
+       -0.20207009404315782,
+       -0.00235724552032438
+      ],
+      "metric_variance": -0.235278650946273,
+      "scaled_variance": [
+       0.0338898520724609,
+       -0.23493931036856872
+      ],
+      "spread_coefficient": 1.5406849809120617,
+      "min_abs_scaled_variance": 0.2352786530482408,
+      "window_constant": 0.02967205058796413,
+      "coarse_hinge": [
+       29.65564932352225,
+       -6.434104217147839
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.20433697684643368,
+      "mean_deficit": [
+       -0.2042915802509092,
+       -0.0028779214827191423
+      ],
+      "metric_variance": -0.22486477089097048,
+      "scaled_variance": [
+       0.038900232837702046,
+       -0.22434682317423316
+      ],
+      "spread_coefficient": 1.5089544987227366,
+      "min_abs_scaled_variance": 0.22486477373901015,
+      "window_constant": 0.03270560482337247,
+      "coarse_hinge": [
+       23.290734987565166,
+       -6.835737743378473
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "12": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.2818486561437116,
+      "mean_deficit": [
+       -0.281832871358544,
+       -0.0021147103232475313
+      ],
+      "metric_variance": 0.8601954262639261,
+      "scaled_variance": [
+       0.03827725469980436,
+       0.8604696232134356
+      ],
+      "spread_coefficient": 2.9348263456420343,
+      "min_abs_scaled_variance": 0.8601954273898658,
+      "window_constant": 0.007689669623690753,
+      "coarse_hinge": [
+       1.2232612496722335,
+       44.78627459296779
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.28953750517720933,
+      "mean_deficit": [
+       -0.2895232393829116,
+       -0.0020774745287948254
+      ],
+      "metric_variance": 1.0863900909732505,
+      "scaled_variance": [
+       0.03924804924507834,
+       1.0866458825779637
+      ],
+      "spread_coefficient": 3.29750578837949,
+      "min_abs_scaled_variance": 1.0863900919380727,
+      "window_constant": 0.006977271132489746,
+      "coarse_hinge": [
+       1.930724329571501,
+       36.08429316838399
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.2885999493784931,
+      "mean_deficit": [
+       -0.28858164892438737,
+       -0.002292731664880494
+      ],
+      "metric_variance": 1.0684205271635177,
+      "scaled_variance": [
+       0.04316900556316185,
+       1.0687536312550105
+      ],
+      "spread_coefficient": 3.2705123686329616,
+      "min_abs_scaled_variance": 1.0684205283688584,
+      "window_constant": 0.007619432455696155,
+      "coarse_hinge": [
+       1.7235101860727053,
+       36.81680998440612
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ]
+   },
+   "stellar_vertex_scan": [
+    -9.521646146194858,
+    -0.1218323853061125,
+    -0.2525276518213009,
+    -15.537957152419677,
+    -0.19624670036722913,
+    -0.33088233597626776,
+    -0.17870587152611822,
+    -0.8130027861549177,
+    -1.3129895793802426,
+    -0.1433478034573812,
+    -0.2715930429599231,
+    -0.24337875492339842,
+    -0.27355491098446877,
+    -1.1971174620872496,
+    -0.23553482709495857,
+    -1.0380065617281014,
+    -0.7863144571881371,
+    -0.13778103249250231,
+    -0.4418629621039322,
+    -0.09645228511435787
+   ]
+  },
+  "spacelike 0.2": {
+   "delta3": {
+    "simplices": 3,
+    "bulk_areas": 1,
+    "interior_vertices": 0,
+    "gauge_modes": 0,
+    "physical_metric_modes": 0,
+    "coarse_deficit": 0.20000000000000506,
+    "mean_deficit": [
+     0.19999732101015766,
+     0.0007319773169268988
+    ],
+    "metric_variance": 0.0,
+    "scaled_variance": [
+     0.02483496088057444,
+     9.089435768204165e-05
+    ],
+    "spread_coefficient": 0.49834854483348906,
+    "min_abs_scaled_variance": 2.483529354790447e-05,
+    "window_constant": 0.0026967567770288022,
+    "coarse_hinge": [
+     0.002696792900432806,
+     6.7857187118423505
+    ],
+    "regge_asymmetry_below_1e-9": true,
+    "stationarity_below_1e-8": true
+   },
+   "stellar": [
+    {
+     "simplices": 7,
+     "bulk_areas": 11,
+     "interior_vertices": 1,
+     "gauge_modes": 4,
+     "physical_metric_modes": 1,
+     "coarse_deficit": 0.20000000000001913,
+     "mean_deficit": [
+      0.19999661730871374,
+      0.000845857188323715
+     ],
+     "metric_variance": -0.480568142095363,
+     "scaled_variance": [
+      0.04248397029849112,
+      -0.48044677748945275
+     ],
+     "spread_coefficient": 2.1961818300498934,
+     "min_abs_scaled_variance": 0.4805681438519195,
+     "window_constant": 0.002846518720281438,
+     "coarse_hinge": [
+      0.00284656285981937,
+      6.91681388245209
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 11,
+     "bulk_areas": 21,
+     "interior_vertices": 2,
+     "gauge_modes": 8,
+     "physical_metric_modes": 2,
+     "coarse_deficit": 0.20000000000001739,
+     "mean_deficit": [
+      0.19999629513222233,
+      0.000932276027520693
+     ],
+     "metric_variance": -0.8835014678367741,
+     "scaled_variance": [
+      0.08352807088003024,
+      -0.8837603749042049
+     ],
+     "spread_coefficient": 2.9794276313111765,
+     "min_abs_scaled_variance": 0.8835014720445985,
+     "window_constant": 0.003208269451198483,
+     "coarse_hinge": [
+      0.003208326689087903,
+      6.582605152085539
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 15,
+     "bulk_areas": 31,
+     "interior_vertices": 3,
+     "gauge_modes": 12,
+     "physical_metric_modes": 3,
+     "coarse_deficit": 0.20000000000026252,
+     "mean_deficit": [
+      0.19996658226360664,
+      0.001583798108368756
+     ],
+     "metric_variance": -2.236497982138811,
+     "scaled_variance": [
+      0.09004489132192839,
+      -2.236420653659809
+     ],
+     "spread_coefficient": 4.730996360219718,
+     "min_abs_scaled_variance": 2.2364979838746253,
+     "window_constant": 0.015187515204933739,
+     "coarse_hinge": [
+      0.015189436602882947,
+      3.7024877929178768
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    }
+   ],
+   "fan": {
+    "01": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": 0.1771431026281172,
+      "mean_deficit": [
+       0.1771405946931789,
+       0.0007207291269256333
+      ],
+      "metric_variance": 0.17481816150770485,
+      "scaled_variance": [
+       0.02941483251939837,
+       0.17492644231783935
+      ],
+      "spread_coefficient": 1.3318495955027703,
+      "min_abs_scaled_variance": 0.17481816409072157,
+      "window_constant": 0.0031627207966929563,
+      "coarse_hinge": [
+       43.48823415812224,
+       14.97794034018831
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": 0.17103311201222166,
+      "mean_deficit": [
+       0.1710302983040905,
+       0.0006877323960870799
+      ],
+      "metric_variance": 0.2176165260811826,
+      "scaled_variance": [
+       0.027830760126929463,
+       0.21772688559277614
+      ],
+      "spread_coefficient": 1.4815478416886114,
+      "min_abs_scaled_variance": 0.21761652797122935,
+      "window_constant": 0.003404117456578842,
+      "coarse_hinge": [
+       72.95027818801582,
+       11.541042292215806
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": 0.1700111718169697,
+      "mean_deficit": [
+       0.17000721839604,
+       0.0007551331079398496
+      ],
+      "metric_variance": 0.22240330053406732,
+      "scaled_variance": [
+       0.028766343472486352,
+       0.22254818442077404
+      ],
+      "spread_coefficient": 1.4979974519303847,
+      "min_abs_scaled_variance": 0.2224033025394207,
+      "window_constant": 0.0038570084560779127,
+      "coarse_hinge": [
+       74.01993602298299,
+       10.878105097302955
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "02": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": 0.1547500675279032,
+      "mean_deficit": [
+       0.15474805480881065,
+       0.0004994708361463669
+      ],
+      "metric_variance": -1.283787363435913,
+      "scaled_variance": [
+       0.006693662562260376,
+       -1.2837606960223955
+      ],
+      "spread_coefficient": 3.5829849938734024,
+      "min_abs_scaled_variance": 0.8503359043106585,
+      "window_constant": 0.008453478122875911,
+      "coarse_hinge": [
+       7.45431463286903,
+       -25.949405219096892
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": 0.14882613439967549,
+      "mean_deficit": [
+       0.1488237040238983,
+       0.0004526426335950171
+      ],
+      "metric_variance": -1.4391880448761951,
+      "scaled_variance": [
+       0.008850294328715418,
+       -1.439151408993845
+      ],
+      "spread_coefficient": 3.7936507771468384,
+      "min_abs_scaled_variance": 1.2730581085394912,
+      "window_constant": 0.007328479574006832,
+      "coarse_hinge": [
+       12.16913108816408,
+       -22.732999363768062
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": 0.15106301936560168,
+      "mean_deficit": [
+       0.1510610236731911,
+       0.0005065187393801509
+      ],
+      "metric_variance": -1.3750428683696334,
+      "scaled_variance": [
+       0.01031789985579455,
+       -1.375003995748543
+      ],
+      "spread_coefficient": 3.708156829849061,
+      "min_abs_scaled_variance": 1.2569589430250028,
+      "window_constant": 0.006472154441202528,
+      "coarse_hinge": [
+       12.273152078867097,
+       -23.703513513074032
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "12": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": 0.15889416361527095,
+      "mean_deficit": [
+       0.1588927580951586,
+       0.0004067074400180046
+      ],
+      "metric_variance": 0.4561361185503762,
+      "scaled_variance": [
+       0.015308029340180353,
+       0.4561819089122691
+      ],
+      "spread_coefficient": 2.1364425601772887,
+      "min_abs_scaled_variance": 0.456136118853042,
+      "window_constant": 0.002469206656101641,
+      "coarse_hinge": [
+       123.11134111363133,
+       11.329482455351133
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": 0.14828160998144724,
+      "mean_deficit": [
+       0.14828011306770456,
+       0.0003992442358386946
+      ],
+      "metric_variance": 0.5657129099412278,
+      "scaled_variance": [
+       0.014459443077346798,
+       0.5657637876522449
+      ],
+      "spread_coefficient": 2.3789672765050542,
+      "min_abs_scaled_variance": 0.5657129101769045,
+      "window_constant": 0.002986949562343533,
+      "coarse_hinge": [
+       185.5961017643628,
+       8.91656643430079
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": 0.14245331642124273,
+      "mean_deficit": [
+       0.14245083308169504,
+       0.0004797418162355465
+      ],
+      "metric_variance": 0.6142669273079899,
+      "scaled_variance": [
+       0.018398737193310824,
+       0.6143543217509622
+      ],
+      "spread_coefficient": 2.479172772324511,
+      "min_abs_scaled_variance": 0.6142669276709478,
+      "window_constant": 0.0037456006417673155,
+      "coarse_hinge": [
+       212.064998788463,
+       7.8196506409795825
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ]
+   },
+   "stellar_vertex_scan": [
+    -7.947966346804762,
+    -0.10308655740077692,
+    -0.22963841761530096,
+    -8.189066758132926,
+    -0.18823671307641543,
+    -0.2552958853224225,
+    -0.16871765093900806,
+    -0.6600769274024237,
+    -0.9635262122932151,
+    -0.11024741715828748,
+    -0.22102319640011564,
+    -0.26947732118000844,
+    -0.20923266338434993,
+    -0.9144856161573804,
+    -0.21788932124585522,
+    -0.8493993406925294,
+    -0.6177863078890876,
+    -0.11346872173697656,
+    -0.37833207152106013,
+    -0.09036279750414604
+   ]
+  },
+  "spacelike -0.2": {
+   "delta3": {
+    "simplices": 3,
+    "bulk_areas": 1,
+    "interior_vertices": 0,
+    "gauge_modes": 0,
+    "physical_metric_modes": 0,
+    "coarse_deficit": -0.19999999999999318,
+    "mean_deficit": [
+     -0.19999694785059824,
+     -0.0007812941593113999
+    ],
+    "metric_variance": 0.0,
+    "scaled_variance": [
+     0.024463717994517825,
+     9.556825836380284e-05
+    ],
+    "spread_coefficient": 0.49460999448009085,
+    "min_abs_scaled_variance": 2.4464091334638974e-05,
+    "window_constant": 0.003119009565057427,
+    "coarse_hinge": [
+     0.0031190571641996094,
+     6.262357833591972
+    ],
+    "regge_asymmetry_below_1e-9": true,
+    "stationarity_below_1e-8": true
+   },
+   "stellar": [
+    {
+     "simplices": 7,
+     "bulk_areas": 11,
+     "interior_vertices": 1,
+     "gauge_modes": 4,
+     "physical_metric_modes": 1,
+     "coarse_deficit": -0.20000000000005314,
+     "mean_deficit": [
+      -0.19999592186813842,
+      -0.0009341661247694682
+     ],
+     "metric_variance": -0.7061884612061078,
+     "scaled_variance": [
+      0.04427054448740396,
+      -0.7060422162197866
+     ],
+     "spread_coefficient": 2.659753352260493,
+     "min_abs_scaled_variance": 0.7061884624475558,
+     "window_constant": 0.0032937209082819375,
+     "coarse_hinge": [
+      0.003293779731711516,
+      6.415155961262177
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 11,
+     "bulk_areas": 21,
+     "interior_vertices": 2,
+     "gauge_modes": 8,
+     "physical_metric_modes": 2,
+     "coarse_deficit": -0.20000000000004814,
+     "mean_deficit": [
+      -0.1999958294371924,
+      -0.0010255096961671788
+     ],
+     "metric_variance": -1.10585738296074,
+     "scaled_variance": [
+      0.07750512596399076,
+      -1.1059855749241396
+     ],
+     "spread_coefficient": 3.329711618838582,
+     "min_abs_scaled_variance": 1.1058573858052008,
+     "window_constant": 0.003558830997977768,
+     "coarse_hinge": [
+      0.0035589005015244793,
+      6.208746879998841
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 15,
+     "bulk_areas": 31,
+     "interior_vertices": 3,
+     "gauge_modes": 12,
+     "physical_metric_modes": 3,
+     "coarse_deficit": -0.20000000000005524,
+     "mean_deficit": [
+      -0.19997203708587363,
+      -0.0016771163527683167
+     ],
+     "metric_variance": -2.4366228871895963,
+     "scaled_variance": [
+      0.08497421513211498,
+      -2.4364240501563654
+     ],
+     "spread_coefficient": 4.937514968247563,
+     "min_abs_scaled_variance": 2.436622888472742,
+     "window_constant": 0.013455513787999137,
+     "coarse_hinge": [
+      0.013457010904849253,
+      3.9192151536333535
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    }
+   ],
+   "fan": {
+    "01": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.18425571433926968,
+      "mean_deficit": [
+       -0.18425183121780356,
+       -0.0008735803916772767
+      ],
+      "metric_variance": 0.15271776199975576,
+      "scaled_variance": [
+       0.03148272217391177,
+       0.15286101185891474
+      ],
+      "spread_coefficient": 1.2492773029901172,
+      "min_abs_scaled_variance": 0.15271776538822443,
+      "window_constant": 0.003801390088403414,
+      "coarse_hinge": [
+       15.052691488319997,
+       22.93099188544269
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.18086078729256003,
+      "mean_deficit": [
+       -0.18085697270009904,
+       -0.0008098550945875359
+      ],
+      "metric_variance": 0.18285986262890216,
+      "scaled_variance": [
+       0.030354391502223303,
+       0.18299931317231943
+      ],
+      "spread_coefficient": 1.3619827360060102,
+      "min_abs_scaled_variance": 0.1828598652878533,
+      "window_constant": 0.0036205513822883985,
+      "coarse_hinge": [
+       23.441441252179978,
+       19.088216072094127
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.1811376004123248,
+      "mean_deficit": [
+       -0.18113244195470174,
+       -0.0008929040006302289
+      ],
+      "metric_variance": 0.17654983332461904,
+      "scaled_variance": [
+       0.03171961674903915,
+       0.17672727952219497
+      ],
+      "spread_coefficient": 1.3399674962117298,
+      "min_abs_scaled_variance": 0.1765498363516901,
+      "window_constant": 0.0041137557242106205,
+      "coarse_hinge": [
+       19.49091398635298,
+       19.514284865293924
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "02": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.15411305068993342,
+      "mean_deficit": [
+       -0.15411102093111168,
+       -0.0005189781856367744
+      ],
+      "metric_variance": -1.5348799809163196,
+      "scaled_variance": [
+       0.006876620703410923,
+       -1.5348581666538796
+      ],
+      "spread_coefficient": 3.917746254198606,
+      "min_abs_scaled_variance": 1.3008945489415085,
+      "window_constant": 0.009584610543875941,
+      "coarse_hinge": [
+       5.467294035132513,
+       -28.161080278338474
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.14799262733559723,
+      "mean_deficit": [
+       -0.14798992730402652,
+       -0.0004795403708371447
+      ],
+      "metric_variance": -1.7494792014546334,
+      "scaled_variance": [
+       0.008337798076604211,
+       -1.749445106323143
+      ],
+      "spread_coefficient": 4.1826606066552765,
+      "min_abs_scaled_variance": 1.520654553590861,
+      "window_constant": 0.009058237043808133,
+      "coarse_hinge": [
+       7.9667169235546345,
+       -25.014710867532514
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.15025523534848786,
+      "mean_deficit": [
+       -0.15025252835332797,
+       -0.0005538764035264945
+      ],
+      "metric_variance": -1.6749886797550664,
+      "scaled_variance": [
+       0.009797297970332422,
+       -1.6749439700861748
+      ],
+      "spread_coefficient": 4.092642940264371,
+      "min_abs_scaled_variance": 0.85861311299544,
+      "window_constant": 0.008213097158895602,
+      "coarse_hinge": [
+       7.756623803412891,
+       -26.223310045818913
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "12": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.1554063893931295,
+      "mean_deficit": [
+       -0.15540433974226456,
+       -0.0005127093131941001
+      ],
+      "metric_variance": 0.7760758026437464,
+      "scaled_variance": [
+       0.01622968000926205,
+       0.7761354239751705
+      ],
+      "spread_coefficient": 2.786225213313564,
+      "min_abs_scaled_variance": 0.7760758028730746,
+      "window_constant": 0.003698358341627027,
+      "coarse_hinge": [
+       49.10695678433883,
+       15.163959642865649
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.1443347002254933,
+      "mean_deficit": [
+       -0.14433275661661013,
+       -0.00046870515231655507
+      ],
+      "metric_variance": 0.9768468603312463,
+      "scaled_variance": [
+       0.015177891332240812,
+       0.9769062289733645
+      ],
+      "spread_coefficient": 3.125738519088512,
+      "min_abs_scaled_variance": 0.9768468605085331,
+      "window_constant": 0.004145195538035327,
+      "coarse_hinge": [
+       78.89504707439743,
+       12.253589995326925
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.13887576434494864,
+      "mean_deficit": [
+       -0.13887278591162297,
+       -0.0005492108122407262
+      ],
+      "metric_variance": 1.0835119462182519,
+      "scaled_variance": [
+       0.018858374647093012,
+       1.083609149094965
+      ],
+      "spread_coefficient": 3.292071134777091,
+      "min_abs_scaled_variance": 1.0835119464796201,
+      "window_constant": 0.0050073292236346,
+      "coarse_hinge": [
+       82.77996935298218,
+       11.337995610498638
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ]
+   },
+   "stellar_vertex_scan": [
+    -11.520414752771774,
+    -0.15289622601379527,
+    -0.33939538058806495,
+    -11.86011676190342,
+    -0.2795239460344537,
+    -0.3757676784976279,
+    -0.2491171803530611,
+    -0.9668188737758522,
+    -1.4049614594991195,
+    -0.16282853780063272,
+    -0.32603756860495686,
+    -0.3977653391427988,
+    -0.3082510100269282,
+    -1.33526186618069,
+    -0.32072654397532974,
+    -1.244154299390215,
+    -0.9067646541176455,
+    -0.16802398339515762,
+    -0.5561594132895749,
+    -0.13442486665213568
+   ]
+  },
+  "euclidean 0.2": {
+   "delta3": {
+    "simplices": 3,
+    "bulk_areas": 1,
+    "interior_vertices": 0,
+    "gauge_modes": 0,
+    "physical_metric_modes": 0,
+    "coarse_deficit": 0.1999999999999993,
+    "mean_deficit": [
+     0.19999982460503327,
+     0.00018729378644120727
+    ],
+    "metric_variance": 0.0,
+    "scaled_variance": [
+     0.0014396498681449941,
+     1.3481885570997391e-06
+    ],
+    "spread_coefficient": 0.11998543659185304,
+    "min_abs_scaled_variance": 1.4396511306821683e-06,
+    "window_constant": 0.0030457893977968113,
+    "coarse_hinge": [
+     0.0030457920688797932,
+     1.537317276242802
+    ],
+    "regge_asymmetry_below_1e-9": true,
+    "stationarity_below_1e-8": true
+   },
+   "stellar": [
+    {
+     "simplices": 7,
+     "bulk_areas": 11,
+     "interior_vertices": 1,
+     "gauge_modes": 4,
+     "physical_metric_modes": 1,
+     "coarse_deficit": 0.1999999999999984,
+     "mean_deficit": [
+      0.19999496559167418,
+      -0.00024987959595831763
+     ],
+     "metric_variance": 0.2772845970446265,
+     "scaled_variance": [
+      0.05764246357875168,
+      0.2766054874980405
+     ],
+     "spread_coefficient": 1.6809157693610806,
+     "min_abs_scaled_variance": 0.27728460235853325,
+     "window_constant": 0.0034747238828142686,
+     "coarse_hinge": [
+      0.0034747244783617797,
+      -0.5957275408683658
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 11,
+     "bulk_areas": 21,
+     "interior_vertices": 2,
+     "gauge_modes": 8,
+     "physical_metric_modes": 2,
+     "coarse_deficit": 0.20000000000000062,
+     "mean_deficit": [
+      0.19999037756045845,
+      -0.00013558914810901806
+     ],
+     "metric_variance": 0.49041859366591095,
+     "scaled_variance": [
+      0.058456051690055556,
+      0.48978038636528576
+     ],
+     "spread_coefficient": 2.2209377783636977,
+     "min_abs_scaled_variance": 0.4904185965125008,
+     "window_constant": 0.006311522057000214,
+     "coarse_hinge": [
+      0.006311524681788004,
+      0.5108762887499205
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 15,
+     "bulk_areas": 31,
+     "interior_vertices": 3,
+     "gauge_modes": 12,
+     "physical_metric_modes": 3,
+     "coarse_deficit": 0.20000000000000284,
+     "mean_deficit": [
+      0.1999231499566684,
+      -0.0032378166494563317
+     ],
+     "metric_variance": 0.7287007706357151,
+     "scaled_variance": [
+      0.1739617488386771,
+      0.7248954966636686
+     ],
+     "spread_coefficient": 2.730342731733269,
+     "min_abs_scaled_variance": 0.7287007876135042,
+     "window_constant": 0.016736005750801478,
+     "coarse_hinge": [
+      0.016737565319882696,
+      -2.8837268388355506
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    }
+   ],
+   "fan": {
+    "01": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": 0.17344140287262155,
+      "mean_deficit": [
+       0.1734414175721483,
+       -5.158089566109517e-05
+      ],
+      "metric_variance": -0.21569491435153934,
+      "scaled_variance": [
+       0.001597992011020629,
+       -0.21569635653676397
+      ],
+      "spread_coefficient": 1.4686806182353667,
+      "min_abs_scaled_variance": 0.21569491435890098,
+      "window_constant": 0.002062011470529845,
+      "coarse_hinge": [
+       92.08527080029963,
+       -13.362175296871758
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": 0.1694481711513231,
+      "mean_deficit": [
+       0.16944812144305466,
+       -8.842958313526335e-05
+      ],
+      "metric_variance": -0.2504565936560047,
+      "scaled_variance": [
+       0.0020456059089070393,
+       -0.2504577989279901
+      ],
+      "spread_coefficient": 1.582612247199144,
+      "min_abs_scaled_variance": 0.2504565936655697,
+      "window_constant": 0.0016939777305332447,
+      "coarse_hinge": [
+       152.93655230022392,
+       -11.717509287286472
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": 0.17080632891923858,
+      "mean_deficit": [
+       0.17080626978080665,
+       -9.175877930328793e-05
+      ],
+      "metric_variance": -0.2398566998532585,
+      "scaled_variance": [
+       0.0013506897663580937,
+       -0.23985735715473816
+      ],
+      "spread_coefficient": 1.5487451699386214,
+      "min_abs_scaled_variance": 0.2398566998577029,
+      "window_constant": 0.0021061643129895603,
+      "coarse_hinge": [
+       109.61704018103127,
+       -12.29487794654688
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "02": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": 0.17675768190987912,
+      "mean_deficit": [
+       0.17675772989645208,
+       -6.455265038066251e-06
+      ],
+      "metric_variance": -0.22225049843136693,
+      "scaled_variance": [
+       0.0012360460210804338,
+       -0.22225239830916105
+      ],
+      "spread_coefficient": 1.4908247227217073,
+      "min_abs_scaled_variance": 0.2222504984367038,
+      "window_constant": 0.0025605231534195512,
+      "coarse_hinge": [
+       39.75532103516109,
+       -17.993412919732922
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": 0.17315998894680693,
+      "mean_deficit": [
+       0.17315996075061255,
+       -6.187791380113255e-05
+      ],
+      "metric_variance": -0.2586599916546721,
+      "scaled_variance": [
+       0.0010498647002532393,
+       -0.2586607455106068
+      ],
+      "spread_coefficient": 1.608299959965659,
+      "min_abs_scaled_variance": 0.25865999165755976,
+      "window_constant": 0.0022777168681233115,
+      "coarse_hinge": [
+       61.56358188495276,
+       -15.687841472619873
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": 0.1743362863860822,
+      "mean_deficit": [
+       0.17433624963002572,
+       -6.735746146070332e-05
+      ],
+      "metric_variance": -0.24775425765906403,
+      "scaled_variance": [
+       0.0006016396693789461,
+       -0.24775457681982208
+      ],
+      "spread_coefficient": 1.5740244830385286,
+      "min_abs_scaled_variance": 0.24775425766014847,
+      "window_constant": 0.002836919027148112,
+      "coarse_hinge": [
+       44.163145740123035,
+       -16.441604699000877
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "12": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": 0.1716540030283946,
+      "mean_deficit": [
+       0.1716540155581026,
+       -2.669306336486476e-05
+      ],
+      "metric_variance": -0.21336189181797469,
+      "scaled_variance": [
+       0.0012005161329251993,
+       -0.21336393374300552
+      ],
+      "spread_coefficient": 1.4607097971044476,
+      "min_abs_scaled_variance": 0.21336189182339446,
+      "window_constant": 0.0033490374659159187,
+      "coarse_hinge": [
+       80.0616550289884,
+       -11.360177213466574
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": 0.16746816115995067,
+      "mean_deficit": [
+       0.16746810074105556,
+       -9.730133657027281e-05
+      ],
+      "metric_variance": -0.24698566487958581,
+      "scaled_variance": [
+       0.0010601190041541646,
+       -0.24698639588668625
+      ],
+      "spread_coefficient": 1.571587321806134,
+      "min_abs_scaled_variance": 0.2469856648825921,
+      "window_constant": 0.0030693713369280284,
+      "coarse_hinge": [
+       119.11621322105155,
+       -9.992852850603443
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": 0.16891237057821426,
+      "mean_deficit": [
+       0.16891233777732145,
+       -7.214406337698238e-05
+      ],
+      "metric_variance": -0.23640765865121374,
+      "scaled_variance": [
+       0.0005593665274644856,
+       -0.2364078721628823
+      ],
+      "spread_coefficient": 1.5375582392960867,
+      "min_abs_scaled_variance": 0.23640765865113325,
+      "window_constant": 0.003272737134494886,
+      "coarse_hinge": [
+       99.16590492008987,
+       -10.483580955896196
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ]
+   },
+   "stellar_vertex_scan": [
+    5.625976328086555,
+    0.05887108353763908,
+    0.11883266715052335,
+    6.370709521171274,
+    0.09196258699968442,
+    0.15733092573404073,
+    0.08507651424341528,
+    0.38102126720457996,
+    0.6663904944556105,
+    0.06980345656317453,
+    0.13066963455961933,
+    0.11810386168443741,
+    0.1261101956705261,
+    0.5687975700337674,
+    0.11947340425787306,
+    0.4928403998510572,
+    0.33097087780442636,
+    0.06633695498235243,
+    0.21449175405674717,
+    0.04636078441762015
+   ]
+  },
+  "euclidean -0.4": {
+   "delta3": {
+    "simplices": 3,
+    "bulk_areas": 1,
+    "interior_vertices": 0,
+    "gauge_modes": 0,
+    "physical_metric_modes": 0,
+    "coarse_deficit": -0.3999999999999999,
+    "mean_deficit": [
+     -0.39999984127275423,
+     0.00025197395317818065
+    ],
+    "metric_variance": 0.0,
+    "scaled_variance": [
+     0.0005676363417377649,
+     -3.575740743800332e-07
+    ],
+    "spread_coefficient": 0.07534165211634197,
+    "min_abs_scaled_variance": 5.676365669861242e-07,
+    "window_constant": 0.0034953536936754206,
+    "coarse_hinge": [
+     0.003495355080695632,
+     -0.9011032046417381
+    ],
+    "regge_asymmetry_below_1e-9": true,
+    "stationarity_below_1e-8": true
+   },
+   "stellar": [
+    {
+     "simplices": 7,
+     "bulk_areas": 11,
+     "interior_vertices": 1,
+     "gauge_modes": 4,
+     "physical_metric_modes": 1,
+     "coarse_deficit": -0.4000000000000039,
+     "mean_deficit": [
+      -0.3999839294232294,
+      0.0009366373764102506
+     ],
+     "metric_variance": 0.43854529730703357,
+     "scaled_variance": [
+      0.15308714014389443,
+      0.4350857593694271
+     ],
+     "spread_coefficient": 2.147632092841891,
+     "min_abs_scaled_variance": 0.4385453205928922,
+     "window_constant": 0.003594629100792067,
+     "coarse_hinge": [
+      0.003594634707515182,
+      -1.7371717199838057
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 11,
+     "bulk_areas": 21,
+     "interior_vertices": 2,
+     "gauge_modes": 8,
+     "physical_metric_modes": 2,
+     "coarse_deficit": -0.39999999999999947,
+     "mean_deficit": [
+      -0.39993903256866054,
+      0.001589128958371237
+     ],
+     "metric_variance": 0.6468404965277246,
+     "scaled_variance": [
+      0.1553124169044268,
+      0.6431552255226222
+     ],
+     "spread_coefficient": 2.5722409367876184,
+     "min_abs_scaled_variance": 0.6468405115079445,
+     "window_constant": 0.013087744289673794,
+     "coarse_hinge": [
+      0.013087745339492567,
+      -0.10820066030591703
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    },
+    {
+     "simplices": 15,
+     "bulk_areas": 31,
+     "interior_vertices": 3,
+     "gauge_modes": 12,
+     "physical_metric_modes": 3,
+     "coarse_deficit": -0.40000000000000036,
+     "mean_deficit": [
+      -0.3997858630111593,
+      0.007493166644877342
+     ],
+     "metric_variance": 0.940640468620908,
+     "scaled_variance": [
+      0.3006902848192068,
+      0.9323565519604913
+     ],
+     "spread_coefficient": 3.1299273488690837,
+     "min_abs_scaled_variance": 0.9406405084644677,
+     "window_constant": 0.020585732429906967,
+     "coarse_hinge": [
+      0.02058690641180281,
+      -1.8341145328647976
+     ],
+     "regge_asymmetry_below_1e-9": true,
+     "stationarity_below_1e-8": true
+    }
+   ],
+   "fan": {
+    "01": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.34030658508312495,
+      "mean_deficit": [
+       -0.340306434280837,
+       0.00018497632137875398
+      ],
+      "metric_variance": -0.2838772885713746,
+      "scaled_variance": [
+       0.004840725829705365,
+       -0.28387999099901595
+      ],
+      "spread_coefficient": 1.6849963206597842,
+      "min_abs_scaled_variance": 0.28387728861535094,
+      "window_constant": 0.0013164053822027058,
+      "coarse_hinge": [
+       224.94833534141466,
+       -10.611232050527613
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.33135076581184136,
+      "mean_deficit": [
+       -0.3313505528552416,
+       0.00017180797705920468
+      ],
+      "metric_variance": -0.31964037853313504,
+      "scaled_variance": [
+       0.005884166383131407,
+       -0.3196429605498117
+      ],
+      "spread_coefficient": 1.7880075935942175,
+      "min_abs_scaled_variance": 0.3196403785898762,
+      "window_constant": 0.0009059192629558502,
+      "coarse_hinge": [
+       480.86551360475653,
+       -8.988367603901565
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.33456632642784023,
+      "mean_deficit": [
+       -0.33456597215380807,
+       0.000272685070584341
+      ],
+      "metric_variance": -0.30383564321495904,
+      "scaled_variance": [
+       0.005536868672352297,
+       -0.3038402329154352
+      ],
+      "spread_coefficient": 1.743246046312594,
+      "min_abs_scaled_variance": 0.30383564326999896,
+      "window_constant": 0.0011172502382108729,
+      "coarse_hinge": [
+       357.55190364872084,
+       -9.346048236042101
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "02": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.3472648164756301,
+      "mean_deficit": [
+       -0.34726468382622666,
+       0.00022185077792545235
+      ],
+      "metric_variance": -0.3021593502330924,
+      "scaled_variance": [
+       0.0038452347061147963,
+       -0.3021625704411926
+      ],
+      "spread_coefficient": 1.7383527723994725,
+      "min_abs_scaled_variance": 0.3021593502607805,
+      "window_constant": 0.0019290922624101642,
+      "coarse_hinge": [
+       76.20248684341033,
+       -14.612853389494829
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.3391719397019581,
+      "mean_deficit": [
+       -0.3391717032929638,
+       0.0002672138050212021
+      ],
+      "metric_variance": -0.342532620626024,
+      "scaled_variance": [
+       0.004580578784053567,
+       -0.3425360408827507
+      ],
+      "spread_coefficient": 1.8508556575614004,
+      "min_abs_scaled_variance": 0.34253262066007173,
+      "window_constant": 0.0013378864945846852,
+      "coarse_hinge": [
+       158.71347570169522,
+       -12.415743453004236
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.3419300595008948,
+      "mean_deficit": [
+       -0.34192956862413354,
+       0.00038123786462106223
+      ],
+      "metric_variance": -0.32633666155537794,
+      "scaled_variance": [
+       0.004760029492971221,
+       -0.32634198176182605
+      ],
+      "spread_coefficient": 1.8065898672628868,
+      "min_abs_scaled_variance": 0.326336661595415,
+      "window_constant": 0.0017179455656092123,
+      "coarse_hinge": [
+       115.22352270497015,
+       -12.918935329211761
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ],
+    "12": [
+     {
+      "pieces": 2,
+      "simplices": 6,
+      "bulk_areas": 5,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 1,
+      "coarse_deficit": -0.3367473887454265,
+      "mean_deficit": [
+       -0.33674709320510554,
+       0.00032775875888730905
+      ],
+      "metric_variance": -0.266170023231247,
+      "scaled_variance": [
+       0.0041070397062954135,
+       -0.26617466881019797
+      ],
+      "spread_coefficient": 1.6315831344508938,
+      "min_abs_scaled_variance": 0.26617002326757827,
+      "window_constant": 0.0025012953246842154,
+      "coarse_hinge": [
+       161.38988239185105,
+       -9.200617140570719
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 3,
+      "simplices": 9,
+      "bulk_areas": 9,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 2,
+      "coarse_deficit": -0.3273934978347021,
+      "mean_deficit": [
+       -0.32739297444782806,
+       0.0003973027007858786
+      ],
+      "metric_variance": -0.29916776432524606,
+      "scaled_variance": [
+       0.005248240083159782,
+       -0.2991739017143534
+      ],
+      "spread_coefficient": 1.7297974784364911,
+      "min_abs_scaled_variance": 0.2991677643774155,
+      "window_constant": 0.0018000204944975309,
+      "coarse_hinge": [
+       328.03077364212294,
+       -7.7994179672641994
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     },
+     {
+      "pieces": 4,
+      "simplices": 12,
+      "bulk_areas": 13,
+      "interior_vertices": 0,
+      "gauge_modes": 0,
+      "physical_metric_modes": 3,
+      "coarse_deficit": -0.3308089935568177,
+      "mean_deficit": [
+       -0.3308082970190133,
+       0.00043766787138083634
+      ],
+      "metric_variance": -0.28441059743127606,
+      "scaled_variance": [
+       0.004670003647878877,
+       -0.28441693922644906
+      ],
+      "spread_coefficient": 1.6865801978173947,
+      "min_abs_scaled_variance": 0.2844105974737856,
+      "window_constant": 0.002227497815204218,
+      "coarse_hinge": [
+       246.29130126454282,
+       -8.117291539443665
+      ],
+      "regge_asymmetry_below_1e-9": true,
+      "stationarity_below_1e-8": true
+     }
+    ]
+   },
+   "stellar_vertex_scan": [
+    9.06001325310055,
+    0.09198405807206682,
+    0.18707331190513204,
+    10.270194509835802,
+    0.14421669626824413,
+    0.24785412932398956,
+    0.1341788663114031,
+    0.6053010442542275,
+    1.0626177970950608,
+    0.10933023599007932,
+    0.20544971026219613,
+    0.18695631352409894,
+    0.19852810086063025,
+    0.906519402021276,
+    0.1887578263896096,
+    0.7828357255146082,
+    0.5250937878643644,
+    0.10379008486343384,
+    0.339201371088219,
+    0.07243659700764833
+   ]
+  }
+ },
+ "direct_sums": [
+  {
+   "shape": "timelike -0.6",
+   "area": 10000.0,
+   "gamma": 0.01,
+   "regulator_width": 0.016,
+   "terms": 332879,
+   "excluded": 0,
+   "coherence": 0.4649885170586677,
+   "mean_deficit": [
+    -0.5000975028236299,
+    -0.00034189759962076073
+   ],
+   "gaussian_mean_deficit": [
+    -0.5001229922788635,
+    -0.0004112464381509386
+   ],
+   "scaled_variance": [
+    0.10710412503944777,
+    0.26947445352751515
+   ],
+   "gaussian_scaled_variance": [
+    0.10678250520410965,
+    0.26968341078245
+   ],
+   "relative_difference": 0.0013223008153010612,
+   "one_hinge_scaled_variance": 0.0013672497028307503
+  },
+  {
+   "shape": "timelike -0.6",
+   "area": 3000.0,
+   "gamma": 0.03,
+   "regulator_width": 0.03,
+   "terms": 151395,
+   "excluded": 0,
+   "coherence": 0.46610167388920504,
+   "mean_deficit": [
+    -0.5000222321090502,
+    -0.0009941479702259132
+   ],
+   "gaussian_mean_deficit": [
+    -0.5000969497412399,
+    -0.0012317403172840424
+   ],
+   "scaled_variance": [
+    0.11085425652573866,
+    0.2730504265300211
+   ],
+   "gaussian_scaled_variance": [
+    0.10988391515525166,
+    0.27351676433334904
+   ],
+   "relative_difference": 0.0036523578405037688,
+   "one_hinge_scaled_variance": 0.0041017452720197595
+  },
+  {
+   "shape": "timelike -0.6",
+   "area": 1000.0,
+   "gamma": 0.1,
+   "regulator_width": 0.05,
+   "terms": 103698,
+   "excluded": 0,
+   "coherence": 0.4705893924293831,
+   "mean_deficit": [
+    -0.49981733867008066,
+    -0.0034167316152611
+   ],
+   "gaussian_mean_deficit": [
+    -0.4999737245512271,
+    -0.004101862601900655
+   ],
+   "scaled_variance": [
+    0.1439565406980425,
+    0.2682565473596213
+   ],
+   "gaussian_scaled_variance": [
+    0.1408912285511611,
+    0.2697033130802024
+   ],
+   "relative_difference": 0.011139447813339616,
+   "one_hinge_scaled_variance": 0.013672338776342791
+  },
+  {
+   "shape": "timelike -0.6",
+   "area": 1000.0,
+   "gamma": 0.2,
+   "regulator_width": 0.05,
+   "terms": 413720,
+   "excluded": 0,
+   "coherence": 0.3661094499856627,
+   "mean_deficit": [
+    -0.49969984119863786,
+    -0.007597546297669025
+   ],
+   "gaussian_mean_deficit": [
+    -0.4997385430508278,
+    -0.008174646815245431
+   ],
+   "scaled_variance": [
+    0.1817853087438259,
+    0.2708233758778235
+   ],
+   "gaussian_scaled_variance": [
+    0.17653662171316897,
+    0.272119750157446
+   ],
+   "relative_difference": 0.01666754970697936,
+   "one_hinge_scaled_variance": 0.0273437185169762
+  },
+  {
+   "shape": "timelike -0.25",
+   "area": 3000.0,
+   "gamma": 0.05,
+   "regulator_width": 0.03,
+   "terms": 173095,
+   "excluded": 0,
+   "coherence": 0.6045733783358406,
+   "mean_deficit": [
+    -0.20791548747171226,
+    -0.0002478301381801107
+   ],
+   "gaussian_mean_deficit": [
+    -0.20809535400641144,
+    -0.0007730581512841565
+   ],
+   "scaled_variance": [
+    0.12210063558940748,
+    0.22852793914640784
+   ],
+   "gaussian_scaled_variance": [
+    0.12084792769099917,
+    0.2295193029342642
+   ],
+   "relative_difference": 0.006158760729581396,
+   "one_hinge_scaled_variance": 0.016214074298567076
+  }
+ ],
+ "verdict": {
+  "timelike -0.6": {
+   "target_scaled_variance": 0.013672338776342791,
+   "smallest_reachable": 0.3086756273336785,
+   "spread_can_be_held": false,
+   "min_ratio_of_spreads": 4.751489394919322,
+   "alpha_gamma_factor_holding_window": [
+    0.9728041074692679,
+    0.6867572488073403,
+    0.5862882776439462,
+    0.8457703774470587,
+    0.6623884851834826,
+    0.5184487679519236,
+    0.4714979747237669,
+    0.30206727639321435,
+    0.1872939001110018,
+    1.297911751273333,
+    1.1583865895840872,
+    0.7693167607599203
+   ]
+  },
+  "timelike -0.25": {
+   "target_scaled_variance": 0.03242730193946967,
+   "smallest_reachable": 0.1910130862131154,
+   "spread_can_be_held": false,
+   "min_ratio_of_spreads": 2.4270356358986285,
+   "alpha_gamma_factor_holding_window": [
+    0.9480838484938604,
+    0.6619072336353634,
+    0.6199641118849388,
+    1.4232543624060119,
+    0.9784864352276744,
+    0.6868565322932421,
+    0.4663765317584136,
+    0.3617805893760268,
+    0.32822422969036597,
+    1.3959991098494888,
+    1.5385344421721485,
+    1.4088676567614713
+   ]
+  },
+  "spacelike 0.2": {
+   "target_scaled_variance": 0.024835127213765608,
+   "smallest_reachable": 0.17481816409072157,
+   "spread_can_be_held": false,
+   "min_ratio_of_spreads": 2.6531394853667853,
+   "alpha_gamma_factor_holding_window": [
+    0.9473876837044555,
+    0.8405643036065441,
+    0.1775640544644688,
+    0.8526698846918827,
+    0.7922043852561593,
+    0.6991835272694893,
+    0.3190115048303163,
+    0.36798311979934406,
+    0.4166706467727219,
+    1.0921551545168824,
+    0.9028464393998511,
+    0.7199797936163239
+   ]
+  },
+  "spacelike -0.2": {
+   "target_scaled_variance": 0.024463904663959552,
+   "smallest_reachable": 0.15271776538822443,
+   "spread_can_be_held": false,
+   "min_ratio_of_spreads": 2.498514605570166,
+   "alpha_gamma_factor_holding_window": [
+    0.9469562394357076,
+    0.8764140715953468,
+    0.23180159555402827,
+    0.8204918444366789,
+    0.8614736363956895,
+    0.7581902704385606,
+    0.32541849778656984,
+    0.3443285431782185,
+    0.3797604612139805,
+    0.8433497451967497,
+    0.7524396705627365,
+    0.6228888546684125
+   ]
+  },
+  "euclidean 0.2": {
+   "target_scaled_variance": 0.0014396504994137586,
+   "smallest_reachable": 0.21336189182339446,
+   "spread_can_be_held": false,
+   "min_ratio_of_spreads": 12.17390450213682,
+   "alpha_gamma_factor_holding_window": [
+    0.8765558071710572,
+    0.48257605222478395,
+    0.1819902217499507,
+    1.4770962438022612,
+    1.7980102942900151,
+    1.4461309495238364,
+    1.1895183973357915,
+    1.3372115913187845,
+    1.0736257780535496,
+    0.9094521720926245,
+    0.9923170133090449,
+    0.9306550671894699
+   ]
+  },
+  "euclidean -0.4": {
+   "target_scaled_variance": 0.0005676364543619897,
+   "smallest_reachable": 0.26617002326757827,
+   "spread_can_be_held": false,
+   "min_ratio_of_spreads": 21.65431409726752,
+   "alpha_gamma_factor_holding_window": [
+    0.9723822947144195,
+    0.2670707507964721,
+    0.16979496384580264,
+    2.655225921233123,
+    3.858350116400788,
+    3.128532511456666,
+    1.8119162892232044,
+    2.6125936002967647,
+    2.0346125998677436,
+    1.3974174337517316,
+    1.941841053677078,
+    1.5691838931635338
+   ]
+  }
+ }
+}
