@@ -1,10 +1,11 @@
 # Curvature in Lorentzian Effective Spin Foams
 
-**Ginanjar Utama — December 19, 2026**
+**Ginanjar Utama — December 22, 2026**
 
 The manuscript examines the curvature window and deficit spread on the
-3–3 complex. It also tests the Regge limit and studies how refinement
-affects non-metric modes.
+3–3 complex. It also tests the Regge limit and studies refinement: the
+non-metric modes on flat backgrounds, and the deficit spread on refined
+curved complexes, where the Δ₃ result does not survive.
 
 ## Contents
 
@@ -24,10 +25,11 @@ affects non-metric modes.
 ```bash
 PYTHONPATH=src python examples/effective_spin_foam_benchmark.py --verify   # α = 1 ledger
 PYTHONPATH=src python paper/effective_spin_foams/generate_data.py --verify # α = 6 ledger
+PYTHONPATH=src python examples/effective_refinement_benchmark.py --verify  # refinement ledger
 python paper/build_papers.py --only effective_spin_foams                   # figures + PDF
 ```
 
-Both verification commands leave the ledgers unchanged. Omit the flag to
+The verification commands leave the ledgers unchanged. Omit the flag to
 regenerate a ledger. The curvature scans use eight widths. The spread
 uses twelve with checks at eight, ten and fourteen. The main ledger also
 compares unit and half-unit timelike steps on a common interval.
