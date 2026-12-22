@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Summed the Δ₃ amplitude over its internal spin and predicted the result from
+  complex critical points of all 64 orientation triples
+  (`examples/delta3_spin_sum.py`, `docs/DELTA3_SPIN_SUM.md`). Curved boundary
+  data are suppressed exponentially in J.
 - Derived the O(1/J) neighbor tilt of the Δ₃ amplitude from the next order of
   stationary phase (`examples/delta3_tilt.py`, `docs/DELTA3_TILT.md`), with
   third derivatives of the coherent action, a packet-width scan and a

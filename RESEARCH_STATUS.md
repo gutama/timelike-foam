@@ -112,7 +112,10 @@
   triples approaching their stationary phases with errors falling like 1/J.
   Their magnitudes agree within 3.5% and fall as J^-29.9, close to the counted
   J^-30. The magnitude discrepancy is an O(1/J) prefactor tilt in the
-  internal spin. Its coefficient and the full spin sum's limit remain open.
+  internal spin, since [derived](docs/DELTA3_TILT.md). The
+  [full spin sum](docs/DELTA3_SPIN_SUM.md) decays exponentially with J at
+  fixed deficit, at the rate given by complex critical points. A deficit
+  survives only up to about 4/J^(1/2) in this Euclidean gamma = 1/2 test.
 
 - `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
   away from their cutoff boundaries.

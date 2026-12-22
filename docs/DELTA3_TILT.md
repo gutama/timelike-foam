@@ -163,8 +163,9 @@ more than half. That is what an overlap in frequency would do.
 - The coefficient depends on the packet, the face weight and the offset
   direction. It is a property of this amplitude and boundary state, not a
   physical observable.
-- One Euclidean complex and one γ are tested. The full internal-spin sum
-  and the flatness question remain open.
+- One Euclidean complex and one γ are tested. The
+  [full internal-spin sum](DELTA3_SPIN_SUM.md) and the flatness question are
+  treated in a follow-up.
 
 ## Reproduce
 
