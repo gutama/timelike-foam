@@ -8,15 +8,16 @@ stationary-phase value. Every triple has nearly the same magnitude, and
 that magnitude falls as a power of J. The power agrees with a count of
 integration variables. The lower-versus-upper neighbor imbalance left open
 by the [packet experiment](DELTA3_PACKET.md) is an O(1/J) tilt. The tilt is
-nearly the same for all orientations and shapes, which points to the spin
-dependence of the prefactor. The quadratic part of the magnitudes
+nearly the same for all orientations and shapes. A
+[one-loop derivation](DELTA3_TILT.md) now gives its value. The quadratic part of the magnitudes
 converges to the frozen Gaussian.
 
 This is a finite Euclidean Spin(4) EPRL test on one complex (Tier B)
 at J = 28, 56, ..., 196, with γ = 1/2, the four shapes A, B, LLL and UUU, and the internal spins
 s = J − 4, J, J + 4. It does not sum the full internal-spin lattice. The
 orientations are defined by frequency, not certified as isolated
-critical points. The tilt coefficient is measured, not derived.
+critical points. The tilt coefficient is measured here and derived in a
+[follow-up](DELTA3_TILT.md).
 
 ## Orientations and their predictions
 
@@ -152,10 +153,13 @@ finite tilt means |Z_{J+4}/Z_{J−4}| = 1 − c/J, an O(1/J) correction
 that vanishes in the limit. A fit of c₀ + b/J to J ≥ 84 gives
 c₀ ≈ −20, but five points do not fix the limit. If Z_s varied as
 s^{−q} near s = J, then c = 8q. The measured range corresponds to
-q ≈ 2.5–4.2. The tilt barely depends on orientation or geometry. This
-points to an s-dependent normalization, such as the fusion coefficients
-or the norms of the projected coherent intertwiners, rather than a
-curvature effect. This has not been derived here.
+q ≈ 2.5–4.2.
+
+The [one-loop derivation](DELTA3_TILT.md) gives limits between −22.2 and
+−29.2, depending on shape and orientation. The fitted −20 is too small in
+size because the shapes with L cells carry an extra, faster-decaying
+finite-J term. An s-dependent normalization alone cannot explain the
+tilt. The only one present contributes +24.
 
 ## What this does not show
 
