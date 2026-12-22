@@ -110,6 +110,62 @@ class Classical(unittest.TestCase):
         with self.assertRaises(ValueError):
             solve_evolution(CELL_600, sqrt(50), sqrt(60), 2, winding=-1)
 
+    def test_finite_step_threshold_uses_both_ends(self):
+        onset = 2 * alias_threshold(CELL_600) / (1 + bench.GROWTH)
+        self.assertAlmostEqual(onset, 60.73005258)
+        for size in (60.0, onset - 1e-4, onset):
+            with self.assertRaises(ValueError):
+                solve_evolution(CELL_600, sqrt(size), sqrt(bench.GROWTH * size), 1, winding=-1)
+        for size in (onset + 1e-4, 62.0, 64.0):
+            ends = (sqrt(size), sqrt(bench.GROWTH * size))
+            sol = solve_evolution(CELL_600, *ends, 1, winding=-1)
+            h = sol.heights[0]
+            self.assertGreater(h, (ends[1] - ends[0]) / sqrt(8))
+            self.assertAlmostEqual(shell(CELL_600, *ends, h, winding=-1).d_h, 0.0, places=7)
+            if size == 62.0:
+                self.assertAlmostEqual(h, 1.31069758534444, places=11)
+
+    def test_lambda_rescaling_including_multistep_seed(self):
+        lam = 2.0
+        for n in (1, 4):
+            base = solve_evolution(CELL_600, *ENDS, n)
+            scaled = solve_evolution(CELL_600, *(v / sqrt(lam) for v in ENDS), n, lam=lam)
+            np.testing.assert_allclose(scaled.heights * sqrt(lam), base.heights, rtol=1e-8)
+            np.testing.assert_allclose(scaled.lengths * sqrt(lam), base.lengths, rtol=1e-8)
+            self.assertAlmostEqual(scaled.volume * lam**2, base.volume, places=6)
+
+    def test_shift_cost_uses_the_solved_action(self):
+        for lam, winding, ends in ((1.0, -1, (sqrt(70), sqrt(80))), (1.5, 0, ENDS)):
+            sol = solve_evolution(CELL_600, *ends, 4, winding=winding, lam=lam)
+            self.assertEqual((sol.lam, sol.winding), (lam, winding))
+
+            def shifted(t, sol=sol, lam=lam, winding=winding):
+                lengths, heights = sol.lengths.copy(), sol.heights.copy()
+                heights[1:3] += np.array([1, -1]) * t * heights[1:3].mean()
+                lengths[2] += t * (lengths[3] - lengths[1]) / 2
+                return shell(CELL_600, lengths[:-1], lengths[1:], heights, lam, winding).action.sum()
+
+            dt = 1e-3
+            cost = abs(shifted(dt) + shifted(-dt) - 2 * shifted(0)) / (2 * dt**2)
+            self.assertAlmostEqual(slice_shift_action(CELL_600, sol) / cost, 1.0, delta=1e-5)
+
+    def test_coarse_grid_cannot_report_a_negative_or_monotone_bounce(self):
+        # The old Newton solve returned -0.2374 on the first grid and an
+        # everywhere expanding path on the second, despite small residuals.
+        for x, y, steps in ((1.5, 4.5, 2), (1.25, 12.0, 4)):
+            with self.assertRaises(ArithmeticError):
+                solve_evolution(CELL_600, x, y, steps, uniform=True, bounce=True)
+        with self.assertRaises(ArithmeticError):
+            one_loop_volume(CELL_600, 1.5, 4.5, 2, uniform=True, bounce=True)
+        path = solve_evolution(CELL_600, 1.5, 4.5, 8, uniform=True, bounce=True)
+        self.assertGreater(path.lengths.min(), 0)
+        self.assertLess(path.lengths.min(), 1.5)
+
+    def test_invalid_evolution_inputs(self):
+        for x, y, n, lam in ((0, 1.5, 1, 1), (1.5, 2, 0, 1), (1.5, 2, 2, 0), (1.5, 2, 1, np.nan)):
+            with self.assertRaises(ValueError):
+                solve_evolution(CELL_600, x, y, n, lam=lam)
+
     def test_a_single_step_cannot_bounce(self):
         with self.assertRaises(ValueError):
             solve_evolution(CELL_600, *ENDS, 1, bounce=True)
@@ -127,7 +183,31 @@ class Quantum(unittest.TestCase):
             self.assertAlmostEqual(ratios[0], 1.0, delta=0.03)
             self.assertGreater(ratios[1], 5.0)
 
-    def test_winding_reproduces_the_discrete_sum(self):
+    def test_discrete_measure_and_refined_integral_agree_with_independent_quadrature(self):
+        # Evaluate Eq. (10) with the mean squared boundary triangle area,
+        # and separately compare the height measure with its own integral.
+        x, y, eps, cutoff = sqrt(62), sqrt(71.3), 20.0, 4000
+        nodes, weights = np.polynomial.legendre.leggauss(12)
+        n = np.arange(cutoff)[:, None] + (1 + nodes) / 2
+        b = n * eps / CELL_600.edges
+        h = np.hypot(2 * b / (x + y), (y - x) / sqrt(8))
+        u = np.clip((n / cutoff - 0.4) / 0.6, 1e-3, 1 - 1e-3)
+        taper = 1 / (1 + np.exp(np.clip(1 / (1 - u) - 1 / u, -700, 700)))
+        kernel = taper * np.exp(1j * shell(CELL_600, x, y, h).action / eps)
+        area_sq = np.mean([(sqrt(3) * end**2 / 4) ** 2 for end in (x, y)])
+        published = (-1) ** (-0.25) / sqrt(eps) * 4 * 2**0.25 * b / (area_sq / 3 + 2 * b**2) ** 0.75
+        height = np.sqrt((x + y) / h) * 4 * b / ((x + y) ** 2 * h)
+        default = step_sum(CELL_600, x, y, eps, cutoff=cutoff)
+        for name, density, ratio in (("published", published, 114.19723), ("height", height, 12.38163)):
+            integral = ((kernel * density) @ (weights / 2)).sum() * eps / CELL_600.edges
+            foam = step_sum(CELL_600, x, y, eps, cutoff=cutoff, measure=name)
+            fine = step_sum(CELL_600, x, y, eps, cutoff=cutoff, refine=8, measure=name)
+            self.assertLess(abs(fine.amplitude / integral - 1), 2e-5)
+            self.assertAlmostEqual(abs(foam.amplitude / integral), ratio, delta=0.0001)
+            if name == "published":
+                self.assertEqual(default, foam)
+
+    def test_winding_phase_matches_poisson_summation(self):
         # Poisson summation: sum over n = sum over windings of the integral.
         eps, l1, l2 = 20.0, sqrt(66.0), sqrt(75.9)
         n = np.arange(1, 9000 * 8 + 1) / 8
@@ -151,20 +231,33 @@ class Quantum(unittest.TestCase):
         self.assertGreater(abs(free[1] - free[0]), 3.0)
 
     def test_chain_with_one_step_is_the_single_sum(self):
-        ends, sums = compose_steps(
-            CELL_600, *ENDS, 20.0, 2, window=(1.4, 2.0), taper=0.05, points=12, cutoff=800.0
-        )
-        single = step_sum(CELL_600, *ends, 20.0, cutoff=800.0)
-        self.assertAlmostEqual(abs(sums[0].amplitude / single.amplitude - 1), 0.0, places=12)
-        self.assertEqual(len(sums), 2)
+        for measure in bench.MEASURES:
+            ends, sums = compose_steps(
+                CELL_600,
+                *ENDS,
+                20.0,
+                2,
+                window=(1.4, 2.0),
+                taper=0.05,
+                points=12,
+                cutoff=800.0,
+                measure=measure,
+            )
+            single = step_sum(CELL_600, *ends, 20.0, cutoff=800.0, measure=measure)
+            self.assertAlmostEqual(abs(sums[0].amplitude / single.amplitude - 1), 0.0, places=12)
+            self.assertEqual(len(sums), 2)
 
 
 class Ledger(unittest.TestCase):
     def test_committed_values(self):
         ledger = json.loads(bench.LEDGER.read_text())
         self.assertEqual(bench.mismatches(json.loads(json.dumps(bench.thresholds())), ledger["thresholds"]), [])
-        row = next(r for r in ledger["size_scan"] if r["eps"] == 20.0 and r["l1_squared"] == 66)
-        self.assertEqual(bench.mismatches(json.loads(json.dumps(bench.size_row((66, 20.0)))), row), [])
+        for measure in bench.MEASURES:
+            row = next(
+                r for r in ledger["size_scan"] if r["eps"] == 20.0 and r["l1_squared"] == 62 and r["measure"] == measure
+            )
+            new = bench.size_row((62, 20.0, measure))
+            self.assertEqual(bench.mismatches(json.loads(json.dumps(new)), row), [])
 
 
 if __name__ == "__main__":

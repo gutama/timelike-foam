@@ -18,6 +18,7 @@ from timelike_foam.effective_cosmology import (
     CELL_5,
     CELL_16,
     CELL_600,
+    Measure,
     alias_threshold,
     compose_steps,
     continuum_volume,
@@ -37,7 +38,8 @@ STEPS = (1, 2, 3, 4, 8, 16, 32)
 GROWTH = 1.15  # l2^2 / l1^2 in the size scan
 SIZES = (3, 5, 10, 20, 30, 40, 50, 55, 58, 60, 62, 64, 66, 68, 70, 75, 80, 90, 100, 120, 150)
 EPSILONS = (0.2, 2.0, 20.0)
-FINE = 4  # spectral refinement used for the Regge integral
+FINE = 8  # check the Regge integral against half this resolution
+MEASURES: tuple[Measure, ...] = ("published", "height")
 
 
 def thresholds() -> list[dict]:
@@ -52,6 +54,7 @@ def thresholds() -> list[dict]:
                 "neck_l2": neck,
                 "neck_a2": neck / nu2,
                 "alias_l2": alias_threshold(sphere),
+                "scan_onset_l1_squared": 2 * alias_threshold(sphere) / (1 + GROWTH),
                 "alias_a2": alias_threshold(sphere) / nu2,
                 "alias_a2_half_gap": alias_threshold(sphere, 0.5) / nu2,
                 "alias_a2_unreduced_gap": alias_threshold(sphere, float(sphere.edges)) / nu2,
@@ -104,22 +107,32 @@ def direct_uniform() -> list[dict]:
     return rows
 
 
-def size_row(args: tuple[float, float]) -> dict:
-    size, eps = args
+def size_row(args: tuple[float, float, Measure]) -> dict:
+    size, eps, measure = args
     l1, l2 = sqrt(size), sqrt(GROWTH * size)
     classical = solve_evolution(CELL_600, l1, l2, 1)
-    cutoff = max(30 * classical.timelike_area / eps, 4000.0)
-    foam = step_sum(CELL_600, l1, l2, eps, cutoff=cutoff)
-    longer = step_sum(CELL_600, l1, l2, eps, cutoff=1.5 * cutoff)
-    regge = step_sum(CELL_600, l1, l2, eps, cutoff=cutoff, refine=FINE)
+    mean_square = (l1**2 + l2**2) / 2
+    other = None
+    if mean_square > alias_threshold(CELL_600):
+        other = solve_evolution(CELL_600, l1, l2, 1, winding=-1)
+    # Allow a long tail near the second alias threshold at the largest eps.
+    cutoff = max(30 * classical.timelike_area / eps, 16000.0)
+    foam = step_sum(CELL_600, l1, l2, eps, cutoff=cutoff, measure=measure)
+    longer = step_sum(CELL_600, l1, l2, eps, cutoff=1.5 * cutoff, measure=measure)
+    coarse = step_sum(CELL_600, l1, l2, eps, cutoff=cutoff, refine=FINE // 2, measure=measure)
+    regge = step_sum(CELL_600, l1, l2, eps, cutoff=cutoff, refine=FINE, measure=measure)
     return {
+        "measure": measure,
         "l1_squared": size,
+        "mean_l_squared": mean_square,
+        "second_height": float(other.heights[0]) if other is not None else None,
         "a2_over_neck": size / static_length_square(CELL_600),
         "eps": eps,
         "quanta": classical.timelike_area / eps,
         "ratio": abs(foam.amplitude / regge.amplitude),
         "difference": abs(foam.amplitude / regge.amplitude - 1),
         "cutoff_change": abs(longer.amplitude / foam.amplitude - 1),
+        "integral_change": abs(coarse.amplitude / regge.amplitude - 1),
         "volume_classical": classical.volume,
         "volume_foam_real": foam.volume.real,
         "volume_regge_real": regge.volume.real,
@@ -135,13 +148,23 @@ def second_solution() -> list[dict]:
     return rows
 
 
-def chain(args: tuple[int, float]) -> list[dict]:
-    refine, taper = args
+def chain(args: tuple[int, float, Measure]) -> list[dict]:
+    refine, taper, measure = args
     ends, sums = compose_steps(
-        CELL_600, *ENDS, 2.0, 5, window=(1.22, 2.4), taper=taper, points=300, cutoff=4000.0, refine=refine
+        CELL_600,
+        *ENDS,
+        2.0,
+        5,
+        window=(1.22, 2.4),
+        taper=taper,
+        points=300,
+        cutoff=4000.0,
+        refine=refine,
+        measure=measure,
     )
     return [
         {
+            "measure": measure,
             "refine": refine,
             "taper": taper,
             "steps": k,
@@ -156,15 +179,25 @@ def chain(args: tuple[int, float]) -> list[dict]:
 
 def build() -> dict:
     with ProcessPoolExecutor() as pool:
-        sizes = pool.map(size_row, [(s, e) for e in EPSILONS for s in SIZES])
-        chains = pool.map(chain, [(1, 0.12), (1, 0.22), (4, 0.22)])
+        chains = pool.map(chain, [(r, t, m) for m in MEASURES for r, t in ((1, 0.12), (1, 0.22), (4, 0.22))])
+        sizes = pool.map(size_row, [(s, e, m) for m in MEASURES for e in EPSILONS for s in SIZES])
         return {
             "units": "Lambda = 1; eps = l_P^2 Lambda, l_P^2 = 8 pi G hbar",
             "ends_squared": [end**2 for end in ENDS],
+            "growth": GROWTH,
+            "integral_refine": FINE,
             "thresholds": thresholds(),
             "expansion_rate_over_gr": [
                 {"size": size, "ratio": expansion_rate_ratio(CELL_600, size)}
-                for size in (1.2, 1.5, 2.0, 2.5, 3.0, 5.0, sqrt(alias_threshold(CELL_600) / static_length_square(CELL_600)))
+                for size in (
+                    1.2,
+                    1.5,
+                    2.0,
+                    2.5,
+                    3.0,
+                    5.0,
+                    sqrt(alias_threshold(CELL_600) / static_length_square(CELL_600)),
+                )
             ],
             "refinement_direct": refinement(False),
             "refinement_bounce": refinement(True),

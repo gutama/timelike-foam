@@ -1,14 +1,12 @@
 """Draw docs/effective_cosmology.svg from the committed ledger."""
 
 import json
-from math import sqrt
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "examples" / "effective_cosmology_benchmark.json"
-GROWTH = 1.15
 
 
 def main() -> None:
@@ -26,20 +24,37 @@ def main() -> None:
             "svg.hashsalt": "effective-cosmology",
         }
     )
-    fig, (left, right) = plt.subplots(1, 2, figsize=(7.2, 3.0), layout="constrained")
+    fig, (left, right) = plt.subplots(1, 2, figsize=(8.2, 3.25), layout="constrained")
 
-    neck = data["thresholds"][2]["neck_l2"]
-    mean = (1 + sqrt(GROWTH)) / 2  # middle of the step, relative to its first slice
-    for eps, marker, colour in ((0.2, "o", "#0072B2"), (2.0, "s", "#B35900"), (20.0, "^", "#444444")):
-        rows = [r for r in data["size_scan"] if r["eps"] == eps]
-        x = [mean * sqrt(r["l1_squared"] / neck) for r in rows]
-        left.plot(x, [r["ratio"] for r in rows], marker, color=colour, ms=4, mfc="none", label=f"{eps:g}")
-    threshold = sqrt(data["thresholds"][2]["alias_l2"] / neck)
+    threshold = data["thresholds"][2]["scan_onset_l1_squared"]
     left.axvline(threshold, color="#6B6B6B", lw=0.8, ls="--")
-    left.text(threshold - 0.15, 10.2, f"predicted: {threshold:.1f}", ha="right", color="#555555", fontsize=7.5)
-    left.set(xlabel="size of universe / size at bounce", ylabel="|spin foam sum| / |Regge integral|", ylim=(0, 14))
-    left.set_title("Discrete areas change large universes", loc="left")
-    left.legend(title=r"$\Lambda\ell_P^2$", frameon=False, fontsize=7.5, title_fontsize=7.5, loc="upper left")
+    left.text(threshold - 3, 9, f"onset at {threshold:.2f}", ha="right", color="#555555", fontsize=7.5)
+    for name, marker, colour, label in (
+        ("published", "o", "#0072B2", "published area measure"),
+        ("height", "s", "#B35900", "height measure"),
+    ):
+        rows = [r for r in data["size_scan"] if r["measure"] == name and r["eps"] == 20.0]
+        left.plot(
+            [r["l1_squared"] for r in rows],
+            [r["ratio"] for r in rows],
+            marker=marker,
+            color=colour,
+            ms=3.5,
+            lw=1.0,
+            mfc="white",
+            label=label,
+        )
+    left.set_yscale("log")
+    left.set_yticks([1, 2, 5, 10, 20, 50, 100], ["1", "2", "5", "10", "20", "50", "100"])
+    left.minorticks_off()
+    left.set(
+        xlabel=r"initial $\Lambda l_1^2$  (15% growth in $l^2$)",
+        ylabel="|discrete sum| / |Regge integral|",
+        xlim=(0, 155),
+        ylim=(0.8, 160),
+    )
+    left.set_title(r"One step at $\Lambda\ell_P^2=20$", loc="left")
+    left.legend(frameon=False, fontsize=7, loc="upper right", handlelength=1.3)
 
     rows = data["refinement_direct"]
     steps = [r["steps"] for r in rows]
@@ -52,9 +67,16 @@ def main() -> None:
     right.set_xscale("log", base=2)
     right.set_xticks(steps, [str(k) for k in steps])
     right.minorticks_off()
-    right.set(xlabel="time steps", ylabel=r"$-\mathrm{Im}\langle V\rangle\,/\,\Lambda\ell_P^2$  (units of $\Lambda^{-2}$)", ylim=(0, 17))
-    right.set_title("Quantum part of the four-volume", loc="left")
-    fig.savefig(ROOT / "docs" / "effective_cosmology.svg", metadata={"Date": None})
+    right.set(
+        xlabel="time steps",
+        ylabel=r"$-\mathrm{Im}\langle V\rangle\,/\,\Lambda\ell_P^2$  (units of $\Lambda^{-2}$)",
+        ylim=(0, 17),
+    )
+    right.set_title("One-loop volume on the expanding branch", loc="left")
+    output = ROOT / "docs" / "effective_cosmology.svg"
+    fig.savefig(output, metadata={"Date": None})
+    # Matplotlib inserts trailing spaces in multiline SVG path data.
+    output.write_text("".join(line.rstrip() + "\n" for line in output.read_text().splitlines()))
 
 
 if __name__ == "__main__":
