@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Added `effective_refinement.py`: refinement of curved effective spin foams
+  (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
+  quadratic order, including the curvature of the metric surface in area
+  space, and direct sums over all bulk area labels with a stated regulator.
+  The Delta3 deficit spread 0.37 sqrt(gamma/a) does not survive: interior
+  edges add a gamma-independent length-Regge part that running
+  alpha gamma cannot remove. Ledger in
+  `examples/effective_refinement_benchmark.json`, write-up in
+  [EFFECTIVE_REFINEMENT.md](docs/EFFECTIVE_REFINEMENT.md).
 - Added the manuscript *Curvature in Lorentzian Effective Spin Foams*
   (`paper/effective_spin_foams/`), with an α = 6 supplementary ledger at the
   published gluing width and figures drawn from both ledgers. Revised after

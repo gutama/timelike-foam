@@ -97,6 +97,10 @@
   lose coherence once gamma|eps|sqrt(j) exceeds about 14 to 16, or
   |eps|sqrt(gamma n) exceeds about 8 to 9, at alpha = 1. The quantum spread
   of the timelike deficit is 0.37 sqrt(alpha gamma/a) on the reference shape.
+  That coefficient is specific to Delta3. On [refined complexes](docs/EFFECTIVE_REFINEMENT.md)
+  the spread keeps the 1/sqrt(a) scaling but gains a gamma-independent
+  length-Regge part, and no alpha gamma restores the Delta3 value on the 72
+  complexes tested.
   The width constant and causally irregular configurations remain open.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
