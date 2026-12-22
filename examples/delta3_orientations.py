@@ -153,13 +153,13 @@ def _one_offset(task):
     return res
 
 
-def chiral_matrices(j, jobs=1):
+def chiral_matrices(j, jobs=1, ns=None):
     """Open chiral matrices at s = J-4, J, J+4, keyed by s.
 
     Each value is (plus, minus) with shape (offset, rim, D, D). The common
     spinor convention is removed with g^(-3n) and g^(-n) as in PR #28.
     """
-    ns = offsets(j)
+    ns = offsets(j) if ns is None else ns
     frames = [base.data(base.CELLS[0], base.lengths([r] * 3))[0] for r in p.RIMS]
     phases = np.array([p.geometry(r)[1] for r in p.RIMS])
     chiral = []
@@ -235,12 +235,12 @@ def oriented(j, s, plus, minus, jobs=1):
 # --- orientation decomposition ----------------------------------------------
 
 
-def packets(j):
+def packets(j, ns=None, precision=PRECISION):
     """Packet weights w[twist, n, rim], one twist per orientation."""
-    ns = offsets(j)
+    ns = offsets(j) if ns is None else ns
     angles = np.array([p.geometry(r)[0] for r in p.RIMS]).real
     return np.exp(
-        -0.5 * PRECISION**2 * ns[None, :, None] ** 2 / j
+        -0.5 * precision**2 * ns[None, :, None] ** 2 / j
         - 1j * TWIST[:, None, None] * ns[None, :, None] * angles
     )
 
@@ -333,7 +333,11 @@ def dumps(results):
         indent=2,
         allow_nan=False,
     )
-    # Keep each orientation row on one line.
+    return compact(text)
+
+
+def compact(text):
+    """Keep each list of numbers on one line."""
     return re.sub(
         r"\[\s+([-0-9.eE+,\s]+?)\s+\]",
         lambda m: "[" + ", ".join(x.strip() for x in m.group(1).split(",")) + "]",

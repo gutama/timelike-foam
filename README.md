@@ -22,6 +22,7 @@ construction, or an open research target.
 | [Direct internal spin sum](docs/DELTA3_INTEGRALS.md) | Same complex, four equal-area shapes and four scales, all allowed internal spins and intertwiners | cancellation varies nonmonotonically with scale and deficit |
 | [Extrinsic-curvature packet](docs/DELTA3_PACKET.md) | Three independent boundary spin offsets select the gravitational orientation | signed Regge step recovered within 0.060 rad at J = 112, residual magnitude mismatch |
 | [Per-orientation scaling](docs/DELTA3_ORIENTATIONS.md) | All 64 orientation triples, each with its own packet, at J = 28 to 196 | phase errors fall like 1/J, magnitudes scale as J^-29.9 against a counted J^-30, O(1/J) prefactor tilt |
+| [Neighbor tilt derived](docs/DELTA3_TILT.md) | One-loop stationary phase for the O(1/J) imbalance between s = J − 4 and J + 4 | limits −22.2 to −29.2, all 256 measured values at J = 196 within 1.03 |
 | [Effective spin foams](docs/EFFECTIVE_SPIN_FOAMS.md) | Area-Regge amplitude with Gaussian gluing on Δ₃ (Euclidean, Lorentzian timelike and spacelike hinges) and the 1-to-5/9/13 ladder | Small-\|u\| half-coherence scale x ≈ 8–16 at α = 1 and 3.3–6.5 at α = 6, with finite-area errors quantified |
 | Internal sums | four-label EPRL shells, equal-`k` paired CH shells, complete inverse-Gram intertwiner sums, L1/tail/regulator diagnostics | cutoff explicit / no bundled fully converged point |
 | Matter | graph Dirac operator, exact determinant, propagator, cycle holonomies, gauge covariance, induced field equation | exact finite / model dependent |
