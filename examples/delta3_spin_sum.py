@@ -32,6 +32,9 @@ else:
 o, p, d, base = t.o, t.p, t.d, t.base
 LEDGER = Path(__file__).with_suffix(".json")
 PRECISION = p.PRECISION
+# Coprime (p, m) with one internal step moving the chiral spins by p and m.
+# Then γ = (p - m)/(p + m) and the step in s is p + m. See delta3_gamma.py.
+SPLIT = (3, 1)
 
 # Each family has two rim squares 2 ± r with one common rational rim area
 # ratio q, since 3q² + r² = 4. J must be a multiple of the unit.
@@ -61,6 +64,23 @@ def wrap(angle):
     return np.angle(np.exp(1j * np.asarray(angle)))
 
 
+def signs(triple):
+    """Signs of the (self-dual, anti-self-dual) phases of each cell."""
+    return np.array([[1 if c == "+" else -1 for c in o.LABELS[i]] for i in triple])
+
+
+def hinge_phase(rim, triple, split=SPLIT):
+    """Hinge phase of a triple per internal step, modulo 2π.
+
+    Each cell adds the exterior angle with the signs of its two chiralities,
+    and a common phase π(p + m). For the gravitational triple this is
+    (p - m)ε = (p + m)γε with ε the deficit.
+    """
+    common = 3 * pi * sum(split)
+    turn = signs(triple) @ np.array(split) @ o.exterior_angles(rim)
+    return float(wrap(turn + common))
+
+
 # --- prediction: complex critical point of the summed integral ---------------
 
 NU = slice(t.NX, t.NX + 3)  # rim offsets n / J of the three cells
@@ -78,6 +98,10 @@ def exponential(m):
     return np.cos(r) * np.eye(2) + np.sinc(r / pi) * m
 
 
+class NoConvergence(ArithmeticError):
+    """Newton continuation left the basin of the critical point."""
+
+
 class ComplexPoint:
     """A point of the complexified integration domain, moved by Newton steps.
 
@@ -87,7 +111,7 @@ class ComplexPoint:
     in exponential coordinates at the current point.
     """
 
-    def __init__(self, rim, triple):
+    def __init__(self, rim, triple, split=SPLIT):
         edges = base.lengths(rim)
         vertices = [base.solve_vertex(c, edges) for c in base.CELLS]
         charts = base.shared_charts(vertices)
@@ -107,7 +131,7 @@ class ComplexPoint:
                 power * (f == base.HINGE),
             )
             for v, vertex in enumerate(vertices)
-            for chirality, power in enumerate((1 + base.GAMMA, 1 - base.GAMMA))
+            for chirality, power in enumerate(2 * np.array(split) / sum(split))
             for (a, b), (f, area, _) in zip(base.PAIRS, vertex[1], strict=True)
         ]
         self.z = np.zeros(SIZE, complex)
@@ -159,30 +183,30 @@ class ComplexPoint:
         hess[:m, m:], hess[m:, :m] = cross, cross.T
         return np.array(ia + ib), z, grad, hess - np.outer(grad, grad)
 
-    def action(self, phase, mismatch, precision):
+    def action(self, hinge, mismatch, precision):
         """Exponent per J with its gradient and Hessian in (x, ν, σ).
 
-        ``phase`` is the hinge phase per lattice step of 4 at the real point
-        and ``mismatch`` the residual boundary phase per unit offset.
+        ``hinge`` is the hinge phase per unit of s at the real point and
+        ``mismatch`` the residual boundary phase per unit offset.
         """
         nu, sigma = self.z[NU], self.z[SIGMA]
         value, grad = 0j, np.zeros(SIZE, complex)
         hess = np.zeros((SIZE, SIZE), complex)
-        for k, (wedge, weight, shift, hinge) in enumerate(self.wedges):
+        for k, (wedge, weight, shift, lever) in enumerate(self.wedges):
             v = wedge[0]
             idx, z, w1, w2 = self.bracket(wedge)
             self.logs[k] += np.log(z / self.last[k])
             self.last[k] = z
-            power = weight + shift * nu[v] + hinge * sigma
+            power = weight + shift * nu[v] + lever * sigma
             value += power * self.logs[k]
             grad[idx] += power * w1
             hess[np.ix_(idx, idx)] += power * w2
-            for factor, i in ((shift, t.NX + v), (hinge, SIGMA)):
+            for factor, i in ((shift, t.NX + v), (lever, SIGMA)):
                 if factor:
                     grad[i] += factor * self.logs[k]
                     hess[idx, i] += factor * w1
                     hess[i, idx] += factor * w1
-        source = 1j * np.append(mismatch, phase / d.base.STEP)
+        source = 1j * np.append(mismatch, hinge)
         value += source @ self.z[t.NX :] - precision**2 * (nu @ nu) / 2
         grad[t.NX :] += source
         grad[NU] -= precision**2 * nu
@@ -202,7 +226,27 @@ class ComplexPoint:
             self.rays[rim, opposite] = exponential(turn) @ pair
 
 
-def saddle(rim, triple, *, mismatch=(0, 0, 0), summed=True, precision=PRECISION):
+def saddle(rim, triple, **options):
+    """``continued_saddle`` with more continuation steps where Newton fails."""
+    for steps in (STEPS, 8, 32):
+        try:
+            with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                return continued_saddle(rim, triple, steps=steps, **options)
+        except NoConvergence:
+            continue
+    raise ArithmeticError("Complex critical point not found")
+
+
+def continued_saddle(
+    rim,
+    triple,
+    *,
+    mismatch=(0, 0, 0),
+    summed=True,
+    precision=PRECISION,
+    split=SPLIT,
+    steps=STEPS,
+):
     """One-loop value of one orientation triple relative to its matched Z_J.
 
     With ``summed`` the internal spin is a variable and the result stands for
@@ -212,14 +256,16 @@ def saddle(rim, triple, *, mismatch=(0, 0, 0), summed=True, precision=PRECISION)
     The critical point is continued from zero hinge phase and mismatch, where
     it is real. This also fixes the branch of the square root of the
     determinant. The absolute phase and size of Z_J are returned as well, for
-    adding different triples.
+    adding different triples. The offset unit is a shift of the rim spins by
+    two for every ``split``.
     """
-    point = ComplexPoint(rim, triple)
-    phase, mismatch = o.predicted_step(rim, triple), np.array(mismatch, float)
+    point = ComplexPoint(rim, triple, split)
+    phase, mismatch = hinge_phase(rim, triple, split), np.array(mismatch, float)
+    width = sum(split)
     free = FREE if summed else FREE[:-1]
     block, inner = np.ix_(free, free), np.ix_(FREE[:-1], FREE[:-1])
-    # Unimodular brackets at the real critical point. The exponents are even
-    # multiples of J / 4, so their phase per J is taken modulo 8π only.
+    # Unimodular brackets at the real critical point. Their exponents are twice
+    # the integer chiral spins, so any branch of the angles gives e^(iJ turns).
     turns = sum(
         w[1] * np.angle(z) for w, z in zip(point.wedges, point.last, strict=True)
     )
@@ -232,25 +278,27 @@ def saddle(rim, triple, *, mismatch=(0, 0, 0), summed=True, precision=PRECISION)
     last = np.linalg.slogdet(-hess[block])[0]
     # At zero phase the quotient is one or minus the hinge variance.
     argument = np.angle(last / unit)
-    for k in range(1, STEPS + 1):
+    for k in range(1, steps + 1):
         for _ in range(40):
             value, grad, hess = point.action(
-                phase * k / STEPS, mismatch * k / STEPS, precision
+                phase / width * k / steps, mismatch * k / steps, precision
             )
+            if not np.isfinite(hess[block]).all():
+                raise NoConvergence
             if abs(grad[free]).max() < 1e-12:
                 break
             step = np.zeros(SIZE, complex)
             step[free] = -np.linalg.solve(hess[block], grad[free])
             point.move(step)
         else:
-            raise ArithmeticError("Complex critical point not found")
+            raise NoConvergence
         unit, log_full = np.linalg.slogdet(-hess[block])
         argument += np.angle(unit / last)
         last = unit
     sigma = point.z[SIGMA]
     prefactor = np.exp((central.real - log_full - 1j * argument) / 2)
     if summed:
-        prefactor *= sqrt(2 * pi) / d.base.STEP * (1 + sigma) ** t.MEASURE
+        prefactor *= sqrt(2 * pi) / width * (1 + sigma) ** t.MEASURE
     return {
         "phase": phase,
         "action": complex(value),
@@ -284,21 +332,32 @@ def predicted_total(rim, j_values, records=None):
     return out
 
 
-def shared_records(rim):
+def shared_records(rim, split=SPLIT):
     """Critical points of every triple under the gravitational packet."""
     return [
         [
-            saddle(rim, x, mismatch=packet_mismatch(rim, x), summed=summed)
+            saddle(
+                rim,
+                x,
+                mismatch=packet_mismatch(rim, x, split),
+                summed=summed,
+                split=split,
+            )
             for x in o.TRIPLES
         ]
         for summed in (True, False)
     ]
 
 
-def packet_mismatch(rim, triple):
-    """Residual boundary slopes of a triple read with the gravitational packet."""
+def packet_mismatch(rim, triple, split=SPLIT):
+    """Residual boundary slopes of a triple read with the gravitational packet.
+
+    One lattice offset moves the chiral rim spins by p/2 and m/2, hence the
+    rim spins by (p + m)/2. The result refers to a rim shift of two.
+    """
     psi = np.array([p.geometry(r)[0].real for r in rim])
-    return wrap((o.TWIST[list(triple)] - 1) * psi)
+    slope = (signs(triple) @ np.array(split) - (split[0] - split[1])) / 2
+    return wrap(slope * psi) * 4 / sum(split)
 
 
 # --- exact finite-spin series ------------------------------------------------
@@ -334,8 +393,9 @@ def _chiral_offset(task):
     """Chiral open matrices of both rim types at one offset, for every spin."""
     g, n = task
     j, k, outs, table = [_SHARED[key] for key in ("j", "k", "outs", "table")]
-    a = g * j // 4
-    up, down = g * (k + 2 * n) / 4, g * (k - 2 * n) / 4
+    width = _SHARED["width"]
+    a = g * j // width
+    up, down = g * k / width + g * n / 2, g * k / width - g * n / 2
     sizes = [p.channels(a, s).stop - p.channels(a, s).start for s in outs]
     result = [np.zeros((2, m, m), complex) for m in sizes]
     for rim, normals in enumerate(_SHARED["frames"]):
@@ -414,6 +474,27 @@ def _pool(function, tasks, jobs):
         return list(pool.map(function, tasks))
 
 
+def chiral_matrices(split, spins, ns, phases, jobs):
+    """Compensated open matrices, per chirality a list over spins of (n, rim, D, D)."""
+    width, chiral = sum(split), []
+    _SHARED["width"] = width
+    for g in split:
+        outs = tuple(g * s // width for s in spins)
+        _SHARED.update(outs=outs, table=o._table(g * _SHARED["j"] // width, outs))
+        rows = _pool(_chiral_offset, [(g, int(n)) for n in ns], jobs)
+        # Remove the common spinor convention as in the packet experiment.
+        common = phases[None, :, None, None] ** (-g * ns[:, None, None, None])
+        matrices = []
+        for i in range(len(outs)):
+            matrices.append(np.array([row[i] for row in rows]) * common)
+            for row in rows:
+                row[i] = None
+        chiral.append(matrices)
+        _SHARED["table"] = None
+        o._TABLES.clear()
+    return chiral
+
+
 def spin_series(family, j, spins, jobs=1, batch=None):
     """Z_s for all triples, indexed [shape, packet, spin, triple...].
 
@@ -435,23 +516,9 @@ def spin_series(family, j, spins, jobs=1, batch=None):
         spins=spins,
         frames=[base.data(base.CELLS[0], base.lengths([r] * 3))[0] for r in rims],
         weights=np.exp(-0.5 * (PRECISION * ns[None, :, None]) ** 2 / j - 1j * twist),
-        chiral=[],
     )
     try:
-        for g in (3, 1):
-            outs = tuple(g * s // 4 for s in spins)
-            _SHARED.update(outs=outs, table=o._table(g * j // 4, outs))
-            rows = _pool(_chiral_offset, [(g, int(n)) for n in ns], jobs)
-            # Remove the common spinor convention as in the packet experiment.
-            common = phases[None, :, None, None] ** (-g * ns[:, None, None, None])
-            matrices = []
-            for i in range(len(outs)):
-                matrices.append(np.array([row[i] for row in rows]) * common)
-                for row in rows:
-                    row[i] = None
-            _SHARED["chiral"].append(matrices)
-            _SHARED["table"] = None
-            o._TABLES.clear()
+        _SHARED["chiral"] = chiral_matrices(SPLIT, spins, ns, phases, jobs)
         d.overlaps(j, j)  # cached once, inherited by the workers
         values = np.array(_pool(_fused_spin, range(len(spins)), jobs))
     finally:

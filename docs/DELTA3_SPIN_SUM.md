@@ -156,8 +156,8 @@ full amplitude needs no split, so the comparison above is unaffected.
 - The normalization is the central term of the same boundary state. Two
   boundary states are not compared in absolute size.
 - A face weight s^p changes the prefactor, not the rate.
-- Lorentzian signature, other γ, matter and refinement remain separate
-  tests. The 1/J remainder is measured, not derived.
+- Other values of γ are treated in a [follow-up](DELTA3_GAMMA.md).
+  Lorentzian signature, matter and refinement remain separate tests. The 1/J remainder is measured, not derived.
 
 ## Reproduce
 

@@ -120,6 +120,8 @@
   [full spin sum](docs/DELTA3_SPIN_SUM.md) decays exponentially with J at
   fixed deficit, at the rate given by complex critical points. A deficit
   survives only up to about 4/J^(1/2) in this Euclidean gamma = 1/2 test.
+  At [other gamma](docs/DELTA3_GAMMA.md) the bound is about
+  2/(gamma J^(1/2)).
 
 - `D_k+` and `D_k-` are finite sections; algebra/Casimir residuals are measured
   away from their cutoff boundaries.
