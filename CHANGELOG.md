@@ -10,7 +10,8 @@
   edges add a gamma-independent length-Regge part that running
   alpha gamma cannot remove. Ledger in
   `examples/effective_refinement_benchmark.json`, write-up in
-  [EFFECTIVE_REFINEMENT.md](docs/EFFECTIVE_REFINEMENT.md).
+  [EFFECTIVE_REFINEMENT.md](docs/EFFECTIVE_REFINEMENT.md), and a new section,
+  abstract and verdict in the effective spin foam manuscript.
 - Added the manuscript *Curvature in Lorentzian Effective Spin Foams*
   (`paper/effective_spin_foams/`), with an α = 6 supplementary ledger at the
   published gluing width and figures drawn from both ledgers. Revised after
