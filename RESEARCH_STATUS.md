@@ -102,6 +102,12 @@
   length-Regge part, and no alpha gamma restores the Delta3 value on the 72
   complexes tested.
   The width constant and causally irregular configurations remain open.
+- [Effective spin foam cosmology](docs/EFFECTIVE_COSMOLOGY.md) evolves a closed
+  universe with a cosmological constant on the 600-cell. The classical bounce is
+  kept. The four-volume between fixed slices converges under refinement in time
+  with equal steps. Above Lambda l^2 = 65.3 the discrete area sum gains a false
+  second solution, whatever the Planck length. Matter, inhomogeneity and spatial
+  refinement remain open.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected

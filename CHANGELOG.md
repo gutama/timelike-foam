@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added `effective_cosmology.py`: a closed universe with a cosmological
+  constant from the effective spin foam, with any number of time steps. The
+  classical bounce is kept, the mean four-volume between fixed slices survives
+  refinement in time when steps are equal, and the discrete timelike area sum
+  acquires a false second solution above Lambda l^2 = 65.3 on the 600-cell,
+  independent of the Planck length. Ledger in
+  `examples/effective_cosmology_benchmark.json`, write-up in
+  [EFFECTIVE_COSMOLOGY.md](docs/EFFECTIVE_COSMOLOGY.md).
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area
