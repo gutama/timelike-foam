@@ -12,6 +12,10 @@
   `examples/effective_refinement_benchmark.json`, write-up in
   [EFFECTIVE_REFINEMENT.md](docs/EFFECTIVE_REFINEMENT.md), and a new section,
   abstract and verdict in the effective spin foam manuscript.
+- Derived the O(1/J) neighbor tilt of the Δ₃ amplitude from the next order of
+  stationary phase (`examples/delta3_tilt.py`, `docs/DELTA3_TILT.md`), with
+  third derivatives of the coherent action, a packet-width scan and a
+  measurement of spectral overlap in the orientation split.
 - Added the manuscript *Curvature in Lorentzian Effective Spin Foams*
   (`paper/effective_spin_foams/`), with an α = 6 supplementary ledger at the
   published gluing width and figures drawn from both ledgers. Revised after
