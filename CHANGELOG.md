@@ -8,6 +8,12 @@
   data are suppressed exponentially in J. Repeated at γ = 1/5, 1/3 and 3/5
   (`examples/delta3_gamma.py`, `docs/DELTA3_GAMMA.md`), where the gravitational
   decay rate scales as (γε)².
+- Added a [closed 600-cell cosmology](docs/EFFECTIVE_COSMOLOGY.md) with
+  classical and one-loop refinement through 32 time steps. The solver checks
+  positive lengths and the requested branch, and retains Λ and winding for
+  slice shifts. The [benchmark](examples/effective_cosmology_benchmark.json)
+  compares the published shell measure with a height measure. Both give the
+  same finite-step threshold for a second saddle and very different amplitudes.
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area
