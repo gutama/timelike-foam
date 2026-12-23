@@ -102,6 +102,13 @@
   length-Regge part, and no alpha gamma restores the Delta3 value on the 72
   complexes tested.
   The width constant and causally irregular configurations remain open.
+- [Effective spin foam cosmology](docs/EFFECTIVE_COSMOLOGY.md) recovers the
+  classical neck in a closed 600-cell universe. At equal heights the continuous
+  one-loop volume stabilizes with time refinement. The discrete one-step sum
+  gains a second saddle above Λ(l₁² + l₂²)/2 = 65.285. At Λl₁² = 62, 15% growth
+  in l² and Λℓ_P² = 20, the sum-to-integral magnitude ratio is 114.20 with the
+  published measure and 12.38 with the height measure. Longer discrete chains
+  are sensitive to the integration window. Quantum bounces remain untested.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected
