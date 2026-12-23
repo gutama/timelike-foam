@@ -48,9 +48,12 @@ def main():
     )
     for ax, shape in zip(axes.flat, g.x.SHAPES, strict=True):
         for key, (color, marker) in STYLE.items():
-            spins = [int(j) for j in runs[key]]
+            spins = sorted(map(int, runs[key]))
             exact, line = [
-                [abs(complex(*r["shapes"][shape][k])) for r in runs[key].values()]
+                [
+                    abs(complex(*r["shapes"][shape][k]))
+                    for r in (runs[key][str(j)] for j in spins)
+                ]
                 for k in ("sum", "predicted_sum")
             ]
             ax.plot(spins, line, color=color, lw=2)

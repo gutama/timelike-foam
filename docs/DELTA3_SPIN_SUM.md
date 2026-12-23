@@ -52,7 +52,7 @@ $$
 
 where P is the one-loop prefactor, including the determinant and the
 (2s+1)³ measure. For small α the rate reduces to the quadratic estimate
-c ≈ α²/(32 |V|), with V the hinge variance.
+c ≈ −Re(α²/(32 V)), with V the complex hinge variance.
 
 | Shape | deficit | hinge phase per step | decay rate c | quadratic c | c/ε² |
 | --- | ---: | ---: | ---: | ---: | ---: |

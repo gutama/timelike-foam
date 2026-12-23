@@ -416,6 +416,8 @@ def support(parts, tol=1e-14):
     weight = sum((abs(x) ** 2).sum(axis=0) for x in parts)
     weight = weight.sum(axis=0) + weight.sum(axis=1)
     keep = np.flatnonzero(weight > tol**2 * weight.max())
+    if not keep.size:
+        return slice(0, 0)
     return slice(keep[0], keep[-1] + 1)
 
 
@@ -450,7 +452,9 @@ def _fused_spin(i):
                 n = slice(start, start + CHUNK)
                 q = right[sign][n].transpose(1, 0, 2)
                 count = q.shape[1]
-                x = (f.reshape(-1, nb) @ q.reshape(nb, -1)).reshape(ni, na, count, nb)
+                x = (f.reshape(ni * na, nb) @ q.reshape(nb, -1)).reshape(
+                    ni, na, count, nb
+                )
                 x = x.transpose(0, 3, 2, 1).reshape(ni * nb, count * na)
                 for total, (_, twist, branch) in zip(sums, entries, strict=True):
                     y = weights[twist, n, rim, None, None] * left[branch][n]
@@ -652,6 +656,13 @@ def summary(ledger):
     return "\n".join(lines).replace("j |", "i |")
 
 
+def check_spins(requested, planned):
+    """Reject requested spins that no selected run would evaluate."""
+    unknown = set(requested or ()) - {j for runs in planned for j in runs}
+    if unknown:
+        raise SystemExit(f"No planned run at J = {sorted(unknown)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--family", choices=FAMILIES, help="default: both")
@@ -667,7 +678,9 @@ def main():
     if opts.summary:
         print(summary(ledger))
         return
-    for family in [opts.family] if opts.family else FAMILIES:
+    families = [opts.family] if opts.family else list(FAMILIES)
+    check_spins(opts.spin, [RUNS[family] for family in families])
+    for family in families:
         records = predictions(family, opts.jobs)
         rate = rates(family, records)
         runs = dict(ledger["runs"].get(family, {}))

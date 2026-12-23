@@ -55,7 +55,9 @@ point of the gravitational triple.
 
 The factor k varies with shape, and by about 20% at most with γ at fixed
 shape. A quadratic estimate explains the scaling. The hinge phase per unit
-of s is γε, and the spin variance hardly depends on γ.
+of s is γε, and the real part of the hinge variance changes by less than 1%
+across these γ. Its imaginary part grows roughly with γ, which lowers k
+slightly.
 
 ## Exact sums against the prediction
 

@@ -50,9 +50,23 @@ class FusionTests(unittest.TestCase):
             np.testing.assert_allclose(g.fusion(28, s, (3, 1)), old, atol=1e-14)
 
     def test_rejects_inadmissible_spin(self):
-        for j, split in ((28, (2, 1)), (30, (3, 2))):
+        for j, split in ((28, (2, 1)), (30, (3, 2)), (0, (2, 1)), (-21, (2, 1))):
             with self.assertRaises(ValueError):
                 g.full_series(j, split, (j,))
+
+
+class GuardTests(unittest.TestCase):
+    def test_overlaps_reject_negative_spin(self):
+        with self.assertRaises(ValueError):
+            g.overlaps(3, -3, (2, 1))
+
+    def test_support_of_a_vanishing_amplitude(self):
+        self.assertEqual(x.support([np.zeros((3, 4, 4))]), slice(0, 0))
+
+    def test_unplanned_spin_is_an_error(self):
+        x.check_spins([28, 105], g.RUNS.values())
+        with self.assertRaises(SystemExit):
+            x.check_spins([29], g.RUNS.values())
 
 
 class HingePhaseTests(unittest.TestCase):

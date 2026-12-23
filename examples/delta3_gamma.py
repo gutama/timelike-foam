@@ -53,8 +53,8 @@ def spin_lattice(j, split, complete=True):
 def overlaps(a, b, split):
     """``delta3_integrals.overlaps`` for chiral spins in the ratio p : m."""
     width = sum(split)
-    if a % width or b % width:
-        raise ValueError("Spins must be multiples of p + m")
+    if any(type(s) is not int or s < 0 or s % width for s in (a, b)):
+        raise ValueError("Spins must be nonnegative multiples of p + m")
     (ap, am), (bp, bm) = [[g * j // width for g in split] for j in (a, b)]
     top, tp, tm = min(2 * a, a + b), min(2 * ap, ap + bp), min(2 * am, am + bm)
     result = np.zeros((top + 1, tp + 1, tm + 1))
@@ -102,7 +102,7 @@ def _summed_cells(i):
             n = slice(start, start + x.CHUNK)
             q = right[n].transpose(1, 0, 2)
             count = q.shape[1]
-            y = (f.reshape(-1, nb) @ q.reshape(nb, -1)).reshape(ni, na, count, nb)
+            y = (f.reshape(ni * na, nb) @ q.reshape(nb, -1)).reshape(ni, na, count, nb)
             y = y.transpose(0, 3, 2, 1).reshape(ni * nb, count * na)
             total += (y @ left[n].reshape(count * na, na)).reshape(total.shape)
         half = total.transpose(0, 2, 1).reshape(ni, -1)
@@ -118,8 +118,14 @@ def full_series(j, split, spins, jobs=1, batch=None):
     if batch and len(spins) > batch:
         parts = [spins[i : i + batch] for i in range(0, len(spins), batch)]
         return np.hstack([full_series(j, split, part, jobs) for part in parts])
-    if j % 7 or j % sum(split) or 8 * j // 7 % sum(split):
-        raise ValueError("J and 8J/7 must be multiples of p + m")
+    if (
+        type(j) is not int
+        or j <= 0
+        or j % 7
+        or j % sum(split)
+        or 8 * j // 7 % sum(split)
+    ):
+        raise ValueError("J and 8J/7 must be positive multiples of p + m")
     ns, rims = offsets(j, split), x.FAMILIES["wide"]["rims"]
     angles, phases = np.array([p.geometry(r) for r in rims]).T
     slope = (split[0] - split[1]) / 2 * ns[:, None] * angles.real
@@ -229,7 +235,9 @@ def main():
     if opts.summary:
         print(summary(ledger))
         return
-    for key in opts.gamma or SPLITS:
+    keys = opts.gamma or list(SPLITS)
+    x.check_spins(opts.spin, [RUNS[key] for key in keys])
+    for key in keys:
         split = SPLITS[key]
         records = predictions(split, opts.jobs)
         rates = {s: rate_row(s, split, r[0][0]) for s, r in records.items()}

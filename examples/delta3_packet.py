@@ -55,7 +55,7 @@ def chain(j, k, h, packets):
     for i in (2, 3, 4):
         weights[i] = weights[i] * packets[i][: len(weights[i])]
     # In this ordering the oriented bilinears give a minus sign on a
-    # half-integral rim loop. Both chiralities have the same parity.
+    # half-integral rim loop, separately in each chirality.
     sign = (-1) ** int(2 * k)
     for x in range(int(min(tops[i] + t[i - 1] for i in range(5))) + 1):
         a, c, e, f = [
