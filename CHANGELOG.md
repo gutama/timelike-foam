@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Summed the Δ₃ amplitude over its internal spin and predicted the result from
+  complex critical points of all 64 orientation triples
+  (`examples/delta3_spin_sum.py`, `docs/DELTA3_SPIN_SUM.md`). Curved boundary
+  data are suppressed exponentially in J. Repeated at γ = 1/5, 1/3 and 3/5
+  (`examples/delta3_gamma.py`, `docs/DELTA3_GAMMA.md`), where the gravitational
+  decay rate scales as (γε)².
 - Added a [closed 600-cell cosmology](docs/EFFECTIVE_COSMOLOGY.md) with
   classical and one-loop refinement through 32 time steps. The solver checks
   positive lengths and the requested branch, and retains Λ and winding for

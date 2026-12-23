@@ -163,8 +163,9 @@ tilt. The only one present contributes +24.
 
 ## What this does not show
 
-- Only s = J − 4, J and J + 4 are evaluated. The interference of the
-  full spin sum and the flatness question are not addressed.
+- Only s = J − 4, J and J + 4 are evaluated. The
+  [full spin sum](DELTA3_SPIN_SUM.md) and the flatness question are treated
+  in a follow-up.
 - The orientation split is a finite Fourier diagnostic. At J = 28 the
   bands still overlap appreciably. Several saddles could share a band.
 - The packet width and offset direction are those of PR #28. Changing
