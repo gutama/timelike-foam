@@ -16,8 +16,9 @@
   same finite-step threshold for a second saddle and very different amplitudes.
 - Added [dust](docs/EFFECTIVE_DUST_COSMOLOGY.md) to the closed 600-cell
   cosmology (`effective_dust_cosmology.py`), with classical evolution from the
-  big bang, one-step discrete sums, one-loop amplitudes and two-step paths
-  through zero size. `shell` and `step_sum` accept a dust mass.
+  big bang, one-step discrete sums, one-loop amplitudes and two-step endpoint
+  integrals. The solver checks for a resolved recollapse. Added a combined
+  [Λ and dust paper](paper/discrete_area_cosmology/README.md). `shell` and `step_sum` accept a dust mass.
 - Added [adaptive spatial refinement](docs/ADAPTIVE_COSMOLOGY.md) of the closed
   cosmology (`adaptive_cosmology.py`), with refined 600-cells of up to 307,200
   tetrahedra, a rule for switching between them, and discrete one-step sums for

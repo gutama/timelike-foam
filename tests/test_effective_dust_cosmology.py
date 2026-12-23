@@ -3,6 +3,7 @@
 import json
 import unittest
 from math import log, pi, sqrt
+from unittest.mock import patch
 
 import numpy as np
 
@@ -91,6 +92,25 @@ class DustEvolutionTests(unittest.TestCase):
         self.assertAlmostEqual(turning.time, lifetime(CELL_600) - 2 * 0.47669, delta=0.02)
         self.assertGreater(turning.lengths.max(), 0.98)
 
+    def test_recollapse_cannot_return_the_expanding_root(self):
+        for solver in (solve_dust, one_loop_dust):
+            with self.assertRaises(ArithmeticError):
+                solver(CELL_600, 0.1, 0.999, 2, recollapse=True)
+        path = solve_dust(CELL_600, 0.1, 0.999, 8, recollapse=True)
+        self.assertGreater(max(path.lengths[1:-1]), 0.999)
+        self.assertLess(path.lengths[-1], path.lengths[-2])
+        backwards = solve_dust(CELL_600, 0.999, 0.1, 8, recollapse=True)
+        np.testing.assert_allclose(path.lengths, backwards.lengths[::-1], atol=1e-8)
+
+    def test_zero_time_and_nonfinite_solve_are_rejected(self):
+        with np.errstate(all="raise"), self.assertRaises(ValueError):
+            solve_dust(CELL_600, 1.0, 1.0, 2, recollapse=True)
+        with (
+            patch("timelike_foam.effective_dust_cosmology._hessian", return_value=np.full((3, 3), np.nan)),
+            self.assertRaises(ArithmeticError),
+        ):
+            solve_dust(CELL_600, 0.5, 0.5, 2, recollapse=True)
+
     def test_bad_ranges_are_rejected(self) -> None:
         for args, recollapse in (((0.5, 0.4, 2), False), ((0.5, 1.1, 2), False), ((0.5, 0.5, 1), True)):
             with self.assertRaises(ValueError):
@@ -109,7 +129,7 @@ class DustQuantumTests(unittest.TestCase):
         self.assertAlmostEqual(bench.onset_row((0.8, 1.1, 1e-5))["ratio_published"], 1, delta=0.01)
         self.assertGreater(bench.onset_row((0.8, 0.9, 1e-5))["ratio_published"], 5)
 
-    def test_bounce_part_follows_the_measure_at_zero_size(self) -> None:
+    def test_endpoint_depends_on_middle_slice_measure(self) -> None:
         ratios = []
         for eps, points, cutoff in ((3.0, 200, 4000.0), (1.0, 300, 6000.0)):
             parts = edge_contribution(CELL_600, 0.5, eps, points=points, cutoff=cutoff, powers=(0.0, 1.0))
@@ -118,12 +138,55 @@ class DustQuantumTests(unittest.TestCase):
         self.assertTrue(np.all(ratios[1] < ratios[0]))
         self.assertLess(ratios[1][1], 0.01 * ratios[1][0])
 
+    def test_window_contains_the_recollapse_peak_near_maximum_size(self):
+        # The old lower bound 1.2 * start excluded this saddle.
+        from timelike_foam.effective_dust_cosmology import _recollapse_window
+
+        for start in (0.5, 0.9, 0.95, 0.99):
+            turn = solve_dust(CELL_600, start, start, 2, recollapse=True).lengths[1]
+            lo, left, right, hi = _recollapse_window(CELL_600, start, 0.5)
+            self.assertTrue(start < lo < left < turn < right < hi < 2 - start)
+
+    def test_zero_endpoint_is_sampled_directly(self):
+        for steps in (16, 32):
+            edge = one_loop_dust(CELL_600, 0, 0.6, steps).magnitude
+            nearby = one_loop_dust(CELL_600, 1e-6, 0.6, steps).magnitude
+            self.assertTrue(0.8 < edge < 0.85)
+            self.assertAlmostEqual(edge / nearby, 1, delta=1e-4)
+
+    def test_tapers_are_independent(self):
+        args = {"points": 300, "cutoff": 4000, "powers": (0.0, 2.0)}
+        a = edge_contribution(CELL_600, 0.5, 3, **args)
+        b = edge_contribution(CELL_600, 0.5, 3, edge_plateau=0.2, **args)
+        c = edge_contribution(CELL_600, 0.5, 3, saddle_plateau=0.35, **args)
+        np.testing.assert_allclose(a[:, 1], b[:, 1])
+        np.testing.assert_allclose(a[:, 0], c[:, 0])
+        self.assertLess(abs(b[1, 0] / a[1, 0]), 0.35)
+        self.assertGreater(abs(c[0, 1] / a[0, 1] - 1), 1e-7)
+        with self.assertRaises(ValueError):
+            edge_contribution(CELL_600, 0.5, 3, saddle_plateau=0.8, **args)
+
     def test_bad_edge_arguments_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
             edge_contribution(CELL_600, 0.5, 1.0, points=10, cutoff=100.0, powers=(-1.0,))
 
 
 class DustLedgerTests(unittest.TestCase):
+    def test_small_epsilon_scaling_and_numerical_controls(self) -> None:
+        rows = json.loads(bench.LEDGER.read_text())["zero_size_edge"]
+        for measure in ("published", "height"):
+            for p in bench.POWERS:
+                pair = {r["eps"]: r for r in rows if r["measure"] == measure and r["power"] == p}
+                slope = log(pair[0.3]["ratio"] / pair[0.15]["ratio"]) / log(2)
+                self.assertAlmostEqual(slope, p + 0.5, delta=0.03)
+                for key in bench.CONTROLS:
+                    self.assertAlmostEqual(pair[0.15][key] / pair[0.15]["ratio"], 1, delta=0.002)
+
+    def test_ledger_detects_a_lost_endpoint(self) -> None:
+        a = {"zero_size_edge": [{"ratio": 1.68e-9}]}
+        b = {"zero_size_edge": [{"ratio": 0.0}]}
+        self.assertTrue(bench.mismatches(a, b))
+
     def test_ledger_matches_quick_rows(self) -> None:
         data = json.loads(bench.LEDGER.read_text())
         for name, part in (("spheres", bench.spheres()), ("refinement", bench.refinement())):

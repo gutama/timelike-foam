@@ -88,11 +88,11 @@ summed over, and we did not compute quantum reflection at a switch.
 If the pattern of levels 2 and 3 continues, the speed error stays below about 3% at any size, and the
 universe still reaches zero size in a finite time with diverging density.
 
-The one-loop amplitude at fixed mass scales as one over the square root of the
-speed. On the fixed 600-cell the speed is bounded and the amplitude stays
-nonzero at zero size. With refinement the speed follows general relativity, so
-the same formula makes the amplitude fall as a^(1/4). This is an inference from
-the formula, not a sum over refined histories.
+The one-loop prefactor of the fixed 600-cell scales as one over the square root
+of the speed and stays finite at zero size. With refinement the speed follows
+general relativity, so the same scaling would make the prefactor fall as
+a^(1/4). This is an inference from the scaling. We did not evaluate a prefactor
+over refined histories, and it is not a probability for a singular slice.
 
 Refinement cannot continue forever if edges may not be shorter than ℓ_P. Near the big bang
 the rule needs l ≤ 0.5 a/(da/dτ), and l reaches ℓ_P when 8πGρ ≈ 0.75/ℓ_P². This
