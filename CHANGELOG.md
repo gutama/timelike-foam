@@ -11,10 +11,11 @@
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area
-  space, and direct sums over all bulk area labels with a stated regulator.
-  The Delta3 deficit spread 0.37 sqrt(gamma/a) does not survive: interior
-  edges add a gamma-independent length-Regge part that running
-  alpha gamma cannot remove. Ledger in
+  space, dynamical area-weighted coarse deficits on cut hinges, and direct
+  sums over all bulk area labels with a stated regulator and tangent-ellipsoid
+  clipping guard. The Delta3 deficit spread 0.37 sqrt(gamma/a) does not
+  survive: interior edges add a gamma-independent length-Regge part that
+  running alpha gamma cannot remove. Ledger (including `worst_condition`) in
   `examples/effective_refinement_benchmark.json`, write-up in
   [EFFECTIVE_REFINEMENT.md](docs/EFFECTIVE_REFINEMENT.md), and a new section,
   abstract and verdict in the effective spin foam manuscript.

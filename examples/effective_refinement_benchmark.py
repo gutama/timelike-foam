@@ -91,6 +91,7 @@ def row(cplx, edge_squares, kappa: float, hinges) -> dict:
         "min_abs_scaled_variance": g.scan(SCAN).minimum,
         "window_constant": g.window_constant(REFERENCE),
         "coarse_hinge": [s_coarse, k_coarse],
+        "worst_condition": g.worst_condition,
         "regge_asymmetry_below_1e-9": g.regge_asymmetry < 1e-9,
         "stationarity_below_1e-8": g.stationarity < 1e-8,
     }
