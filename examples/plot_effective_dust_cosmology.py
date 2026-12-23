@@ -46,14 +46,17 @@ def main() -> None:
     speed.text(0.9, LIGHT + 0.12, "light-like limit", color="#555555", fontsize=7.5, ha="right")
     speed.text(0.0012, 2.35, "600-cell", color=BLUE, fontsize=7.5)
     speed.text(0.026, 4.6, "general relativity", color=ORANGE, fontsize=7.5)
-    speed.text(start * 1.12, 0.15, "false solutions\nto the left", color="#555555", fontsize=7.5)
+    speed.text(start * 1.12, 0.15, "extra saddles\nto the left", color="#555555", fontsize=7.5)
     speed.set_xscale("log")
     speed.set_xticks([0.001, 0.01, 0.1, 1], ["0.001", "0.01", "0.1", "1"])
     speed.set(xlabel=r"size $l/l_{\max}$", ylabel=r"expansion speed $dl/d\tau$", ylim=(0, 6.2), xlim=(1e-3, 1.1))
     speed.set_title("Speed near the big bang", loc="left")
 
     onset.axvline(1, color=GREY, lw=0.8, ls="--")
-    for growth, marker, colour, label in ((0.8, "o", BLUE, r"$l_1=0.8\,l_2$"), (0.0, "s", ORANGE, r"$l_1=0$ (big bang)")):
+    for growth, marker, colour, label in (
+        (0.8, "o", BLUE, r"$l_1=0.8\,l_2$"),
+        (0.0, "s", ORANGE, r"$l_1=0$ (big bang)"),
+    ):
         rows = [r for r in data["onset_scan"] if r["l1_over_l2"] == growth and r["eps"] == 1e-5]
         onset.plot(
             [r["mean_over_onset"] for r in rows],
@@ -68,7 +71,7 @@ def main() -> None:
     onset.set_yscale("log")
     onset.set_yticks([1, 2, 5, 10, 20, 50], ["1", "2", "5", "10", "20", "50"])
     onset.minorticks_off()
-    onset.set(xlabel="mean size of the step / onset size", ylabel="|discrete sum| / |Regge integral|", ylim=(0.8, 50))
+    onset.set(xlabel="mean size of the step / onset size", ylabel="|discrete sum| / |refined sum|", ylim=(0.8, 50))
     onset.set_title("One step, published measure", loc="left")
     onset.legend(frameon=False, fontsize=7, loc="upper right", handlelength=1.3)
 
@@ -80,12 +83,17 @@ def main() -> None:
         rows = [r for r in data["zero_size_edge"] if r["power"] == power and r["measure"] == "published"]
         eps, ratio = [r["eps"] for r in rows], [r["ratio"] for r in rows]
         edge.plot(eps, ratio, marker=marker, color=colour, ms=4, lw=1.2, mfc="white")
-        edge.text(eps[0] * 1.12, ratio[0] * (0.35 if power == 0 else 6), label, color=colour, fontsize=7.5)
+        edge.text(eps[0] * 1.16, ratio[0] * (0.18 if power == 0 else 7), label, color=colour, fontsize=7.5)
     edge.set_xscale("log")
     edge.set_yscale("log")
-    edge.set_xticks([0.3, 1, 3], ["0.3", "1", "3"])
+    edge.set_xticks([0.15, 0.3, 1, 3], ["0.15", "0.3", "1", "3"])
     edge.minorticks_off()
-    edge.set(xlabel=r"$\ell_P^2/l_{\max}^2$", ylabel="|through zero size| / |recollapse|", ylim=(3e-9, 0.05), xlim=(0.25, 3.6))
+    edge.set(
+        xlabel=r"$\ell_P^2/l_{\max}^2$",
+        ylabel="|endpoint window| / |recollapse window|",
+        ylim=(6e-10, 0.05),
+        xlim=(0.125, 3.6),
+    )
     edge.set_title("Two steps from 0.5 back to 0.5", loc="left")
 
     output = ROOT / "docs" / "effective_dust_cosmology.svg"

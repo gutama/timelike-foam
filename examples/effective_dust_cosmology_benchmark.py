@@ -12,14 +12,14 @@ import argparse
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from math import pi, sqrt
+from math import isclose, pi, sqrt
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from effective_cosmology_benchmark import mismatches
+from effective_cosmology_benchmark import mismatches as compare
 
 from timelike_foam.effective_cosmology import CELL_5, CELL_16, CELL_600, shell, step_sum
 from timelike_foam.effective_dust_cosmology import (
@@ -42,7 +42,16 @@ SIZES = (0.3, 0.4, 0.6, 0.8, 0.9, 0.97, 1.03, 1.1, 1.5, 2.0)
 EPSILONS = (1e-5, 1e-4, 1e-3)
 FINE = 4
 POWERS = (0.0, 1.0, 2.0)  # weight l^p of the middle slice
-EDGE_GRID = {3.0: (400, 4000.0), 1.0: (500, 6000.0), 0.3: (800, 16000.0)}  # eps: points, cutoff
+EDGE_GRID = {3.0: (400, 4000), 1.0: (500, 8000), 0.3: (1000, 24000), 0.15: (2000, 48000)}
+# Change one regulator at a time. The final pair is the edge/saddle plateau.
+CONTROLS = {
+    "ratio": (1, 1, 1, 0.4, 0.5),
+    "ratio_more_points": (1.5, 1, 1, 0.4, 0.5),
+    "ratio_longer_cutoff": (1, 1.5, 1, 0.4, 0.5),
+    "ratio_refined_areas": (1, 1, FINE, 0.4, 0.5),
+    "ratio_edge_taper": (1, 1, 1, 0.2, 0.5),
+    "ratio_saddle_taper": (1, 1, 1, 0.4, 0.35),
+}
 
 
 def continuum_speed(size: float) -> float:
@@ -68,13 +77,14 @@ def collapse() -> list[dict]:
     rows = []
     for size in (0.5, 0.2, 0.1, 0.05, alias_size(CELL_600), 0.01, 0.003, 0.001):
         v = expansion_speed(CELL_600, size)
+        magnitude = one_loop_dust(CELL_600, size, 0.6, 64).magnitude
         rows.append(
             {
                 "size": size,
                 "speed": v,
                 "speed_over_gr": v / continuum_speed(size),
-                "one_loop_magnitude": one_loop_dust(CELL_600, size, 0.6, 64).magnitude,
-                "magnitude_times_root_speed": one_loop_dust(CELL_600, size, 0.6, 64).magnitude * sqrt(v),
+                "one_loop_magnitude": magnitude,
+                "magnitude_times_root_speed": magnitude * sqrt(v),
             }
         )
     return rows
@@ -117,41 +127,75 @@ def onset_row(args: tuple[float, float, float]) -> dict:
     return row
 
 
-def edge_row(args: tuple[float, str]) -> list[dict]:
-    eps, measure = args
+def edge_run(args: tuple[float, str, str]) -> list[float]:
+    eps, measure, key = args
     points, cutoff = EDGE_GRID[eps]
-    runs = [
-        edge_contribution(CELL_600, 0.5, eps, points=p, cutoff=cutoff, refine=r, powers=POWERS, measure=measure)
-        for p, r in ((points, 1), (points * 3 // 2, 1), (points, FINE))
-    ]
-    exact, denser, continuous = (np.abs(run[:, 0] / run[:, 1]) for run in runs)
-    return [
-        {
-            "eps": eps,
-            "measure": measure,
-            "power": power,
-            "ratio": float(exact[i]),
-            "ratio_more_points": float(denser[i]),
-            "ratio_continuous_areas": float(continuous[i]),
-        }
-        for i, power in enumerate(POWERS)
-    ]
+    scale, length, refine, edge, saddle = CONTROLS[key]
+    z = edge_contribution(
+        CELL_600,
+        0.5,
+        eps,
+        points=int(points * scale),
+        cutoff=cutoff * length,
+        refine=refine,
+        powers=POWERS,
+        measure=measure,
+        edge_plateau=edge,
+        saddle_plateau=saddle,
+    )
+    return np.abs(z[:, 0] / z[:, 1]).tolist()
 
 
 def build() -> dict:
     jobs = [(g, x, e) for e in EPSILONS for g in (0.0, 0.8) for x in SIZES]
-    edges = [(e, m) for e in sorted(EDGE_GRID) for m in ("published", "height")]  # slowest first
-    with ProcessPoolExecutor(3) as pool:  # each sum holds up to 30 million terms
-        edge = pool.map(edge_row, edges)
+    pairs = [(e, m) for e in sorted(EDGE_GRID) for m in ("published", "height")]
+    tasks = [(e, m, k) for e, m in pairs for k in CONTROLS]
+    # Run the most expensive refined-area comparisons first.
+    tasks.sort(key=lambda t: -CONTROLS[t[2]][2] * np.prod(EDGE_GRID[t[0]]))
+    with ProcessPoolExecutor(6) as pool:
+        edges = pool.map(edge_run, tasks)
         onset = pool.map(onset_row, jobs)
+        data = dict(zip(tasks, edges))
         return {
             "units": "l_max = 1; eps = l_P^2 / l_max^2, l_P^2 = 8 pi G hbar",
             "spheres": spheres(),
             "collapse": collapse(),
             "refinement": refinement(),
+            "zero_boundary": [
+                {
+                    "steps": n,
+                    "magnitude": one_loop_dust(CELL_600, 0, 0.6, n).magnitude,
+                    "nearby": one_loop_dust(CELL_600, 1e-5, 0.6, n).magnitude,
+                }
+                for n in (16, 32, 64, 128, 256)
+            ],
             "onset_scan": list(onset),
-            "zero_size_edge": [row for rows in edge for row in rows],
+            "recollapse_peak": float(solve_dust(CELL_600, 0.5, 0.5, 2, recollapse=True).lengths[1]),
+            "zero_size_edge": [
+                {
+                    "eps": e,
+                    "measure": m,
+                    "power": p,
+                    "points": EDGE_GRID[e][0],
+                    "cutoff": EDGE_GRID[e][1],
+                    **{k: data[e, m, k][i] for k in CONTROLS},
+                }
+                for e, m in pairs
+                for i, p in enumerate(POWERS)
+            ],
         }
+
+
+def mismatches(new: dict | list, old: dict | list) -> list[str]:
+    bad = compare(new, old)
+    if not isinstance(new, dict) or not isinstance(old, dict):
+        return bad
+    # A generic absolute tolerance of 1e-5 would miss the p=2 endpoint entirely.
+    for i, (a, b) in enumerate(zip(new.get("zero_size_edge", []), old.get("zero_size_edge", []))):
+        for key in CONTROLS:
+            if key in a and key in b and not isclose(a[key], b[key], rel_tol=5e-4, abs_tol=1e-14):
+                bad.append(f"zero_size_edge[{i}]/{key}: {a[key]} != {b[key]}")
+    return bad
 
 
 def main() -> None:

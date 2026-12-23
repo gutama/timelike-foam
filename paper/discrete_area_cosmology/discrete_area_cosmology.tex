@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=26mm,headheight=15pt,headsep=10mm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[T1]{fontenc}\fi
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,xcolor,microtype,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172F46}
+\definecolor{accent}{HTML}{00658C}
+\hypersetup{colorlinks=true,allcolors=accent,pdftitle={Discrete Area Effects in Spin Foam Cosmology},pdfauthor={Ginanjar Utama}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\renewcommand{\arraystretch}{1.11}
+\renewcommand{\headrulewidth}{0.3pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}Discrete Area Effects in Spin Foam Cosmology}
+\fancyhead[R]{\sffamily\footnotesize\color{accent}Ginanjar Utama}
+\fancyfoot[C]{\sffamily\small\thepage}
+\newcommand{\sect}[1]{\section[#1]{\sffamily\color{ink}#1}}
+\newcommand{\topic}[1]{\par\smallskip{\color{accent}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\capt}[2]{\par\nobreak{\small\textbf{\color{ink}#1}\enspace #2\par}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\el}{\ell}
+\newcommand{\av}{\bar\ell}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\imag}{\mathrm{i}}
+\newcommand{\GR}{\mathrm{GR}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\color{ink}\fontsize{25}{28}\selectfont\bfseries\raggedright Discrete Area Effects in\\Spin Foam Cosmology\par}
+\vspace{4pt}
+{\large Ginanjar Utama}\hfill{\sffamily\small December 2026}\par
+{\color{accent}\hrule height 1.1pt}
+\vspace{10pt}
+{\sffamily\bfseries\color{accent}Abstract}\par
+\begingroup\small
+Sampling the timelike area of a closed universe introduces an additional
+stationary point at large volume with a positive cosmological constant
+and at small volume with pressureless dust. We derive the common onset
+criterion for a Lorentzian shell with unequal boundaries. On the
+600-cell, when the total timelike area is spaced by $\el_P^2$, the
+ordinary solution reaches the threshold at edge speed $2.48930$. The extra saddle occurs
+above a mean squared edge of $65.28481/\Lambda$ in the vacuum model and
+below a mean edge of $0.0200244\,\el_{\max}$ with dust. The threshold
+depends on the spatial triangulation and area spacing. The size of the
+effect also depends on the integration measure. In the dust model, a
+separate two-step calculation compares a neighbourhood of zero middle
+size with the classical recollapse. For middle-slice weight $x^p$, the
+leading endpoint estimate gives a ratio proportional to
+$(\el_P^2/\el_{\max}^2)^{p+1/2}$. At the smallest spacing tested, its
+coefficient predicts six numerical ratios within $0.13\%$. These results
+provide no evidence of singularity resolution on this fixed lattice.
+\par\endgroup
+
+\sect{One threshold in two cosmologies}
+How can an area sum differ strongly from the corresponding continuous
+integral even when the latter has a regular classical solution? An
+oscillating phase can advance by a full turn between neighbouring
+samples. The sum then admits stationary contributions absent from the
+ordinary Regge integral. The effect of this sampling on a growing
+de Sitter universe invites a second test. Dust drives the speed up
+as the universe shrinks. A criterion based on speed should predict
+both regimes from the same shell geometry.
+
+Effective Lorentzian spin foams use area data and a Regge phase
+\cite{ADP}. Dittrich, Gielen and Schander developed the simplicial
+cosmology and its classical dust coupling \cite{DGS}. Dittrich and
+Padua-Arg\"uelles studied the discrete cosmological amplitude and
+identified additional saddle-like behaviour \cite{DP}. Related matter
+calculations include a massless scalar in Lorentzian Regge calculus
+\cite{JS} and a massive scalar in a $(2+1)$-dimensional spin foam
+\cite{JSS}. We use a homogeneous $(3+1)$-dimensional shell with
+classical comoving dust.
+
+We derive a finite-step condition, test it against regulated sums on both
+sides of onset, and ask what the dust calculation can say about collapse.
+Three quantities play different roles throughout the paper. A one-step
+ratio tests area sampling. A continuous one-loop prefactor probes
+boundary dependence. A two-step integral tests how much a chosen
+neighbourhood of zero size contributes relative to a recollapse saddle.
+
+\topic{Scope of the comparison}
+The triangulation is held fixed as the universe evolves. In both models
+the 600-cell edge speed has already fallen about $46\%$ below the general-relativistic (GR)
+value at the first extra saddle in the short-step limit. We derive this
+coincidence below. The test isolates a property of a discretized
+gravitational amplitude precisely where the classical discretization
+error is large.
+
+\newpage
+\sect{Geometry, action and area sampling}
+Use signature $(-,+,+,+)$, $c=1$ and $\el_P^2=8\pi G\hbar$. In units of
+a length $L$, write $\el_i$ for spatial edges, $h>0$ for proper height,
+$\lambda=\Lambda L^2$, $m=8\pi GM/L$ and $\eps=\el_P^2/L^2$.
+The phase is $S/\eps$ with $S=8\pi G S_{\rm phys}/L^2$. We choose
+$L=\Lambda^{-1/2}$ for the vacuum model and the maximum continuous-time
+edge $\el_{\max}$ for dust. Comparisons of $\eps$ across the two models
+therefore use different reference lengths.
+
+Each slice is a regular triangulation of the three-sphere with $n_\tau$
+tetrahedra, $n_t=2n_\tau$ triangles, $n_e$ edges and edge valence
+$q=6n_\tau/n_e$. For the 600-cell these counts are $(600,1200,720)$
+and $q=5$. Identical frusta join the slices. Define
+\begin{equation}
+ \av=\frac{\el_1+\el_2}{2},\quad
+ v=\frac{\el_2-\el_1}{h},\quad D(v)=\sqrt{1-v^2/8},\quad
+ b=\av h D(v).
+\end{equation}
+Here $b$ is one timelike trapezoid area. We restrict to $|v|<\sqrt8$.
+This bound on the change of an edge follows from the causal type of
+the trapezoid. It has no interpretation as a signal velocity.
+The deficit, boundary boost, triangle area and four-volume are
+\begin{align}
+ \delta(v)&=2\pi-q\arccos\frac{8+v^2}{24-v^2},&
+ \beta(v)&=\operatorname{artanh}\frac{v}{\sqrt{24}},\\
+ A_i&=\frac{\sqrt3}{4}\el_i^2,&
+ V&=\frac{n_\tau\sqrt2}{48}(\el_1+\el_2)(\el_1^2+\el_2^2)h .
+\end{align}
+Comoving dust at the frustum centres accumulates proper time $h$.
+The shell action including the boundary term \cite{DGS,DP} is
+\begin{equation}\label{eq:action}
+ S=n_e b\,\delta(v)-2n_t(A_2-A_1)\beta(v)-\lambda V-mh .
+\end{equation}
+We take either $(\lambda,m)=(1,0)$ or $(0,n_e\delta_0)$, where
+$\delta_0=\delta(0)$. The latter choice places the dust turning edge at one.
+
+\topic{Two measures on the same geometry}
+The reduced spectrum assigns spacing $g\eps$ to the \emph{total}
+area $n_e b$. With $b_j=jg\eps/n_e$, $n=n_e b/\eps$ and a smooth
+cutoff $W_C(n)$, the discrete and continuous amplitudes are
+\begin{equation}\label{eq:sums}
+ Z_g=\frac{g\eps}{n_e}\sum_{j=1}^{\infty} f(b_j),\qquad
+ Z_{\rm int}=\int_0^\infty f(b)\,\dd b,\qquad
+ f(b)=\mu(b)W_C(n)e^{\imag S(b)/\eps}.
+\end{equation}
+We use the shell measure from Eq.~(10) and the subsequent shell
+substitution of Ref.~\cite{DP}, and a second measure defined in height,
+\begin{equation}\label{eq:measure}
+ \mu_A(b)=\frac{4\,2^{1/4}e^{-\imag\pi/4}}{\sqrt\eps}
+ \frac{b}{[(\el_1^4+\el_2^4)/32+2b^2]^{3/4}},
+ \qquad \mu_H(b)\,\dd b=\sqrt{\frac{\el_1+\el_2}{h}}\,\dd h .
+\end{equation}
+The inverse map is $h^2=(b/\av)^2+(\el_2-\el_1)^2/8$.
+Each magnitude ratio uses one measure in both terms. For the reduced
+model we take $g=1$. The finer grid $g=1/R$
+provides a numerical reference for the integral.
+
+In the one-step scans $C=\max(16000,\alpha n_{\rm cl})$, with
+$n_{\rm cl}$ the area count at the ordinary saddle. We use $\alpha=30$
+in vacuum and for dust below the threshold size, and $\alpha=8$ for
+dust above it. The taper is specified in Eq.~\eqref{eq:taper}.
+
+\newpage
+\sect{A finite-step criterion for an extra saddle}
+For unequal ends, $b$ increases strictly with $h$ and both densities
+in Eq.~\eqref{eq:measure} vanish at $b=0$. Extend the regulated integrand
+by zero to negative area. Poisson summation writes Eq.~\eqref{eq:sums}
+as a sum over $k\in\mathbb Z$ of integrals with phases
+\begin{equation}
+ \frac{S_k}{\eps}=\frac{1}{\eps}\left(S-\frac{2\pi k}{g}n_e b\right).
+\end{equation}
+The $k=0$ term is the continuous area integral. The other terms are
+Fourier images of the sampled phase. A stationary point of one of these
+terms will be called an extra saddle. The criterion below concerns the
+phase before the cutoff restricts its support.
+
+\topic{Proposition}
+Set $u=|v|$ and assume unequal nonnegative ends, $\av>0$ and $g>0$.
+A unique finite stationary height in sector $k=-1$ exists precisely when
+\begin{equation}\label{eq:criterion}
+ E\equiv\frac{\lambda n_\tau\sqrt2}{24n_e}(\el_1^2+\el_2^2)
+       +\frac{m}{n_e\av}>\delta_0+\frac{2\pi}{g}.
+\end{equation}
+At equality the speed $u_c$ of the \emph{ordinary} saddle satisfies
+$\delta(u_c)/D(u_c)=\delta_0+2\pi/g$. It depends only on $q$ and $g$.
+
+\textit{Proof.} The variations of the angular terms cancel by the
+Schl\"afli identity, which also follows by differentiating Eq.~\eqref{eq:action}.
+Since $\partial_h b=\av/D$, stationarity is equivalent to
+\begin{equation}\label{eq:constraint}
+ F_k(u)=\frac{\delta(u)-2\pi k/g}{D(u)}=E,\qquad 0<u<\sqrt8 .
+\end{equation}
+For $k\leq0$ the numerator is positive and strictly increasing, while
+$D$ decreases to zero. The range is
+$(\delta_0-2\pi k/g,\infty)$. At its lower endpoint $h=|\el_2-\el_1|/u$
+diverges. For $g=1$ and $k\geq1$, $\delta(u)<2\pi$ makes $F_k$ negative,
+so $k=-1$ is the first additional sector for $E>0$.
+Applying the ordinary equation at equality gives $u_c$.\hfill$\square$
+
+\begingroup\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Spatial slice & $\delta_0$ & $u_c$ & Vacuum threshold & Dust threshold \\
+\midrule
+5-cell & 2.59031 & 2.47384 & 150.58816 & 0.291915 \\
+16-cell & 1.35935 & 2.48164 & 97.27356 & 0.177866 \\
+600-cell & 0.12839 & 2.48930 & 65.28481 & 0.020024 \\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 1.}{Thresholds at $g=1$. In physical lengths the vacuum saddle
+requires $\Lambda(\el_1^2+\el_2^2)/2$ above the tabulated value. Dust
+requires $\av/\el_{\max}$ below $\delta_0/(\delta_0+2\pi)$.}
+
+The cancellation of $\eps$ comes from scaling the spacing and phase by
+the same area unit. It leaves a dependence on the choice of spectrum.
+For example, giving each of the 720 identical trapezoids a full quantum
+sets $g=720$. The 600-cell vacuum threshold in mean squared edge then
+falls from $65.285$ to about $1.40$. An additional term linear in $h$
+at fixed ends changes $E$ alone. A general matter action need not do so.
+
+Near onset $F_{-1}(u)=F_{-1}(0)+A u^2+O(u^4)$, where
+$A=q/(12\sqrt2)+F_{-1}(0)/16$. At fixed unequal ends the height
+therefore grows as $|\el_2-\el_1|\sqrt{A/(E-F_{-1}(0))}$. The extra
+saddle can lie outside a finite cutoff arbitrarily close to onset.
+
+\newpage
+\sect{Direct tests of the area sum}
+We fix $g=1$ on the 600-cell. The vacuum scan uses
+$\eps=0.2,2,20$ and the dust scan uses $\eps=10^{-5},10^{-4},10^{-3}$.
+The vacuum scan sets
+$\el_2^2=1.15\el_1^2$, so Eq.~\eqref{eq:criterion} places onset at
+$\el_1^2=60.73005$ in units of $\Lambda^{-1}$. The dust scan sets
+$\el_1/\el_2$ to $0.8$ or zero and varies $z=\av/\el_c$, with
+$\el_c=0.020024448$ in dust units. An extra saddle is present to
+the right of the vertical line in Fig.~1(a) and to the left in Fig.~1(b).
+
+\includegraphics[width=\linewidth]{onset.pdf}
+\capt{Figure 1.}{Magnitude ratios for unequal ends. Circles use $\mu_A$,
+squares use $\mu_H$, and lines join sampled points. The dashed lines
+mark the analytic thresholds. Panel (b) uses $\el_1=0.8\el_2$.
+The reference uses $R=8$ in (a) and $R=4$ in (b).}
+
+\topic{Independent integration near onset}
+We checked the refined reference by integrating in each unit interval of
+$n$ with 12 and 20 Gauss--Legendre nodes. This calculation reconstructs
+the phase using the equivalent dihedral angle
+$2\arctan\sqrt{1/2-v^2/16}$. It shares the cutoff with the sum and uses
+neither the production shell routine nor a finer area sum.
+
+\begingroup\centering\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{$\mu_A$} & \multicolumn{2}{c}{$\mu_H$}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Model & Coordinate & Grid & Quadrature & Grid & Quadrature\\
+\midrule
+Vacuum & $\el_1^2=60$ & 0.97960 & 0.97960 & 0.97534 & 0.97535\\
+Vacuum & $\el_1^2=62$ & 114.19647 & 114.19723 & 12.38153 & 12.38163\\
+Dust & $z=1.03$ & 1.00113 & 1.00113 & 1.00132 & 1.00132\\
+Dust & $z=0.97$ & 29.56204 & 29.56204 & 10.81573 & 10.81573\\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 2.}{The numerator is the discrete magnitude throughout.
+The denominator uses a refined sum or direct quadrature. Parameters
+match Fig.~1. The two quadrature orders agree within $2\times10^{-7}$
+in relative terms.}
+
+In the full scans, increasing the area cutoff by half changes the complex
+discrete amplitudes by less than $4\times10^{-8}$ for vacuum and
+$3\times10^{-10}$ for dust. Comparing $R=4$ and $8$ changes the reference
+by up to $0.024\%$ and $1.57\%$, respectively. The dust reference at
+$R=4$ has its own onset at $z\simeq0.254$. We stop at $z=0.30$.
+For $\el_1=0$ the dust ratio at $z=0.97$ is $8.31$ with $\mu_A$ and
+$11.52$ with $\mu_H$. Even the ordering of the two measures can change.
+
+\newpage
+\sect{Classical collapse and the one-loop boundary test}
+In the short-step limit $\el=\delta_0 D(v)/\delta(v)$ for dust.
+The speed tends to $\sqrt8$ at zero and vanishes as $\sqrt{1-\el}$
+at the turning point. The lifetime $2\int_0^1\dd\el/v$ is finite and
+the density diverges as $\el^{-3}$ at collapse.
+
+To compare with GR, match the volume of
+each triangulation to a round sphere of radius $a$. With
+$\nu=\el/a=(24\pi^2/(n_\tau\sqrt2))^{1/3}$ the dust solution has
+$a_{\max}^{\GR}=m/(6\pi^2)$, lifetime $\pi a_{\max}^{\GR}$ and
+$v_{\GR}=\nu\sqrt{\nu a_{\max}^{\GR}/\el-1}$. For the 5-, 16- and 600-cells
+the ratios of lifetimes to GR are $1.0241$, $1.0138$ and $1.00356$.
+The corresponding maximum radius ratios are $0.7092$, $0.8298$ and
+$0.9802$. The 600-cell lifetime is $4.92151$.
+
+For vacuum, $v_{\GR}^2=\lambda\el^2/3-\nu^2$. Substitution of the
+short-step $E$ from Eq.~\eqref{eq:criterion} into the two GR expressions
+gives the same relation in each case,
+\begin{equation}
+ v_{\GR}^2=\frac{4n_e}{n_\tau\sqrt2}E-\nu^2 .
+\end{equation}
+Thus $u_c/v_{\GR}=0.538934$ at onset for both 600-cell models.
+
+\includegraphics[width=\linewidth]{collapse.pdf}
+\capt{Figure 2.}{Dust evolution on the 600-cell. Panel (a) compares
+speeds at equal mass and three-volume. Panel (b) uses continuous heights
+and final edge $0.6$. The dashed line marks the short-step onset.
+The nearly constant product in (b) tests the size dependence of the prefactor.}
+
+\topic{A separate continuous calculation}
+For $K$ equal time steps integrate the total duration $T$ and the
+$K-1$ interior lengths. Set $h_i=T/K$ before variation. Let $H_K$ be the
+Hessian of $\sum_i S_i$ in those variables at the expanding solution.
+Using a Van Vleck factor per step, we compute
+\begin{equation}\label{eq:prefactor}
+ \PP_K=\frac{\prod_{i=1}^K|\partial_{\el_{i-1}}\partial_{\el_i}S_i|^{1/2}}
+ {|\det H_K|^{1/2}},
+\end{equation}
+up to a boundary-independent factor for each $K$. The mixed derivatives
+hold $h_i$ fixed. This measure differs from both in Eq.~\eqref{eq:measure}.
+
+For $K=64$, $\PP_K\sqrt{v}$ varies by less than $1\%$ over the sampled
+initial edges $0.001$ to $0.5$. Directly setting the initial edge to zero
+gives $\PP_K=0.82979,0.81408,0.81236,0.81660,0.82000$ for
+$K=16,32,64,128,256$. Replacing zero by $10^{-5}$ changes each by
+less than $0.005\%$. The finite-step prefactor shows no zero at the
+boundary. These data leave the joint limits of small size, small
+$\eps$ and large $K$ undetermined.
+
+\newpage
+\sect{A two-step endpoint estimate}
+Consider a return from $s=0.5$ to $s$ with intermediate edge $x$.
+The two steps have independent area sums. Interchanging the ends
+changes the signs of both $A_2-A_1$ and $\beta$ and preserves the
+action. The amplitudes multiply without complex conjugation. For a
+middle-slice weight $x^p$, $p>-1$, define
+\begin{equation}\label{eq:windows}
+ I_p[W]=\int_0^\infty x^p W(x)Z_1(s,x)^2\,\dd x,\qquad
+ \Rcal_p=\frac{|I_p[W_0]|}{|I_p[W_*]|}.
+\end{equation}
+$W_0$ covers a neighbourhood of zero and $W_*$ covers the classical
+recollapse. They exclude the diagonal $x=s$ and do not partition the
+whole integral. In particular, $\Rcal_p$ is a ratio of two windowed
+amplitudes. A single path with $x=0$ has zero integration volume.
+
+\topic{Reduction of the phase}
+Let $h(x)$ solve the ordinary one-step height constraint. The reduced
+phase and its derivatives at fixed $s$ are
+\begin{equation}\label{eq:reduced}
+ Y(x)=2S(s,x,h(x)),\quad Y'=2S_x,\quad
+ Y''=2\left(S_{xx}-\frac{S_{xh}^2}{S_{hh}}\right).
+\end{equation}
+The last identity follows from $h'=-S_{hx}/S_{hh}$. Solving $Y'=0$
+on the recollapsing branch gives $x_*=1.20641656$ with
+$h(x_*)=2.62570508$. The peak exceeds the continuous-time maximum
+because the finite-step constraint uses the mean edge, here $0.85321$.
+For the endpoint, $h(0)=0.47413432$. Numerically,
+\begin{equation}
+ Y'(0)=175.31499,\qquad Y''(x_*)=1132.77140 .
+\end{equation}
+Thus the lower window has a nonstationary endpoint while the upper
+one contains a quadratic saddle.
+
+\topic{Leading power and coefficient}
+Assume isolated nondegenerate ordinary height saddles, smooth nonzero
+local weights and cutoffs that leave the saddles in their flat region.
+Define the density and local envelope at the ordinary stationary height,
+\[
+ \rho_h=\mu(b)\,\partial_h b,\qquad
+ B(x)=\frac{|\rho_h(x,h(x))|^2}{|S_{hh}(x,h(x))|}.
+\]
+Factors depending only on $\eps$ cancel in the ratio. Stationary phase in the two heights gives
+the same overall factor $2\pi\eps$ in both windows. In the remaining
+integral the endpoint contributes a magnitude
+$B(0)\Gamma(p+1)(\eps/|Y'(0)|)^{p+1}$, obtained by linearizing $Y$ and
+using the damped half-line Fourier integral. The interior saddle gives
+$x_*^pB(x_*)\sqrt{2\pi\eps/|Y''(x_*)|}$. Their ratio is
+\begin{equation}\label{eq:estimate}
+ \Rcal_p\sim C_p\eps^{p+1/2},\qquad
+ C_p=\frac{\Gamma(p+1)B(0)}{x_*^p B(x_*)\,|Y'(0)|^{p+1}}
+ \sqrt{\frac{|Y''(x_*)|}{2\pi}} .
+\end{equation}
+This estimate applies when these contributions dominate. The minimum
+mean edge in the two windows is $0.25$, well above the dust threshold.
+Other Fourier sectors have no interior height saddle there. Boundary
+terms and the finite cutoff can still affect a numerical sum.
+
+\newpage
+\sect{Numerical tests of the endpoint law}
+For the lower window set $d=x/s$. For the upper window set
+$d=(x_*-x)/(x_*-s)$ to the left of the peak and
+$d=(x-x_*)/(2-s-x_*)$ to the right. The latter denominator measures
+the distance to infinite stationary height. Both windows equal one up
+to $d=a$ and vanish from $d=0.8$ onwards, with $a=0.4$ at the endpoint
+and $a=0.5$ at recollapse. Between the two limits the taper is
+\begin{equation}\label{eq:taper}
+ w(t)=[1+\exp(1/(1-t)-1/t)]^{-1},\qquad t=(d-a)/(0.8-a).
+\end{equation}
+We use the same smooth step in $W_C(n)$, with $t=(n/C-0.4)/0.6$.
+The solver checks for an interior maximum followed by contraction.
+For example, for ends $0.1$ and $0.999$ a two-step stationary solution
+is monotone. Eight steps resolve an interior maximum. The window in
+Eq.~\eqref{eq:windows} uses equal ends $0.5$ and has a resolved peak.
+
+\begingroup\centering\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$\eps$ & Nodes & $C$ & $\Rcal_0$ & $\Rcal_1$ & $\Rcal_2$\\
+\midrule
+3.00 & 400 & 4\,000 & $7.1210\times10^{-3}$ & $6.4454\times10^{-5}$ & $4.2590\times10^{-5}$\\
+1.00 & 500 & 8\,000 & $4.4635\times10^{-3}$ & $2.1857\times10^{-5}$ & $2.6013\times10^{-7}$\\
+0.30 & 1\,000 & 24\,000 & $2.3763\times10^{-3}$ & $3.3781\times10^{-6}$ & $9.5886\times10^{-9}$\\
+0.15 & 2\,000 & 48\,000 & $1.6674\times10^{-3}$ & $1.1825\times10^{-6}$ & $1.6756\times10^{-9}$\\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 3.}{Ratios for $\mu_A$. The Gauss--Legendre node count is per
+window. The area cutoff $C$ is in units of the reduced area spacing.}
+
+\topic{An absolute check on the asymptotic prediction}
+We obtain $C_p$ by complex-step differentiation of the first derivatives
+of the action in Eq.~\eqref{eq:reduced}.
+The observed slope is $\log_2[\Rcal_p(0.30)/\Rcal_p(0.15)]$.
+No amplitude normalization is fitted.
+
+\begingroup\centering\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Measure & $p$ & $C_p$ & $p+1/2$ & Slope & $\Rcal_p/(C_p\eps^{p+1/2})$\\
+\midrule
+$\mu_A$ & 0 & $4.29974\times10^{-3}$ & 0.5 & 0.5111 & 1.00126\\
+ & 1 & $2.03294\times10^{-5}$ & 1.5 & 1.5144 & 1.00121\\
+ & 2 & $1.92238\times10^{-7}$ & 2.5 & 2.5166 & 1.00026\\
+\addlinespace[2pt]
+$\mu_H$ & 0 & $3.87245\times10^{-3}$ & 0.5 & 0.5069 & 1.00069\\
+ & 1 & $1.83092\times10^{-5}$ & 1.5 & 1.5090 & 1.00067\\
+ & 2 & $1.73134\times10^{-7}$ & 2.5 & 2.5090 & 1.00005\\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 4.}{The last column compares the discrete ratio to the leading
+prediction at $\eps=0.15$. Slopes use only the two smallest spacings.}
+
+\topic{Regulator sensitivity}
+Varying one setting at a time, we raised the node count or $C$ by $50\%$,
+set $g=1/4$, or shortened the flat regions to $a=0.2$ or $0.35$,
+respectively. At $\eps=0.15$ the largest changes across both measures
+and all three powers were $0.030\%$ for quadrature and $0.129\%$ for area
+refinement. Each other change was below $0.001\%$. At $\eps=3$, the
+shorter endpoint plateau reduced $\Rcal_2$ by $74\%$ for $\mu_A$.
+High numerical precision at fixed windows gives no protection against
+this dependence on the definition of the observable.
+
+\newpage
+\sect{What persists under time refinement?}
+For vacuum boundaries $\el_1^2=70$, $\el_2^2=80$, the stationary
+trajectory with $k=-1$ on every step survives through 32 steps.
+Its dimensionless four-volume increases from $24\,186$ to $24\,882$,
+while the ordinary branch stays close to $10\,451$. Following a
+stationary trajectory leaves its weight in the composed sum unknown.
+
+A lower-curvature check uses boundary triangle areas $1$ and $1.6$
+in units of $\Lambda^{-1}$. For the expanding solution the classical
+volume reaches $205.62$ at 32 steps, compared with the GR value $195.23$.
+For continuous heights and the Van Vleck measure, write
+$\langle V\rangle=V_{\rm cl}+\imag\eps c+O(\eps^2)$.
+Differentiating the stationary prefactor in $\lambda$, with the explicit
+measure held fixed, gives $c=-0.910$ for a common height and $-15.43$
+for independent heights at 32 steps. Direct integration near the
+two-step common-height saddle gives $\operatorname{Im}\langle V\rangle/
+\eps=-0.869$ at $\eps=0.02$, close to the one-loop value $-0.871$.
+
+The independently summed discrete shells pose a different problem.
+At $\eps=2$, using $\mu_A$ and five steps, the real part of the volume
+changes from $444.7$ to $398.0$ when the intermediate-length taper width
+increases from $0.12$ to $0.22$ on $[1.22,2.40]$. At the wider taper
+fourfold area refinement gives $397.9$. Refining the area quadrature
+alone would therefore miss the main variation in this example.
+
+\topic{Conclusions}
+Area sampling selects a common threshold in edge speed for vacuum and
+dust at fixed valence and spacing. Its numerical signature varies strongly
+with the measure. For dust the density still diverges in finite proper time.
+The two-step endpoint contribution agrees with an ordinary endpoint
+expansion whose power changes with the middle-slice weight. This
+calculation supplies no evidence of a quantum bounce.
+
+The most informative next test would vary the spatial triangulation
+at fixed physical volume and dust mass while tracking both the classical
+speed error and the extra saddle. A claim about singularity resolution
+would also require a physical inner product or observable, control of
+longer discrete histories and a treatment of the excluded causal sectors.
+
+\begingroup\small
+\renewcommand{\refname}{\sffamily\color{ink}References}
+\begin{thebibliography}{9}
+\raggedright\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{ADP} S.~K.~Asante, B.~Dittrich and J.~Padua-Arg\"uelles,
+\href{https://doi.org/10.1088/1361-6382/ac1b44}{Effective spin foam models for Lorentzian quantum gravity},
+\arxiv{2104.00485}.
+\bibitem{DGS} B.~Dittrich, S.~Gielen and S.~Schander,
+\href{https://doi.org/10.1088/1361-6382/ac42ad}{Lorentzian quantum cosmology goes simplicial},
+\arxiv{2109.00875}.
+\bibitem{DP} B.~Dittrich and J.~Padua-Arg\"uelles,
+\href{https://doi.org/10.3390/universe10070296}{Lorentzian quantum cosmology from effective spin foams},
+\arxiv{2306.06012}.
+\bibitem{JS} A.~F.~Jercher and S.~Steinhaus,
+\href{https://doi.org/10.1088/1361-6382/ad37e9}{Cosmology in Lorentzian Regge calculus: causality violations, massless scalar field and discrete dynamics},
+\arxiv{2312.11639}.
+\bibitem{JSS} A.~F.~Jercher, J.~D.~Sim\~ao and S.~Steinhaus,
+\href{https://doi.org/10.1088/1361-6382/adc8f1}{$(2+1)$ Lorentzian quantum cosmology from spin-foams: opportunities and obstacles for semi-classicality},
+\arxiv{2411.08109}.
+\end{thebibliography}
+\endgroup
+\end{document}
