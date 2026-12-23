@@ -127,8 +127,10 @@ matters only when the gluing width is below about one step.
 - **Spread: cannot be held.** |if + O(αγ)| never falls to the Δ₃ value for
   αγ between 10⁻⁴ and 10². Lowering αγ only exposes f. (The upper end of
   that scan extrapolates the quadratic expansion beyond its small-αγ regime;
-  four spacelike cut hinges dip 12–34% below |f| around αγ = 25–63 while
-  staying more than 30 times above the Δ₃ target.)
+  the six edge-02 cuts on the two spacelike shapes dip 8–49% below |f|. The
+  two- and three-piece cuts reach their minimum around αγ = 25–63, and the
+  four-piece cuts are still falling at the end of the scan. All six stay more
+  than 30 times above the Δ₃ target.)
 - **Curvature window: can be held, by construction.** Taking
   αγ → αγ·s(Δ₃)/s keeps the damping fixed. The required factor lies between
   0.19 and 1.30 for the ε_c = −0.6 shape and between 0.17 and 3.9 over all
