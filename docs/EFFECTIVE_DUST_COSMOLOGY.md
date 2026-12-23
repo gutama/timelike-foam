@@ -136,9 +136,10 @@ measure gives similar values, and so do continuous areas.
 
 ## Limits
 
-- One homogeneous triangulation at a time, fixed as the universe shrinks. A
-  finer lattice moves both the false solutions and the departure from general
-  relativity to smaller sizes.
+- One homogeneous triangulation at a time, fixed as the universe shrinks.
+  [Refining it](ADAPTIVE_COSMOLOGY.md) restores agreement with general relativity
+  near zero size. Its effect on the false solutions depends on how the area
+  step scales.
 - Only timelike trapezoids are included. Configurations with v² > 8 have
   irregular light cones and could matter near zero size.
 - The discrete sum was tested for one step, and the path through zero size for

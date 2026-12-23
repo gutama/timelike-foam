@@ -18,6 +18,10 @@
   cosmology (`effective_dust_cosmology.py`), with classical evolution from the
   big bang, one-step discrete sums, one-loop amplitudes and two-step paths
   through zero size. `shell` and `step_sum` accept a dust mass.
+- Added [adaptive spatial refinement](docs/ADAPTIVE_COSMOLOGY.md) of the closed
+  cosmology (`adaptive_cosmology.py`), with refined 600-cells of up to 307,200
+  tetrahedra, a rule for switching between them, and discrete one-step sums for
+  two scalings of the area step.
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area

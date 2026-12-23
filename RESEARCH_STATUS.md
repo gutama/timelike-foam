@@ -115,6 +115,11 @@
   a two-step path through zero size depends on the assumed measure. Discrete
   areas add false solutions when the mean step size is below 2.0% of the largest
   size, for any ℓ_P. Long discrete chains and irregular light cones are untested.
+- [Adaptive refinement](docs/ADAPTIVE_COSMOLOGY.md) of the 600-cell keeps the
+  expansion within 3% of general relativity after the first refinement, both
+  towards the big bang and at late times with Λ. The singularity stays. If the
+  total timelike area keeps its step the false solutions are avoided. If each
+  trapezoid keeps its step they get worse. Which scaling is right is open.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected
