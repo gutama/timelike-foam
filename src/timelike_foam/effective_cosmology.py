@@ -86,12 +86,15 @@ class Shell(NamedTuple):
     volume: Any
 
 
-def shell(sphere: RegularSphere, l1: Any, l2: Any, h: Any, lam: float = 1.0, winding: int = 0) -> Shell:
+def shell(
+    sphere: RegularSphere, l1: Any, l2: Any, h: Any, lam: float = 1.0, winding: int = 0, mass: float = 0.0
+) -> Shell:
     """Lorentzian Regge action 8 pi G S of one step and its first derivatives.
 
     Valid while the trapezoids are timelike, (l2 - l1)^2 < 8 h^2, which is where
     the light cones are regular. ``timelike_area`` is the area of one trapezoid.
-    ``winding`` = k replaces the bulk deficit by deficit - 2 pi k. The derivatives
+    ``mass`` is 8 pi G times the mass of dust at rest at the frustum centres, whose
+    proper time in the step is h. ``winding`` = k replaces the bulk deficit by deficit - 2 pi k. The derivatives
     use the Schlaefli identity and accept complex arguments.
     """
     d, s = l2 - l1, l1 + l2
@@ -103,10 +106,10 @@ def shell(sphere: RegularSphere, l1: Any, l2: Any, h: Any, lam: float = 1.0, win
     c = lam * sphere.tetrahedra * sqrt(2) / 48
     ne, nt = sphere.edges, sphere.triangles
     return Shell(
-        ne * area * deficit - nt * sqrt(3) / 2 * (l2 * l2 - l1 * l1) * boost - c * s * squares * h,
+        ne * area * deficit - nt * sqrt(3) / 2 * (l2 * l2 - l1 * l1) * boost - c * s * squares * h - mass * h,
         ne * deficit * (r + s * d / (8 * r)) / 2 + nt * sqrt(3) * l1 * boost - c * h * (squares + 2 * l1 * s),
         ne * deficit * (r - s * d / (8 * r)) / 2 - nt * sqrt(3) * l2 * boost - c * h * (squares + 2 * l2 * s),
-        ne * deficit * s * h / (2 * r) - c * s * squares,
+        ne * deficit * s * h / (2 * r) - c * s * squares - mass,
         area,
         sphere.tetrahedra * sqrt(2) / 48 * s * squares * h,
     )
@@ -412,9 +415,17 @@ class StepSum:
 
 
 def _step_weights(
-    sphere: RegularSphere, l1: float, l2: float, eps: float, cutoff: float, refine: int, measure: Measure
+    sphere: RegularSphere,
+    l1: float,
+    l2: float,
+    eps: float,
+    cutoff: float,
+    refine: int,
+    measure: Measure,
+    lam: float = 1.0,
+    mass: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    if refine < 1 or not all(isfinite(v) and v > 0 for v in (l1, l2, eps, cutoff)):
+    if refine < 1 or not all(isfinite(v) and v > 0 for v in (l1 + l2, eps, cutoff)) or min(l1, l2) < 0:
         raise ValueError("lengths, eps, cutoff and refinement must be positive and finite")
     n = np.arange(1, ceil(cutoff * refine) + 1) / refine
     s = l1 + l2
@@ -422,7 +433,7 @@ def _step_weights(
     db = eps / (sphere.edges * refine)
     r = 2 * b / s
     h = np.sqrt(r * r + (l2 - l1) ** 2 / 8)
-    out = shell(sphere, l1, l2, h)
+    out = shell(sphere, l1, l2, h, lam, 0, mass)
     if measure == "published":
         # Eq. (10) and the shell substitution following it in arXiv:2306.06012.
         # The boundary variable is a squared area. b is a single trapezoid area.
@@ -446,6 +457,8 @@ def step_sum(
     cutoff: float,
     refine: int = 1,
     measure: Measure = "published",
+    lam: float = 1.0,
+    mass: float = 0.0,
 ) -> StepSum:
     """Sum one step over the discrete timelike area, a = n l_P^2 / (number of trapezoids).
 
@@ -456,7 +469,7 @@ def step_sum(
     oscillating series when the cutoff lies far above every stationary point.
     Trapezoids that are not timelike are left out.
     """
-    weights, volume = _step_weights(sphere, l1, l2, eps, cutoff, refine, measure)
+    weights, volume = _step_weights(sphere, l1, l2, eps, cutoff, refine, measure, lam, mass)
     z = weights.sum()
     return StepSum(complex(z), complex((weights * volume).sum() / z))
 

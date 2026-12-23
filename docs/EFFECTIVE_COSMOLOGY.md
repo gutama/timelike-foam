@@ -7,7 +7,8 @@ aspects of the model.
 - **Classical evolution.** As time steps get shorter, the contracting solution
   turns around at a² ≈ 3.06/Λ, close to the general-relativistic value 3/Λ.
   This classical system is nonsingular. The calculation leaves the existence
-  of additional quantum bounces open.
+  of additional quantum bounces open. [Dust](EFFECTIVE_DUST_COSMOLOGY.md) gives the
+  model a singularity.
 - **Continuous one-loop volume.** With equal heights, the mean four-volume
   between two fixed slices and its first correction stabilize through 32
   steps. With independent heights the magnitude of the correction grows.
