@@ -56,8 +56,9 @@ published one (α = 6).
 ## Discrete area effects in spin foam cosmology
 
 The [manuscript](discrete_area_cosmology/discrete_area_cosmology.tex) compares the
-finite-step saddle threshold in the closed Λ and dust models and tests the
-two-step dust endpoint estimate against regulated sums.
+finite-step saddle threshold in the closed Λ and dust models, tests the
+two-step dust endpoint estimate and compares two collective area spacings
+on a refined 600-cell with 307,200 tetrahedra.
 
 - Build with `python paper/build_papers.py --only discrete_area_cosmology`
 - [Reproduction instructions and independent checks](discrete_area_cosmology/README.md)

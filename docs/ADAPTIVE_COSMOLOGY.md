@@ -5,17 +5,18 @@ cosmologies keep one 600-cell at every size. Here the spatial triangulation is
 refined whenever its cells grow too fast to follow the curvature of spacetime.
 We ask which earlier results change.
 
-- **Agreement with general relativity is restored at both ends.** At 3% of the
-  largest size of a dust universe the 600-cell expands at 62% of the correct
-  speed, and the refined lattice at 98%. With Λ the same happens at late times:
-  at √Λ a = 10 the figures are again 62% and 98%.
-- **The singularity stays.** The bounded expansion speed near the big bang was
-  a property of the fixed lattice. Refinement brings the general-relativistic
-  growth of the speed back, as far as we can refine.
-- **The fate of the false solutions depends on how the area step scales.** If
-  the *total* timelike area keeps its step ℓ_P², refinement removes them. If
-  *each trapezoid* keeps its step, refinement makes them worse. The model does
-  not say which is right.
+- **Refinement improves the classical speed.** At 3% of the GR maximum dust
+  radius the speed rises from 62.2% to 97.7% of the GR value. The vacuum
+  example at √Λ a = 10 is the same point of the reduced constraint.
+- **The zero-radius limit remains open.** The rule reaches about 2.8% of the
+  GR maximum dust radius with these four meshes. Continuing to zero would
+  require further refinements.
+- **The extra saddles depend on the total area spacing.** With a fixed
+  total step the sampled adaptive range avoids onset. Scaling the step
+  with the number of edges admits additional slow and fast saddles.
+
+The [paper and reproduction checks](../paper/discrete_area_cosmology/README.md)
+compare the two spectra at matched physical boundaries on level 3.
 
 ![Speed relative to general relativity with and without refinement, and the size below which slow false solutions exist](adaptive_cosmology.svg)
 
@@ -29,9 +30,10 @@ comes from [the benchmark](../examples/adaptive_cosmology_benchmark.py), which
 [Liu and Williams](https://arxiv.org/abs/1501.07614) evolved closed Λ universes
 on regular and on subdivided triangulations, each kept fixed during the
 evolution. [Tsuda and Fujiwara](https://arxiv.org/abs/1612.06536) used geodesic
-domes in three spacetime dimensions. A short arXiv search found no cosmology
-that changes the lattice as it evolves, and no study of how refinement affects
-discrete areas in these models.
+domes in three spacetime dimensions and [later studied a tessellated
+600-cell](https://arxiv.org/abs/2011.04120) with averaged angles. We keep
+the distinct tetrahedron shapes and select a level at each size. There is
+no action for a transition between levels in this calculation.
 
 ## The refined lattices
 
@@ -60,7 +62,9 @@ action and not a solution of every Regge equation.
 The error of a lattice is controlled by the speed of its mean edge length,
 dl/dτ. At a fast expansion the energy differs from general relativity by about
 0.2 (dl/dτ)², with nearly the same coefficient at levels 2 and 3. We use the coarsest level with
-dl/dτ ≤ 0.5. A cell then stays below half a Hubble length.
+dl/dτ ≤ 0.5. The bound applies to the mean edge speed. Individual edges
+can grow faster. This is a mesh selection rule, independent of any
+additional speed window used in a quantum amplitude.
 
 The rule refines towards the big bang, where the expansion speeds up, and also at
 late times with Λ, where cells are stretched. A contracting universe goes
@@ -76,7 +80,15 @@ through the same levels in reverse.
 The time to grow from 0.03 to 0.5 is 9.3% too long on the 600-cell and 1.8% too
 long with refinement. The remaining error near the largest size, about 6% at
 0.8, comes from the 600-cell turning around too early. A rule based on speed does not
-catch this.
+catch this. For the classical comparison we use dust radii from 0.03
+to 0.8 in units of the GR maximum. A radius beyond a given mesh's
+turning point has no expanding branch on that mesh. In particular, zero
+returned by the current solver at 0.99 on level 0 is outside this domain
+and cannot be used to integrate the dust clock.
+
+Splitting the clock integral at the two interior switches gives 1.01828
+times the GR duration for the 0.5 rule, compared with 1.01805 from the
+benchmark's single quadrature across the switches.
 
 **At a switch** the dust mass and the three-volume stay the same. The speed jumps
 by 2 to 3% and the momentum by less than 1%. With a looser limit of 1 these grow
@@ -105,13 +117,15 @@ On the 600-cell the total timelike area changes in steps of ℓ_P². There are t
 ways to extend this to finer lattices:
 
 - **Fixed total step.** The total still changes by ℓ_P². The shift is 2π.
-- **Fixed trapezoid step.** Each trapezoid still changes by ℓ_P²/720, so the
-  total changes in larger steps. The shift is 2π · 720/n_e.
+- **Fixed mean area step.** The total step is n_e ℓ_P²/720. The shift is
+  2π · 720/n_e. The label `trapezoid` in the code and figure denotes this
+  collective rule. The mean changes by ℓ_P²/720, while individual areas
+  vary at different rates on a refined mesh.
 
 Slow false solutions, the kind found before, exist below these fractions of the
 largest dust size:
 
-| Level | Fixed total step | Fixed trapezoid step |
+| Level | Fixed total step | Fixed mean area step |
 | ---: | ---: | ---: |
 | 0 | 0.0196 | 0.0196 |
 | 1 | 0.0049 | 0.037 |
@@ -121,14 +135,16 @@ largest dust size:
 (The 600-cell value is 0.0200 in units of its own largest size.)
 
 **Fixed total step.** The onset is always at dl/dτ > 2.1. The refinement rule
-stops at 0.5, so a refined universe never gets there.
+stops at 0.5, so the four meshes avoid this onset on the selected branch.
 
-**Fixed trapezoid step.** From level 1 on there are also *fast* false solutions.
+**Fixed mean area step.** From level 1 on there are also *fast* false solutions.
 We found them at every size tested, 0.1, 0.3 and 0.8 of the largest. At level 3 the first
 one has dl/dτ between 0.23 and 0.34, within the range the rule allows.
 
-One discrete step divided by the integral over continuous areas confirms both.
-The step grows by 25% in size, and the sums use the height measure.
+The following one-step sums hold the mesh fixed near its own slow-sector
+threshold. These points can fall outside the adaptive range. Each row
+compares a discrete magnitude with a finer-grid estimate of the integral.
+The radius grows by 25% and the sums use the height measure.
 
 | Level, step | Mean size / onset | Ratio | Ratio without fast steps |
 | --- | ---: | ---: | ---: |
@@ -146,12 +162,27 @@ first fast false solution. The ratio above onset then returns to one, so the
 excess comes from the fast steps. Longer windows and finer references change these
 ratios by less than 0.02%.
 
+## One step on the selected mesh
+
+For dust at a mean radius of 0.08 times the GR maximum, the initial,
+mean and final radii all select level 3. At ε = 0.001, in GR radius
+units, the discrete-to-integral magnitude ratios are 1.00015 for the
+fixed total step and 5.64070 for the fixed mean step. Both calculations
+use the same boundaries, height measure and physical cutoff. Tapering
+the mean edge speed from 0.45 to 0.5 gives 1.00000 and 2.73861.
+
+The scaled grid admits 497 positive winding sectors before a speed taper.
+The first three roots found have mean edge speeds 0.364, 0.424 and 0.476.
+Their existence alone cannot predict the amplitude. At ε = 0.00002 the
+scaled-grid ratio changes from 2.437 to 0.226 with the same speed taper.
+See Sections 10 and 11 of the paper for the derivation and controls.
+
 ## Limits
 
 - Three refinements were computed, which reach 2.8% of the largest dust size
   and √Λ a = 10. Smaller and larger sizes are extrapolated.
 - The classical results use the limit of short time steps. Discrete sums were
-  tested for one step, on levels 1 and 2.
+  tested for one step on levels 1 and 2, with a matched comparison on level 3.
 - The whole slice is refined at once. Local refinement, and its effect on
   inhomogeneities, was not studied.
 - The gluing term plays no role, because uniform scaling fixes all shapes. On
