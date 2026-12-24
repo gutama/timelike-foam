@@ -23,6 +23,7 @@ from timelike_foam.adaptive_cosmology import (
     solution_speed,
     speed,
     step_action,
+    time_ratio,
     timelike_area,
     top_speed,
 )
@@ -118,6 +119,22 @@ class EvolutionTests(unittest.TestCase):
             self.assertLessEqual(adaptive.speed * refined_sphere(2).mean_edge, 0.5)
             self.assertLess(abs(1 - adaptive.ratio), 0.03)
             self.assertGreater(abs(1 - fixed.ratio), 0.14)
+
+    def test_a_level_past_its_turning_point_is_not_selected(self) -> None:
+        with self.assertRaises(ValueError):
+            evolve(0.99, matter="dust")
+        point = evolve(0.99, matter="dust", limit=0.5, levels=1)[0]
+        self.assertEqual(point.level, 1)
+        self.assertGreater(point.speed, 0)
+        with self.assertRaises(ValueError):
+            evolve(0.99, matter="dust", limit=0.5, levels=0)
+
+    def test_time_is_integrated_level_by_level(self) -> None:
+        coarse, fine = (time_ratio(0.35, 0.8, limit=0.5, levels=1, points=n) for n in (16, 48))
+        self.assertAlmostEqual(coarse, fine, places=9)
+        self.assertAlmostEqual(time_ratio(0.03, 0.5), 1.09263, places=5)
+        with self.assertRaises(ValueError):
+            time_ratio(0.5, 0.99)
 
     def test_bad_requests_are_rejected(self) -> None:
         for args in ({"matter": "gas"}, {"matter": "dust", "limit": 0.01, "levels": 1}):

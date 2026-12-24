@@ -170,7 +170,7 @@ def build() -> dict:
             "error_scaling": error_scaling(),
             "histories": histories(),
             "time_ratio": [
-                {"start": 0.03, "end": 0.5, "limit": limit, "ratio": time_ratio(0.03, 0.5, limit=limit, points=100)}
+                {"start": 0.03, "end": 0.5, "limit": limit, "ratio": time_ratio(0.03, 0.5, limit=limit)}
                 for limit in (None, 1.0, LIMIT)
             ],
             "switches": switches(),
