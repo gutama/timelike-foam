@@ -109,6 +109,12 @@
   in l² and Λℓ_P² = 20, the sum-to-integral magnitude ratio is 114.20 with the
   published measure and 12.38 with the height measure. Longer discrete chains
   are sensitive to the integration window. Quantum bounces remain untested.
+- [Dust in the effective cosmology](docs/EFFECTIVE_DUST_COSMOLOGY.md) gives the
+  closed universe a big bang and a big crunch. The finite-step one-loop
+  prefactor remains nonzero at zero size. The two-step endpoint ratio depends
+  on the middle-slice measure and integration window. Discrete
+  areas add false solutions when the mean step size is below 2.0% of the largest
+  size, for any ℓ_P. Long discrete chains and irregular light cones are untested.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected

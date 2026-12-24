@@ -68,6 +68,12 @@ MANUSCRIPTS = (
         "effective_spin_foams.tex",
     ),
     Manuscript(
+        "discrete_area_cosmology",
+        ("paper/discrete_area_cosmology/plot_figures.py",),
+        PAPER / "discrete_area_cosmology",
+        "discrete_area_cosmology.tex",
+    ),
+    Manuscript(
         "timelike-foam-review",
         (),
         PAPER / "theory_review",
