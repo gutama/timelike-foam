@@ -106,7 +106,7 @@ def _blocks(l1: float, l2: float, height: float) -> list[_Block]:
         second = np.array([_q_and_jacobian(topo, e)[1] for e in np.eye(10)])  # d jac / d s_e
         bend = np.diag(2 * sign * row) - np.einsum("k,ekf,ea,fb->ab", row, second, to_edges, to_edges)
         length, slope = sqrt(s[slot]), to_edges[slot]
-        shapes = {}
+        shapes: dict[tuple[int, ...], np.ndarray] = {}
         for facet in combinations(range(5), 4):
             tet = [sigma[i] for i in facet]
             step = 0.1 * float(np.max(np.abs(s)))
@@ -187,15 +187,15 @@ class GluedSlab:
         self.mean_area = float(self.area[self.timelike].mean())
 
         column: dict[tuple[int, ...], int] = {}
-        for t in self.triangles:
-            for e in combinations(t, 2):
+        for corners in self.triangles:
+            for e in combinations(corners, 2):
                 if e[0] < nv <= e[1]:
                     column.setdefault(e, len(column))
         self.edges = list(column)
         self.metric = np.zeros((n, len(column)))
         self.bending = np.zeros((len(column),) * 2)
-        for r, t in enumerate(self.triangles):
-            pairs = list(combinations(t, 2))
+        for r, corners in enumerate(self.triangles):
+            pairs = list(combinations(corners, 2))
             s = np.array(
                 [
                     squares[0, 4 if e[1] - e[0] == nv else 5] if e in column else -((l1 if e[1] < nv else l2) ** 2)
