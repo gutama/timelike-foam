@@ -123,8 +123,10 @@
   changes remain open.
 - [The area step](docs/AREA_STEP.md) of the total is ℓ_P² at every refinement
   level if faces carry independent quanta, as the model assumes. The reduced
-  sum is uniform only if single faces spread by 0.7 to 0.9 steps. Deriving that
-  spread from the gluing term, and windings on single faces, remain open.
+  sum is uniform only if single faces spread by 0.7 to 0.9 steps. [The gluing
+  term](docs/GLUING_SPREAD.md) gives that spread on the 600-cell once αγ a
+  exceeds about 83 to 152 ℓ_P² at 25% growth, and suppresses the slow false
+  solution there. Refined slices and a sum over all faces remain open.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected

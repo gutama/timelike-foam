@@ -10,9 +10,11 @@ keeps its step ℓ_P²/720. Which rule does the effective spin foam imply?
 - **One condition is extra.** Single faces must spread by about 0.7 to 0.9
   steps around their common value. Below that the sum over the total area
   is not uniform and false solutions return. The homogeneous model does not
-  contain this spread, so it has to be assumed or computed separately.
-- **False solutions on a coarse lattice stay.** Beyond the onset on the
-  600-cell the sum is still 10.7 times the integral, whatever the spread.
+  contain this spread. [The gluing term supplies it](GLUING_SPREAD.md) for
+  faces of roughly 1,000 ℓ_P² or more at αγ = 0.1.
+- **In the homogeneous sum, false solutions on a coarse lattice stay.** Beyond the
+  onset on the 600-cell the sum is still 10.7 times the integral, whatever the
+  spread. The gluing term on a triangulated step suppresses them.
 
 ![Discrete sum over integral as a function of the spread of single face areas, and the spread needed at each level](area_step.svg)
 
@@ -110,22 +112,18 @@ by 0.02% or less at s = 0.5, 0.7 and 0.8. A finer reference moves it by less tha
 10⁻⁶. The count C(N) agrees with direct enumeration for four faces, and its
 waves with the winding sum for three.
 
-## Where the spread could come from
+## Where the spread comes from
 
-In the full model the gluing term lets areas depart from a common geometry. Our
-[refinement study](EFFECTIVE_REFINEMENT.md) measured the window exp(−σ αγ a ε²)
-of a hinge of area a (in ℓ_P²) with σ between 0.0086 and 0.0457 for one hinge
-shape. That corresponds to a spread s² = 2σαγa. At αγ = 0.1 the condition would hold
-for faces larger than roughly 50 to 280 ℓ_P² on the 600-cell and 90 to 460 ℓ_P² on level 3.
-
-This is an estimate taken from three glued simplices, not from this
-lattice. If it carries over, refinement must stop while faces are still much
-larger than ℓ_P². The published matched example on level 3 at ε = 0.001 has
+In the full model the gluing term lets areas depart from a common geometry.
+[A calculation on a triangulated step](GLUING_SPREAD.md) of the 600-cell gives
+s² of about 0.007 to 0.009 αγ a for a timelike triangle of area a (in ℓ_P²) at 25%
+growth. The condition then reads αγ a ≳ 83 to 152. Refinement must therefore stop while faces
+are still much larger than ℓ_P². The published matched example on level 3 at ε = 0.001 has
 0.036 quanta per face, so independent quanta cannot describe it for either step.
 
 ## What stays open
 
-- **The spread itself.** It needs the gluing term on a triangulated version of these slices.
+- **The spread on refined slices.** It was computed for the 600-cell only.
 - **Unequal faces.** On refined lattices the faces grow at different rates,
   and the calculation above treats only their mean. If uniform scaling were the
   only allowed change of shape, a common winding would itself cost
