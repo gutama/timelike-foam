@@ -82,13 +82,12 @@ long with refinement. The remaining error near the largest size, about 6% at
 0.8, comes from the 600-cell turning around too early. A rule based on speed does not
 catch this. For the classical comparison we use dust radii from 0.03
 to 0.8 in units of the GR maximum. A radius beyond a given mesh's
-turning point has no expanding branch on that mesh. In particular, zero
-returned by the current solver at 0.99 on level 0 is outside this domain
-and cannot be used to integrate the dust clock.
+turning point has no expanding branch on that mesh, and the rule never
+selects that mesh there. At 0.99, for example, level 0 has already turned
+around and the rule selects level 1.
 
-Splitting the clock integral at the two interior switches gives 1.01828
-times the GR duration for the 0.5 rule, compared with 1.01805 from the
-benchmark's single quadrature across the switches.
+The clock integral is split at the switches, because the speed jumps there.
+It gives 1.01828 times the GR duration for the 0.5 rule.
 
 **At a switch** the dust mass and the three-volume stay the same. The speed jumps
 by 2 to 3% and the momentum by less than 1%. With a looser limit of 1 these grow
@@ -118,8 +117,8 @@ ways to extend this to finer lattices:
 
 - **Fixed total step.** The total still changes by ℓ_P². The shift is 2π.
 - **Fixed mean area step.** The total step is n_e ℓ_P²/720. The shift is
-  2π · 720/n_e. The label `trapezoid` in the code and figure denotes this
-  collective rule. The mean changes by ℓ_P²/720, while individual areas
+  2π · 720/n_e. The label `trapezoid` in the code denotes this collective
+  rule. The mean changes by ℓ_P²/720, while individual areas
   vary at different rates on a refined mesh.
 
 Slow false solutions, the kind found before, exist below these fractions of the
@@ -183,6 +182,9 @@ See Sections 10 and 11 of the paper for the derivation and controls.
   and √Λ a = 10. Smaller and larger sizes are extrapolated.
 - The classical results use the limit of short time steps. Discrete sums were
   tested for one step on levels 1 and 2, with a matched comparison on level 3.
+- The one-step sums on level 2 use edges shorter than ℓ_P, down to 0.44 ℓ_P
+  at the threshold. They test the arithmetic of the area steps, not a
+  physical regime. The level 1 sums start above ℓ_P at the threshold.
 - The whole slice is refined at once. Local refinement, and its effect on
   inhomogeneities, was not studied.
 - The gluing term plays no role, because uniform scaling fixes all shapes. On

@@ -54,7 +54,7 @@ def main() -> None:
     rows = data["meshes"]
     levels = [r["level"] for r in rows]
     for name, marker, colour, text, at in (
-        ("trapezoid", "s", ORANGE, "fixed step per trapezoid", (0.9, 0.1)),
+        ("trapezoid", "s", ORANGE, "fixed step of the mean", (0.9, 0.1)),
         ("total", "o", BLUE, "fixed step of the total", (0.35, 0.0009)),
     ):
         onset.plot(levels, [r[f"onset_size_{name}"] for r in rows], marker=marker, color=colour, lw=1.2, ms=4, mfc="white")

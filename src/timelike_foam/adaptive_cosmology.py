@@ -18,8 +18,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cache
-from itertools import permutations, product
-from math import pi, sqrt
+from itertools import pairwise, permutations, product
+from math import asin, pi, sqrt
 from typing import Any
 
 import numpy as np
@@ -264,8 +264,9 @@ def deficit_shift(sphere: RefinedSphere, spacing: str) -> float:
     """Smallest false shift of the deficits produced by a discrete total timelike area.
 
     ``total``: the total area changes in steps of l_P^2 at every level.
-    ``trapezoid``: the area of each trapezoid changes in steps of l_P^2 / 720 at
-    every level, so the step of the total grows with the number of edges.
+    ``trapezoid``: the mean trapezoid area changes in steps of l_P^2 / 720 at
+    every level, so the step of the total grows with the number of edges. Single
+    trapezoids on a refined mesh change at different rates and get no spectrum.
     Both are the published spacing on the 600-cell.
     """
     if spacing not in ("total", "trapezoid"):
@@ -322,6 +323,9 @@ def evolve(sizes: Any, *, matter: str, limit: float | None = None, levels: int =
     With ``limit`` every size uses the coarsest level on which the mean edge
     grows at a speed of at most ``limit`` (light: about 2). Without it
     the 600-cell is kept. The matter content never changes at a switch.
+
+    A level that has no expanding solution at a size, because the universe turns
+    around earlier there, is never selected. ValueError if no level is left.
     """
     if matter not in ("dust", "lambda"):
         raise ValueError(f"unknown matter: {matter}")
@@ -333,23 +337,45 @@ def evolve(sizes: Any, *, matter: str, limit: float | None = None, levels: int =
             raise ValueError("general relativity has no expanding solution at this size")
         for level in range(levels + 1 if limit is not None else 1):
             sphere = refined_sphere(level)
-            v = float(speed(sphere, q_from_energy(sphere, value))) if value > rest_energy(sphere) else 0.0
+            if value <= rest_energy(sphere):
+                if limit is None:
+                    raise ValueError(f"the 600-cell has no expanding solution at size {size}")
+                continue
+            v = float(speed(sphere, q_from_energy(sphere, value)))
             if limit is None or v * sphere.mean_edge <= limit:
                 out.append(HistoryPoint(float(size), level, v, sqrt(square)))
                 break
         else:
-            raise ValueError(f"size {size} needs more than {levels} levels")
+            raise ValueError(f"no level up to {levels} expands within the limit at size {size}")
     return out
 
 
-def time_ratio(size: float, end: float, *, limit: float | None = None, levels: int = 3, points: int = 400) -> float:
-    """Dust time from ``size`` to ``end``, over the time in general relativity."""
+def time_ratio(size: float, end: float, *, limit: float | None = None, levels: int = 3, points: int = 64) -> float:
+    """Dust time from ``size`` to ``end``, over the time in general relativity.
+
+    The speed jumps where the level changes, so each level is integrated separately
+    with ``points`` nodes. ``end`` must lie below the turning point of the 600-cell.
+    """
+    if not 0 < size < end < 6 * pi**2 / rest_energy(refined_sphere(0)):
+        raise ValueError("need 0 < size < end below the turning point of the 600-cell")
+    cuts = [size, end]
+    if limit is not None:
+        for level in range(levels):
+            sphere = refined_sphere(level)
+            if limit < top_speed(sphere) * sphere.mean_edge:
+                q = q_from_speed(sphere, limit / sphere.mean_edge)
+                cuts.append(6 * pi**2 / float(energy(sphere, q)[0]))
+    cuts = sorted(c for c in cuts if size <= c <= end)
     nodes, weights = np.polynomial.legendre.leggauss(points)
-    logs = np.log(size) + (np.log(end) - np.log(size)) * (nodes + 1) / 2
-    path = evolve(np.exp(logs), matter="dust", limit=limit, levels=levels)
-    lattice = np.array([p.size / p.speed for p in path])
-    exact = np.array([p.size / p.relativity for p in path])
-    return float((weights @ lattice) / (weights @ exact))
+    lattice = 0.0
+    for low, high in pairwise(cuts):
+        path = evolve(low + (high - low) * (nodes + 1) / 2, matter="dust", limit=limit, levels=levels)
+        lattice += (high - low) / 2 * float(weights @ np.array([1 / p.speed for p in path]))
+
+    def exact(x: float) -> float:
+        return asin(sqrt(x)) - sqrt(x * (1 - x))
+
+    return lattice / (exact(end) - exact(size))
 
 
 def dust_step_sum(
