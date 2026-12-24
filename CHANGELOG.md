@@ -24,6 +24,10 @@
   tetrahedra, a rule for switching between them, and discrete one-step sums for
   two scalings of the area step. A mesh past its turning point is no longer
   selected with zero speed, and the dust time is integrated between switches.
+- Added [the area step under refinement](docs/AREA_STEP.md) (`area_step.py`):
+  independent face quanta give the total area a step of one Planck area at every
+  level, with a quantified condition on the spread of single faces.
+  `dust_step_sum` accepts a weight for each area step.
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area

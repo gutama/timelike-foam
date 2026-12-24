@@ -14,6 +14,8 @@ We ask which earlier results change.
 - **The extra saddles depend on the total area spacing.** With a fixed
   total step the sampled adaptive range avoids onset. Scaling the step
   with the number of edges admits additional slow and fast saddles.
+  [Independent face quanta](AREA_STEP.md) imply the fixed total step, provided
+  single faces spread by about one step.
 
 The [paper and reproduction checks](../paper/discrete_area_cosmology/README.md)
 compare the two spectra at matched physical boundaries on level 3.
