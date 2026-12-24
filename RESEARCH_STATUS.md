@@ -115,6 +115,12 @@
   on the middle-slice measure and integration window. Discrete
   areas add false solutions when the mean step size is below 2.0% of the largest
   size, for any ℓ_P. Long discrete chains and irregular light cones are untested.
+- [Adaptive refinement](docs/ADAPTIVE_COSMOLOGY.md) raises the speed from
+  62.2% to 97.7% of GR at 3% of the GR maximum dust radius. The vacuum
+  example at √Λ a = 10 has the same source. The [paper](paper/discrete_area_cosmology/README.md)
+  tests a level-3 shell with two collective area spacings at identical
+  boundaries. Extrapolation to zero radius and amplitudes across mesh
+  changes remain open.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected

@@ -158,9 +158,10 @@ ratio by 74%. The finite-ε values depend on how the windows are defined.
 
 ## Limits
 
-- One homogeneous triangulation at a time, fixed as the universe shrinks. A
-  finer lattice moves both the false solutions and the departure from general
-  relativity to smaller sizes.
+- One homogeneous triangulation at a time, fixed as the universe shrinks.
+  [Refining it](ADAPTIVE_COSMOLOGY.md) improves the expansion speed down to
+  the smallest sampled radius, 3% of the GR maximum. Its effect on the false solutions depends on how the area
+  step scales.
 - Only timelike trapezoids are included. Configurations with v² > 8 have
   irregular light cones and could matter near zero size.
 - The dust calculation tests one step and two separated windows at two steps.

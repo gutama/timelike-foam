@@ -39,22 +39,23 @@
 \vspace{10pt}
 {\sffamily\bfseries\color{accent}Abstract}\par
 \begingroup\small
-Sampling the timelike area of a closed universe introduces an additional
-stationary point at large volume with a positive cosmological constant
-and at small volume with pressureless dust. We derive the common onset
-criterion for a Lorentzian shell with unequal boundaries. On the
-600-cell, when the total timelike area is spaced by $\el_P^2$, the
-ordinary solution reaches the threshold at edge speed $2.48930$. The extra saddle occurs
-above a mean squared edge of $65.28481/\Lambda$ in the vacuum model and
-below a mean edge of $0.0200244\,\el_{\max}$ with dust. The threshold
-depends on the spatial triangulation and area spacing. The size of the
-effect also depends on the integration measure. In the dust model, a
-separate two-step calculation compares a neighbourhood of zero middle
-size with the classical recollapse. For middle-slice weight $x^p$, the
-leading endpoint estimate gives a ratio proportional to
-$(\el_P^2/\el_{\max}^2)^{p+1/2}$. At the smallest spacing tested, its
-coefficient predicts six numerical ratios within $0.13\%$. These results
-provide no evidence of singularity resolution on this fixed lattice.
+Sampling the total timelike area of a closed universe introduces an extra
+stationary phase at large volume with a positive cosmological constant
+and at small volume with pressureless dust. We derive the common threshold
+for unequal boundaries. On the regular 600-cell with total area spacing
+$\el_P^2$, the ordinary solution reaches it at edge speed $2.48930$.
+We then subdivide the spatial mesh up to three times. At 3\% of the
+general-relativistic maximum dust radius, the ratio of the radius speed
+to its continuum value rises from $0.622$ to $0.977$. The vacuum model
+at $\sqrt{\Lambda}\,a=10$ samples the same constraint. On the finest
+mesh, one matched dust calculation gives a sum-to-integral magnitude ratio
+of $1.00015$ at fixed total spacing and $5.64$ when the spacing scales
+with the edge count. A smaller-spacing test shows that a speed taper
+can turn enhancement into suppression. Three positive winding sectors have stationary
+points below the chosen speed limit in this example. A separate
+two-step calculation on the fixed 600-cell gives an endpoint ratio
+proportional to $(\el_P^2/\el_{\max}^2)^{p+1/2}$ for middle-slice weight
+$x^p$. The tests provide no evidence of singularity resolution.
 \par\endgroup
 
 \sect{One threshold in two cosmologies}
@@ -85,12 +86,12 @@ boundary dependence. A two-step integral tests how much a chosen
 neighbourhood of zero size contributes relative to a recollapse saddle.
 
 \topic{Scope of the comparison}
-The triangulation is held fixed as the universe evolves. In both models
-the 600-cell edge speed has already fallen about $46\%$ below the general-relativistic (GR)
-value at the first extra saddle in the short-step limit. We derive this
-coincidence below. The test isolates a property of a discretized
-gravitational amplitude precisely where the classical discretization
-error is large.
+At the fixed 600-cell threshold the edge speed is already $46\%$ below its
+general-relativistic (GR) value in both models. Sections~2--7 establish
+the fixed-mesh results. Sections~8--12 test whether reducing this
+classical error also removes the extra stationary phases. We compare
+two collective spectra at the same physical boundaries and separate
+a rule for choosing a mesh from an amplitude for changing meshes.
 
 \newpage
 \sect{Geometry, action and area sampling}
@@ -458,19 +459,251 @@ increases from $0.12$ to $0.22$ on $[1.22,2.40]$. At the wider taper
 fourfold area refinement gives $397.9$. Refining the area quadrature
 alone would therefore miss the main variation in this example.
 
-\topic{Conclusions}
-Area sampling selects a common threshold in edge speed for vacuum and
-dust at fixed valence and spacing. Its numerical signature varies strongly
-with the measure. For dust the density still diverges in finite proper time.
-The two-step endpoint contribution agrees with an ordinary endpoint
-expansion whose power changes with the middle-slice weight. This
-calculation supplies no evidence of a quantum bounce.
+\topic{Changing the spatial triangulation}
+Time subdivision leaves each spatial building block intact. We now
+compare four triangulations of the same three-volume. Earlier work
+studied subdivided closed vacuum models \cite{LW} and averaged angles
+on tessellated 600-cells \cite{TF}. Here we retain the different edge
+lengths and dihedral angles within each mesh, but vary a single scale
+and a common strut parameter. This is a reduced variation of the action.
 
-The most informative next test would vary the spatial triangulation
-at fixed physical volume and dust mass while tracking both the classical
-speed error and the extra saddle. A claim about singularity resolution
-would also require a physical inner product or observable, control of
-longer discrete histories and a treatment of the excluded causal sectors.
+At each level we bisect all edges, project the midpoints onto the unit
+three-sphere and divide each tetrahedron into eight. Four corner
+tetrahedra surround an octahedron, which we cut along a shortest diagonal.
+The polyhedral volume is normalized to $2\pi^2$ before scaling by the
+radius $a$. Write $s_e$ for the resulting unit-radius edge lengths,
+$\bar s=\sum_e s_e/N_e$ for their mean and $R_t,w_t$ for the circumradius
+and volume fraction of tetrahedron $t$. The dust mass fractions are $w_t$.
+
+\begingroup\centering\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Level & Tetrahedra & Shapes & $N_e$ & $\bar s$ & $a_{\max}/a_{\max}^{\GR}$\\
+\midrule
+0 & 600 & 1 & 720 & 0.65355 & 0.980193\\
+1 & 4\,800 & 2 & 5\,640 & 0.34131 & 0.994573\\
+2 & 38\,400 & 9 & 44\,880 & 0.17248 & 0.998616\\
+3 & 307\,200 & 54 & 358\,560 & 0.08647 & 0.999652\\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 5.}{Spatial meshes and dust turning radii at equal mass. One
+shape represents all tetrahedra with the same six sides up to relabelling.
+The final column uses a separate fixed mesh for each row.}
+
+\topic{Admissibility at a turning point}
+A velocity test is meaningful only on an allowed branch. At a dust
+radius $0.99\,a_{\max}^{\GR}$, for example, level 0 has already passed
+its turning radius, whereas level 1 admits expansion. Assigning zero
+speed to the excluded level would make it pass any positive speed cap.
+The comparisons below stay in the range where an expanding solution
+exists on every candidate mesh.
+
+\newpage
+\sect{Selecting a mesh by the expansion speed}
+For $a_2>a_1$ set $\Delta a=a_2-a_1$ and $\bar a=(a_1+a_2)/2$. Let
+$Q$ be the common signed strut square (positive for timelike struts)
+divided by $(\Delta a)^2$. Write $Q_{\min}=-\min_e s_e^2/4$.
+For $Q>Q_{\min}$ all trapezoids are timelike. Define
+\begin{equation}
+ r_e=\sqrt{Q+s_e^2/4},\quad H_t=\sqrt{Q+R_t^2},\quad
+ H=\sum_t w_t H_t,\quad B=\Delta a\,\bar a\sum_e s_e r_e .
+\end{equation}
+The volume-weighted clock is $\Delta\tau=\Delta a\,H$ and $B$ is the
+total timelike area. The radius speed is $U=1/H$ and the mean edge
+speed is $u=\bar sU$. With unit-radius face areas $A_{tf}$ and signed
+circumcentre-to-face distances $d_{tf}$ the reduced action is
+\begin{equation}
+ S=\Delta a\,\bar a\left[
+ \sum_e s_e r_e\delta_e-2\sum_{t,f} A_{tf}
+ \operatorname{artanh}\frac{d_{tf}}{H_t}-XH\right] .
+\end{equation}
+Here $\delta_e$ is the deficit at edge $e$. The height equation is
+\begin{equation}\label{eq:mesh}
+ \mathcal E_0(Q)=\frac{\sum_e s_e\delta_e(Q)/r_e}{\sum_t w_t/H_t}
+ =X,\qquad
+ X=\frac{m}{\bar a}+2\pi^2\lambda\,\frac{a_1^2+a_2^2}{2}.
+\end{equation}
+The angular variations cancel, giving
+$2\partial_Q S=\Delta a\,\bar a\,(\sum_t w_t/H_t)(\mathcal E_0-X)$.
+For short steps the two sources share a single coordinate
+\begin{equation}
+ x=\frac{6\pi^2}{X}=
+ \begin{cases}
+ a/a_{\max}^{\GR} & \text{dust},\\
+ 3/(\lambda a^2) & \text{vacuum}.
+ \end{cases}
+ \qquad U_{\GR}=\sqrt{x^{-1}-1}.
+\end{equation}
+Choose the coarsest admissible level with $u\leq0.5$. This bounds the
+mean edge speed. Individual edges can grow faster.
+
+\includegraphics[width=\linewidth]{refinement.pdf}
+\capt{Figure 3.}{(a) The curves for dust and vacuum coincide when plotted
+against $x$. Numbers denote the chosen level. (b) The same meshes yield
+opposite trends for the onset of a slower stationary sector under two
+collective area spacings $g\el_P^2$.}
+
+As $x$ decreases, the mesh changes at $0.61010$, $0.30533$ and $0.10153$.
+At $x=0.03$ ($\sqrt{\lambda}\,a=10$ in vacuum), $U/U_{\GR}$ rises from
+$0.62220$ to $0.97709$. At $x=0.8$ level 0 gives $0.94083$. Level 3
+reaches its speed limit at $x=0.02766$.
+
+\newpage
+\sect{How area spacing changes the stationary sectors}
+We sample only $B$ in steps $g\eps$. The choices $g=1$ and
+$g=N_e/720$ coincide on the 600-cell. The latter holds the increment
+of the \emph{mean} area $B/N_e$ at $\eps/720$. On a refined mesh the
+areas $b_e=\Delta a\,\bar a\,s_e r_e$ change at different rates with
+$Q$. A grid for $B$ imposes no individual spectrum on each $b_e$.
+
+Poisson summation shifts the phase by $-2\pi k B/(g\eps)$. Thus
+Eq.~\eqref{eq:mesh} holds with
+\begin{equation}\label{eq:sector}
+ \mathcal E_k=\frac{\sum_e s_e(\delta_e-2\pi k/g)/r_e}{\sum_t w_t/H_t}.
+\end{equation}
+For $k=-1$, the rest limit $Q\to\infty$ gives the threshold size
+\begin{equation}
+ x_{-1}=\frac{6\pi^2}{\mathcal E_0(\infty)+2\pi N_e\bar s/g}.
+\end{equation}
+At fixed total spacing the shift grows with the sum of edge lengths.
+With the scaled spacing it is proportional to $\bar s$, which decreases.
+The ordinary mean edge speed at this threshold exceeds $2.14$ for $g=1$
+at all four levels, far beyond the switching criterion.
+
+\topic{Counting positive winding sectors}
+For any ordinary interior saddle $Q_0$, $\mathcal E_k(Q_0)<X$ for $k>0$.
+For $k\geq g$ each shifted deficit is nonpositive, so no such root can
+give $X>0$. To establish existence for $0<k<g$, consider the opposite
+limit $Q\downarrow Q_{\min}$. Let $d_i$ be the signed distance from
+the circumcentre to face $i$ of a tetrahedron, $n_i$ its outward unit
+normal and $\rho_i=d_i/H_t$. At the edge shared by faces $i,j$,
+\begin{equation}
+ \cos\theta_{ij}=-\frac{n_i\cdot n_j-\rho_i\rho_j}
+ {\sqrt{(1-\rho_i^2)(1-\rho_j^2)}} .
+\end{equation}
+At $Q_{\min}$ the two normals projected perpendicular to the
+circumcentre-to-edge vector are collinear in the plane normal to a
+shortest edge. The sign matters. On all four meshes we checked
+$\cos\theta_{ij}=+1$ to $10^{-12}$ at every shortest-edge incidence,
+with $|\rho_i|<0.81$. Thus $\delta_e\to2\pi$ there. The denominator of
+Eq.~\eqref{eq:sector} stays finite, and its numerator diverges positively
+for $0<k<g$. Continuity gives at least one root between $Q_{\min}$ and
+$Q_0$, faster than the ordinary solution.
+
+\begingroup\centering\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Level & $x_{-1}$, $g=1$ & $x_{-1}$, $g=N_e/720$ & $N_e/720$ & Positive sectors\\
+\midrule
+0 & 0.019628 & 0.019628 & 1 & 0\\
+1 & 0.004872 & 0.036928 & 7.833 & 7\\
+2 & 0.001216 & 0.070532 & 62.333 & 62\\
+3 & 0.000304 & 0.131476 & 498 & 497\\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 6.}{The last column counts $\lceil g\rceil-1$ positive sectors
+for the scaled spacing before tapering. We bracketed a root in each at
+$x=0.08$. The count makes no assumption of a unique root or a large
+contribution from each sector.}
+
+\newpage
+\sect{A comparison on the selected mesh}
+A fixed-mesh scan near each mesh's own threshold can identify the
+entry of a new stationary sector. It does not by itself test the rule
+for choosing a mesh. For example, at level 2 with $g=1$ the threshold
+$x_{-1}=0.001216$ lies outside the range of all four levels at the
+chosen speed limit. We therefore compare the two spacings at identical
+physical boundaries selected independently of either threshold.
+
+\topic{One expanding dust shell}
+In this section lengths are in units of $a_{\max}^{\GR}$, so that
+$m=6\pi^2$ and $\eps=\el_P^2/(a_{\max}^{\GR})^2$. Take
+$\bar a=0.08$, $a_1=8\bar a/9$, $a_2=10\bar a/9$. The initial radius,
+mean and final radius all select level 3. At the ordinary saddle the
+total area is $B_0=13.03567$. For $g=498$, solving
+Eq.~\eqref{eq:sector} gives the following mean edge speeds.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$k$ & $-1$ & $0$ & $1$ & $2$ & $3$ & $4$\\\midrule
+$u$ & 0.19021 & 0.29071 & 0.36369 & 0.42364 & 0.47552 & 0.52175\\
+\bottomrule\end{tabular}
+\end{center}
+The first three positive-winding roots found lie below $0.5$. To isolate the
+effect of a speed restriction on the \emph{sum}, we compare the full
+timelike domain with a second calculation multiplying the integrand by
+the smooth taper of Eq.~\eqref{eq:taper} from $u=0.45$ to $0.50$.
+The original mesh rule only tests the ordinary solution.
+
+\topic{A shared continuous reference}
+Use the height measure $\sqrt{(a_1+a_2)/\Delta\tau}\,\dd\Delta\tau$.
+For a given window both discrete sums and the integral share a physical
+area cutoff $B_c=8B_0$ with a flat region through $0.4B_c$.
+The sum starts at the first positive grid point \emph{above}
+$B(Q_{\min})$, generally nonzero for unequal edges. We integrate
+independently in $y=\sqrt{Q-Q_{\min}}$, with Jacobian
+$\dd\Delta\tau/\dd y=\Delta a\,y\sum_t w_t/H_t$. This bypasses
+the numerical inversion of $B$ used in the sums.
+
+\begingroup\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{$g=1$} & \multicolumn{2}{c}{$g=498$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+$\eps$ & Full & Speed taper & Full & Speed taper\\\midrule
+0.0020 & 1.00045 & 1.00000 & 1.84590 & 1.68002\\
+0.0010 & 1.00015 & 1.00000 & 5.64070 & 2.73861\\
+0.0005 & 0.99982 & 1.00000 & 1.68322 & 1.21183\\
+\bottomrule\end{tabular}\par\endgroup
+\capt{Table 7.}{Discrete magnitude divided by the corresponding integral
+magnitude. Increasing the cutoff to $12B_0$ changes the ratios by less
+than $10^{-6}$ relatively. The 12- and 20-node composite Gauss--Legendre
+references agree to better than $10^{-7}$ relatively.}
+
+\topic{Sensitivity to the speed window}
+The three matched rows have spatial edges shorter than $\el_P$.
+As a separate control we repeated the scaled-spacing calculation alone
+at $\eps=2\times10^{-5}$. The shortest initial edge is then
+$1.25\,\el_P$, and all spatial edges grow during the step.
+The magnitude ratio is $2.43676$ on the full domain and $0.22591$
+with the speed taper. Both checks on cutoff and quadrature in Table~7
+also hold for this control.
+
+The same choice of spectrum thus permits enhancement or suppression
+relative to the corresponding integral. The ratios are nonmonotone
+in $\eps$. Counting stationary sectors alone cannot determine the
+interference between their contributions.
+
+\newpage
+\sect{What refinement establishes}
+\topic{An improvement with a finite range}
+For dust, integration of $\dd a/U$ from $0.03$ to $0.5$ gives elapsed
+times of $1.09263$ times GR on the fixed 600-cell and $1.01828$ times GR
+with the adaptive rule. We split the integral at each switch and compared
+32 and 64 Gauss--Legendre nodes per interval. The GR primitive in these
+units is $\arcsin\sqrt{x}-\sqrt{x(1-x)}$. Relaxing the mean edge speed
+limit from $0.5$ to $1$ raises the ratio to $1.05657$.
+
+The rule preserves three-volume and dust mass at a switch. The radius
+speed jumps by $1.93$ to $2.84\%$, and the magnitude of the relative
+momentum jump is below $0.85\%$. These jumps measure the mismatch between
+two reduced solutions at equal source. The calculation supplies no
+transition amplitude between triangulations. In particular, the
+one-step result in Table~7 stays on a single mesh throughout.
+
+\topic{The small-radius question}
+On the fixed 600-cell a finite lifetime and a divergent density coexist
+with a bounded edge speed. The refined meshes improve agreement with
+GR down to $x=0.03$. Following the rule all the way to zero would require
+additional levels. If $U/U_{\GR}$ stayed bounded away from zero as
+$x\to0$, then $\int_0^{x_0}\dd x/U$ would remain finite and the dust density
+would still diverge. The four meshes cannot establish that hypothesis.
+Likewise the boundary prefactor and endpoint coefficient in Sections~5--7
+were computed at fixed triangulation. No refined quantum bounce or
+suppression of the singular slice follows from the speed comparison.
+
+\topic{Conclusion}
+The same dimensionless source controls vacuum and dust expansion.
+Improving the classical speed does not fix the quantum area spectrum.
+With fixed total spacing we find no extra saddles in the sampled
+adaptive regime. Scaling the spacing with the edge count admits additional
+stationary phases even below the speed cap. A physical choice between
+these prescriptions requires a derivation of the reduced spectrum for
+unequal areas and a rule for composing amplitudes across mesh changes.
 
 \begingroup\small
 \renewcommand{\refname}{\sffamily\color{ink}References}
@@ -491,6 +724,12 @@ longer discrete histories and a treatment of the excluded causal sectors.
 \bibitem{JSS} A.~F.~Jercher, J.~D.~Sim\~ao and S.~Steinhaus,
 \href{https://doi.org/10.1088/1361-6382/adc8f1}{$(2+1)$ Lorentzian quantum cosmology from spin-foams: opportunities and obstacles for semi-classicality},
 \arxiv{2411.08109}.
+\bibitem{LW} R.~G.~Liu and R.~M.~Williams,
+\href{https://doi.org/10.1103/PhysRevD.93.024032}{Regge calculus models of the closed vacuum $\Lambda$-FLRW universe},
+\arxiv{1501.07614}.
+\bibitem{TF} R.~Tsuda and T.~Fujiwara,
+\href{https://doi.org/10.1093/ptep/ptab079}{Oscillating 4-polytopal universe in Regge calculus},
+\arxiv{2011.04120}.
 \end{thebibliography}
 \endgroup
 \end{document}

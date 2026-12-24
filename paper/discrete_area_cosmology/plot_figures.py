@@ -1,4 +1,4 @@
-"""Draw the manuscript figures from the two committed cosmology ledgers."""
+"""Draw the manuscript figures from the committed numerical results."""
 
 import json
 from pathlib import Path
@@ -123,6 +123,58 @@ def draw_dust():
     plt.close(fig)
 
 
+def draw_refinement():
+    data = json.loads((HERE / "refinement_checks.json").read_text())
+    fig, (a, b) = panels(2.68)
+    a.set_title("(a)  Expansion at equal source", loc="left", fontweight="bold")
+    b.set_title(r"(b)  Onset of the $k=-1$ sector", loc="left", fontweight="bold")
+    x = np.array([r["x"] for r in data["curves"]])
+    level = np.array([r["level"] for r in data["curves"]])
+    adaptive = np.array([r["adaptive"] for r in data["curves"]])
+    a.set(
+        xscale="log",
+        xlabel=r"Equivalent dust radius  $x$",
+        ylabel=r"$U/U_{\rm GR}$",
+        ylim=(0.595, 1.036),
+        xlim=(0.027, 0.90),
+    )
+    a.axhline(1, color=GREY, lw=0.7, ls=":")
+    a.plot(x, [r["fixed"] for r in data["curves"]], ls="--", color=RED)
+    for i in range(4):
+        ix = level == i
+        a.plot(x[ix], adaptive[ix], color=BLUE, lw=1.9)
+        a.text(np.sqrt(x[ix][0] * x[ix][-1]), 1.006, str(i), ha="center", color=BLUE, fontsize=8)
+    a.set_xticks([0.03, 0.1, 0.3, 0.8], ["0.03", "0.1", "0.3", "0.8"])
+    a.xaxis.set_minor_locator(NullLocator())
+    a.text(0.032, 0.92, "Adaptive", color=BLUE, fontsize=8)
+    a.text(0.1, 0.737, "Fixed 600-cell", color=RED, fontsize=8)
+    b.set(
+        yscale="log",
+        xlabel="Spatial refinement level",
+        ylabel=r"Threshold radius  $x_{-1}$",
+        ylim=(0.00018, 0.27),
+        xlim=(-0.15, 3.15),
+    )
+    b.set_xticks(range(4))
+    b.set_yticks([0.001, 0.01, 0.1], ["0.001", "0.01", "0.1"])
+    b.yaxis.set_minor_locator(NullLocator())
+    for key, color, marker in (("total", BLUE, "o"), ("scaled", RED, "s")):
+        b.plot(
+            range(4),
+            [r["slow_onset_" + key] for r in data["sectors"]],
+            color=color,
+            marker=marker,
+            mfc="white",
+            ms=4,
+            ls="-" if key == "total" else "--",
+        )
+    b.text(0.15, 0.075, r"$g=N_e/720$", color=RED)
+    b.text(0.56, 0.0015, r"$g=1$", color=BLUE)
+    fig.savefig(HERE / "refinement.pdf", metadata={"CreationDate": None})
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     draw_scan()
     draw_dust()
+    draw_refinement()
