@@ -16,6 +16,7 @@ See docs/ADAPTIVE_COSMOLOGY.md.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
 from itertools import pairwise, permutations, product
@@ -388,6 +389,7 @@ def dust_step_sum(
     cutoff: float,
     refine: int = 1,
     window: tuple[float, float] | None = None,
+    weight: Callable[[np.ndarray], np.ndarray] | None = None,
 ) -> complex:
     """One step of a dust universe summed over the discrete total timelike area.
 
@@ -397,6 +399,7 @@ def dust_step_sum(
     spacing, and large values give the Regge integral. Terms are switched off
     smoothly between 0.4 cutoff and cutoff, counted in area steps. ``window``
     also switches off steps with speeds da/dtau between its two values.
+    ``weight`` multiplies the terms by a function of the number of area steps.
     """
     if not (0 <= a1 < a2 and eps > 0 and cutoff > 0 and refine >= 1):
         raise ValueError("need 0 <= a1 < a2, and eps, cutoff and refine positive")
@@ -424,8 +427,10 @@ def dust_step_sum(
     total = 0j
     for part in np.array_split(np.arange(len(n)), len(n) * len(sphere.share) // 200000 + 1):
         phase = step_action(sphere, a1, a2, q[part], mass=6 * pi**2) / eps
-        weight = np.sqrt((a1 + a2) / time[part]) * d_time[part] * _taper(n[part] / refine, 0.4 * cutoff, cutoff)
+        density = np.sqrt((a1 + a2) / time[part]) * d_time[part] * _taper(n[part] / refine, 0.4 * cutoff, cutoff)
         if window is not None:
-            weight = weight * _taper(grow / time[part], *window)
-        total += complex((weight * np.exp(1j * phase)).sum())
+            density = density * _taper(grow / time[part], *window)
+        if weight is not None:
+            density = density * weight(n[part] / refine)
+        total += complex((density * np.exp(1j * phase)).sum())
     return total
