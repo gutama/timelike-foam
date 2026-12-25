@@ -14,7 +14,7 @@ keeps its step ℓ_P²/720. Which rule does the effective spin foam imply?
   faces of roughly 1,000 ℓ_P² or more at αγ = 0.1.
 - **In the homogeneous sum, false solutions on a coarse lattice stay.** Beyond the
   onset on the 600-cell the sum is still 10.7 times the integral, whatever the
-  spread. Whether the gluing term suppresses them [is open](GLUING_SPREAD.md).
+  spread. The gluing term suppresses the slow one [for long steps only](DUST_COUPLING.md).
 
 ![Discrete sum over integral as a function of the spread of single face areas, and the spread needed at each level](area_step.svg)
 

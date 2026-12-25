@@ -33,6 +33,9 @@
   face area above which label sums are smooth, and the damping of the slow
   false solution, which depends on the dust discretization. Exact one-label
   sums on the 5-cell check the prediction.
+- Added [dust moving freely through the 4-simplices](docs/DUST_COUPLING.md)
+  (`path_lengths` and the `dust` option of `GluedSlab`). It leaves no averaging
+  weights, and shows when the gluing term suppresses the false solution.
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area

@@ -10,9 +10,9 @@ step of the 600-cell cut into 2,400 four-simplices.
   the edges by 25% needs αγ a ≳ 83 to 146. At αγ = 0.1 that is a ≈ 830 to 1,460.
 - **Shorter time steps need larger faces.** At 5% growth the condition is
   αγ a ≳ 310 to 387, while the faces themselves shrink with the step.
-- **Whether the false solution is suppressed is not settled.** The gluing term
-  can damp it, but the amount is set by how the dust is attached to the
-  4-simplices, a choice the model does not fix.
+- **Dust on the vertices leaves the damping of the false solution open.** The amount
+  is set by how the strut lengths are read off the 4-simplices. [Free dust inside the
+  cells](DUST_COUPLING.md) removes that choice and gives a definite answer.
 
 This is a Tier B calculation at quadratic order on one lattice. The code is
 [`gluing_spread.py`](../src/timelike_foam/gluing_spread.py). The ledger comes from
@@ -28,7 +28,8 @@ interior edges (120 struts and 720 diagonals). Both slices are held fixed. The g
 
 The dust sits on the vertices instead of the cell centres. The homogeneous step then
 solves the Regge equation of every strut and diagonal (residual below 10⁻¹²), not only
-their symmetric sum.
+their symmetric sum. [Free dust at the centres](DUST_COUPLING.md) does so too. It
+changes the held conditions below by about 1% and the free ones by up to 5% at speed 0.408.
 
 The slanted triangles over spatial edges are spacelike for short steps and timelike
 for tall ones. They turn null near dl/dh = 0.25 at 25% growth. Where they are
@@ -89,7 +90,8 @@ combinations with weights adding to one give the same Regge equations but differ
 Giving each strut to a single simplex raises the first row to 869. A dust action that
 depends on the trapezoid areas, with the same force on the struts, would give D = 0.
 The gluing term alone therefore does not remove the false solution. At equal
-weights it would be negligible for faces large enough to meet the condition above.
+weights it would be negligible for faces large enough to meet the condition above. Free dust
+placed evenly next to the vertices gives equal weights, see [DUST_COUPLING.md](DUST_COUPLING.md).
 
 **The speeds come from a different dust model.** We took them from dust at the cell
 centres, where they belong to 0.97, 0.90, 0.80 and 0.75 of the onset size. Here the dust sits
@@ -97,7 +99,8 @@ on the vertices, and its mass is set anew in each row to solve the step. With ve
 dust of fixed mass the false solution lies above the onset instead, at 1.02, 1.11, 1.46 and 2.11
 times its size for these speeds, and at those sizes there is no true solution with timelike struts.
 The table is thus a cost at given geometries, not a prediction for the
-cell-centre dust universe.
+cell-centre dust universe. [DUST_COUPLING.md](DUST_COUPLING.md) does the calculation for
+cell-centre dust.
 
 ## Checks
 
