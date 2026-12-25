@@ -29,6 +29,7 @@ from timelike_foam.gluing_spread import (
     frustum_edge_squares,
     ordered_600_cell,
     slab_simplices,
+    vertex_dust_size,
 )
 from timelike_foam.simplicial_complex import SimplicialFourComplex
 
@@ -61,20 +62,23 @@ def summary(growth: float, speed: float, seed: int | None, winding: int) -> dict
     if winding == 0:
         free, held = slab.free_spread(), slab.held_spread()
         row |= {
-            "faces": len(free),
+            "trapezoid_faces": int(slab.trapezoid.sum()),
+            "timelike_faces": len(free),
             "free_spread": [float(free.min()), float(np.median(free)), float(free.max())],
             "held_spread": [float(held.min()), float(np.median(held)), float(held.max())],
             "area_needed_free": area_needed(slab.free_winding()),
             "area_needed_held": area_needed(slab.held_winding()),
         }
+    else:
+        row["smallest_damping"] = slab.smallest_damping()
     return row
 
 
-def five_cell_model(area: float, alpha_gamma: float) -> tuple[GluedSlab, EffectiveSpinFoam]:
+def five_cell_model(area: float, alpha_gamma: float, *, mass: bool = False) -> tuple[GluedSlab, EffectiveSpinFoam]:
     """The same step on the boundary of a 4-simplex, small enough for direct sums."""
     cells = np.array(list(combinations(range(5), 4)))
     scale = sqrt(area / GluedSlab(cells, 1.0, 1.25, 0.6, mass=False).mean_area)
-    slab = GluedSlab(cells, scale, 1.25 * scale, 0.6 * scale, mass=False)
+    slab = GluedSlab(cells, scale, 1.25 * scale, 0.6 * scale, mass=mass)
     cplx = SimplicialFourComplex(tuple(slab_simplices(cells, 5)))
     corner = frustum_edge_squares(scale, 1.25 * scale, 0.6 * scale)
 
@@ -86,9 +90,9 @@ def five_cell_model(area: float, alpha_gamma: float) -> tuple[GluedSlab, Effecti
     return slab, EffectiveSpinFoam(cplx, {e: square(*e) for e in cplx.edges}, gamma=alpha_gamma)
 
 
-def direct_sum(area: float, alpha_gamma: float = 0.1, fine: int = 8) -> dict:
+def direct_sum(area: float, *, mass: bool, alpha_gamma: float = 0.1, fine: int = 8) -> dict:
     """Sum the exact amplitude over one timelike label at fixed other areas, and compare with the integral."""
-    slab, model = five_cell_model(area, alpha_gamma)
+    slab, model = five_cell_model(area, alpha_gamma, mass=mass)
     row = int(np.flatnonzero(slab.timelike)[np.argmin(slab.held_spread())])
     slot = model.bulk_triangles.index(slab.triangles[row])
     centre = model.reference_bulk_areas()
@@ -98,15 +102,19 @@ def direct_sum(area: float, alpha_gamma: float = 0.1, fine: int = 8) -> dict:
     for label in grid / fine:
         areas = centre.copy()
         areas[slot] = label
-        logs.append(model.evaluate(areas).log_amplitude)
+        found = model.evaluate(areas)
+        # Four simplices share each strut of the 5-cell, one from each tetrahedron at the vertex.
+        struts = sum(sqrt(s) for local in found.simplex_edge_squares for (a, b), s in local.items() if b - a == 5)
+        logs.append(found.log_amplitude - 1j * slab.mass / 4 * struts)
     terms = np.exp(np.array(logs) - logs[len(logs) // 2])
     # Every offset of the integer grid, so the result does not depend on where the centre falls.
     shifts = [abs(terms[(grid - m) % fine == 0].sum() * fine / terms.sum() - 1) for m in range(fine)]
-    # Winding k changes the phase per label from the deficit e to e - 2 pi k.
+    # Winding k changes the phase per label from the source e to e - 2 pi k.
     windings = np.array([k for k in range(-4, 5) if k])
-    excess = (slab.deficit - 2 * np.pi * windings) ** 2 - slab.deficit**2
+    excess = (slab.source[row] - 2 * np.pi * windings) ** 2 - slab.source[row] ** 2
     return {
         "mean_area": area,
+        "dust": mass,
         "alpha_gamma": alpha_gamma,
         "spread": spread,
         "largest_difference": float(max(shifts)),
@@ -116,12 +124,17 @@ def direct_sum(area: float, alpha_gamma: float = 0.1, fine: int = 8) -> dict:
 
 def build() -> dict:
     return {
-        "units": "s^2, the damping D and the area needed are per alpha gamma a, a = mean timelike triangle area in l_P^2",
+        "units": "s^2 and D are per alpha gamma a; area_needed is alpha gamma a itself; a = mean trapezoid triangle area in l_P^2",
         "steps": [summary(*case, 0) for case in STEPS],
         "false_solutions": [
-            {"size_over_onset": size, **summary(1.25, false_speed(size), seed, -1)} for size, seed in FALSE
+            {
+                "size_over_onset": size,
+                "size_over_onset_vertex_dust": vertex_dust_size(false_speed(size)),
+                **summary(1.25, false_speed(size), seed, -1),
+            }
+            for size, seed in FALSE
         ],
-        "direct_sums": [direct_sum(area) for area in (600.0, 1200.0, 2400.0)],
+        "direct_sums": [direct_sum(area, mass=mass) for mass in (False, True) for area in (600.0, 1200.0, 2400.0)],
     }
 
 

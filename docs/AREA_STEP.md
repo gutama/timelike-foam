@@ -14,7 +14,7 @@ keeps its step ℓ_P²/720. Which rule does the effective spin foam imply?
   faces of roughly 1,000 ℓ_P² or more at αγ = 0.1.
 - **In the homogeneous sum, false solutions on a coarse lattice stay.** Beyond the
   onset on the 600-cell the sum is still 10.7 times the integral, whatever the
-  spread. The gluing term on a triangulated step suppresses them.
+  spread. Whether the gluing term suppresses them [is open](GLUING_SPREAD.md).
 
 ![Discrete sum over integral as a function of the spread of single face areas, and the spread needed at each level](area_step.svg)
 
@@ -117,7 +117,7 @@ waves with the winding sum for three.
 In the full model the gluing term lets areas depart from a common geometry.
 [A calculation on a triangulated step](GLUING_SPREAD.md) of the 600-cell gives
 s² of about 0.007 to 0.009 αγ a for a timelike triangle of area a (in ℓ_P²) at 25%
-growth. The condition then reads αγ a ≳ 83 to 152. Refinement must therefore stop while faces
+growth. The condition then reads αγ a ≳ 83 to 146. Refinement must therefore stop while faces
 are still much larger than ℓ_P². The published matched example on level 3 at ε = 0.001 has
 0.036 quanta per face, so independent quanta cannot describe it for either step.
 

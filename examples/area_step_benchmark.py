@@ -48,21 +48,17 @@ CASES = (
     (0, 0.97 * ONSET, 10, 30, (0.7, 1.0)),
     (0, 1.03 * ONSET, 10, 30, (0.7, 1.0)),
 )
-# Smallest and largest curvature-window constants s for the deficit -0.6 hinge in docs/EFFECTIVE_REFINEMENT.md.
-WINDOW = (0.0086, 0.0457)
 
 
 def faces(level: int) -> dict:
     s = refined_sphere(level)
-    spread = spread_needed(s.edges)
     return {
         "level": level,
         "faces": s.edges,
         "old_mean_step": s.edges / 720,  # step of the total under the fixed-mean rule, in l_P^2
-        "spread_needed": spread,
+        "spread_needed": spread_needed(s.edges),
         "first_sector": {str(x): sector_weight(s.edges, x, 1) for x in (0.6, 0.7, 0.8, 0.9, 1.0)},
         "misfit_at_rest": abs(round(uniform_winding_misfit(s, 1e6), 6)),
-        "face_area_needed": [spread**2 / (2 * w * 0.1) for w in reversed(WINDOW)],  # alpha gamma = 0.1
     }
 
 

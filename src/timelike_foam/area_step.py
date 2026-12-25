@@ -23,6 +23,7 @@ from math import log, pi, sqrt
 
 import numpy as np
 from scipy.interpolate import CubicSpline
+from scipy.optimize import brentq
 
 from .adaptive_cosmology import RefinedSphere
 
@@ -32,34 +33,35 @@ def log_label_count(faces: int, spread: float, mean: float) -> float:
     if faces < 1 or spread < 0.2:
         raise ValueError("need at least one face and a spread of at least 0.2 steps")
     offset = np.arange(-int(12 * spread + 3), int(12 * spread + 4)) - (mean - np.floor(mean))
-    tilt = 0.0
-    for _ in range(200):  # shift the contour so that the mean label is exact
+
+    def tilted(tilt: float) -> tuple[np.ndarray, float]:
         exponent = -(offset**2) / (2 * spread**2) + tilt * offset
-        peak = exponent.max()
+        peak = float(exponent.max())
         chance = np.exp(exponent - peak)
-        norm = chance.sum()
-        chance /= norm
-        drift = float(chance @ offset)
-        if abs(drift) < 1e-14:
-            break
-        variance = float(chance @ offset**2) - drift**2
-        tilt -= float(np.clip(drift / max(variance, 1e-12), -1 / spread, 1 / spread))
-    else:
-        raise ArithmeticError("the tilt did not converge")
+        norm = float(chance.sum())
+        return chance / norm, peak + log(norm)
+
+    # Shift the contour so that the mean label is exact. The drift grows with the tilt.
+    reach = 2 / spread**2
+    tilt = brentq(lambda y: float(tilted(y)[0] @ offset), -reach, reach, xtol=1e-14, rtol=1e-14)
+    chance, height = tilted(tilt)
     variance = float(chance @ offset**2)
     width = min(pi, 14 / sqrt(faces * variance))
     angle = np.linspace(-width, width, 2001)
     values = ((chance @ np.exp(1j * np.outer(offset, angle))) ** faces).real
     integral = (values.sum() - (values[0] + values[-1]) / 2) * (angle[1] - angle[0])
-    return float(faces * (peak + log(norm)) + log(integral / (2 * pi)))
+    return float(faces * height + log(integral / (2 * pi)))
 
 
 def label_weight(faces: int, spread: float) -> Callable[[np.ndarray], np.ndarray]:
     """C(N) divided by its mean over one period, as a function of N. ``spread`` 0 locks all faces."""
+    if faces < 1:
+        raise ValueError("need at least one face")
     if spread == 0:
-        return lambda total: np.where(np.round(total) % faces == 0, float(faces), 0.0)
+        return lambda total: np.where(np.asarray(total) % faces == 0, float(faces), 0.0)
     # C is even and periodic in the mean label, so half a period is enough.
-    nodes = np.linspace(0, 0.5, 129)
+    # At small spread the peak at zero is as narrow as a few labels, so the nodes cluster there.
+    nodes = np.unique(np.r_[0.0, np.geomspace(0.1 / faces, 0.5, 200), np.linspace(0, 0.5, 129)[1:]])
     values = np.array([log_label_count(faces, spread, x) for x in nodes])
     curve = CubicSpline(nodes, values - values.max(), bc_type="clamped")
 

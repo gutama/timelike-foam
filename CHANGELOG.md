@@ -31,7 +31,8 @@
 - Added [the spread from the gluing term](docs/GLUING_SPREAD.md)
   (`gluing_spread.py`): one 600-cell step cut into 2,400 four-simplices, the
   face area above which label sums are smooth, and the damping of the slow
-  false solution. Exact one-label sums on the 5-cell check the prediction.
+  false solution, which depends on the dust discretization. Exact one-label
+  sums on the 5-cell check the prediction.
 - Added `effective_refinement.py`: refinement of curved effective spin foams
   (1-to-5 moves and cut hinges on Delta3) with every bulk area integrated at
   quadratic order, including the curvature of the metric surface in area

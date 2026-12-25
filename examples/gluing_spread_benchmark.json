@@ -1,5 +1,5 @@
 {
- "units": "s^2, the damping D and the area needed are per alpha gamma a, a = mean timelike triangle area in l_P^2",
+ "units": "s^2 and D are per alpha gamma a; area_needed is alpha gamma a itself; a = mean trapezoid triangle area in l_P^2",
  "steps": [
   {
    "growth": 1.05,
@@ -7,7 +7,8 @@
    "seed": null,
    "residual": 1.2199265351763867e-14,
    "damping": 9.739729262909653e-05,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.001441670977507405,
     0.0018129624111484963,
@@ -18,8 +19,8 @@
     0.0014260677096651691,
     0.0016005401491265094
    ],
-   "area_needed_free": 311.00409158041754,
-   "area_needed_held": 410.54026035011293
+   "area_needed_free": 309.963979389405,
+   "area_needed_held": 387.33102677118865
   },
   {
    "growth": 1.1,
@@ -27,7 +28,8 @@
    "seed": null,
    "residual": 7.209697159109956e-16,
    "damping": 0.0007355944907820288,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.0025990573894799714,
     0.003660963574781909,
@@ -38,8 +40,8 @@
     0.002885224195365825,
     0.003558568771042081
    ],
-   "area_needed_free": 169.9594670521634,
-   "area_needed_held": 229.2443541455871
+   "area_needed_free": 168.81557006938442,
+   "area_needed_held": 216.34738316951191
   },
   {
    "growth": 1.25,
@@ -47,7 +49,8 @@
    "seed": null,
    "residual": 3.95516952522712e-16,
    "damping": 0.011632383346326465,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.0052610017976627895,
     0.009426409752190052,
@@ -58,8 +61,8 @@
     0.007370690481091785,
     0.011939515113357474
    ],
-   "area_needed_free": 83.43913791812659,
-   "area_needed_held": 152.11330383861193
+   "area_needed_free": 83.03922699409632,
+   "area_needed_held": 145.9098664594231
   },
   {
    "growth": 1.25,
@@ -67,7 +70,8 @@
    "seed": 1,
    "residual": 3.191891195797325e-16,
    "damping": 0.01120050566296142,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.005053391566418108,
     0.009485020229896848,
@@ -78,8 +82,8 @@
     0.007370690481091785,
     0.011939515113357474
    ],
-   "area_needed_free": 84.46847630907199,
-   "area_needed_held": 144.3789996821191
+   "area_needed_free": 84.04261244099096,
+   "area_needed_held": 137.9278778800575
   },
   {
    "growth": 1.25,
@@ -87,7 +91,8 @@
    "seed": 2,
    "residual": 3.0531133177191805e-16,
    "damping": 0.011148399720682866,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.004962390269563115,
     0.009446254266248962,
@@ -98,8 +103,8 @@
     0.007370690481091785,
     0.011939515113357474
    ],
-   "area_needed_free": 84.70535174803113,
-   "area_needed_held": 143.61767172408057
+   "area_needed_free": 84.26441133133908,
+   "area_needed_held": 137.1355932329668
   },
   {
    "growth": 1.5,
@@ -107,19 +112,20 @@
    "seed": null,
    "residual": 1.942890293094024e-16,
    "damping": 0.0007477927311867635,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 3840,
    "free_spread": [
     0.006317025795979424,
-    0.018419040858541923,
-    0.022606849866623556
+    0.043120746417613036,
+    0.10445256538042846
    ],
    "held_spread": [
     0.004450918718065832,
-    0.007684332436707155,
-    0.021188863187445003
+    0.017777157249447926,
+    0.088050578224958
    ],
-   "area_needed_free": 67.10410045134454,
-   "area_needed_held": 108.94129037597192
+   "area_needed_free": 66.70829227124864,
+   "area_needed_held": 102.77605230975088
   },
   {
    "growth": 1.25,
@@ -127,19 +133,20 @@
    "seed": null,
    "residual": 8.764946143429262e-17,
    "damping": 0.0016407527790907716,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 3840,
    "free_spread": [
     0.0076669764725556065,
-    0.013687926119248808,
-    0.023021319947886393
+    0.021484891083960907,
+    0.036830357168521184
    ],
    "held_spread": [
     0.002430607024453153,
-    0.005313398634209993,
-    0.013995176471954777
+    0.00817531389322551,
+    0.02017149215414249
    ],
-   "area_needed_free": 57.30089685477037,
-   "area_needed_held": 182.58419150018437
+   "area_needed_free": 57.05189157773198,
+   "area_needed_held": 174.46293391114727
   },
   {
    "growth": 1.25,
@@ -147,7 +154,8 @@
    "seed": null,
    "residual": 6.938893903907228e-16,
    "damping": 0.0136020538124608,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.004605398143464255,
     0.007963496219728588,
@@ -158,8 +166,8 @@
     0.006322257215548549,
     0.010056529636617606
    ],
-   "area_needed_free": 97.32067307906705,
-   "area_needed_held": 147.99898271799393
+   "area_needed_free": 95.42639502233138,
+   "area_needed_held": 137.43967092286204
   },
   {
    "growth": 1.25,
@@ -167,7 +175,8 @@
    "seed": null,
    "residual": 2.6678925120806455e-15,
    "damping": 0.02949312633089083,
-   "faces": 1440,
+   "trapezoid_faces": 1440,
+   "timelike_faces": 1440,
    "free_spread": [
     0.00607631837860659,
     0.009403647772915691,
@@ -178,63 +187,76 @@
     0.006484947162583448,
     0.010667738104097163
    ],
-   "area_needed_free": 75.3295778576692,
-   "area_needed_held": 133.00432535391042
+   "area_needed_free": 73.23714618526488,
+   "area_needed_held": 117.79246320422176
   }
  ],
  "false_solutions": [
   {
    "size_over_onset": 0.97,
+   "size_over_onset_vertex_dust": 1.0246909596553693,
    "growth": 1.25,
    "speed": 0.5263650478192151,
    "seed": null,
    "residual": 7.882583474838611e-15,
-   "damping": 11.36610593754271
+   "damping": 11.36610593754271,
+   "smallest_damping": 0.023002879216662015
   },
   {
    "size_over_onset": 0.97,
+   "size_over_onset_vertex_dust": 1.0246909596553693,
    "growth": 1.25,
    "speed": 0.5263650478192151,
    "seed": 1,
    "residual": 9.63531584101896e-15,
-   "damping": 10.842014592972216
+   "damping": 10.842014592972216,
+   "smallest_damping": 1.1991332568930118
   },
   {
    "size_over_onset": 0.97,
+   "size_over_onset_vertex_dust": 1.0246909596553693,
    "growth": 1.25,
    "speed": 0.5263650478192151,
    "seed": 2,
    "residual": 9.63531584101896e-15,
-   "damping": 10.778591370866401
+   "damping": 10.778591370866401,
+   "smallest_damping": 1.1109610713725944
   },
   {
    "size_over_onset": 0.9,
+   "size_over_onset_vertex_dust": 1.1141915471273838,
    "growth": 1.25,
    "speed": 0.9626669349796562,
    "seed": null,
    "residual": 5.2171554019070496e-14,
-   "damping": 9.2729463536704
+   "damping": 9.2729463536704,
+   "smallest_damping": 1.3097462399140776
   },
   {
    "size_over_onset": 0.8,
+   "size_over_onset_vertex_dust": 1.4555458754892325,
    "growth": 1.25,
    "speed": 1.3642245012538727,
    "seed": null,
    "residual": 4.1859195634759576e-13,
-   "damping": 12.196133283926473
+   "damping": 12.196133283926473,
+   "smallest_damping": 2.1138861652818433
   },
   {
    "size_over_onset": 0.75,
+   "size_over_onset_vertex_dust": 2.1111710371483943,
    "growth": 1.25,
    "speed": 1.5264732806000185,
    "seed": null,
    "residual": 3.768455287238535e-13,
-   "damping": 14.886880461204948
+   "damping": 14.886880461204948,
+   "smallest_damping": 2.5851106989112935
   }
  ],
  "direct_sums": [
   {
    "mean_area": 600.0,
+   "dust": false,
    "alpha_gamma": 0.1,
    "spread": 0.5218884008627458,
    "largest_difference": 0.410540126663027,
@@ -242,6 +264,7 @@
   },
   {
    "mean_area": 1200.0,
+   "dust": false,
    "alpha_gamma": 0.1,
    "spread": 0.7380616545453005,
    "largest_difference": 0.16847892934368858,
@@ -249,10 +272,35 @@
   },
   {
    "mean_area": 2400.0,
+   "dust": false,
    "alpha_gamma": 0.1,
    "spread": 1.043776801725493,
    "largest_difference": 0.028381855516522444,
    "predicted": 0.028389648124400736
+  },
+  {
+   "mean_area": 600.0,
+   "dust": true,
+   "alpha_gamma": 0.1,
+   "spread": 0.5218884008627458,
+   "largest_difference": 1.1507282267594998,
+   "predicted": 1.1506012147798388
+  },
+  {
+   "mean_area": 1200.0,
+   "dust": true,
+   "alpha_gamma": 0.1,
+   "spread": 0.7380616545453005,
+   "largest_difference": 1.3242460497766264,
+   "predicted": 1.3237752227427206
+  },
+  {
+   "mean_area": 2400.0,
+   "dust": true,
+   "alpha_gamma": 0.1,
+   "spread": 1.043776801725493,
+   "largest_difference": 1.7538623961283948,
+   "predicted": 1.75238083731
   }
  ]
 }

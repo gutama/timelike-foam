@@ -13,9 +13,10 @@ solution for small alpha * gamma gives, for areas a in units of l_P^2,
 - a winding k of the area labels costs exp(-2 pi^2 alpha gamma v.G.v), where G
   is the pseudo-inverse of the gluing Hessian K and v is k after the edges have
   responded, so that v does no work on them;
-- a solution with effective deficits w costs exp(-alpha gamma w.G.w / 2).
+- a solution with effective deficits w costs exp(-alpha gamma w.G.w / 2). Its size
+  depends on how the dust reads strut lengths off the 4-simplices.
 
-All constants are quoted per alpha * gamma * (mean timelike triangle area).
+All constants are quoted per alpha * gamma * (mean trapezoid triangle area).
 See docs/GLUING_SPREAD.md.
 """
 
@@ -163,6 +164,8 @@ class GluedSlab:
         self.area, self.sign = np.zeros(n), np.zeros(n)
         self.hessian, self.gluing = np.zeros((n, n)), np.zeros((n, n))
         pull = np.zeros(n)
+        # Dust force if one simplex alone carried the strut, for each simplex at each strut.
+        self._pulls: dict[int, list[tuple[np.ndarray, np.ndarray]]] = {}
         shared = np.bincount(cells.ravel(), minlength=nv)  # simplices at each strut
         facets: dict[tuple[int, ...], list[tuple[np.ndarray, np.ndarray]]] = {}
         for number, x in enumerate(simplices):
@@ -174,6 +177,7 @@ class GluedSlab:
             dust = self.mass / shared[x[number % 4]]
             self.hessian[np.ix_(glob, glob)] += (block.angles - dust * block.strut_hessian)[np.ix_(local, local)]
             pull[glob] += dust * block.strut[local]
+            self._pulls.setdefault(x[number % 4], []).append((glob, self.mass * block.strut[local]))
             for facet, slope in block.shapes.items():
                 facets.setdefault(tuple(x[i] for i in facet), []).append((glob, slope[:, local]))
         self.asymmetry = float(np.abs(self.hessian - self.hessian.T).max() / np.abs(self.hessian).max())
@@ -182,9 +186,11 @@ class GluedSlab:
             where = np.concatenate([g for g, _ in parts])
             jump = np.hstack([sign * slope for sign, (_, slope) in zip((1.0, -1.0), parts, strict=False)])
             np.add.at(self.gluing, np.ix_(where, where), 2 * jump.T @ jump)
-        self.timelike = np.array([len({v % nv for v in t}) == 2 for t in self.triangles])
-        self.source = np.where(self.timelike, shifted, 0.0) - pull
-        self.mean_area = float(self.area[self.timelike].mean())
+        # The slanted triangles over spatial edges are timelike too when the step is tall enough.
+        self.timelike = self.sign < 0
+        self.trapezoid = np.array([len({v % nv for v in t}) == 2 for t in self.triangles])
+        self.source = np.where(self.trapezoid, shifted, 0.0) - pull
+        self.mean_area = float(self.area[self.trapezoid].mean())
 
         column: dict[tuple[int, ...], int] = {}
         for corners in self.triangles:
@@ -245,34 +251,63 @@ class GluedSlab:
         return np.asarray(1 / np.diag(self.gluing)[self.timelike] / self.mean_area)
 
     def free_winding(self) -> np.ndarray:
-        """Cost of the cheaper single winding +-1 with everything adjusting, over 2 pi^2 alpha gamma a.
+        """Costs of the windings +1 (row 0) and -1 (row 1) with everything adjusting, over 2 pi^2 alpha gamma a.
 
-        This is s^2 minus the cross term with the deficits already present.
+        They are s^2 minus or plus the cross term with the phase already present.
         """
         moved = self.respond(np.eye(len(self.area))[:, self.timelike])
-        cross = moved.T @ cho_solve(self._factor, self.source)
-        return np.asarray(self._cost(moved) - np.abs(cross) / pi) / self.mean_area
+        cross = moved.T @ cho_solve(self._factor, self.source) / pi
+        return np.asarray(self._cost(moved) - np.outer([1, -1], cross)) / self.mean_area
 
     def held_winding(self) -> np.ndarray:
-        """The same with all other areas held fixed, where the phase per step is the deficit."""
-        return self.held_spread() * (1 - abs(self.deficit) / pi)
+        """The same with all other areas held fixed. The phase per step is then the source of that face."""
+        return np.asarray(self.held_spread() * (1 - np.outer([1, -1], self.source[self.timelike]) / pi))
 
     def damping(self) -> float:
-        """D in the damping exp(-D alpha gamma a) of this solution by the gluing term."""
+        """D in the damping exp(-D alpha gamma a) of this solution by the gluing term.
+
+        The shifted deficits are the same on all trapezoid triangles and lie along the
+        metric directions, so D comes entirely from the dust. See ``smallest_damping``.
+        """
+        if np.abs(self.metric.T @ self.source).max() > 1e-9 * np.abs(self.source).max():
+            raise ValueError("the damping needs a solution of the Regge equations")
         return float(self._cost(self.source[:, None])[0]) / 2 / self.mean_area
+
+    def smallest_damping(self) -> float:
+        """Smallest D over all real weights, summing to one, with which a strut averages its simplices.
+
+        The weights change the dust action only away from the length geometries.
+        """
+        moves = []
+        for parts in self._pulls.values():
+            forces = np.zeros((len(parts), len(self.area)))
+            for force_row, (glob, value) in zip(forces, parts, strict=True):
+                force_row[glob] = value
+            moves += list(forces[1:] - forces.mean(axis=0))
+        # Every move is orthogonal to the metric directions, so this is a plain least-squares problem.
+        basis = np.array(moves).T
+        solved = cho_solve(self._factor, basis)
+        normal, force = basis.T @ solved, solved.T @ self.source
+        gain = force @ np.linalg.lstsq(normal, force, rcond=1e-10)[0]
+        return float(self._cost(self.source[:, None])[0] - gain) / 2 / self.mean_area
 
 
 def area_needed(costs: np.ndarray, change: float = 0.1) -> float:
-    """alpha gamma a at which single windings +-1 with these costs have total weight ``change``."""
+    """alpha gamma a at which single windings with these costs have total weight ``change``."""
+    if not np.min(costs) > 0:
+        raise ValueError("a winding with no cost is never suppressed")
 
     def excess(y: float) -> float:
-        return float(2 * np.exp(-2 * pi**2 * np.exp(y) * costs).sum()) - change
+        return float(np.exp(-2 * pi**2 * np.exp(y) * costs).sum()) - change
 
     return float(np.exp(brentq(excess, -20, 40)))
 
 
 def false_speed(over_onset: float) -> float:
-    """dl/dh of the slow false solution on the 600-cell at a mean size ``over_onset`` < 1 times the onset."""
+    """dl/dh of the slow false solution on the 600-cell at a mean size ``over_onset`` < 1 times the onset.
+
+    This is for dust at the cell centres, as in effective_dust_cosmology.py. See ``vertex_dust_size``.
+    """
     if not 0 < over_onset < 1:
         raise ValueError("the false solution exists only below the onset size")
 
@@ -280,3 +315,18 @@ def false_speed(over_onset: float) -> float:
         return (4 * pi - 5 * acos((8 + v * v) / (24 - v * v))) / sqrt(1 - v * v / 8)
 
     return float(brentq(lambda v: force(v) * over_onset - force(0.0), 0.0, sqrt(8) * (1 - 1e-12)))
+
+
+def vertex_dust_size(speed: float) -> float:
+    """Mean size over the onset of the false solution with this dl/dh when dust sits on the vertices.
+
+    The proper time of a strut is shorter than the height, which reverses the
+    trend: this false solution exists above the onset, not below it.
+    """
+    if not 0 <= speed < sqrt(8 / 3):
+        raise ValueError("the struts are not timelike")
+
+    def force(v: float) -> float:
+        return (4 * pi - 5 * acos((8 + v * v) / (24 - v * v))) * sqrt((1 - 3 * v * v / 8) / (1 - v * v / 8))
+
+    return force(0.0) / force(speed)

@@ -49,6 +49,16 @@ class LabelCountTests(unittest.TestCase):
         self.assertAlmostEqual(sector_weight(720, 1.0, 720), 1.0, places=9)
         self.assertLess(sector_weight(720, 1.0, 1), 1e-5)
 
+    def test_small_spreads(self):
+        """The narrow peak at multiples of the face count is resolved down to the smallest spread."""
+        for faces, spread in ((720, 0.2), (720, 0.25), (44880, 0.3)):
+            total = np.array([0, 1, 2, 5, 25, 60, 175])
+            exact = np.array([log_label_count(faces, spread, n / faces) for n in total])
+            weight = label_weight(faces, spread)(total)
+            np.testing.assert_allclose(weight / weight[0], np.exp(exact - exact[0]), rtol=1e-5)
+        with self.assertRaises(ValueError):
+            label_weight(0, 0.0)
+
     def test_spread_needed(self):
         for level in range(4):
             faces = refined_sphere(level).edges
