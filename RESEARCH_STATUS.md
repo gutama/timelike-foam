@@ -125,9 +125,11 @@
   level if faces carry independent quanta, as the model assumes. The reduced
   sum is uniform only if single faces spread by 0.7 to 0.9 steps. [The gluing
   term](docs/GLUING_SPREAD.md) gives that spread on the 600-cell once αγ a
-  exceeds about 83 to 146 (a in ℓ_P²) at 25% growth. Whether it suppresses the
-  slow false solution depends on the dust discretization. That, refined slices
-  and a sum over all faces remain open.
+  exceeds about 83 to 146 (a in ℓ_P²) at 25% growth. With [dust moving freely
+  through the simplices](docs/DUST_COUPLING.md) it suppresses the slow false
+  solution for long steps near the onset size, but not for short steps or far
+  below the onset. Refined slices, chains of steps with free slices and a sum
+  over all faces remain open.
 
 - [Three four-simplices around one internal triangle](docs/DELTA3_PHASE.md)
   reproduce the Regge phase difference and boundary response on a selected

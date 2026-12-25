@@ -6,25 +6,27 @@ trapezoid becomes two timelike triangles with their own area quanta. The
 gluing term of effective_spin_foam.py then lets the areas depart from a common
 length geometry.
 
-Dust sits on the vertices. The homogeneous step then solves the length-Regge
-equations of every strut and diagonal, not only their sum. Expanding at that
-solution for small alpha * gamma gives, for areas a in units of l_P^2,
+Dust is either placed on the vertices or spread through the cells as free
+particles, see ``path_lengths``. Both ways the homogeneous step solves the
+length-Regge equations of every strut and diagonal, not only their sum. Expanding
+at that solution for small alpha * gamma gives, for areas a in units of l_P^2,
 
 - a winding k of the area labels costs exp(-2 pi^2 alpha gamma v.G.v), where G
   is the pseudo-inverse of the gluing Hessian K and v is k after the edges have
   responded, so that v does no work on them;
-- a solution with effective deficits w costs exp(-alpha gamma w.G.w / 2). Its size
-  depends on how the dust reads strut lengths off the 4-simplices.
+- a solution with effective deficits w costs exp(-alpha gamma w.G.w / 2). For dust
+  on the vertices its size depends on how the dust reads strut lengths off the
+  4-simplices. A free particle inside a cell leaves no such choice.
 
 All constants are quoted per alpha * gamma * (mean trapezoid triangle area).
-See docs/GLUING_SPREAD.md.
+See docs/GLUING_SPREAD.md and docs/DUST_COUPLING.md.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
-from itertools import combinations
+from itertools import combinations, permutations
 from math import acos, pi, sqrt
 from typing import Any
 
@@ -83,30 +85,27 @@ class _Block:
     area: np.ndarray
     sign: np.ndarray
     angles: np.ndarray  # d theta / d a
-    strut: np.ndarray  # gradient of the strut's proper length
-    strut_hessian: np.ndarray
+    to_edges: np.ndarray  # d s / d a
+    bends: np.ndarray  # second derivatives of the ten edge squares s in the areas
     shapes: dict[tuple[int, ...], np.ndarray]  # d p / d a of each facet over 2 Sigma, at alpha gamma = 1
 
 
 def _blocks(l1: float, l2: float, height: float) -> list[_Block]:
     squares = frustum_edge_squares(l1, l2, height)
-    if squares[0, 4] <= 0:
-        raise ValueError("the struts are not timelike")
     cplx = SimplicialFourComplex(tuple(slab_simplices(np.arange(4)[None], 4)))  # type: ignore[arg-type]
     model = EffectiveSpinFoam(cplx, {e: float(squares[e]) for e in cplx.edges})
     out = []
-    for j, sigma in enumerate(slab_simplices(np.arange(4)[None], 4)):
+    for sigma in slab_simplices(np.arange(4)[None], 4):
         number = cplx.simplices.index(sigma)  # type: ignore[arg-type]
         topo, s = model._topos[number], model._ref_s[number]
         q, jac = _q_and_jacobian(topo, s)
         sign, area = np.sign(q), np.sqrt(np.abs(q))
         to_edges = np.linalg.solve(jac, np.diag(2 * sign * area))
-        # Differentiating Q(s(a)) = +-a^2 twice gives the second derivative of the strut square.
-        slot = topo.edges.index((j, j + 4))
-        row = np.linalg.solve(jac.T, np.eye(10)[slot])
+        # Differentiating Q(s(a)) = +-a^2 twice gives the second derivatives of the edge squares.
+        inverse = np.linalg.inv(jac)
         second = np.array([_q_and_jacobian(topo, e)[1] for e in np.eye(10)])  # d jac / d s_e
-        bend = np.diag(2 * sign * row) - np.einsum("k,ekf,ea,fb->ab", row, second, to_edges, to_edges)
-        length, slope = sqrt(s[slot]), to_edges[slot]
+        curved = np.einsum("ekf,ea,fb->kab", second, to_edges, to_edges)
+        bends = np.einsum("ek,kab->eab", inverse, [np.diag(2 * x) for x in np.diag(sign)] - curved)
         shapes: dict[tuple[int, ...], np.ndarray] = {}
         for facet in combinations(range(5), 4):
             tet = [sigma[i] for i in facet]
@@ -123,16 +122,93 @@ def _blocks(l1: float, l2: float, height: float) -> list[_Block]:
                 area,
                 sign,
                 _dihedral_jacobian(model, number) @ to_edges,
-                slope / (2 * length),
-                bend / (2 * length) - np.outer(slope, slope) / (4 * length**3),
+                to_edges,
+                bends,
                 shapes,
             )
         )
     return out
 
 
+def path_lengths(squares: np.ndarray, points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Proper times of free particles through a frustum, with first and second derivatives.
+
+    ``points`` are barycentric rows. A particle goes from a point of the lower tetrahedron to the same
+    point of the upper one, on the path of stationary proper time through the four simplices.
+    The simplices need not agree on their common tetrahedra: a crossing point is the
+    point with the same barycentric coordinates on both sides. The derivatives are in the 40 edge squares,
+    ten for each simplex, at the flat frustum with edge squares ``squares``.
+    """
+    labels = [[*range(j + 1), *range(j + 4, 8)] for j in range(4)]
+    # Flat coordinates up to a linear map: vertices 0-3 and 7 span simplex 3 and fix all others.
+    gram = (squares[:, :1] + squares[:1] - squares) / 2
+    values, axes = np.linalg.eigh(gram)
+    keep = np.argsort(np.abs(values))[-4:]
+    place = np.c_[axes[:, keep] * np.sqrt(np.abs(values[keep])), np.ones(8)]
+    first, second = np.triu_indices(5, 1)
+    free = np.vstack([np.eye(3), -np.ones(3)])  # moves of a crossing point, barycentric
+    times, slopes = np.zeros(len(points)), np.zeros((len(points), 40))
+    bends = np.zeros((len(points), 40, 40))
+    for n, point in enumerate(points):
+        start, end = point @ place[:4], point @ place[4:]
+        path = np.zeros((5, 8))  # start, crossings and end in the barycentric coordinates of the 8 vertices
+        path[0, :4], path[4, 4:] = point, point
+        for k, j in enumerate((3, 2, 1)):
+            here, move = np.linalg.solve(place[labels[j]].T, np.c_[start, end - start]).T
+            path[k + 1, labels[j]] = here - here[j] / move[j] * move
+            path[k + 1, j] = 0.0
+        mixed, inner = np.zeros((40, 9)), np.zeros((9, 9))
+        for k, j in enumerate((3, 2, 1, 0)):
+            step = (path[k + 1] - path[k])[labels[j]]
+            s = squares[np.ix_(labels[j], labels[j])]
+            time = sqrt(-(step @ s @ step) / 2)
+            pair = -step[first] * step[second]
+            own = slice(10 * j, 10 * j + 10)
+            times[n] += time
+            slopes[n, own] = pair / (2 * time)
+            bends[n, own, own] -= np.outer(pair, pair) / (4 * time**3)
+            lift = np.zeros((8, 9))  # how the step moves with the three crossing points
+            for m, sign in ((k, 1.0), (k - 1, -1.0)):
+                if 0 <= m < 3:
+                    lift[[*range(3 - m), *range(7 - m, 8)], 3 * m : 3 * m + 3] = sign * free
+            lift = lift[labels[j]]
+            pull = -(s @ step) @ lift
+            turn = -(lift[first] * step[second, None] + step[first, None] * lift[second])
+            mixed[own] += turn / (2 * time) - np.outer(pair, pull) / (4 * time**3)
+            inner += -(lift.T @ s @ lift) / (2 * time) - np.outer(pull, pull) / (4 * time**3)
+        bends[n] -= mixed @ np.linalg.solve(inner, mixed.T)
+    return times, slopes, bends
+
+
+def even_dust(order: int = 3) -> tuple[np.ndarray, np.ndarray]:
+    """Points and weights for dust spread evenly over a cell, symmetric under its 24 symmetries."""
+    nodes, weights = np.polynomial.legendre.leggauss(order)
+    nodes, weights = (nodes + 1) / 2, weights / 2
+    points, shares = [], []
+    for x, u in zip(nodes, weights, strict=True):
+        for y, v in zip(nodes, weights, strict=True):
+            for z, w in zip(nodes, weights, strict=True):
+                corner = (
+                    x,
+                    (1 - x) * y,
+                    (1 - x) * (1 - y) * z,
+                    (1 - x) * (1 - y) * (1 - z),
+                )
+                points += list(permutations(corner))
+                shares += [6 * u * v * w * (1 - x) ** 2 * (1 - y) / 24] * 24
+    return np.array(points), np.array(shares)
+
+
+CENTRE_DUST = (np.full((1, 4), 0.25), np.ones(1))
+
+
 class GluedSlab:
-    """Quadratic expansion of one step at a homogeneous solution with dust on the vertices.
+    """Quadratic expansion of one step at a homogeneous solution with dust.
+
+    ``dust`` gives barycentric points in a cell and weights that add to one, for
+    particles that follow ``path_lengths``. The weights must respect the symmetries of the
+    tetrahedron. Without it the dust sits on the vertices, and every strut
+    averages its length equally over its simplices.
 
     ``winding`` lowers every timelike deficit by 2 pi * winding, and the dust
     mass is the one for which the step solves the shifted equations. Winding -1 is the
@@ -140,7 +216,17 @@ class GluedSlab:
     out, which is not a solution and serves to test against ``area_gaussian``.
     """
 
-    def __init__(self, cells: np.ndarray, l1: float, l2: float, height: float, *, winding: int = 0, mass: bool = True):
+    def __init__(
+        self,
+        cells: np.ndarray,
+        l1: float,
+        l2: float,
+        height: float,
+        *,
+        winding: int = 0,
+        mass: bool = True,
+        dust: tuple[np.ndarray, np.ndarray] | None = None,
+    ):
         blocks = _blocks(l1, l2, height)
         squares = frustum_edge_squares(l1, l2, height)
         nv = int(cells.max()) + 1
@@ -149,9 +235,22 @@ class GluedSlab:
         valence = 6 * len(cells) / len(sides)
         self.deficit = 2 * pi - valence * acos((8 + tilt**2) / (24 - tilt**2))
         shifted = self.deficit - 2 * pi * winding
-        strut = sqrt(squares[0, 4])
-        rise = sqrt(squares[0, 4] + (l2 - l1) ** 2 / 4)
-        self.mass = len(sides) / nv * shifted * (l1 + l2) / 2 * strut / rise if mass else 0.0
+        if dust is None and squares[0, 4] <= 0:
+            raise ValueError("the struts are not timelike")
+        # Mass times this rate balances the equation for the height. A frustum rises by sqrt(1 - tilt^2 / 8).
+        force = len(sides) * shifted * (l1 + l2) / 2 / sqrt(1 - tilt**2 / 8)
+        self._force, self._squares, self._blocks_used, self._tilt = (
+            force,
+            squares,
+            blocks,
+            tilt,
+        )
+        carriers = nv if dust is None else len(cells)
+        points, shares = (np.eye(4)[:1], np.ones(1)) if dust is None else dust
+        speeds = tilt**2 * ((points @ _CORNERS) ** 2).sum(axis=1)
+        if np.any(speeds >= 1):
+            raise ValueError("the dust paths are not timelike")
+        self.mass = force / carriers / float(shares @ (1 / np.sqrt(1 - speeds))) if mass else 0.0
 
         simplices = slab_simplices(cells, nv)
         index: dict[tuple[int, ...], int] = {}
@@ -164,22 +263,52 @@ class GluedSlab:
         self.area, self.sign = np.zeros(n), np.zeros(n)
         self.hessian, self.gluing = np.zeros((n, n)), np.zeros((n, n))
         pull = np.zeros(n)
+        # Dust action in the areas of each frustum: gradients for the four simplices, and their second derivatives.
+        slopes, bends = np.zeros((4, 10)), np.zeros((4, 10, 4, 10))
+        if dust is None:
+            strut = sqrt(max(squares[0, 4], 0.0))
+            for j, block in enumerate(blocks):
+                # The strut at corner j lies in simplex j only. Edge slot of (j, j + 4) in that simplex:
+                slot = list(combinations(range(5), 2)).index((j, j + 1))
+                share = self.mass * nv / len(cells) / 4  # equal shares of the simplices at a strut
+                slopes[j] = share * block.to_edges[slot] / (2 * strut)
+                bends[j, :, j] = share * (
+                    block.bends[slot] / (2 * strut)
+                    - np.outer(block.to_edges[slot], block.to_edges[slot]) / (4 * strut**3)
+                )
+        elif mass:
+            _, first, second = path_lengths(squares, points)
+            rate = self.mass * (shares @ first).reshape(4, 10)
+            curve = self.mass * np.tensordot(shares, second, axes=1).reshape(4, 10, 4, 10)
+            for j, block in enumerate(blocks):
+                slopes[j] = rate[j] @ block.to_edges
+                bends[j, :, j] = np.tensordot(rate[j], block.bends, axes=1)
+                for k, other in enumerate(blocks):
+                    bends[j, :, k] += block.to_edges.T @ curve[j, :, k] @ other.to_edges
         # Dust force if one simplex alone carried the strut, for each simplex at each strut.
         self._pulls: dict[int, list[tuple[np.ndarray, np.ndarray]]] = {}
         shared = np.bincount(cells.ravel(), minlength=nv)  # simplices at each strut
         facets: dict[tuple[int, ...], list[tuple[np.ndarray, np.ndarray]]] = {}
+        places: list[tuple[np.ndarray, np.ndarray]] = []
         for number, x in enumerate(simplices):
             block = blocks[number % 4]
             keys = [tuple(x[i] for i in t) for t in _TRIANGLES]
             local = np.array([i for i, t in enumerate(keys) if t in index])
             glob = np.array([index[keys[i]] for i in local])
             self.area[glob], self.sign[glob] = block.area[local], block.sign[local]
-            dust = self.mass / shared[x[number % 4]]
-            self.hessian[np.ix_(glob, glob)] += (block.angles - dust * block.strut_hessian)[np.ix_(local, local)]
-            pull[glob] += dust * block.strut[local]
-            self._pulls.setdefault(x[number % 4], []).append((glob, self.mass * block.strut[local]))
+            self.hessian[np.ix_(glob, glob)] += block.angles[np.ix_(local, local)]
+            pull[glob] += slopes[number % 4, local]
+            if dust is None:
+                corner = x[number % 4]
+                self._pulls.setdefault(corner, []).append((glob, shared[corner] * slopes[number % 4, local]))
+            places.append((glob, local))
             for facet, slope in block.shapes.items():
                 facets.setdefault(tuple(x[i] for i in facet), []).append((glob, slope[:, local]))
+        for number, (glob, local) in enumerate(places):
+            j, base = number % 4, number - number % 4
+            for k in range(4):
+                there, slots = places[base + k]
+                self.hessian[np.ix_(glob, there)] -= bends[j, :, k][np.ix_(local, slots)]
         self.asymmetry = float(np.abs(self.hessian - self.hessian.T).max() / np.abs(self.hessian).max())
         self.hessian = (self.hessian + self.hessian.T) / 2
         for parts in facets.values():
@@ -190,6 +319,7 @@ class GluedSlab:
         self.timelike = self.sign < 0
         self.trapezoid = np.array([len({v % nv for v in t}) == 2 for t in self.triangles])
         self.source = np.where(self.trapezoid, shifted, 0.0) - pull
+        self._shifted, self._places, self._cells = shifted, places, len(cells)
         self.mean_area = float(self.area[self.trapezoid].mean())
 
         column: dict[tuple[int, ...], int] = {}
@@ -263,13 +393,23 @@ class GluedSlab:
         """The same with all other areas held fixed. The phase per step is then the source of that face."""
         return np.asarray(self.held_spread() * (1 - np.outer([1, -1], self.source[self.timelike]) / pi))
 
+    def corrected_damping(self, alpha_gamma: float) -> float:
+        """Estimate of D at finite alpha gamma, from the second derivatives of the action at fixed gluing form.
+
+        The change of the gluing form with the areas enters at the same order and is left out. A
+        large difference from ``damping`` signals a soft mode, where the small alpha gamma expansion fails.
+        """
+        full = self.gluing - 1j * alpha_gamma * self.hessian
+        return float((self.source @ np.linalg.solve(full, self.source)).real) / 2 / self.mean_area
+
     def damping(self) -> float:
         """D in the damping exp(-D alpha gamma a) of this solution by the gluing term.
 
         The shifted deficits are the same on all trapezoid triangles and lie along the
         metric directions, so D comes entirely from the dust. See ``smallest_damping``.
         """
-        if np.abs(self.metric.T @ self.source).max() > 1e-9 * np.abs(self.source).max():
+        scale = np.abs(self.metric).max() * abs(self._shifted)
+        if np.abs(self.metric.T @ self.source).max() > 1e-9 * scale:
             raise ValueError("the damping needs a solution of the Regge equations")
         return float(self._cost(self.source[:, None])[0]) / 2 / self.mean_area
 
@@ -278,6 +418,8 @@ class GluedSlab:
 
         The weights change the dust action only away from the length geometries.
         """
+        if not self._pulls:
+            raise ValueError("only dust on the vertices has these weights")
         moves = []
         for parts in self._pulls.values():
             forces = np.zeros((len(parts), len(self.area)))
@@ -290,6 +432,23 @@ class GluedSlab:
         normal, force = basis.T @ solved, solved.T @ self.source
         gain = force @ np.linalg.lstsq(normal, force, rcond=1e-10)[0]
         return float(self._cost(self.source[:, None])[0] - gain) / 2 / self.mean_area
+
+    def damping_form(self, points: np.ndarray) -> np.ndarray:
+        """Matrix F such that dust in shares x has the damping D = x.F.x.
+
+        Row i of ``points`` stands for a particle at that point and its 24 images. The shares are those
+        of the force on the struts and add to one, so any even mixture has x >= 0.
+        """
+        sources = np.zeros((len(self.area), len(points)))
+        for i, point in enumerate(points):
+            images = np.unique(np.array(list(permutations(point))), axis=0)
+            rate = path_lengths(self._squares, images)[1].mean(axis=0).reshape(4, 10)
+            mass = self._force / self._cells * sqrt(1 - self._tilt**2 * float(((point @ _CORNERS) ** 2).sum()))
+            sources[self.trapezoid, i] = self._shifted
+            for number, (glob, local) in enumerate(self._places):
+                block = self._blocks_used[number % 4]
+                sources[glob, i] -= mass * (rate[number % 4] @ block.to_edges)[local]
+        return np.asarray(sources.T @ cho_solve(self._factor, sources)) / 2 / self.mean_area
 
 
 def area_needed(costs: np.ndarray, change: float = 0.1) -> float:
@@ -315,6 +474,18 @@ def false_speed(over_onset: float) -> float:
         return (4 * pi - 5 * acos((8 + v * v) / (24 - v * v))) / sqrt(1 - v * v / 8)
 
     return float(brentq(lambda v: force(v) * over_onset - force(0.0), 0.0, sqrt(8) * (1 - 1e-12)))
+
+
+def true_speed(over_onset: float) -> float:
+    """dl/dh of the ordinary solution between the same slices with the same dust mass at the cell centres."""
+    if not 0 < over_onset:
+        raise ValueError("the size must be positive")
+    onset = 4 * pi - 5 * acos(1 / 3)
+
+    def excess(v: float) -> float:
+        return (2 * pi - 5 * acos((8 + v * v) / (24 - v * v))) / sqrt(1 - v * v / 8) * over_onset - onset
+
+    return float(brentq(excess, 0.0, sqrt(8) * (1 - 1e-12)))
 
 
 def vertex_dust_size(speed: float) -> float:
